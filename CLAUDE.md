@@ -42,7 +42,7 @@ Ogni modifica deve rispettarle. Se una richiesta le viola, fermati e chiedi.
 - JS (pnpm workspaces): `pnpm install` · `pnpm dev` (app su Vite) · `pnpm typecheck` · `pnpm test` · `pnpm build` · `pnpm e2e` (dopo `pnpm build`) · `node tools/shots.mjs` (dopo `pnpm build`)
 - Pubblicazione: GitHub Pages da `main` (`.github/workflows/pages.yml`). Tutte le modalità funzionano dal sito pubblicato.
 - Dati (Python 3.12+ con `uv`, dipendenza: `duckdb`): `pnpm data:sync` (scarica il dataset solo se è cambiato e rigenera) · `pnpm data:generate` (solo rigenerazione, circa 20 secondi), poi `node tools/flags.mjs`. I file in `apps/web/public/data/` e `apps/web/public/flags/` vanno committati.
-- Asset (a mano, mai dal browser): `cd data && uv run python -m trivela_data.assets fetch [--photos N] [--download M] [--refresh]` (rete, idempotente, riprende da dove era) · `uv run python -m trivela_data.assets logos` (clona `luukhopman/football-logos` nella cache) · `uv run python -m trivela_data.assets build` (offline: varianti, manifest), poi `pnpm data:generate` e `node tools/flags.mjs`.
+- Asset (a mano, mai dal browser): `cd data && uv run python -m trivela_data.assets fetch [--photos N] [--download M] [--refresh]` (rete, idempotente, riprende da dove era) · `uv run python -m trivela_data.assets logos` (clona `luukhopman/football-logos` nella cache) · `uv run python -m trivela_data.assets build` (offline: varianti, manifest), poi `uv run python -m trivela_data.generate --only figurina,stemma` (rigenera solo quei pacchetti, gli altri restano identici) e `node tools/flags.mjs`.
 - Test dati: `cd data && uv run pytest`
 - Il dataset scaricato sta in `data/cache/tm/` (non versionato).
 

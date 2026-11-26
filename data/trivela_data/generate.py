@@ -95,7 +95,9 @@ def build_entities(t: TM, packs: dict[str, list[dict]]) -> list[dict]:
     return sorted(ents.values(), key=lambda e: e["id"])
 
 
-def main() -> None:
+def main(only: list[str] | None = None) -> None:
+    """All the packs; with `only`, the same computation but only those packs (and their counts in the manifest) are
+    written: after new photos or logos, `--only figurina,stemma` leaves the other games' questions as they are."""
     t = TM()
     packs: dict[str, list[dict]] = {g: [] for g in GAMES}
     for mod in (gen_quiz, gen_anomalie, gen_nomi, gen_matches, gen_lists, gen_players, gen_testa, gen_seasons, gen_bandiere, gen_vf, gen_stemma, gen_figurina):
@@ -120,6 +122,16 @@ def main() -> None:
     short = {g: len(v) for g, v in packs.items() if len(v) < MIN_ITEMS_VISUAL.get(g, MIN_ITEMS)}
     if short:
         raise SystemExit(f"Giochi sotto le {MIN_ITEMS} domande: {short}")
+    if only:
+        m = json.loads((PACKS_OUT / "manifest.json").read_text(encoding="utf-8"))
+        for game in only:
+            dump(PACKS_OUT / "games" / f"{game}.json", packs[game])
+            m["counts"][game] = len(packs[game])
+            m["generators"][game] = len({it["generator"] for it in packs[game]})
+            m["filters"][game] = report[game]
+        (PACKS_OUT / "manifest.json").write_text(json.dumps(m, ensure_ascii=False, indent=2), encoding="utf-8")
+        print(json.dumps({g: m["counts"][g] for g in only}, indent=2))
+        return
     entities = build_entities(t, packs)
     for game, items in packs.items():
         dump(PACKS_OUT / "games" / f"{game}.json", items)
@@ -136,6 +148,8 @@ def main() -> None:
             {"family": "wikidata", "label": "Wikidata (date di nascita degli allenatori; ID Transfermarkt per stemmi e foto)", "url": "https://www.wikidata.org", "licence": "CC0"},
             {"family": "wikimedia", "label": "Wikimedia Commons (stemmi e foto con licenza libera, vedi assets-manifest.json)", "url": "https://commons.wikimedia.org",
              "licence": "per file: CC0, pubblico dominio, CC BY, CC BY-SA"},
+            {"family": "football-logos", "label": "luukhopman/football-logos (loghi delle squadre, vedi assets-manifest.json)",
+             "url": "https://github.com/luukhopman/football-logos", "licence": "non dichiarata: usati per decisione dell'utente (SPEC §0.8)"},
         ],
         "filters": report,
     }
@@ -145,4 +159,10 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    import sys
+
+    args = sys.argv[1:]
+    only = args[args.index("--only") + 1].split(",") if "--only" in args else None
+    if only and not set(only) <= set(GAMES):
+        raise SystemExit(f"Giochi sconosciuti: {sorted(set(only) - set(GAMES))}")
+    main(only)

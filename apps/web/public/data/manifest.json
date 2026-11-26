@@ -102,7 +102,12 @@
       "excluded_not_notable": 0
     },
     "stemma": {
-      "kept": 183,
+      "kept": 991,
+      "excluded_show": 0,
+      "excluded_not_notable": 0
+    },
+    "figurina": {
+      "kept": 434,
       "excluded_show": 0,
       "excluded_not_notable": 0
     }
