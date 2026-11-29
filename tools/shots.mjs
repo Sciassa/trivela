@@ -13,7 +13,7 @@ mkdirSync(OUT, { recursive: true });
 // every game of the catalogue: the ids are read from the shared protocol, so a new game is shot without editing this file
 const ALL = [...readFileSync(new URL("../packages/protocol/src/index.ts", import.meta.url), "utf8").match(/GAME_IDS = \[([^\]]*)\]/)[1].matchAll(/"(\w+)"/g)].map((m) => m[1]);
 const games = (process.argv[2] ?? ALL.join(",")).split(",");
-const VIEWPORTS = { pc: { width: 1366, height: 768 }, phone: { width: 844, height: 390 }, tablet: { width: 1024, height: 768 } };
+const VIEWPORTS = { pc: { width: 1366, height: 768 }, phone: { width: 844, height: 390 }, tablet: { width: 1024, height: 768 }, portrait: { width: 393, height: 852 } };
 
 const server = spawn("pnpm", ["--filter", "@trivela/web", "exec", "vite", "preview", "--port", String(PORT), "--strictPort"], { stdio: "pipe", detached: true });
 await new Promise((res, rej) => {

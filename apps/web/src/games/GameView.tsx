@@ -955,47 +955,58 @@ function Incrocio({ state, g, dispatch, ctx, start }: GameProps) {
     <div className={`incrocio ${pad ? "on-pad" : ""}`}>
       <TurnBar state={state} p={final ? null : g.turn} info={`${taken}/9 · TRIS = GOL`} />
       <StateTimer state={state} start={start} />
-      <div className="inc-goal" role="grid" aria-label="La porta: tre righe per tre colonne">
-        <div className="inc-corner" aria-hidden />
-        {item.cols.map((c) => (
-          <div key={c.id} className="inc-head col">
-            <CritLabel c={c} />
-          </div>
-        ))}
-        {item.rows.map((r, ri) => (
-          <div key={r.id} className={`inc-row ${ri === 0 ? "first" : ""}`} role="row">
-            <div className="inc-head row">
-              <CritLabel c={r} />
+      <div className="inc-board">
+        <div className="inc-cols">
+          <span className="inc-spacer" aria-hidden />
+          {item.cols.map((c) => (
+            <div key={c.id} className="inc-plaque col">
+              <CritLabel c={c} />
             </div>
-            {item.cols.map((_c, ci) => {
-              const k = ri * 3 + ci;
-              const b = board[k];
-              const examples = final && !b ? (item.cells[k] ?? []).slice(0, 2).map((m) => m.name) : [];
-              return (
-                <button
-                  key={k}
-                  type="button"
-                  role="gridcell"
-                  className={`inc-cell ${b ? `taken ${pc(b.player)}` : ""} ${cell === k ? "sel" : ""} ${line.includes(k) ? "tris" : ""}`}
-                  disabled={!canPick || !!b}
-                  aria-label={`${r.label} e ${item.cols[ci]!.label}${b ? `: ${b.name}` : ""}`}
-                  onClick={() => dispatch({ type: "CHOOSE", value: k, player: g.turn })}
-                >
-                  {b ? (
-                    <>
-                      <Sprite name="ball" size={34} />
-                      <span className="inc-name">{b.name}</span>
-                    </>
-                  ) : examples.length ? (
-                    <span className="inc-hint">{examples.join(" · ")}</span>
-                  ) : cell === k ? (
-                    <span className="inc-aim">◎</span>
-                  ) : null}
-                </button>
-              );
-            })}
+          ))}
+        </div>
+        <div className="inc-body">
+          <div className="inc-rows">
+            {item.rows.map((r) => (
+              <div key={r.id} className="inc-plaque row">
+                <CritLabel c={r} />
+              </div>
+            ))}
           </div>
-        ))}
+          <div className="inc-goal3d">
+            <div className="inc-net" role="grid" aria-label="La porta: tre righe per tre colonne">
+              {item.rows.flatMap((r, ri) =>
+                item.cols.map((col, ci) => {
+                  const k = ri * 3 + ci;
+                  const b = board[k];
+                  const examples = final && !b ? (item.cells[k] ?? []).slice(0, 2).map((m) => m.name) : [];
+                  return (
+                    <button
+                      key={k}
+                      type="button"
+                      role="gridcell"
+                      className={`inc-cell ${b ? `taken ${pc(b.player)}` : ""} ${cell === k ? "sel" : ""} ${line.includes(k) ? "tris" : ""}`}
+                      disabled={!canPick || !!b}
+                      aria-label={`${r.label} e ${col.label}${b ? `: ${b.name}` : ""}`}
+                      onClick={() => dispatch({ type: "CHOOSE", value: k, player: g.turn })}
+                    >
+                      {b ? (
+                        <>
+                          <Sprite name="ball" size={30} />
+                          <span className="inc-name">{b.name}</span>
+                        </>
+                      ) : examples.length ? (
+                        <span className="inc-hint">{examples.join(" · ")}</span>
+                      ) : cell === k ? (
+                        <span className="inc-aim">◎</span>
+                      ) : null}
+                    </button>
+                  );
+                }),
+              )}
+            </div>
+          </div>
+        </div>
+        <div className="inc-grass" aria-hidden />
       </div>
       {g.stage === "ask" && readonly && <PhoneHint />}
       {canPick && cell === null && <div className="inc-pick">{state.config.players[g.turn as PlayerIdx]}, TOCCA UN ANGOLO DELLA PORTA</div>}

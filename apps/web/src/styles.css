@@ -751,8 +751,7 @@ table.table tr.top td { color: var(--accent); }
 .vk-ctx .timer-grace { position: static; transform: none; font-size: 9px; color: var(--ko); animation: blink .5s steps(2) infinite; }
 .vk-ctx .timer-grace b { display: none; }
 .timer-grace b { font-weight: normal; }
-/* a phone held upright shows the "rotate" notice: the keyboard waits underneath, with what was typed */
-@media (orientation: portrait) and (max-width: 700px) { .vk-layer.of-stage { display: none; } }
+/* v20: the matches are played upright too (SPEC §12.11): the keyboard stays, docked under the board */
 .vk-line { display: flex; gap: 8px; }
 /* the verdict on the name just sent: the keys cover the board, so the keyboard says it (SPEC §10.4) */
 .vk-verdict { display: flex; align-items: center; justify-content: center; gap: 12px; min-height: 40px; padding: 4px 12px; font-family: var(--pixel); font-size: 14px; letter-spacing: .5px; border: 3px solid currentColor; background: #0a0620; animation: vk-verdict-in .18s cubic-bezier(.2,.9,.3,1.3) both; }
@@ -871,7 +870,7 @@ canvas.voxel { display: block; image-rendering: pixelated; }
 /* ------------------------------------------------------------ touch targets of at least 48 real pixels (SPEC §12.9)
    Inside the stage everything is scaled: 48px * --inv is 48 pixels on the glass whatever the scale. Small controls get
    a larger box (transparent ones) or an invisible hit area around them. */
-.exit-btn { width: max(52px, calc(48px * var(--inv))); height: max(52px, calc(48px * var(--inv))); }
+.exit-btn { width: max(52px, calc(50px * var(--inv))); height: max(52px, calc(50px * var(--inv))); }
 .stage .btn.small, .stage .suggest button, .stage .btn.sq { min-height: max(60px, calc(48px * var(--inv))); min-width: max(60px, calc(48px * var(--inv))); }
 .phone-end { width: 48px; height: 48px; }
 .vk-hide { height: 48px; }
@@ -1265,39 +1264,124 @@ canvas.voxel { display: block; image-rendering: pixelated; }
 .filter-warn { border: 2px solid var(--warn); background: rgba(255, 200, 60, 0.08); padding: 10px 12px; display: grid; gap: 6px; font-size: 13px; line-height: 1.4; }
 .filter-warn .warn-line { color: var(--warn); opacity: 1; }
 
-/* ------------------------------------------------------------ L'Incrocio (SPEC §4.18): a 3×3 goal */
-.incrocio { display: grid; gap: 10px; }
-.inc-goal { display: grid; grid-template-columns: minmax(150px, 0.9fr) repeat(3, 1fr); gap: 0; align-items: stretch; }
-.inc-row { display: contents; }
-.inc-corner { min-height: 64px; }
-.inc-head { display: flex; align-items: center; justify-content: center; padding: 8px; text-align: center; font-family: var(--pixel); font-size: 14px; line-height: 1.25; color: var(--fg); }
-.inc-head.col { align-items: flex-end; padding-bottom: 12px; }
-.inc-head.row { justify-content: flex-end; text-align: right; padding-right: 14px; }
+/* ------------------------------------------------------------ L'Incrocio (SPEC §4.18, v20): a 3×3 goal in relief
+   Plaques for the criteria, a goal with round white posts and a crossbar in light and shade, a net set back in depth;
+   a cell taken becomes a tile in the colour of its player, raised, with the ball and the name. Only transform and
+   opacity move. */
+.incrocio { display: grid; gap: 12px; width: 1400px; max-width: 100%; }
+.inc-board { display: grid; gap: 10px; }
+.inc-cols, .inc-body { display: grid; grid-template-columns: minmax(150px, 0.8fr) 3fr; gap: 12px; }
+.inc-cols { grid-template-columns: minmax(150px, 0.8fr) repeat(3, 1fr); padding-right: 24px; }
+.inc-cols .inc-plaque.col:nth-child(2) { margin-left: 24px; }
+.inc-rows { display: grid; grid-template-rows: repeat(3, 1fr); gap: 10px; padding: 18px 0 0; }
+.inc-plaque {
+  display: flex; align-items: center; justify-content: center; text-align: center; padding: 10px 12px; min-height: 64px;
+  font-family: var(--pixel); font-size: 14px; line-height: 1.3; color: var(--ink);
+  background: linear-gradient(#26265e, #15153a); border: 3px solid #4a4a9a; box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.15), 0 6px 0 rgba(0, 0, 0, 0.45);
+}
+.inc-plaque.row { justify-content: flex-end; text-align: right; }
 .inc-crit { display: inline-flex; align-items: center; gap: 8px; }
 .inc-crit.coach, .inc-crit.flag { color: var(--accent); }
-.inc-flag { width: 28px; height: 21px; image-rendering: pixelated; box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.5); }
-/* the posts and the crossbar: white borders round the nine cells, the net drawn with two crossed gradients */
+.inc-flag { width: 28px; height: 21px; image-rendering: pixelated; box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.55); }
+/* the goal: posts and crossbar in relief (light from the top left), the net set back */
+.inc-goal3d {
+  position: relative; padding: 18px 18px 0; transform: perspective(1600px) rotateX(5deg); transform-origin: 50% 100%;
+  background: linear-gradient(90deg, #ffffff 0, #e6e8ff 8px, #aeb2dc 16px, #ffffff 18px) left / 18px 100% no-repeat,
+              linear-gradient(90deg, #ffffff 0, #e6e8ff 8px, #aeb2dc 16px, #8c90bc 18px) right / 18px 100% no-repeat,
+              linear-gradient(180deg, #ffffff 0, #e6e8ff 7px, #aeb2dc 14px, #8c90bc 18px) top / 100% 18px no-repeat;
+  filter: drop-shadow(10px 12px 0 rgba(0, 0, 0, 0.45));
+}
+.inc-net {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 6px; background-color: #070818;
+  background-image: repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.09) 0 2px, transparent 2px 16px), repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.09) 0 2px, transparent 2px 16px);
+  box-shadow: inset 0 22px 30px rgba(0, 0, 0, 0.75), inset 0 0 0 3px rgba(0, 0, 0, 0.6);
+}
 .inc-cell {
-  position: relative; min-height: 92px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 8px;
-  border: 0; border-right: 2px solid rgba(255, 255, 255, 0.18); border-bottom: 2px solid rgba(255, 255, 255, 0.18);
-  background-color: rgba(10, 12, 40, 0.7);
-  background-image: repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.07) 0 2px, transparent 2px 14px), repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.07) 0 2px, transparent 2px 14px);
+  position: relative; min-height: 112px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 8px;
+  border: 2px solid rgba(255, 255, 255, 0.14); background: rgba(30, 34, 90, 0.35); box-shadow: inset 0 10px 18px rgba(0, 0, 0, 0.55);
   color: var(--fg); font-family: var(--term); font-size: 18px; cursor: pointer; transition: transform 0.18s ease-out;
 }
-.inc-row.first .inc-cell { border-top: 8px solid #f2f2ff; }
-.inc-row .inc-cell:nth-child(2) { border-left: 8px solid #f2f2ff; }
-.inc-row .inc-cell:nth-child(4) { border-right: 8px solid #f2f2ff; }
-.inc-cell:not(:disabled):hover, .inc-cell.sel { transform: scale(0.97); background-color: rgba(77, 210, 255, 0.22); }
-.inc-cell.sel { outline: 3px solid var(--accent); outline-offset: -3px; }
-.inc-cell.taken.p1 { background-color: rgba(0, 229, 255, 0.28); }
-.inc-cell.taken.p2 { background-color: rgba(255, 64, 160, 0.28); }
+.inc-cell:not(:disabled):hover { transform: translateY(-3px); background: rgba(77, 210, 255, 0.18); }
+.inc-cell.sel { transform: translateY(-4px); background: rgba(255, 230, 0, 0.16); outline: 4px solid var(--accent); outline-offset: -4px; }
 .inc-cell:disabled { cursor: default; }
-.inc-name { font-size: 16px; line-height: 1.15; text-align: center; overflow-wrap: anywhere; }
-.inc-hint { font-size: 13px; opacity: 0.7; text-align: center; }
-.inc-aim { font-size: 34px; color: var(--accent); }
-.inc-cell.tris { animation: inc-tris 0.6s steps(2) 4; }
+/* a cell taken: a raised tile in the colour of the player who took it */
+.inc-cell.taken { border: 0; color: #06061a; animation: inc-pop 0.38s cubic-bezier(0.2, 0.9, 0.3, 1.35) both; }
+.inc-cell.taken.p1 { background: linear-gradient(180deg, #b8f6ff 0%, var(--p1) 38%, #00a5b8 100%); box-shadow: inset 0 6px 0 rgba(255, 255, 255, 0.55), inset 0 -10px 0 rgba(0, 0, 0, 0.28), 0 6px 0 #006874; }
+.inc-cell.taken.p2 { background: linear-gradient(180deg, #ffc2e3 0%, var(--p2) 38%, #b8176a 100%); box-shadow: inset 0 6px 0 rgba(255, 255, 255, 0.55), inset 0 -10px 0 rgba(0, 0, 0, 0.28), 0 6px 0 #7a0e47; }
+.inc-cell.taken .inc-name { font-weight: bold; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.5); }
+.inc-name { font-size: 17px; line-height: 1.15; text-align: center; overflow-wrap: anywhere; }
+.inc-hint { font-size: 13px; opacity: 0.75; text-align: center; }
+.inc-aim { font-size: 38px; color: var(--accent); }
+.inc-cell.tris { animation: inc-pop 0.38s cubic-bezier(0.2, 0.9, 0.3, 1.35) both, inc-tris 0.5s steps(2) 0.4s 6; }
+.inc-grass { height: 20px; margin-top: -4px; background: repeating-linear-gradient(90deg, #12702a 0 28px, #0e5a21 28px 56px); box-shadow: 0 6px 0 rgba(0, 0, 0, 0.4); }
+@keyframes inc-pop { from { transform: scale(0.6); opacity: 0.2; } to { transform: scale(1); opacity: 1; } }
 @keyframes inc-tris { 50% { opacity: 0.55; } }
 .inc-pick { font-family: var(--pixel); font-size: 14px; text-align: center; color: var(--accent); }
+.stage.short .inc-cell { min-height: 84px; }
+.stage.short .inc-plaque { min-height: 52px; font-size: 13px; padding: 6px 10px; }
 .incrocio.on-pad .inc-cell { min-height: calc(48px * var(--inv, 1)); font-size: 14px; }
-.incrocio.on-pad .inc-head { font-size: 11px; }
-@media (prefers-reduced-motion: reduce) { .inc-cell, .inc-cell.tris { transition: none; animation: none; } }
+.incrocio.on-pad .inc-plaque { font-size: 11px; min-height: 0; }
+@media (prefers-reduced-motion: reduce) { .inc-cell, .inc-cell.taken, .inc-cell.tris { transition: none; animation: none; } }
+
+/* ------------------------------------------------------------ v20: matches with the phone held upright (SPEC §12.11)
+   The canvas is 720 units wide and as tall as the screen: the score bar on two rows, the boards stacked, the buttons
+   under the thumb. Only layout: the games, their rules and their state are the same as sideways. */
+.stage.portrait-match .hud {
+  height: auto; grid-template-columns: 1fr 1fr; grid-template-areas: "p1 p2" "mid mid"; gap: 8px 10px;
+  padding: calc(10px + var(--sat) * var(--inv)) 64px 10px calc(10px + var(--sal) * var(--inv));
+}
+.stage.portrait-match .hud-player.p1 { grid-area: p1; }
+.stage.portrait-match .hud-player.p2 { grid-area: p2; }
+.stage.portrait-match .hud-mid { grid-area: mid; flex-direction: row; justify-content: center; gap: 14px; }
+.stage.portrait-match .hud-player { gap: 8px; padding: 4px 6px; }
+.stage.portrait-match .hud-face { width: 48px; height: 48px; padding: 2px; }
+.stage.portrait-match .hud-name { font-size: 14px; max-width: 200px; overflow-wrap: normal; word-break: normal; }
+.stage.portrait-match .hud-name.long { font-size: 12px; }
+.stage.portrait-match .hud-tag { font-size: 10px; }
+.stage.portrait-match .hud-score { font-size: 34px; min-width: 76px; padding: 6px 6px 4px; }
+.stage.portrait-match .hud-game { font-size: 16px; padding: 6px 12px; }
+.stage.portrait-match .hud-game span { max-width: 420px; overflow: hidden; text-overflow: ellipsis; }
+.stage.portrait-match .hud-pips i { width: 22px; height: 10px; }
+.stage.portrait-match .arena { padding: 14px calc(14px + var(--sar) * var(--inv)) calc(16px + var(--sab) * var(--inv)) calc(14px + var(--sal) * var(--inv)); }
+.stage.portrait-match .arena.turn-p1::after { border-left-width: 5px; border-top-width: 10px; }
+.stage.portrait-match .arena.turn-p2::after { border-right-width: 5px; border-top-width: 10px; }
+.stage.portrait-match .turn-banner { top: 30%; }
+.stage.portrait-match .turn-banner span { font-size: 28px; padding: 14px 22px; }
+/* buzzer games: the two big buttons side by side at the bottom, under the thumbs, the clues above */
+.stage.portrait-match .buzz-layout { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr minmax(150px, 22%); gap: 14px; }
+.stage.portrait-match .buzz-layout > .fit, .stage.portrait-match .buzz-layout > :not(.buzz-btn) { grid-column: 1 / -1; grid-row: 1; min-height: 0; }
+.stage.portrait-match .buzz-layout > .buzz-btn.p1 { grid-column: 1; grid-row: 2; }
+.stage.portrait-match .buzz-layout > .buzz-btn.p2 { grid-column: 2; grid-row: 2; }
+.stage.portrait-match .buzz-layout.solo { grid-template-columns: 1fr; }
+.stage.portrait-match .buzz-layout.solo > .buzz-btn.p1 { grid-column: 1; }
+.stage.portrait-match .buzz-btn { font-size: 20px; }
+/* two columns side by side (La Formazione, La Maglia, Le Bandiere): one above the other */
+.stage.portrait-match .duo { flex-direction: column; align-items: stretch; gap: 18px; }
+.stage.portrait-match .duo > .side { width: 100%; }
+.stage.portrait-match .pitch { width: 100%; height: 620px; }
+.stage.portrait-match .pitch .pl { width: 130px; font-size: 22px; }
+.stage.portrait-match .shirt-big { width: 260px; height: 290px; align-self: center; }
+/* Testa a Testa: the two cards one above the other */
+.stage.portrait-match .tt-ring { grid-template-columns: 1fr; gap: 12px; }
+.stage.portrait-match .tt-card { min-height: 0; padding: 14px 18px; }
+.stage.portrait-match .tt-card .tt-name { font-size: 38px; }
+.stage.portrait-match .tt-title { font-size: 18px; }
+/* questions and answers: full width, the four options in one column, big enough for a thumb */
+.stage.portrait-match .q { font-size: 40px; }
+.stage.portrait-match .q.small { font-size: 32px; }
+.stage.portrait-match .options { grid-template-columns: 1fr; }
+.stage.portrait-match .option { min-height: 88px; }
+.stage.portrait-match .options.two { grid-template-columns: 1fr 1fr; }
+/* L'Incrocio upright: the plaques of the columns above, those of the rows beside, tall cells */
+.stage.portrait-match .incrocio { width: 100%; }
+.stage.portrait-match .inc-cols { grid-template-columns: 120px repeat(3, 1fr); gap: 8px; }
+.stage.portrait-match .inc-body { grid-template-columns: 120px 1fr; gap: 8px; }
+.stage.portrait-match .inc-plaque { font-size: 12px; padding: 8px 6px; min-height: 76px; }
+.stage.portrait-match .inc-flag { width: 22px; height: 17px; }
+.stage.portrait-match .inc-cell { min-height: 190px; }
+.stage.portrait-match .inc-name { font-size: 16px; }
+/* the score bar: compact score boxes */
+.stage.portrait-match .hud-score { line-height: 1; align-self: center; }
+/* Indovina lo Stemma upright: the crest above, the four answers below */
+.stage.portrait-match .crest-layout { grid-template-columns: 1fr; justify-items: center; }
+.stage.portrait-match .crest-side { width: 100%; }

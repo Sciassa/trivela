@@ -1,7 +1,7 @@
 # TRIVELA — Specifica di prodotto e architettura
 
 > Documento di riferimento del progetto. Ogni decisione di design o architettura che cambia va aggiornata qui **prima** di essere implementata.
-> Stato: **v19 — 13 giochi (nuovo: L'Incrocio, il tris su una porta 3×3), formazioni dei Mondiali e degli Europei dal 2006, Serie A al centro, le nazionali (Mondiali ed Europei) e i grandi premi dentro i giochi, domande che non si ripetono (con due giochi visivi, Indovina lo Stemma e Indovina la Figurina), stanze senza server, tastiera di gioco, timer a scelta, interfaccia «tramonto pixel» pensata per il telefono in orizzontale (vedi §0.6, che prevale sulle sezioni precedenti). Vincolo: tutto gratuito.**
+> Stato: **v20 — 13 giochi (nuovo: L'Incrocio, il tris su una porta 3×3), partite anche col telefono in verticale, formazioni dei Mondiali e degli Europei dal 2006, Serie A al centro, le nazionali (Mondiali ed Europei) e i grandi premi dentro i giochi, domande che non si ripetono (con due giochi visivi, Indovina lo Stemma e Indovina la Figurina), stanze senza server, tastiera di gioco, timer a scelta, interfaccia «tramonto pixel» pensata per il telefono in orizzontale (vedi §0.6, che prevale sulle sezioni precedenti). Vincolo: tutto gratuito.**
 
 ---
 
@@ -176,6 +176,8 @@ Decisione del committente (novembre 2026): semplificazione radicale. **Tutti i g
 ---
 
 ## 0.6 Decisione v5/v6/v7: 8 giochi, niente argomento, round brevi, stanze senza server
+
+> **v20** (novembre 2026): **il telefono come un'app, in ogni verso** (§12.11). Le partite si giocano anche con il telefono in verticale (niente più avviso «ruota»), con un'impaginazione pensata per lui; in orizzontale testi e pulsanti un po' più grandi. L'Incrocio rifatto in rilievo: pali e traversa tridimensionali, rete arretrata, le caselle prese diventano tessere piene del colore del giocatore (§4.18).
 
 > **v19** (novembre 2026):
 > - **Formazioni di Mondiali ed Europei** dal 2006 (§0.10): Fjelstul World Cup Database per i Mondiali 2006–2022 (CC BY-SA 4.0) e `bokamosho98/EURO-1960-2024` per gli Europei 2008–2024 (decisione dell'utente). La Formazione su **partite a eliminazione diretta** (fino al 2012 solo tra grandi nazionali), via i gironi del 2026; le stesse formazioni danno numeri di maglia, titolari delle finali e semifinali, e un nome a 104 marcatori di Transfermarkt rimasti anonimi (classifiche e insiemi del 2006–2010).
@@ -736,6 +738,7 @@ Il tris del calcio, ispirato a giochi come Tiki-Taka-Toe ma con regole e grafica
 - **Filtro campionati** (§3.4): le squadre che possono uscire sono solo quelle dei campionati scelti, e le **risposte valide** sono solo i giocatori **passati da quei campionati** (una partita in quel campionato, o una squadra di quel campionato nei trasferimenti). Con la sola Serie A, la porta è tutta di Serie A e ogni risposta è un giocatore che c'è passato.
 - **Risposte**: tutte quelle vere sono accettate, anche di giocatori poco noti (il nome intero, se non sono nell'indice dei nomi); le risposte valide non arrivano mai a Schermo e pulsantiere prima della rivelazione (`redact`, invariante 5). Con la Regia, chi gioca risponde a voce e la Regia tocca l'angolo e poi il nome detto (o ✗).
 - Sfida Rapida: una griglia per round; Allenamento: una griglia da solo. Timer spento: c'è PASSO.
+- **Grafica (v20)**: targhe in rilievo per i criteri (sopra la traversa e accanto al palo); la porta con pali e traversa bianchi a sfumature (luce dall'alto a sinistra), una leggera prospettiva e la rete arretrata in ombra; l'erba sotto. Una casella presa diventa una **tessera rialzata piena del colore del giocatore** (azzurro o fucsia) con il pallone e il nome scritto, e compare con un piccolo rimbalzo; le tre del tris lampeggiano. Solo `transform` e `opacity` si muovono; tutto fermo con `prefers-reduced-motion`.
 - Test: motore (griglia valida, filtro campionati, tris e punti, risposte nascoste), e2e (porta 3×3, scelta dell'angolo, nome sbagliato e cambio di turno).
 
 ## 5. Bilanciamento e sorteggio
@@ -1129,6 +1132,15 @@ Il sito deve comportarsi come un'app di iOS e Android del 2026, non come una pag
 - **Condividi**: i link delle stanze si inviano con il foglio di condivisione del sistema (Web Share API); dove non c'è, si copiano negli appunti («LINK COPIATO»).
 - **Campi**: tastiera adatta a ogni campo (codice stanza in maiuscolo, senza correzione automatica; invio = «vai» o «avanti»).
 - **Transizioni**: il cambio di schermata usa le View Transitions del browser (dissolvenza breve), spente con `prefers-reduced-motion`.
+
+### 12.11 Partite anche in verticale (v20)
+
+Richiesta dell'utente: il gioco deve essere comodo sul telefono in ogni verso, come un'app di oggi, con lo stesso stile.
+- **Verticale**: le partite non mostrano più l'avviso «ruota il dispositivo». Il palco diventa una tela larga 720 unità e alta quanto lo schermo (`Stage portrait="match"`, classe `.stage.portrait-match`); i menu restano a 560 (§12.10). Il blocco dell'orientamento in orizzontale durante la partita è tolto.
+- **Impaginazione verticale** (solo CSS, stessi giochi e stesse regole): barra dei punteggi su due righe (i due giocatori sopra, il gioco e le tacche sotto); i due pulsantoni di prenotazione dei giochi a indizi affiancati in basso, sotto i pollici; Formazione, Maglia e Bandiere con il campo (o la maglia) sopra e le risposte sotto; Testa a Testa con le due carte una sopra l'altra; Indovina lo Stemma con lo stemma sopra e le quattro risposte sotto; le quattro risposte del Tiro Secco in colonna; L'Incrocio con caselle alte.
+- **Tastiera di gioco**: in verticale c'è spazio, la tastiera si aggancia sotto il campo (in orizzontale lo copre, con la sua striscia). Girando il telefono a metà risposta non si perde niente: punteggi, tempo e testo scritto restano.
+- **Orizzontale**: sul telefono la scala minima passa da 0,60 a 0,66 (tela di circa 1280×590 invece di 1400×650): testi e pulsanti più grandi, impaginazione compatta di `.stage.short`.
+- Controlli: `tools/shots.mjs` ha il formato `portrait` (393×852) accanto a PC, tablet e telefono in orizzontale; l'e2e gira il telefono in verticale a metà risposta e verifica che la partita continui con tastiera e testo.
 
 ---
 
