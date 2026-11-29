@@ -37,6 +37,7 @@ try {
       await p.getByText("PARTITA CLASSICA").click();
       await p.getByPlaceholder("Nome").first().fill(process.env.LONG ? "Massimiliano Bellavista-Castelnuovo" : "Annalisa");
       await p.getByPlaceholder("Nome").nth(1).fill(process.env.LONG ? "Bartolomeo Castelnuovo di Sotto" : "Bruno");
+      await p.waitForTimeout(600); // let the view transition between screens finish
       if (k === 0) await p.screenshot({ path: `${OUT}/${vp}-setup.png` });
       await p.getByText("GIOCA ▶").click();
       await p.getByText("SI PARTE ▶").waitFor({ timeout: 15000 });
