@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import type { MatchState, EngineCtx } from "@trivela/engine";
 import type { Packs } from "@trivela/protocol";
 import { audio } from "@trivela/audio";
@@ -7,13 +7,14 @@ import { savedYear, saveYear, setTimerOn, timerOn, YEAR_CHOICES } from "./runtim
 import { hapticsOn, setHaptics } from "./runtime/haptics";
 import { canInstall, enterFullscreenOnPhone, install, isInstalled, isIOS, onInstallChange } from "./runtime/install";
 import { isRoomCode } from "./runtime/roomCore";
+import { initNav, popEntries, pushEntry, transition } from "./runtime/nav";
 import { Fit, Page, setSpeller, spellerOn, Stage } from "./components/ui";
 import { Sprite } from "./components/sprites";
 import { Logo } from "./components/scenery";
 import { VoxelBall, VoxelTrophy } from "./components/Voxel3D";
 import { Setup } from "./screens/Setup";
 import { LocalMatch } from "./screens/LocalMatch";
-import { Tournament } from "./screens/Tournament";
+import { savedTournamentSummary, Tournament } from "./screens/Tournament";
 import { GamePicker, type Format } from "./screens/GamePicker";
 import { RoomScreen, RoomJoin, HostRoom, PadRoom } from "./screens/Rooms";
 import { CATALOG_GAMES, DRAW_LINE, GAME_NAMES } from "./rules";
@@ -116,7 +117,22 @@ function HomeSettings({ onOptions, onCredits, total }: { onOptions: () => void; 
 
 export function App() {
   const [data, setData] = useState<{ packs: Packs; ctx: EngineCtx } | null>(null);
-  const [route, setRoute] = useState<Route>({ name: "start" });
+  // the screens opened so far, the current one last: «back» (system gesture or button) goes to the previous one (SPEC §12.10)
+  const [stack, setStack] = useState<Route[]>([{ name: "start" }]);
+  const route = stack[stack.length - 1]!;
+  const stackRef = useRef(stack);
+  stackRef.current = stack;
+  useEffect(() => {
+    initNav(() => {
+      if (stackRef.current.length > 1) transition(() => setStack((st) => st.slice(0, -1)));
+    });
+  }, []);
+  const push = (r: Route) => {
+    pushEntry();
+    transition(() => setStack((st) => [...st, r]));
+  };
+  const replace = (r: Route) => transition(() => setStack((st) => [...st.slice(0, -1), r]));
+  const back = () => history.back();
   const [remote, setRemote] = useState(hashRoute);
   useEffect(() => {
     const h = () => setRemote(hashRoute());
@@ -142,7 +158,7 @@ export function App() {
   if (remote) return remote.role === "host" ? <HostRoom key={remote.code} code={remote.code} /> : <PadRoom key={remote.code + remote.role} code={remote.code} role={remote.role} />;
   if (!data) {
     return (
-      <Stage variant="sunset">
+      <Stage variant="sunset" portrait>
         <div className="home">
           <VoxelBall size={150} />
           <div className="px blink">CARICAMENTO…</div>
@@ -152,15 +168,21 @@ export function App() {
   }
   const go = (r: Route) => {
     audio.play("select");
-    setRoute(r);
+    push(r);
   };
-  const menu = () => go({ name: "menu" });
+  /** Back to the menu from any depth: the history entries of the screens in between go too. */
+  const menu = () => {
+    audio.play("select");
+    popEntries(stackRef.current.length - 1);
+    transition(() => setStack((st) => st.slice(0, 1)));
+  };
   const { packs, ctx } = data;
+  const tourney = route.name === "menu" ? savedTournamentSummary() : null;
   const total = Object.values(packs.manifest.counts).reduce((a, b) => a + (b ?? 0), 0);
   switch (route.name) {
     case "start":
       return (
-        <Stage variant="sunset">
+        <Stage variant="sunset" portrait>
           <div
             className="home"
             // a click, not a pointerdown: on touch screens the same tap would also press the menu card that appears under the finger
@@ -169,7 +191,7 @@ export function App() {
               await audio.unlock();
               audio.startMusic();
               audio.play("coin");
-              setRoute({ name: "menu" });
+              replace({ name: "menu" });
             }}
           >
             <Logo size={150} />
@@ -183,7 +205,7 @@ export function App() {
       );
     case "menu":
       return (
-        <Stage variant="sunset">
+        <Stage variant="sunset" portrait>
           <div className="home">
             <Fit center>
               <div className="home-menu">
@@ -203,7 +225,7 @@ export function App() {
                   <section className="menu-group">
                     <h2>CON GLI AMICI</h2>
                     <MenuCard compact color="#4adfff" icon={<Sprite name="phone" size={48} />} title="SCHERMO + TELEFONI" text="Con conduttore o 2 pulsantiere" onClick={() => go({ name: "room-screen" })} i={3} />
-                    <MenuCard compact color="#ff7ad9" icon={<Sprite name="trophy" size={48} />} title="TORNEO TRA AMICI" text="Da 4 a 12 giocatori" onClick={() => go({ name: "tournament" })} i={4} />
+                    <MenuCard compact color="#ff7ad9" icon={<Sprite name="trophy" size={48} />} title="TORNEO TRA AMICI" text={tourney ?? "Da 4 a 12 giocatori"} badge={tourney ? "IN CORSO" : undefined} onClick={() => go({ name: "tournament" })} i={4} />
                     <MenuCard compact color="#c9a8ff" icon={<Sprite name="maglia" size={48} />} title="ENTRA CON CODICE" text="Questo telefono è Regia o pulsantiera" onClick={() => go({ name: "join" })} i={5} />
                   </section>
                 </div>
@@ -218,25 +240,25 @@ export function App() {
         <Setup
           key={route.format ? `${route.format.kind}-${route.format.game}` : "classic"}
           format={route.format}
-          onBack={() => (route.format ? go({ name: "pick", purpose: route.format.kind }) : menu())}
-          onStart={(r) => setRoute({ name: "local", state: r.state, tableMode: r.tableMode, ctx: r.ctx, format: route.format })}
+          onBack={back}
+          onStart={(r) => push({ name: "local", state: r.state, tableMode: r.tableMode, ctx: r.ctx, format: route.format })}
         />
       );
     case "pick":
-      return <GamePicker purpose={route.purpose} onBack={menu} onPick={(game) => setRoute({ name: "setup", format: { kind: route.purpose, game } })} />;
+      return <GamePicker purpose={route.purpose} onBack={back} onPick={(game) => go({ name: "setup", format: { kind: route.purpose, game } })} />;
     case "local":
-      return <LocalMatch initial={route.state} ctx={route.ctx} tableMode={route.tableMode} onExit={menu} onAbort={menu} onAgain={() => setRoute({ name: "setup", format: route.format })} />;
+      return <LocalMatch initial={route.state} ctx={route.ctx} tableMode={route.tableMode} onExit={menu} onAbort={menu} onAgain={() => replace({ name: "setup", format: route.format })} />;
     case "tournament":
-      return <Tournament onBack={menu} />;
+      return <Tournament onBack={back} />;
     case "room-screen":
-      return <RoomScreen ctx={ctx} onBack={menu} />;
+      return <RoomScreen ctx={ctx} onBack={back} />;
     case "join":
-      return <RoomJoin onBack={menu} />;
+      return <RoomJoin onBack={back} />;
     case "audio":
-      return <AudioSettings onBack={menu} />;
+      return <AudioSettings onBack={back} />;
     case "credits":
       return (
-        <Page title="FONTI E VERIFICA" onBack={menu} wide>
+        <Page title="FONTI E VERIFICA" onBack={back} wide>
           <div className="panel">
             Ogni domanda è calcolata sui dati, non scritta a mano: partite, formazioni, marcatori, trasferimenti e numeri di maglia vengono da un'unica fonte pubblica. I record incompleti o incoerenti (per esempio partite in cui i gol registrati non tornano con il risultato) vengono scartati, e classifiche ed elenchi dichiarano sempre competizione e stagioni coperte.
           </div>

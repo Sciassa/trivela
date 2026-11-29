@@ -9,7 +9,8 @@ import { emptyCtx, forcedGamesFromUrl, leaguesForMatch, loadNamesIndex, newSeed,
 import { MatchShell } from "./LocalMatch";
 import { friendlyReason, LeaguesField, parseYear, PlayersFields, YearField } from "./Setup";
 import { choiceConfig, choiceReady, emptyChoice, GamesChoice } from "./GamesChoice";
-import { AnswerBox, ConfirmModal, Page, PlayCtx, StateTimer, TimerClockCtx, useTimeLeft, useVerdict, useWakeLock, VerdictCtx, VotesCtx } from "../components/ui";
+import { useBackGuard } from "../runtime/nav";
+import { AnswerBox, ConfirmModal, Page, shareLink, PlayCtx, StateTimer, TimerClockCtx, useTimeLeft, useVerdict, useWakeLock, VerdictCtx, VotesCtx } from "../components/ui";
 import { GameView, isBuzzerGame } from "../games/GameView";
 import { Buzz3D, VoxelBall } from "../components/Voxel3D";
 import { CATALOG_GAMES, GAME_NAMES, GAME_SHORT } from "../rules";
@@ -22,6 +23,8 @@ const ROLE_COLOR: Record<ClientRole, string> = { host: "var(--accent)", p1: "var
 
 function QrCard({ code, role, joined, label }: { code: string; role: ClientRole; joined: boolean; label: string }) {
   const [src, setSrc] = useState("");
+  // the friend sits next to you: scan the code; or not: send the link with the phone's share sheet (SPEC §12.10)
+  const [sent, setSent] = useState("");
   useEffect(() => {
     void QRCode.toDataURL(joinUrl(code, role), { margin: 1, width: 380, color: { dark: "#0b0b1a", light: "#f2f2ff" } }).then(setSrc);
   }, [code, role]);
@@ -29,6 +32,17 @@ function QrCard({ code, role, joined, label }: { code: string; role: ClientRole;
     <div className={`qr-card ${joined ? "joined" : ""}`} style={{ color: ROLE_COLOR[role] }} data-role={role}>
       {src && <img src={src} alt={`QR ${label}`} />}
       <span className="px">{label}</span>
+      {!joined && (
+        <button
+          className="btn ghost small qr-share"
+          onClick={async () => {
+            const r = await shareLink(joinUrl(code, role), `TRIVELA · ${label}`);
+            setSent(r === "copied" ? "LINK COPIATO" : r === "shared" ? "INVIATO" : "");
+          }}
+        >
+          {sent || "↗ INVIA IL LINK"}
+        </button>
+      )}
     </div>
   );
 }
@@ -108,7 +122,12 @@ export function RoomScreen({ ctx, onBack }: { ctx: EngineCtx; onBack: () => void
   };
 
   return (
-    <Page title="SCHERMO + TELEFONI" onBack={onBack} wide>
+    <Page title="SCHERMO + TELEFONI" onBack={onBack} wide cta={<>
+          {error && <div className="err">{error}</div>}
+          <button className="btn big" disabled={loading || !ready || (formatKind === "quick" && !quickGame) || (formatKind === "classic" && !choiceReady(choice))} onClick={() => void start()}>
+            {loading ? "CARICO I GIOCHI…" : formatKind === "quick" && !quickGame ? "SCEGLI IL GIOCO" : formatKind === "classic" && !choiceReady(choice) ? `SCEGLIETE I GIOCHI (${choice.picks.length}/5)` : ready ? "INIZIA LA PARTITA ▶" : mode === "host" ? "IN ATTESA DELLA REGIA…" : `IN ATTESA DEI TELEFONI (${Number(roster.p1) + Number(roster.p2)}/2)…`}
+          </button>
+        </>}>
       <div className="row wrap">
         <span className="label">STANZA</span>
         <span className="code">{room.code}</span>
@@ -170,10 +189,7 @@ export function RoomScreen({ ctx, onBack }: { ctx: EngineCtx; onBack: () => void
       {formatKind === "classic" && <GamesChoice value={choice} onChange={setChoice} players={[p1.trim() || "GIOCATORE 1", p2.trim() || "GIOCATORE 2"]} />}
       <YearField year={year} setYear={setYear} />
       <LeaguesField value={leagues} onChange={setLeagues} />
-      {error && <div className="err">{error}</div>}
-      <button className="btn big" disabled={loading || !ready || (formatKind === "quick" && !quickGame) || (formatKind === "classic" && !choiceReady(choice))} onClick={() => void start()}>
-        {loading ? "CARICO I GIOCHI…" : formatKind === "quick" && !quickGame ? "SCEGLI IL GIOCO" : formatKind === "classic" && !choiceReady(choice) ? `SCEGLIETE I GIOCHI (${choice.picks.length}/5)` : ready ? "INIZIA LA PARTITA ▶" : mode === "host" ? "IN ATTESA DELLA REGIA…" : `IN ATTESA DEI TELEFONI (${Number(roster.p1) + Number(roster.p2)}/2)…`}
-      </button>
+
     </Page>
   );
 }
@@ -185,7 +201,7 @@ export function RoomJoin({ onBack }: { onBack: () => void }) {
     <Page title="ENTRA CON CODICE" onBack={onBack}>
       <div className="field">
         <label>CODICE DELLA STANZA (È SULLO SCHERMO PRINCIPALE)</label>
-        <input className="input code" style={{ textAlign: "center", fontSize: 30 }} value={code} autoCapitalize="characters" autoComplete="off" onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z]/g, "").slice(0, CODE_LENGTH))} placeholder={"·".repeat(CODE_LENGTH)} />
+        <input className="input code" style={{ textAlign: "center", fontSize: 30 }} value={code} autoFocus autoCapitalize="characters" autoComplete="off" autoCorrect="off" spellCheck={false} enterKeyHint="go" inputMode="text" aria-label="Codice della stanza" onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z]/g, "").slice(0, CODE_LENGTH))} placeholder={"·".repeat(CODE_LENGTH)} />
       </div>
       <span className="label">QUESTO TELEFONO È…</span>
       {(["p1", "p2", "host"] as const).map((r) => (
@@ -207,6 +223,8 @@ function PhoneFrame({ role, room, children, top, actions, onEnd }: { role: Clien
   const s = room.state;
   const g = s?.order[s.gameIdx];
   const [asking, setAsking] = useState(false);
+  // on a phone in the middle of a match the system «back» asks before ending it, instead of leaving the room (SPEC §12.10)
+  useBackGuard(!!onEnd && !!s, () => setAsking((a) => !a));
   // a controller hears only about its own answers (the keyboard covers the board on a phone held sideways)
   const verdict = useVerdict(role === "host" ? undefined : s?.events, role === "p1" ? 0 : 1, room.viewRev);
   return (

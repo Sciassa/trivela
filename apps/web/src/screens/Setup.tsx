@@ -142,7 +142,19 @@ export function Setup({
   };
 
   return (
-    <Page title={format ? `${format.kind === "quick" ? "SFIDA RAPIDA" : "ALLENAMENTO"} · ${GAME_NAMES[format.game]}` : "NUOVA SFIDA · UN SOLO SCHERMO"} onBack={onBack} wide>
+    <Page
+      title={format ? `${format.kind === "quick" ? "SFIDA RAPIDA" : "ALLENAMENTO"} · ${GAME_NAMES[format.game]}` : "NUOVA SFIDA"}
+      onBack={onBack}
+      wide
+      cta={
+        <>
+          {error && <div className="err">{error}</div>}
+          <button className="btn big" onClick={() => void start()} disabled={loading || (!format && !choiceReady(choice))}>
+            {loading ? "CARICO I GIOCHI…" : !format && !choiceReady(choice) ? `SCEGLIETE I GIOCHI (${choice.picks.length}/5)` : "GIOCA ▶"}
+          </button>
+        </>
+      }
+    >
       <div className="form-cols">
       <div className="form-col">
       {format?.kind === "training" ? (
@@ -184,10 +196,6 @@ export function Setup({
       <div className="note timer-note">
         TIMER {timerOn() ? "ACCESO: allo scadere del tempo restano 10 secondi per finire di scrivere." : "SPENTO: nessun conto alla rovescia, gli indizi si scoprono a mano."} Si cambia dalla schermata iniziale.
       </div>
-      {error && <div className="err">{error}</div>}
-      <button className="btn big" onClick={() => void start()} disabled={loading || (!format && !choiceReady(choice))}>
-        {loading ? "CARICO I GIOCHI…" : !format && !choiceReady(choice) ? `SCEGLIETE I GIOCHI (${choice.picks.length}/5)` : "GIOCA ▶"}
-      </button>
     </Page>
   );
 }

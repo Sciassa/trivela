@@ -7,7 +7,7 @@ import { createRequire } from "node:module";
 
 const require = createRequire(import.meta.url);
 const webRequire = createRequire(new URL("../apps/web/package.json", import.meta.url));
-const { chromium } = require("playwright");
+const { chromium, devices } = require("playwright");
 const Aedes = webRequire("aedes");
 const { WebSocketServer, createWebSocketStream } = webRequire("ws");
 
@@ -187,6 +187,7 @@ try {
     await t.getByText("PREMI START").click();
     await t.locator(".menu-card", { hasText: "ALLENAMENTO" }).click();
     await t.getByText("LA DECINA").click();
+    await t.getByPlaceholder(/Nome/).first().waitFor(); // screens change with a view transition, a frame later
     check((await t.getByPlaceholder("Nome").count()) === 1, "allenamento asks for one name only");
     await t.getByText("GIOCA ▶").click();
     await t.getByText("ALLENAMENTO", { exact: true }).first().waitFor({ timeout: 15000 });
@@ -312,6 +313,7 @@ try {
     check((await o.locator('.set-seg button[aria-pressed="true"]').innerText()) === "OFF" && (await o.locator(".set-value").innerText()) === "DAL 2014 IN POI", "timer and year filter are remembered");
     await o.locator(".set-step button").first().click();
     await o.getByText("PARTITA CLASSICA").click();
+    await o.getByText(/TIMER SPENTO/).waitFor({ timeout: 5000 }).catch(() => undefined);
     check((await o.getByText(/TIMER SPENTO/).count()) === 1, "the set-up page says that the timer is off");
     await o.getByText("GIOCA ▶").click();
     await o.getByText("SI PARTE ▶").click({ timeout: 15000 });
@@ -688,6 +690,43 @@ try {
     await screen.context().close();
     await p1.context().close();
     await p2.context().close();
+  }
+  // ---------------- Like a native app on the phone (SPEC §12.10): upright menus, system «back», the tournament
+  {
+    const ph = await open({ ...devices["iPhone 15"] });
+    await ph.goto(`${BASE}/`);
+    await ph.getByText("PREMI START").click();
+    await ph.locator(".menu-card").first().waitFor();
+    check(!(await ph.locator(".rotate-overlay").isVisible()) && (await ph.locator(".stage.portrait").count()) === 1, "held upright, the menu works in a column: no rotate notice outside the matches");
+    await ph.getByText("PARTITA CLASSICA").click();
+    await ph.locator(".page-cta .btn").waitFor();
+    const cta = await boxOf(ph.locator(".page-cta .btn"));
+    const vh = ph.viewportSize().height;
+    check(cta.y + cta.height <= vh && cta.y > vh - 160, `the main action sits in a bar at the bottom, in reach of the thumb (${Math.round(cta.y)} of ${vh})`);
+    await ph.goBack();
+    await ph.locator(".menu-card").first().waitFor({ timeout: 5000 });
+    check((await ph.getByText("PARTITA CLASSICA").count()) === 1, "the system back goes back to the menu, it does not leave the app");
+    await ph.getByText("TORNEO TRA AMICI").click();
+    for (const n of ["Anna", "Bruno", "Carla", "Dario"]) {
+      await ph.getByPlaceholder(/Nome del giocatore/).fill(n);
+      await ph.keyboard.press("Enter");
+    }
+    check((await ph.locator(".t-chip").count()) === 4, "tournament: players are added one by one, as chips");
+    await ph.getByText(/CREA IL TORNEO/).click();
+    await ph.locator(".hiscore").waitFor();
+    check((await ph.locator(".hs-row:not(.hs-head)").count()) === 4 && (await ph.getByRole("tab").count()) === 3, "tournament hub: the HI-SCORE table and three tabs (table, fixtures, bracket)");
+    await ph.getByRole("tab", { name: "CALENDARIO" }).click();
+    check((await ph.locator(".t-match").count()) === 6, "the fixtures: everybody against everybody, 6 matches for 4 players");
+    await ph.getByText("GIOCA LA SFIDA ▶").click();
+    await ph.locator(".vs-badge").waitFor();
+    check((await ph.locator(".vs-plate").count()) === 2, "before every match, the face-off screen");
+    await ph.goBack();
+    await ph.locator(".hiscore, .t-fixtures").first().waitFor({ timeout: 5000 });
+    check(true, "the system back closes the face-off and goes back to the tournament");
+    await ph.goBack();
+    await ph.locator(".menu-card").first().waitFor({ timeout: 5000 });
+    check(/IN CORSO/.test(await ph.locator(".menu-card", { hasText: "TORNEO" }).innerText()), "back on the menu, the tournament card says it is under way");
+    await ph.context().close();
   }
   // ---------------- Classic match with games chosen by hand and drafted (SPEC §5.4)
   {

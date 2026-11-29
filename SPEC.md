@@ -190,6 +190,7 @@ Decisione del committente (novembre 2026): semplificazione radicale. **Tutti i g
 >   - **Indovina lo Stemma**: via la variante **solo i colori**; le squadre note escono più spesso di quelle che nessuno conosce (§4.15);
 >   - **Indovina la Figurina**: 4 indizi invece di 5 (via la stagione con presenze, gol e assist) e foto meno quadrettata all'inizio (§4.16);
 >   - **Il Giramondo**: con il filtro campionati escono solo carriere passate davvero da quei campionati; le squadre giovanili e le seconde squadre non contano (§4.7).
+> - **Torneo rifatto e app da telefono** (v16): iscrizione a gettoni, centro del torneo con classifica HI-SCORE, calendario e tabellone, schermata «VS» prima di ogni sfida, risultato con i movimenti in classifica e premiazione con podio (§6); il tasto «indietro» del sistema, il menu in verticale, le barre fisse in alto e in basso, i fogli dal basso, la condivisione dei link e le transizioni tra schermate (§12.10).
 > - Correzione (invariante 5): prima della rivelazione le domande arrivano a Schermo e pulsantiere **senza fonti né entità**. Le fonti nominavano la risposta («Transfermarkt: <giocatore>») nel Tiro Secco, nel Mercato e nel Giramondo, e gli ID delle entità si traducono in nomi con l'indice dei nomi.
 
 > **v15** (novembre 2026):
@@ -725,6 +726,23 @@ Nella preparazione della Partita Classica (schermo singolo e sala d'attesa delle
 - **Nessuna domanda si ripete** in tutto il torneo (insieme delle istanze usate a livello di torneo); inoltre storico per dispositivo delle istanze già viste.
 - Persistenza sul dispositivo + esportazione/importazione JSON.
 - UI: classifica stile "HI-SCORE" tra una sfida e l'altra.
+- **Pareggio nella fase finale** (v16): una semifinale o la finale finita in parità va a chi era **meglio piazzato** nella Classifica Generale. Il terzo posto è condiviso dai due semifinalisti sconfitti (niente finalina).
+- **Media per tutti** (v16): quando il numero di sfide giocate non è uguale per tutti (girone in corso, svizzero dispari), la colonna dei punti mostra la **media** di ognuno, mai totali e medie mescolati.
+
+### 6.1 Interfaccia del torneo (v16)
+
+Il torneo si gioca passando il telefono (o un solo schermo) da una sfida all'altra; tutto sta in verticale su telefono e si allarga su tablet e PC.
+
+1. **Iscrizione**: i giocatori si aggiungono come **gettoni** (invio = «avanti» sulla tastiera del telefono), da 4 a 12, nomi di al massimo 14 caratteri, niente doppioni; «MESCOLA L'ORDINE» rimescola l'ordine di iscrizione (che conta negli spareggi). Un riquadro «COME SI GIOCA» descrive il formato scelto (girone o svizzero, quanti turni, semifinali e finale); sotto, turni dello svizzero, filtro anno, campionati e regole. Il pulsante «CREA IL TORNEO» sta nella barra in basso.
+2. **Centro del torneo**: barra delle fasi (Classifica Generale → Semifinali → Finale) con avanzamento delle sfide; la carta della **prossima sfida** con i due avatar colorati; tre schede:
+   - **CLASSIFICA** HI-SCORE: posizione, giocatore, sfide, vittorie, punti (o media); frecce verdi e rosse per chi è salito o sceso con l'ultima sfida; una linea segna la **zona semifinale** (primi 4);
+   - **CALENDARIO** per turni: ogni sfida giocata si tocca per rivederne il risultato;
+   - **TABELLONE**: semifinali (proiezione 1ª–4ª e 2ª–3ª durante il girone) e finale.
+   Fogli dal basso per le **regole** e per «ALTRO» (salva su file, carica da file, cancella il torneo con conferma). Nel menu la carta del torneo dice «IN CORSO» con la fase e la prossima sfida.
+3. **VS**: prima di ogni sfida, i due giocatori uno contro l'altro e la scelta del modo (schermo di fronte o telefono sul tavolo); poi parte una Partita Classica con giudizio automatico, il filtro del torneo e le domande non ancora usate.
+4. **Risultato**: punteggio, vincitore, classifica aggiornata con i movimenti evidenziati e cosa succede ora (prossima sfida o premiazione).
+5. **Premiazione**: trofeo voxel, coriandoli, il campione, il risultato della finale e il **podio** (1°, 2°, terzi a pari merito). «NUOVO TORNEO» chiede conferma.
+Le animazioni (frecce, scorrimento delle righe, coriandoli, trofeo) si spengono con `prefers-reduced-motion`.
 
 ---
 
@@ -1018,6 +1036,18 @@ La Regia mostra risposta ufficiale, varianti accettate e fonti; il conduttore va
   2. **l'avversario si prenota prima di me**: due colpi brevi (30, 50, 30);
   3. **scade il tempo e partono i 10 secondi extra** (§3.8), sul telefono di chi sta scrivendo o sul dispositivo dello schermo singolo: due colpi lunghi (120, 60, 120);
   4. **(v10) esito del nome scritto**, mentre la tastiera è aperta: giusto un colpo breve (25 ms), sbagliato tre colpi (70, 40, 70, 40, 70).
+
+### 12.10 Il telefono come un'app (v16)
+
+Il sito deve comportarsi come un'app di iOS e Android del 2026, non come una pagina web.
+
+- **Tasto «indietro» del sistema** (tasto e gesto di Android, scorrimento dal bordo su iPhone nell'app installata, pulsante del browser): ogni schermata aperta aggiunge una voce alla cronologia del browser, così «indietro» torna alla schermata precedente invece di uscire dall'app (`runtime/nav.ts`). Sotto-schermate e fogli (VS, risultato e premiazione del torneo, fogli delle regole) si chiudono con «indietro». **In partita** «indietro» non esce mai: apre la conferma di uscita (§3.7) e si resta dove si è. Tornare al menu toglie tutte le voci in una volta.
+- **Menu in verticale**: avvio e menu si usano anche con il telefono in verticale (palco di 560 di larghezza, niente avviso «ruota»); le partite restano in orizzontale (§12.4). In partita, dove il browser lo permette (Android, a schermo intero o installata) l'orientamento si **blocca in orizzontale**.
+- **Barre fisse**: le pagine hanno una barra in alto con il titolo e il pulsante indietro, e l'**azione principale** (GIOCA, CREA IL TORNEO, INIZIA) in una barra in basso, nella zona del pollice, sopra l'area sicura.
+- **Fogli dal basso**: su telefono le conferme e i menu secondari salgono dal basso come i fogli di sistema.
+- **Condividi**: i link delle stanze si inviano con il foglio di condivisione del sistema (Web Share API); dove non c'è, si copiano negli appunti («LINK COPIATO»).
+- **Campi**: tastiera adatta a ogni campo (codice stanza in maiuscolo, senza correzione automatica; invio = «vai» o «avanti»).
+- **Transizioni**: il cambio di schermata usa le View Transitions del browser (dissolvenza breve), spente con `prefers-reduced-motion`.
 
 ---
 

@@ -136,14 +136,25 @@ const BASE_H = 900;
  * The stage always fills the viewport: a virtual canvas of at least 1600×900
  * (smaller on phones, so that text and buttons stay big) scaled to the device.
  */
-function stageMetrics(vw = window.innerWidth, vh = window.innerHeight) {
+function stageMetrics(vw = window.innerWidth, vh = window.innerHeight, portraitOk = false) {
+  // menus held upright (SPEC §12.10): a canvas 560 units wide, scrolled down instead of squeezed into a landscape one
+  if (portraitOk && vh > vw) {
+    const scale = Math.min(1.25, Math.max(0.5, vw / 560));
+    return { scale, w: Math.ceil(vw / scale), h: Math.ceil(vh / scale), portrait: true };
+  }
   const scale = Math.max(Math.min(vw / BASE_W, vh / BASE_H), Math.min(0.6, vh / 620, vw / 1100));
-  return { scale, w: Math.ceil(vw / scale), h: Math.ceil(vh / scale) };
+  return { scale, w: Math.ceil(vw / scale), h: Math.ceil(vh / scale), portrait: false };
 }
 
-export function Stage({ children, variant = "dusk" }: { children: ReactNode; variant?: "dusk" | "sunset" }) {
+const PHONE_PORTRAIT = "(orientation: portrait) and (max-width: 700px)";
+
+/**
+ * `portrait`: the screen also works with the phone held upright (start screen, menu); without it a phone held upright
+ * shows the «rotate» notice (the matches on a single screen).
+ */
+export function Stage({ children, variant = "dusk", portrait = false }: { children: ReactNode; variant?: "dusk" | "sunset"; portrait?: boolean }) {
   const wrap = useRef<HTMLDivElement>(null);
-  const [m, setM] = useState(() => stageMetrics());
+  const [m, setM] = useState(() => stageMetrics(undefined, undefined, portrait));
   useLayoutEffect(() => {
     const el = wrap.current!;
     // the stage follows its own box: the window, minus the on-screen keyboard when it is docked below (SPEC §10.4).
@@ -151,8 +162,8 @@ export function Stage({ children, variant = "dusk" }: { children: ReactNode; var
     // remounted, so scores, timers and typed text are still there when the phone is turned back.
     const fit = () => {
       if (el.clientWidth < 1 || el.clientHeight < 1) return;
-      if (matchMedia("(orientation: portrait) and (max-width: 700px)").matches) return;
-      setM(stageMetrics(el.clientWidth, el.clientHeight));
+      if (!portrait && matchMedia(PHONE_PORTRAIT).matches) return;
+      setM(stageMetrics(el.clientWidth, el.clientHeight, portrait));
     };
     fit();
     const ro = new ResizeObserver(fit);
@@ -162,13 +173,13 @@ export function Stage({ children, variant = "dusk" }: { children: ReactNode; var
       ro.disconnect();
       window.removeEventListener("orientationchange", fit);
     };
-  }, []);
+  }, [portrait]);
   return (
     <StageCtx.Provider value={true}>
-      <div ref={wrap} className="stage-wrap need-landscape">
-        <RotateOverlay />
+      <div ref={wrap} className={`stage-wrap ${portrait ? "" : "need-landscape"}`}>
+        {!portrait && <RotateOverlay />}
         {/* --inv turns the safe-area insets of the device into units of the scaled canvas */}
-        <div className={`stage ${m.h < 760 ? "short" : ""}`} style={{ width: m.w, height: m.h, transform: `scale(${m.scale})`, "--inv": 1 / m.scale } as CSSProperties}>
+        <div className={`stage ${m.h < 760 && !m.portrait ? "short" : ""} ${m.portrait ? "portrait" : ""}`} style={{ width: m.w, height: m.h, transform: `scale(${m.scale})`, "--inv": 1 / m.scale } as CSSProperties}>
           <Backdrop variant={variant} />
           <div className="stage-body">{children}</div>
           <div className="scanlines" />
@@ -862,12 +873,17 @@ export function Confetti({ count = 36, rain = false }: { count?: number; rain?: 
 
 /* ------------------------------------------------------------ Pages (forms outside the stage) */
 
-export function Page({ title, onBack, children, wide = false }: { title: string; onBack?: () => void; children: ReactNode; wide?: boolean }) {
+/**
+ * A page of forms and lists, laid out like a native app screen (SPEC §12.10): a bar on top that stays while the page
+ * scrolls (back button and title), the content, and the main action (`cta`) in a bar fixed at the bottom, where the
+ * thumb is, above the home indicator.
+ */
+export function Page({ title, onBack, children, wide = false, cta }: { title: string; onBack?: () => void; children: ReactNode; wide?: boolean; cta?: ReactNode }) {
   return (
-    <div className="page">
+    <div className={`page ${cta ? "has-cta" : ""}`}>
       <div className="page-bg" aria-hidden />
-      <div className={`page-body ${wide ? "wide" : ""}`}>
-        <div className="page-head">
+      <div className="page-bar">
+        <div className={`page-head ${wide ? "wide" : ""}`}>
           {onBack && (
             <button className="btn ghost sq" onClick={onBack} aria-label="Indietro">
               ◀
@@ -875,10 +891,32 @@ export function Page({ title, onBack, children, wide = false }: { title: string;
           )}
           <h1 className="px">{title}</h1>
         </div>
-        {children}
       </div>
+      <div className={`page-body ${wide ? "wide" : ""}`}>{children}</div>
+      {cta && (
+        <div className="page-cta">
+          <div className={`page-cta-in ${wide ? "wide" : ""}`}>{cta}</div>
+        </div>
+      )}
     </div>
   );
+}
+
+/**
+ * Share a link with the system share sheet (WhatsApp, Messages, AirDrop…), where the browser has one; otherwise copy it.
+ * Returns what happened, for a short confirmation.
+ */
+export async function shareLink(url: string, title: string): Promise<"shared" | "copied" | "none"> {
+  try {
+    if (navigator.share) {
+      await navigator.share({ title, url });
+      return "shared";
+    }
+    await navigator.clipboard.writeText(url);
+    return "copied";
+  } catch {
+    return "none";
+  }
 }
 
 /* ------------------------------------------------------------ Exit controls */
