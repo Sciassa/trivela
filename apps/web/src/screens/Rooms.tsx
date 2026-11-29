@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import QRCode from "qrcode";
 import { isTimed, usedIds, type EngineCtx, type GameStateAny, type MatchState } from "@trivela/engine";
-import { type BandiereItem, type DischettoItem, type FormazioneItem, type GameId, type MagliaItem, type PlayerIdx, type SetItem, type StemmaItem, type TestaItem, type TiroSeccoItem } from "@trivela/protocol";
+import { type BandiereItem, type DischettoItem, type FormazioneItem, type IncrocioItem, type GameId, type MagliaItem, type PlayerIdx, type SetItem, type StemmaItem, type TestaItem, type TiroSeccoItem } from "@trivela/protocol";
 import { audio } from "@trivela/audio";
 import { joinUrl, useHostedRoom, useRoom, type ClientRole, type RoomClient } from "../runtime/room";
 import { CODE_LENGTH, isRoomCode } from "../runtime/roomCore";
@@ -327,6 +327,13 @@ function solutionOf(g: GameStateAny): string[] {
       const it = g.items[g.i] as BandiereItem;
       return [`Risposta: ${"ABCD"[it.correct]}) ${it.team}`, `${it.title} · ${it.competition}`, g.stage === "memo" ? "Bandiere in campo per 5 secondi…" : ""];
     }
+    case "incrocio": {
+      const it = g.item as IncrocioItem;
+      const c = g.cell as number | null;
+      if (c === null) return ["Righe: " + it.rows.map((r) => r.label).join(" · "), "Colonne: " + it.cols.map((x) => x.label).join(" · "), "Il giocatore di turno sceglie un angolo."];
+      const valid = it.cells[c] ?? [];
+      return [`${it.rows[Math.floor(c / 3)]!.label} × ${it.cols[c % 3]!.label}`, `${valid.length} risposte valide, per esempio: ${valid.slice(0, 8).map((m) => m.name).join(", ")}`];
+    }
     case "testa_a_testa": {
       const it = g.items[g.i] as TestaItem;
       const k = g.stage === "feedback" ? g.k + 1 : g.k;
@@ -498,6 +505,41 @@ export function HostRoom({ code }: { code: string }) {
                   ))}
               </div>
             );
+          break;
+        }
+        case "incrocio": {
+          // the Regia judges aloud: it picks the corner the player named, then the footballer he said (or ✗)
+          const it = g.item as IncrocioItem;
+          const c = g.cell as number | null;
+          if (g.stage === "feedback") {
+            controls = <Btn label="CONTINUA ▶" onClick={() => d({ type: "NEXT" })} />;
+            break;
+          }
+          if (g.stage !== "ask") break;
+          if (c === null) {
+            picks = (
+              <div className="pick-grid">
+                {Array.from({ length: 9 }, (_, k) =>
+                  (g.board as unknown[])[k] ? null : (
+                    <button key={k} onClick={() => d({ type: "CHOOSE", value: k })}>
+                      {it.rows[Math.floor(k / 3)]!.label} × {it.cols[k % 3]!.label}
+                    </button>
+                  ),
+                )}
+              </div>
+            );
+            break;
+          }
+          controls = <Btn label="✗ ERRATA" cls="ko" onClick={() => d({ type: "VERDICT", payload: { id: null } })} />;
+          picks = (
+            <div className="pick-grid">
+              {(it.cells[c] ?? []).filter((m) => !(g.used as string[]).includes(m.id)).map((m) => (
+                <button key={m.id} onClick={() => d({ type: "VERDICT", payload: { id: m.id } })}>
+                  {m.name}
+                </button>
+              ))}
+            </div>
+          );
           break;
         }
         case "formazione": {

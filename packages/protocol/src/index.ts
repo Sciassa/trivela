@@ -16,6 +16,7 @@ export const GAME_IDS = [
   "bandiere",
   "stemma",
   "figurina",
+  "incrocio",
 ] as const;
 
 export type GameId = (typeof GAME_IDS)[number];
@@ -278,6 +279,38 @@ export interface PackItems {
   bandiere: BandiereItem[];
   stemma: StemmaItem[];
   figurina: FigurinaItem[];
+  /** L'Incrocio: one «universe» from which the engine draws a new grid every match (SPEC §4.18). */
+  incrocio: IncrocioUniverse[];
+}
+
+/** A row or a column of L'Incrocio (SPEC §4.18): a club, a nationality, a coach or an achievement. */
+export interface IncrocioCriterion {
+  id: string;
+  kind: "club" | "nat" | "coach" | "flag";
+  label: string;
+  /** Club: its league (the league filter decides whether it can be drawn). */
+  league?: string;
+  /** Club: its entity id. */
+  ent?: string;
+  /** Nationality: flag code of flag-icons. */
+  flag?: string;
+}
+
+/**
+ * Every player of the five leagues with the criteria he satisfies: [entity id, name, leagues bit mask (LEAGUES order),
+ * 1 if well known, criteria indices]. The engine draws the grid from it at the start of the match.
+ */
+export interface IncrocioUniverse extends InstanceMeta {
+  leagues: string[];
+  criteria: IncrocioCriterion[];
+  players: [string, string, number, number, number[]][];
+}
+
+/** A drawn grid: three rows, three columns and, for each of the nine cells (row × 3 + column), every valid answer. */
+export interface IncrocioItem extends InstanceMeta {
+  rows: IncrocioCriterion[];
+  cols: IncrocioCriterion[];
+  cells: { id: string; name: string }[][];
 }
 
 export interface PackManifest {
@@ -315,5 +348,5 @@ export interface Packs {
 }
 
 export function emptyPackItems(): PackItems {
-  return { tiro_secco: [], mercato: [], decina: [], dischetto: [], formazione: [], giramondo: [], asta: [], maglia: [], testa_a_testa: [], bandiere: [], stemma: [], figurina: [] };
+  return { tiro_secco: [], mercato: [], decina: [], dischetto: [], formazione: [], giramondo: [], asta: [], maglia: [], testa_a_testa: [], bandiere: [], stemma: [], figurina: [], incrocio: [] };
 }

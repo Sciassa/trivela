@@ -1,5 +1,6 @@
-import { GAME_IDS, leaguesOf, type GameId, type InstanceMeta, type Packs, type PlayerIdx, type Role } from "@trivela/protocol";
+import { GAME_IDS, leaguesOf, type GameId, type IncrocioUniverse, type InstanceMeta, type Packs, type PlayerIdx, type Role } from "@trivela/protocol";
 import { MODULES, TIMERS } from "./games";
+import { incrocioContent } from "./incrocio";
 import { Rng } from "./rng";
 import { other, type EngineCtx, type EngineEvent, type Env, type Intent, type MatchConfig, type MatchState } from "./types";
 
@@ -46,7 +47,7 @@ export function itemsNeeded(game: GameId): number {
 }
 
 /** Games made of one list: a longer format plays them again, with a new list, instead of asking more questions. */
-const LIST_GAMES: GameId[] = ["decina", "dischetto", "formazione", "testa_a_testa"];
+const LIST_GAMES: GameId[] = ["decina", "dischetto", "formazione", "testa_a_testa", "incrocio"];
 
 /** Questions of a solo session (Allenamento) when the game is made of questions or profiles. */
 const SOLO_ITEMS: Partial<Record<GameId, number>> = { mercato: 4, giramondo: 4, figurina: 4, asta: 3 };
@@ -326,6 +327,13 @@ export function createMatch(config: MatchConfig, packs: Packs, _ctx?: EngineCtx)
     const iw = (it: InstanceMeta) => focusWeight(it) * (gw ? gw(it) : 1);
     // seen questions come back oldest first (v18): the unseen ones, then the half seen longest ago, then more
     let items: InstanceMeta[] | null = null;
+    if (g === "incrocio") {
+      // L'Incrocio draws a new grid from the universe of its pack (SPEC §4.18)
+      items = incrocioContent(pool[0] as IncrocioUniverse | undefined, rng, config.leagues, seen);
+      if (!items) return { ok: false, reason: `Contenuti insufficienti per ${g}.` };
+      content.push(items);
+      continue;
+    }
     for (const cut of RECYCLE) {
       const limit = Math.floor(seenOrder.length * cut);
       const cand = pool.filter((it) => !seen.has(it.id) || seenAge.get(it.id)! < limit);
@@ -412,6 +420,7 @@ const PAUSE_KINDS = ["ready", "feedback", "memo"];
  * (SPEC §3.8). Multiple choice, the number pad and the wait for a buzz have nothing to finish typing.
  */
 const GRACE_KINDS: Partial<Record<GameId, string[]>> = {
+  incrocio: ["ask"],
   decina: ["ask"],
   dischetto: ["ask"],
   mercato: ["answer"],

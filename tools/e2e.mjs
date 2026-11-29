@@ -751,6 +751,32 @@ try {
     check(/IN CORSO/.test(await ph.locator(".menu-card", { hasText: "TORNEO" }).innerText()), "back on the menu, the tournament card says it is under way");
     await ph.context().close();
   }
+  // ---------------- L'Incrocio (SPEC §4.18): a grid drawn from the universe, a corner, a name, the turn passes
+  {
+    const q = await open();
+    const errs = [];
+    q.on("pageerror", (e) => errs.push(e.message));
+    await q.goto(`${BASE}/?games=incrocio,tiro_secco,maglia,decina,dischetto`);
+    await q.getByText("PREMI START").click();
+    await q.getByText("PARTITA CLASSICA").click();
+    await q.getByPlaceholder("Nome").first().fill("Anna");
+    await q.getByPlaceholder("Nome").nth(1).fill("Bruno");
+    await q.getByText("GIOCA ▶").click();
+    await q.getByText("SI PARTE ▶").click({ timeout: 15000 });
+    await q.getByText("VIA! ▶").click({ timeout: 15000 });
+    await q.locator(".inc-goal").waitFor({ timeout: 8000 });
+    check((await q.locator(".inc-cell").count()) === 9 && (await q.locator(".inc-head").count()) === 6, "L'Incrocio: a 3×3 goal with three criteria on the crossbar and three by the post");
+    const turn1 = await q.locator(".turnbar .who").innerText();
+    await q.locator(".inc-cell").nth(4).click();
+    check((await q.locator(".inc-cell.sel").count()) === 1, "the player on turn picks a corner of the goal");
+    await q.locator(".arena input.input").first().fill("Tizio Qualunque");
+    await q.getByText("INVIA", { exact: true }).click();
+    await q.waitForTimeout(2200);
+    check((await q.locator(".inc-cell.taken").count()) === 0 && (await q.locator(".turnbar .who").innerText()) !== turn1, "a wrong name takes no cell and the turn passes");
+    check(errs.length === 0, `no page errors in L'Incrocio (${errs.join(" | ")})`);
+    await q.context().close();
+  }
+
   // ---------------- Classic match with games chosen by hand and drafted (SPEC §5.4)
   {
     const q = await open();

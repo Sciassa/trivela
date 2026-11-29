@@ -143,8 +143,8 @@ def test_formazione_only_iconic_matches():
     """SPEC §4.6, v16: only memorable matches, many different teams; derbies only when they ended 5+ goals or 3+ apart."""
     items = load("formazione")
     kinds = {it["generator"] for it in items}
-    assert kinds <= {"formazione_coppa", "formazione_derby", "formazione_vetta", "formazione_punteggio", "formazione_mondiale"}, kinds
-    assert len(kinds) == 5
+    assert kinds <= {"formazione_coppa", "formazione_derby", "formazione_vetta", "formazione_punteggio", "formazione_mondiale", "formazione_europeo"}, kinds
+    assert len(kinds) == 6
     for it in items:
         comp = it["competition"]
         if it["generator"] == "formazione_coppa":
@@ -158,9 +158,9 @@ def test_formazione_only_iconic_matches():
         elif it["generator"] == "formazione_derby":
             a, b = map(int, re.search(r" (\d+)-(\d+)$", it["title"]).groups())
             assert a + b >= 5 or abs(a - b) >= 3, it["title"]
-        elif it["generator"] == "formazione_mondiale":
-            # v17: the 2026 World Cup, the only national tournament with line-ups (group stage)
-            assert comp.startswith("Mondiale 2026"), comp
+        elif it["generator"] in ("formazione_mondiale", "formazione_europeo"):
+            # v19: knockout games of the World Cups 2006–2022 and the Euros 2008–2024 (line-ups from intl.py)
+            assert re.match(r"(Mondiale|Europeo) 20\d\d, (ottavi|quarti|semifinale|finale)", comp), comp
         elif it["generator"] == "formazione_punteggio":
             a, b = map(int, re.search(r" (\d+)-(\d+)$", it["title"]).groups())
             assert a + b >= 8 or abs(a - b) >= 6, it["title"]
@@ -302,7 +302,7 @@ def test_maglia_asks_for_a_number_and_skips_banal_ones():
     # the same shirt in five seasons is one question, and nobody fills more than two (Viviano came back match after match)
     shirts = [(it["player"], it["team"], it["answer"]["value"]) for it in items]
     assert len(shirts) == len(set(shirts))
-    per_player = Counter(next(e for e in it["entities"] if e.startswith("tm:p:")) for it in items)
+    per_player = Counter(next(e for e in it["entities"] if e.startswith(("tm:p:", "x:p:"))) for it in items)
     assert max(per_player.values()) <= 2, per_player.most_common(3)
     classic = [it for it in items if it["generator"].startswith("maglia_numero") and it["answer"]["value"] < 12]
     assert len(classic) <= 0.08 * len(items)  # plain numbers are the exception
@@ -451,8 +451,8 @@ def test_national_questions_only_on_finished_tournaments_and_known_players():
             if any(e in NAT for e in it["entities"]):
                 assert it["yearMax"] <= 2024, (g, it["id"], it["yearMax"])
     for it in load("maglia") + load("formazione"):
-        if "comp:FIWC" in it["entities"]:
-            assert it["yearMin"] == 2026, it["id"]
+        if any(e in NAT for e in it["entities"]):
+            assert 2006 <= it["yearMin"] <= 2026, it["id"]
 
 
 def test_awards_only_trusted_years():
@@ -483,3 +483,13 @@ def test_editorial_blacklist_is_applied():
     banned = blacklist()
     for g in (*GAMES, "stemma", "figurina"):
         assert not banned & {it["id"] for it in load(g)}, g
+
+
+def test_formazione_sides_are_balanced():
+    """v19: the five to find of the two sides are about as well known (Spagna–Burundi is not a question): every
+    instance hides five players per side, and the national games are knockout games, great teams only until 2012."""
+    big = {"Italia", "Spagna", "Francia", "Germania", "Inghilterra", "Brasile", "Argentina", "Portogallo", "Paesi Bassi", "Belgio", "Croazia"}
+    for it in load("formazione"):
+        assert all(sum(1 for p in tm["players"] if p["hidden"]) == 5 for tm in it["teams"]), it["id"]
+        if it["generator"] in ("formazione_mondiale", "formazione_europeo") and it["yearMin"] <= 2012:
+            assert {tm["name"] for tm in it["teams"]} <= big, it["title"]

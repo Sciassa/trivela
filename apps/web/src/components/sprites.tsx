@@ -17,6 +17,7 @@ const PALETTE: Record<string, string> = {
 const MAPS = {
   ball: ["....wwww....", "..wwkwwkww..", ".wwkkwwkkww.", ".wkwwwwwwkw.", "wwwwwkkwwwww", "wkwwkkkkwwkw", "wkwwkkkkwwkw", "wwwwwkkwwwww", ".wkwwwwwwkw.", ".wwkkwwkkww.", "..wwkwwkww..", "....wwww...."],
   trophy: [".yyyyyyyyyy.", "yyyyyyyyyyyy", "y.yyyyyyyy.y", "y.yywyyyyy.y", ".yyywyyyyyy.", "..yyyyyyyy..", "...yyyyyy...", "....yyyy....", ".....yy.....", ".....yy.....", "...yyyyyy...", "..yyyyyyyy.."],
+  incrocio: ["wwwwwwwwwwww", "wdddwdddwddw", "wdkdwdkdwdkw", "wdddwdddwddw", "wwwwwwwwwwww", "wdddwdbbwddw", "wdkdwbbbwdkw", "wdddwdbbwddw", "wwwwwwwwwwww", "wdddwdddwddw", "wdkdwdkdwdkw", "wdddwdddwddw"],
   tiro_secco: ["....rrrr....", "..rrwwwwrr..", ".rwwwwwwwwr.", ".rwwrrrrwwr.", "rwwrrwwrrwwr", "rwwrwrrwrwwr", "rwwrwrrwrwwr", "rwwrrwwrrwwr", ".rwwrrrrwwr.", ".rwwwwwwwwr.", "..rrwwwwrr..", "....rrrr...."],
   mercato: ["....yyyy....", "..yyyyyyyy..", ".yyyyookyyy.", ".yyyookkyyy.", "yyyooyyyyyyy", "yyoooooyyyyy", "yyyooyyyyyyy", "yyoooooyyyyy", ".yyyookkyyy.", ".yyyyookyyy.", "..yyyyyyyy..", "....yyyy...."],
   decina: ["............", ".yy..yyyyy..", "yyy.yy...yy.", ".yy.yy...yy.", ".yy.yy...yy.", ".yy.yy...yy.", ".yy.yy...yy.", ".yy.yy...yy.", ".yy.yy...yy.", "yyyy.yyyyy..", "............", "............"],

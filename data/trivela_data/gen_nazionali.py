@@ -22,12 +22,13 @@ from __future__ import annotations
 import random
 from collections import Counter, defaultdict
 
-from . import awards
+from . import awards, intl
 from .gen_lists import ASTA_RANGE, DECINA_RANGE
-from .gen_matches import Matches
+from .gen_matches import lineup_item
+from .intl import SRC_EURO, SRC_WC
 from .gen_players import CLASSIC, GROUP, ROLE_IT, maglia_kind
 from .gen_testa import Testa
-from .tm_core import SNAPSHOT, SRC_DATASET, TM, age_label, base, date_it, opts4, ranking, round_it, season_label
+from .tm_core import SNAPSHOT, SRC_DATASET, TM, age_label, base, date_it, nat_it, opts4, ranking, round_it, season_label
 
 NAT = ("FIWC", "EURO")
 NAME = {"FIWC": "Mondiali", "EURO": "Europei"}
@@ -635,6 +636,150 @@ class Nazionali:
                 self.testa.append(it)
 
     # ------------------------------------------------------------------ La Formazione, La Maglia: the 2026 World Cup
+    # ------------------------------------------------------------------ v19: the line-ups of the World Cups and the Euros (intl.py)
+    def intl_people(self) -> None:
+        """Every player of the line-up sources: name, fame (Transfermarkt's, or from his starts in the tournaments)."""
+        t = self.t
+        self.ilu = intl.load()
+        starts, team_of = Counter(), {}
+        for m in self.ilu["matches"]:
+            for side, lu in m["lineups"].items():
+                for p in lu:
+                    if p["start"]:
+                        starts[p["id"]] += 1
+                    team_of[p["id"]] = m[side]
+        self.ifame, self.iname = {}, {}
+        for pid, n in starts.items():
+            big = nat_it(team_of[pid]) in BIG
+            proxy = min(85, 35 + 4 * n + (15 if big else 0))
+            if pid.startswith("tm:p:"):
+                tid = int(pid.split(":")[2])
+                self.ifame[pid] = max(t.fame(tid), proxy)
+                self.iname[pid] = t.pname(tid)
+            else:
+                self.ifame[pid] = proxy
+                self.iname[pid] = self.ilu["people"][pid]["name"]
+        for lu in (lu for m in self.ilu["matches"] for lu in m["lineups"].values()):
+            for p in lu:
+                self.iname.setdefault(p["id"], self.ilu["people"].get(p["id"], {}).get("name") or p["name"])
+                self.ifame.setdefault(p["id"], 35)
+        self.gm = {g["gid"]: g for g in t.games("comp in ('FIWC','EURO')")}
+
+    def intl_matches(self, knockout: bool = True):
+        """(match, TM game, edition) of the sources with both line-ups, knockout rounds only by default."""
+        for m in self.ilu["matches"]:
+            g = self.gm.get(m["gid"])
+            if not g or len(m["lineups"]) != 2 or (knockout and g["round"] not in KO):
+                continue
+            yield m, g
+
+    def side_players(self, m: dict, side: str) -> list[dict]:
+        return [{"id": p["id"], "name": self.iname[p["id"]], "num": p["num"], "pos": p["pos"], "fame": self.ifame[p["id"]],
+                 "notable": self.ifame[p["id"]] >= 55} for p in m["lineups"][side] if p["start"]]
+
+    def intl_formazione(self) -> list[dict]:
+        """La Formazione on the knockout games of the World Cups 2006–2022 and the Euros 2008–2024 (v19, user's request):
+        until 2012 only games between great teams; from 2014 any knockout game. The five to find are balanced between
+        the two sides (gen_matches.lineup_item): a game where one side is far better known is left out."""
+        t = self.t
+        out = []
+        for m, g in self.intl_matches():
+            year = int(m["year"])
+            names = {t.club(g["home"]), t.club(g["away"])}
+            if year <= 2012 and not names <= BIG:
+                continue
+            teams = []
+            for club in (g["home"], g["away"]):
+                side = "home" if m.get("tm_home") == club else "away"
+                pl = self.side_players(m, side)
+                n = Counter(GROUP.get(p["pos"]) for p in pl)
+                form = f"{n['DEF']}-{n['MID']}-{n['ATT']}" if n["DEF"] + n["MID"] + n["ATT"] == 10 else ""
+                teams.append((t.cid(club), t.club(club), form, pl))
+            src = SRC_WC if m["comp"] == "FIWC" else SRC_EURO
+            gen = "formazione_mondiale" if m["comp"] == "FIWC" else "formazione_europeo"
+            for variant in ((0, 1) if names <= BIG else (0,)):
+                it = lineup_item(gen, (g["gid"], variant) if variant else g["gid"], teams, variant=variant, seed=g["gid"], year=g["date"].year,
+                                 fame=90 if names <= BIG else 75, entities=[f"comp:{g['comp']}", t.cid(g["home"]), t.cid(g["away"])],
+                                 sources=[src, t.src_game(g)], title=self.score(g), date=date_it(g["date"]), competition=t.ctx(g),
+                                 script=f"Le formazioni titolari di {self.score(g)} ({t.ctx(g)}, {date_it(g['date'])}).")
+                if it:
+                    out.append(it)
+        return out
+
+    def intl_more(self) -> None:
+        """More questions from the line-ups: who started a final; the starting eleven of a great team in a final or a
+        semi-final (L'Asta); the shirt number of a known player at a tournament (La Maglia)."""
+        t = self.t
+        for m, g in self.intl_matches():
+            e = self.ed_of.get(g["gid"])
+            if not e or g["round"] not in ("Final", "Semi-Finals"):
+                continue
+            for club in (g["home"], g["away"]):
+                if t.club(club) not in BIG:
+                    continue
+                side = "home" if m.get("tm_home") == club else "away"
+                xi = self.side_players(m, side)
+                # La Decina / L'Asta: the eleven
+                rnd = "nella finale" if g["round"] == "Final" else "in semifinale"
+                self.add_set_ids("set_naz_titolari", (g["gid"], club), f"I titolari {t.di(club)} {rnd} {e.dei}",
+                                 f"Gli undici che partirono dall'inizio in {self.score(g)} ({t.ctx(g)}).", [p["id"] for p in xi],
+                                 w=(g["date"].year, g["date"].year), comps=(g["comp"],), src=SRC_WC if m["comp"] == "FIWC" else SRC_EURO)
+                # Tiro Secco: who started the final, against team-mates of the tournament who did not
+                if g["round"] != "Final":
+                    continue
+                starters = {p["id"] for p in xi}
+                team_name = m[side]
+                mates = {p["id"] for mm in self.ilu["matches"] if mm["year"] == m["year"] and mm["comp"] == m["comp"]
+                         for s2, lu in mm["lineups"].items() if mm[s2] == team_name for p in lu if p["id"] not in starters}
+                for p in sorted(xi, key=lambda x: -x["fame"])[:3]:
+                    wrong = sorted(mates, key=lambda x: (abs(self.ifame[x] - p["fame"]), x))
+                    self.ask("ts_naz_titolare", (g["gid"], p["id"]), e, f"Quale di questi giocatori era titolare {t.di(club)} nella finale {e.dei}?",
+                             p["name"], [self.iname[x] for x in wrong], fame=p["fame"], head=5,
+                             script=f"Titolari {t.di(club)} nella finale {e.dei}: " + ", ".join(x["name"] for x in xi) + ".",
+                             entities=self.ents(e, t.cid(club), p["id"]), sources=[SRC_WC if m["comp"] == "FIWC" else SRC_EURO, t.src_game(g)])
+
+    def intl_maglia(self) -> list[dict]:
+        """La Maglia: the number of a known player with his national team at one tournament (same in every game)."""
+        t = self.t
+        nums, role, team = defaultdict(Counter), defaultdict(Counter), {}
+        for m in self.ilu["matches"]:
+            g = self.gm.get(m["gid"])
+            if not g:
+                continue
+            for side, lu in m["lineups"].items():
+                for p in lu:
+                    if p["num"]:
+                        k = (m["comp"], m["year"], m[side], p["id"])
+                        nums[k][p["num"]] += 1
+                        if p["start"] and p["pos"] in GROUP:
+                            role[k][GROUP[p["pos"]]] += 1
+                        team[k] = m["tm_home"] if side == "home" else m["tm_away"]
+        out = []
+        for (comp, year, tname, pid), c in nums.items():
+            if len(c) != 1 or not role[(comp, year, tname, pid)] or self.ifame.get(pid, 0) < 70:
+                continue
+            (num, n), = c.items()
+            group = role[(comp, year, tname, pid)].most_common(1)[0][0]
+            kind = maglia_kind(num, group)
+            if kind is None or n < 2 or (num in CLASSIC and group in CLASSIC[num] and num not in (10, 7)):
+                continue
+            club = team[(comp, year, tname, pid)]
+            ed = f"{NAME[comp]} {2020 if comp == 'EURO' and year == 2020 else year}"
+            ai = ("ai " if comp == "FIWC" else "agli ") + ed
+            gen = {"anomala": "maglia_anomala", "pesante": "maglia_pesante"}.get(kind, "maglia_numero") + "@nazionale"
+            name = self.iname[pid]
+            it = base(gen, (comp, year, club, pid), year=year if not (comp == "EURO" and year == 2020) else 2021, fame=self.ifame[pid],
+                      entities=[f"comp:{comp}", t.cid(club), pid], sources=[SRC_WC if comp == "FIWC" else SRC_EURO],
+                      script=f"{ai.capitalize()} {name} ({ROLE_IT[group]}) indossava il numero {num} {t.di(club)}.")
+            it.update({"player": name, "team": t.club(club), "season": ed, "question": f"Che numero di maglia aveva {name} {t.con(club)} {ai}?",
+                       "answer": {"kind": "number", "value": num, "display": str(num)}, "role": group})
+            out.append(it)
+        # the same player with the same number at several tournaments is one question: the latest one
+        best = {}
+        for it in sorted(out, key=lambda x: -x["yearMin"]):
+            best.setdefault((it["player"], it["team"], it["answer"]["value"]), it)
+        return list(best.values())
+
     def wc2026(self) -> tuple[list[dict], list[dict]]:
         """The only national tournament of the dataset with line-ups (group stage, up to 28 June 2026).
 
@@ -644,21 +789,7 @@ class Nazionali:
         t = self.t
         lu_ok = {r[0] for r in t.q("select gid from g_lu_ok")}
         games = [g for g in t.games("comp = 'FIWC' and season = 2025") if g["gid"] in lu_ok and g["ev_ok"]]
-        pick = [dict(g, why="mondiale") for g in games]
-        m = Matches.__new__(Matches)
-        m.t, m.games = t, pick
-        ids = ",".join(str(g["gid"]) for g in pick)
-        m.goals = defaultdict(list)
-        for gid, minute, club, pid, own, pen in t.q(f"select gid, minute, club, pid, own, pen from goal where gid in ({ids}) order by gid, minute"):
-            m.goals[gid].append({"min": int(minute), "club": int(club), "pid": int(pid), "own": own, "pen": pen})
-        m.lineups = defaultdict(list)
-        for gid, club, pid, pos, num, cap in t.q(f"select gid, club, pid, pos, num, cap from lu where starter and gid in ({ids})"):
-            m.lineups[(gid, int(club))].append({"pid": int(pid), "pos": pos, "num": num, "cap": cap})
-        formazione = m.formazione()
-        every = m.games
-        m.games = [g for g in every if t.club(g["home"]) in BIG or t.club(g["away"]) in BIG]
-        formazione += m.formazione(1, {"mondiale"})
-        m.games = every
+        formazione = self.intl_formazione()
         # La Maglia
         ids = ",".join(str(g["gid"]) for g in games)
         nums, roles = defaultdict(Counter), defaultdict(Counter)
@@ -688,11 +819,29 @@ class Nazionali:
             maglia.append(it)
         return formazione, sorted(maglia, key=lambda x: (-x["fame"], x["id"]))
 
+    def add_set_ids(self, gen, key, title, description, ids: list[str], *, w, comps, src) -> None:
+        """A set of people given by entity id (line-up sources: some of them are not in Transfermarkt)."""
+        n = len(ids)
+        if not ASTA_RANGE[0] <= n <= ASTA_RANGE[1]:
+            return
+        mem = sorted(({"id": i, "name": self.iname[i]} for i in ids), key=lambda x: x["name"])
+        it = base(gen, key, year=w[0], year_max=w[1], fame=80, entities=[*(f"comp:{c}" for c in comps), *ids], sources=[src, SRC_DATASET],
+                  script=f"{n} risposte valide: {', '.join(m['name'] for m in mem)}.")
+        it.update({"title": title, "description": description, "members": mem})
+        self.sets.append(it)
+
     def run(self) -> dict[str, list[dict]]:
+        self.intl_people()
         for fn in (self.finals, self.top_scorers, self.hat_tricks, self.knockouts, self.journeys, self.sent_off, self.coaches, self.caps,
                    self.prizes, self.lists, self.lists_more, self.chains):
             fn()
+        self.intl_more()
         formazione, maglia = self.wc2026()
+        # the same player with the same number at several tournaments (2026 included) is one question: the latest one
+        best: dict[tuple, dict] = {}
+        for it in sorted(maglia + self.intl_maglia(), key=lambda x: (-x["yearMin"], x["id"])):
+            best.setdefault((it["player"], it["team"], it["answer"]["value"]), it)
+        maglia = sorted(best.values(), key=lambda x: (-x["fame"], x["id"]))
         decina = [dict(it, id=it["id"] + "d") for it in self.sets if DECINA_RANGE[0] <= len(it["members"]) <= DECINA_RANGE[1]]
         return {"tiro_secco": self.ts, "dischetto": self.dischetto, "decina": decina, "asta": self.sets, "testa_a_testa": self.testa,
                 "formazione": formazione, "maglia": maglia}

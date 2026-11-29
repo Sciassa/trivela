@@ -78,7 +78,10 @@ try {
             await p.waitForTimeout(250);
             continue;
           }
-          if (await p.locator(".option:not(:disabled)").count()) await p.locator(".option").first().click();
+          if (await p.locator(".inc-cell:not(:disabled)").count() && !(await p.locator(".inc-cell.sel").count())) {
+            // L'Incrocio: pick a corner (the answer box then opens; INVIA below writes a wrong name)
+            await p.locator(".inc-cell:not(:disabled)").first().click();
+          } else if (await p.locator(".option:not(:disabled)").count()) await p.locator(".option").first().click();
           else if (await p.locator(".tt-buttons .btn").count()) {
             // Testa a Testa: MORE every time; a shot of the first «right» pause, if any
             await p.locator(".tt-buttons .btn").first().click();

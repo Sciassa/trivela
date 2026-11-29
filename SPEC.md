@@ -1,7 +1,7 @@
 # TRIVELA — Specifica di prodotto e architettura
 
 > Documento di riferimento del progetto. Ogni decisione di design o architettura che cambia va aggiornata qui **prima** di essere implementata.
-> Stato: **v18 — 12 giochi, Serie A al centro, le nazionali (Mondiali ed Europei) e i grandi premi dentro i giochi, domande che non si ripetono (con due giochi visivi, Indovina lo Stemma e Indovina la Figurina), stanze senza server, tastiera di gioco, timer a scelta, interfaccia «tramonto pixel» pensata per il telefono in orizzontale (vedi §0.6, che prevale sulle sezioni precedenti). Vincolo: tutto gratuito.**
+> Stato: **v19 — 13 giochi (nuovo: L'Incrocio, il tris su una porta 3×3), formazioni dei Mondiali e degli Europei dal 2006, Serie A al centro, le nazionali (Mondiali ed Europei) e i grandi premi dentro i giochi, domande che non si ripetono (con due giochi visivi, Indovina lo Stemma e Indovina la Figurina), stanze senza server, tastiera di gioco, timer a scelta, interfaccia «tramonto pixel» pensata per il telefono in orizzontale (vedi §0.6, che prevale sulle sezioni precedenti). Vincolo: tutto gratuito.**
 
 ---
 
@@ -177,6 +177,11 @@ Decisione del committente (novembre 2026): semplificazione radicale. **Tutti i g
 
 ## 0.6 Decisione v5/v6/v7: 8 giochi, niente argomento, round brevi, stanze senza server
 
+> **v19** (novembre 2026):
+> - **Formazioni di Mondiali ed Europei** dal 2006 (§0.10): Fjelstul World Cup Database per i Mondiali 2006–2022 (CC BY-SA 4.0) e `bokamosho98/EURO-1960-2024` per gli Europei 2008–2024 (decisione dell'utente). La Formazione su **partite a eliminazione diretta** (fino al 2012 solo tra grandi nazionali), via i gironi del 2026; le stesse formazioni danno numeri di maglia, titolari delle finali e semifinali, e un nome a 104 marcatori di Transfermarkt rimasti anonimi (classifiche e insiemi del 2006–2010).
+> - **Formazioni bilanciate** (§4.6): in ogni formazione, anche di club, i cinque da trovare delle due squadre sono noti più o meno uguale; le partite troppo squilibrate («Spagna–Burundi») non escono.
+> - **Nuovo gioco: L'Incrocio** (§4.18), il tris del calcio su una porta 3×3: le griglie si generano al momento dal motore (circa 332 milioni di combinazioni con tutti i campionati) e seguono il filtro campionati.
+
 > **v18** (novembre 2026): **ottimizzare quello che c'è**, senza giochi nuovi (richiesta dell'utente; restiamo in italiano).
 > - **Serie A al centro** (§5.3): nel sorteggio una domanda di Serie A (o della nazionale italiana) pesa il doppio; più Serie A dove era poca: Le Bandiere fino a 3 formazioni per squadra e stagione (649 invece di 220), Testa a Testa 90 catene per statistica (510 invece di 240), La Formazione con un secondo gruppo di cinque da trovare nelle partite memorabili di Serie A (252 invece di 151).
 > - **Più nazionali** (§4.17): l'Italia in tutte le sue partite, i gironi delle grandi, «fin dove è arrivata», «chi l'ha eliminata», «contro chi ha segnato»; La Formazione su tutto il Mondiale 2026 (43 invece di 10); più insiemi, classifiche e catene. Quota per gioco fino al 15%.
@@ -286,6 +291,14 @@ Decisione del committente (novembre 2026). Questa sezione prevale su tutte le pr
 - Grafica: stadio notturno animato (stelle, riflettori, pubblico, prato), sprite pixel-art per ogni gioco, tabellone a LED con punteggi animati, sorteggio a carte, coriandoli, lampi verde/rosso, transizioni a scatti. Sempre nel rispetto di `prefers-reduced-motion`.
 - I moduli (nuova sfida, sala d'attesa, torneo) sono pagine a scorrimento normale, a due colonne sugli schermi larghi; le schermate dei telefoni seguono §12.5.
 - Identità visiva «tramonto pixel» (§0.7) e menu principale rifatto.
+
+## 0.10 Decisione v19: formazioni dei Mondiali e degli Europei
+
+Il dataset Transfermarkt ha le formazioni titolari delle nazionali solo per i gironi del Mondiale 2026. Per le edizioni precedenti l'utente ha deciso due fonti, versionate in `data/static/intl_lineups.json` (`uv run python -m trivela_data.intl`, commit fissati nel codice):
+- **Mondiali 2006–2022**: *Fjelstul World Cup Database* (`jfjelstul/worldcup`), **CC BY-SA 4.0**, © 2023 Joshua C. Fjelstul, Ph.D. Attribuzione nelle fonti dell'app; i dati sono modificati (abbinati a Transfermarkt) e le domande che li usano sono anch'esse CC BY-SA 4.0. Titolari completi in tutte le 320 partite.
+- **Europei 2008–2024**: `bokamosho98/EURO-1960-2024`, **nessuna licenza dichiarata**, dati che vengono dal sito UEFA. Usata **per decisione dell'utente, sotto la sua responsabilità** (come i loghi di §0.8); si tengono solo le squadre con undici titolari registrati. StatsBomb Open Data è stato scartato: i suoi termini vietano di ridistribuire i dati.
+- **Abbinamento**: una partita va alla partita Transfermarkt dello stesso giorno (o del giorno accanto) tra le stesse squadre (535 su 535). Un giocatore va al suo ID Transfermarkt quando nome e data di nascita coincidono, o data di nascita, nazionale e cognome indicano un solo giocatore; altrimenti è **importato con il nome della fonte** e un ID suo (`x:p:…`), uguale nelle due fonti, e vale come ogni altro giocatore: può essere tra i cinque da trovare e il correttore lo riconosce (decisione dell'utente: niente oscuramenti né mezze misure). 760 persone senza Transfermarkt.
+- **Marcatori senza nome**: chi ha smesso prima del 2012 è nel dataset senza nome; il gol della fonte allo stesso minuto, per la stessa squadra e nella stessa partita gli dà nome e data di nascita (104 giocatori).
 
 ## 0.9 Decisione v17: albo d'oro di Pallone d'oro e Scarpa d'oro da Wikidata
 
@@ -580,6 +593,8 @@ I nomi dei giochi sono **provvisori** (§19) e stanno in un solo file (`apps/web
 - **Una** partita con i moduli di entrambe le squadre: **6 titolari visibili, 5 oscurati** per squadra (solo giocatori noti di movimento).
 - Chi è in svantaggio **sceglie quale squadra completare**; l'avversario completa l'altra. **60 s** a testa, **+10 s per ogni nome giusto** (v16): con il conto alla rovescia acceso il motore manda l'evento `time_bonus` e lo Schermo allunga il timer in corso.
 - **I cinque da trovare** (v16) sono pescati tra i **sette titolari di movimento più noti** della squadra: un terzino sconosciuto rendeva la partita impossibile.
+- **Squadre bilanciate** (v19, richiesta dell'utente, `lineup_item` in `gen_matches.py`): chi sceglie la squadra non deve trovare la strada spianata. Il bersaglio è la notorietà media dei cinque più noti della squadra meno nota; per ogni squadra i cinque da trovare sono scelti tra i titolari noti più vicini a quel bersaglio; se le due medie restano lontane più di 10 punti (`BALANCE`) o la squadra meno nota è troppo oscura (`MIN_FIVE`), la partita non esce. Vale per tutte le formazioni, di club e di nazionali: le partite di club passano da circa 1150 a 915.
+- **Nazionali** (v19): le partite **a eliminazione diretta** dei Mondiali 2006–2022 e degli Europei 2008–2024 (formazioni da §0.10), generatori `formazione_mondiale` e `formazione_europeo`; fino al 2012 solo partite tra grandi nazionali, dal 2014 ogni partita a eliminazione diretta che supera il bilanciamento; le partite tra due grandi una seconda volta, con altri cinque. I gironi del Mondiale 2026 non ci sono più. Stato: 136 partite.
 - Punti: 5/5 = **15**, 4/5 = **10**, 3/5 = **5**, 2/5 = **3**, 1/5 = **2**, 0/5 = **0**.
 - **Solo partite memorabili (v7, ristrette nella v16)**, quattro generatori (`formazione_coppa`, `_derby`, `_vetta`, `_punteggio`); il sorteggio dà a ogni partita la stessa probabilità (§5.3) e fa riposare le squadre già uscite:
   - **coppe**: tutte le **finali** (Champions, Europa e Conference League, Coppa Italia, Supercoppe, Mondiali, Europei); le **semifinali** di Champions, Europa League, Mondiali ed Europei; i **quarti** di Champions, Mondiali ed Europei. Niente Coppa Italia e Conference League prima della finale, niente quarti di Europa League;
@@ -709,6 +724,20 @@ Richiesta dell'utente: domande sulle nazionali in tutti i giochi dove hanno sens
 - **v18, più nazionali**: l'**Italia** in tutte le sue partite (risultato e marcatore, generatori `_italia`), risultati e marcatori anche nei **gironi delle grandi**, «**fin dove è arrivata**» una grande nazionale, «**chi l'ha eliminata**» (non la finale persa, che ha la sua domanda), «**contro chi ha segnato**» un giocatore che ha segnato a una sola squadra (le altre affrontate sono i quasi riusciti); insiemi di marcatori su rigore, di testa, espulsi, marcatori della fase a eliminazione diretta e con almeno due gol per edizione, in gol in entrambi i tornei; classifiche di gol di testa, assist e ammoniti per edizione; La Formazione su **tutte** le partite del Mondiale 2026 con cinque titolari noti per squadra (e le partite delle grandi una seconda volta, con altri cinque); Testa a Testa 60 catene per presenze e gol in nazionale. Quota per gioco `NAT_SHARE` = **15%**, tetto della famiglia del Tiro Secco 600. Stato: Tiro Secco 600 nella famiglia, Dal Dischetto 26, La Decina 23, L'Asta 91, Testa a Testa 129, La Maglia 105, La Formazione 43. Dischetto e Decina restano piccoli per un limite dei dati: molti marcatori del 2006–2010 non hanno un nome nel dataset, e una classifica o un insieme con un nome mancante non si fa.
 - Test: `test_national_teams_are_a_small_share_of_every_game`, `test_national_questions_only_on_finished_tournaments_and_known_players`, `test_awards_only_trusted_years`.
 
+### 4.18 `incrocio` — L'Incrocio (v19)
+
+Il tris del calcio, ispirato a giochi come Tiki-Taka-Toe ma con regole e grafica nostre: una **porta 3×3** in pixel art (traversa e pali bianchi, la rete disegnata), tre criteri sulla traversa e tre accanto al palo.
+
+- **A turno, 25 s**: il giocatore tocca un angolo libero della porta e scrive un calciatore che soddisfa **la riga e la colonna**. Giusto: la casella è sua (un pallone del suo colore e il nome scritto), **+1**. Sbagliato o tempo scaduto: passa il turno. Un nome si usa una volta sola nella partita; una casella presa resta di chi l'ha presa.
+- **Tris = gol**: tre caselle in fila (righe, colonne, diagonali) vincono il gioco, **+3**. Se la porta si riempie, o per quattro turni di fila nessuno prende una casella, il gioco finisce lì.
+- **Rivelazione**: a fine gioco, per ogni casella vuota, due risposte valide.
+- **Criteri** (tutti dal dataset, con la finestra dichiarata): **squadre** dei cinque campionati (le righe sono sempre squadre), **nazionalità**, **«allenato da …»**, traguardi (**in gol ai Mondiali 2006–2026, agli Europei 2008–2024, in Champions dal 2012/13; ha giocato un Mondiale o un Europeo; valutato almeno 50 mln €**). «Ha giocato per una squadra» = almeno una partita con lei nel dataset (2012/13–2025/26) **o** un trasferimento da o verso di lei (la tabella dei trasferimenti risale agli anni '90). «Allenato da» = almeno una partita sotto quell'allenatore.
+- **Griglie infinite** (`makeGrid` in `packages/engine/src/incrocio.ts`): il pacchetto `incrocio.json` non contiene domande ma un **universo** (11.615 giocatori dei cinque campionati con i criteri che soddisfano, 295 criteri, `gen_incrocio.py`). All'inizio della partita il motore pesca con il seme tre squadre per le righe (quelle di Serie A pesano doppio) e tre criteri per le colonne (squadre circa metà delle volte, poi nazionalità, allenatori e traguardi) e tiene la griglia solo se **ogni casella ha almeno tre risposte tra i giocatori noti**. Stima: circa 332 milioni di griglie con tutti i campionati (`estimate_grids`, al posto della soglia delle 1000 domande). L'ID della griglia è l'impronta dei sei criteri: una griglia già vista sul dispositivo non torna.
+- **Filtro campionati** (§3.4): le squadre che possono uscire sono solo quelle dei campionati scelti, e le **risposte valide** sono solo i giocatori **passati da quei campionati** (una partita in quel campionato, o una squadra di quel campionato nei trasferimenti). Con la sola Serie A, la porta è tutta di Serie A e ogni risposta è un giocatore che c'è passato.
+- **Risposte**: tutte quelle vere sono accettate, anche di giocatori poco noti (il nome intero, se non sono nell'indice dei nomi); le risposte valide non arrivano mai a Schermo e pulsantiere prima della rivelazione (`redact`, invariante 5). Con la Regia, chi gioca risponde a voce e la Regia tocca l'angolo e poi il nome detto (o ✗).
+- Sfida Rapida: una griglia per round; Allenamento: una griglia da solo. Timer spento: c'è PASSO.
+- Test: motore (griglia valida, filtro campionati, tris e punti, risposte nascoste), e2e (porta 3×3, scelta dell'angolo, nome sbagliato e cambio di turno).
+
 ## 5. Bilanciamento e sorteggio
 
 ### 5.1 Budget punti (massimo teorico per giocatore)
@@ -730,7 +759,7 @@ Richiesta dell'utente: domande sulle nazionali in tutti i giochi dove hanno sens
 
 ### 5.2 Regole di sorteggio (5 giochi)
 
-- Pool: i 12 giochi, dal catalogo (`GAME_IDS`). Un gioco senza abbastanza domande per i filtri attivi esce dal sorteggio da solo.
+- Pool: i 13 giochi, dal catalogo (`GAME_IDS`). Un gioco senza abbastanza domande per i filtri attivi esce dal sorteggio da solo.
 - Vincoli:
   - al massimo 1 tra {`mercato`, `giramondo`, `figurina`} (pulsante a indizi progressivi);
   - al massimo **2** tra {`decina`, `dischetto`, `asta`} (elenchi), e **mai Decina e Asta insieme**, perché si giocano sullo stesso tipo di insieme. Con 8 giochi il vecchio limite di 1 avrebbe dato sempre gli stessi cinque;

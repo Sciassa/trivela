@@ -23,9 +23,11 @@ import unicodedata
 import urllib.request
 from collections import Counter, defaultdict
 
+import json
+
 import duckdb
 
-from .paths import CACHE
+from .paths import CACHE, ROOT
 
 TM_DB = CACHE / "tm" / "transfermarkt-datasets.duckdb"
 TM_DB_URL = "https://pub-e682421888d945d684bcae8890b0ec20.r2.dev/data/transfermarkt-datasets.duckdb"
@@ -401,6 +403,17 @@ class TM:
             self.players[int(r[0])] = {"name": r[1], "first": r[2], "last": r[3], "dob": r[4].date() if r[4] else None, "nat": r[5],
                                        "pos": r[6], "line": r[7], "height": r[8], "mv": float(r[9] or 0), "url": r[10]}
         self.lu_names = {int(a): b for a, b in self.q("select pid, mode(pname) from lu where pname is not null group by 1")}
+        # v19: scorers of the World Cups and the Euros who stopped before 2012, named by the line-up sources (intl.py)
+        self.intl_named: set[int] = set()
+        intl = ROOT / "static" / "intl_lineups.json"
+        if intl.exists():
+            for pid, v in json.loads(intl.read_text(encoding="utf-8")).get("tm_names", {}).items():
+                if int(pid) not in self.players:
+                    first, _, last = v["name"].rpartition(" ")
+                    self.players[int(pid)] = {"name": v["name"], "first": first or None, "last": last, "url": None, "nat": None, "pos": None,
+                                              "line": None, "height": None, "mv": 0.0,
+                                              "dob": dt.date.fromisoformat(v["dob"]) if v.get("dob") else None}
+                    self.intl_named.add(int(pid))
         stats = {int(a): (int(b), int(c or 0)) for a, b, c in self.q(
             """select p.pid, count(distinct p.gid), coalesce((select sum(goals) from pg where pg.pid = p.pid and pg.gid in
                    (select gid from gm where comp in ('IT1','GB1','ES1','L1','FR1','CL','FIWC','EURO'))), 0)
@@ -547,7 +560,8 @@ class TM:
     def ctx(self, g: dict) -> str:
         comp, rnd = g["comp"], (g["round"] or "")
         if comp in ("FIWC", "EURO"):
-            return f"{COMP_IT[comp]} {g['date'].year}, {round_it(rnd)}"
+            year = 2020 if comp == "EURO" and int(g["season"]) == 2020 else g["date"].year  # «Euro 2020», played in 2021
+            return f"{COMP_IT[comp]} {year}, {round_it(rnd)}"
         m = re.match(r"(\d+)\. Matchday", rnd)
         if comp in L5 and m:
             return f"{COMP_IT[comp]} {season_label(g['season'])}, {m.group(1)}ª giornata"

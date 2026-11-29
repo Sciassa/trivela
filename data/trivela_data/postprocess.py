@@ -47,7 +47,8 @@ def finalize(packs: dict[str, list[dict]], notable_ids: set[str]) -> tuple[dict[
             if it["id"] in banned:
                 black += 1
                 continue
-            if is_show_case(it):
+            # L'Incrocio's universe holds every name of the five leagues: it is not a question (the grids are drawn by the engine)
+            if game != "incrocio" and is_show_case(it):
                 show += 1
                 continue
             if game in ("maglia", "giramondo", "mercato", "figurina") and not all(i in notable_ids for i in it["answer"].get("ids", [])):
