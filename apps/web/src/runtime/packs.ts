@@ -1,7 +1,7 @@
 import { emptyPackItems, LEAGUES, type GameId, type Packs } from "@trivela/protocol";
 import { buildIndex, type MatchIndex } from "@trivela/matcher";
 import { timerOn } from "./settings";
-import { createMatch, drawGames, GAMES_PER_MATCH, itemsNeeded, POOL, Rng, usedIds, usedPeople, type EngineCtx, type MatchConfig, type MatchState } from "@trivela/engine";
+import { createMatch, drawGames, GAMES_PER_MATCH, itemsNeeded, POOL, Rng, usedGenerators, usedIds, usedPeople, type EngineCtx, type MatchConfig, type MatchState } from "@trivela/engine";
 
 /**
  * Lazy data loading (SPEC §0.4):
@@ -137,7 +137,7 @@ export function seenIds(): string[] {
 
 export function rememberSeen(ids: string[]): void {
   try {
-    const all = Array.from(new Set([...seenIds(), ...ids])).slice(-6000);
+    const all = Array.from(new Set([...seenIds(), ...ids])).slice(-10000);
     localStorage.setItem("trivela.seen", JSON.stringify(all));
   } catch {
     /* ignore */
@@ -157,11 +157,25 @@ function recentPeople(): string[][] {
   }
 }
 
+/** How many matches a kind of question (generator) weighs less in the draw after it came out (SPEC §5.3, v17). */
+const GENERATOR_REST = 3;
+
+/** Kinds of question of the last matches on this device (one list per match, newest last). */
+function recentGenerators(): string[][] {
+  try {
+    const v = JSON.parse(localStorage.getItem("trivela.generators") ?? "[]") as unknown;
+    return Array.isArray(v) ? v.filter((x): x is string[] => Array.isArray(x)) : [];
+  } catch {
+    return [];
+  }
+}
+
 /** Remember a match as soon as it is created: questions and people of an abandoned match count as seen too. */
 export function rememberMatch(s: MatchState): void {
   rememberSeen(usedIds(s));
   try {
     localStorage.setItem("trivela.people", JSON.stringify([...recentPeople(), usedPeople(s)].slice(-PEOPLE_REST)));
+    localStorage.setItem("trivela.generators", JSON.stringify([...recentGenerators(), usedGenerators(s)].slice(-GENERATOR_REST)));
   } catch {
     /* ignore */
   }
@@ -172,7 +186,9 @@ export async function prepareFreshMatch(base: MatchConfig): Promise<PrepareResul
   // the timer switch of the home screen applies to every match started on this device (SPEC §3.8)
   const config: MatchConfig = base.timer === undefined && !timerOn() ? { ...base, timer: false } : base;
   const avoidPeople = [...new Set(recentPeople().flat())];
-  const r = await prepareMatch({ ...config, avoidPeople, excludeIds: [...seenIds(), ...(config.excludeIds ?? [])] });
+  const restGenerators = [...new Set(recentGenerators().flat())];
+  // the questions seen on this device are left out game by game (the engine falls back per game, SPEC §5.3)
+  const r = await prepareMatch({ ...config, avoidPeople, restGenerators, seenIds: seenIds() });
   const out = r.ok ? r : await prepareMatch({ ...config, avoidPeople });
   if (out.ok) rememberMatch(out.state);
   return out;

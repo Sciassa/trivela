@@ -1,0 +1,582 @@
+{
+ "pallone": [
+  {
+   "qid": "Q153463",
+   "year": null,
+   "tm": 8026,
+   "label": "Allan Simonsen"
+  },
+  {
+   "qid": "Q162043",
+   "year": null,
+   "tm": 89230,
+   "label": "Eusébio"
+  },
+  {
+   "qid": "Q164521",
+   "year": null,
+   "tm": 174986,
+   "label": "George Best"
+  },
+  {
+   "qid": "Q167828",
+   "year": null,
+   "tm": 174987,
+   "label": "Lev Yashin"
+  },
+  {
+   "qid": "Q173139",
+   "year": null,
+   "tm": 8542,
+   "label": "George Weah"
+  },
+  {
+   "qid": "Q178628",
+   "year": null,
+   "tm": 116757,
+   "label": "Paolo Rossi"
+  },
+  {
+   "qid": "Q216140",
+   "year": null,
+   "tm": 212779,
+   "label": "Stanley Matthews"
+  },
+  {
+   "qid": "Q223158",
+   "year": null,
+   "tm": 197629,
+   "label": "Josef Masopust"
+  },
+  {
+   "qid": "Q230046",
+   "year": null,
+   "tm": 145347,
+   "label": "Gianni Rivera"
+  },
+  {
+   "qid": "Q233565",
+   "year": null,
+   "tm": 174867,
+   "label": "Denis Law"
+  },
+  {
+   "qid": "Q311410",
+   "year": null,
+   "tm": 85752,
+   "label": "Igor Belanov"
+  },
+  {
+   "qid": "Q36386",
+   "year": null,
+   "tm": 1527,
+   "label": "Lothar Matthäus"
+  },
+  {
+   "qid": "Q43744",
+   "year": null,
+   "tm": 35604,
+   "label": "Gerd Müller"
+  },
+  {
+   "qid": "Q4457",
+   "year": null,
+   "tm": 72347,
+   "label": "Franz Beckenbauer"
+  },
+  {
+   "qid": "Q164546",
+   "year": 1957,
+   "tm": 135778,
+   "label": "Alfredo Di Stéfano"
+  },
+  {
+   "qid": "Q123118",
+   "year": 1958,
+   "tm": 170730,
+   "label": "Raymond Kopa"
+  },
+  {
+   "qid": "Q164546",
+   "year": 1959,
+   "tm": 135778,
+   "label": "Alfredo Di Stéfano"
+  },
+  {
+   "qid": "Q220700",
+   "year": 1961,
+   "tm": 50816,
+   "label": "Omar Sívori"
+  },
+  {
+   "qid": "Q171583",
+   "year": 1966,
+   "tm": 174874,
+   "label": "Bobby Charlton"
+  },
+  {
+   "qid": "Q201534",
+   "year": 1967,
+   "tm": 151244,
+   "label": "Flórián Albert"
+  },
+  {
+   "qid": "Q17163",
+   "year": 1971,
+   "tm": 8021,
+   "label": "Johan Cruyff"
+  },
+  {
+   "qid": "Q17163",
+   "year": 1973,
+   "tm": 8021,
+   "label": "Johan Cruyff"
+  },
+  {
+   "qid": "Q17163",
+   "year": 1974,
+   "tm": 8021,
+   "label": "Johan Cruyff"
+  },
+  {
+   "qid": "Q186691",
+   "year": 1975,
+   "tm": 117372,
+   "label": "Oleh Blokhin"
+  },
+  {
+   "qid": "Q152832",
+   "year": 1978,
+   "tm": 85458,
+   "label": "Kevin Keegan"
+  },
+  {
+   "qid": "Q152832",
+   "year": 1979,
+   "tm": 85458,
+   "label": "Kevin Keegan"
+  },
+  {
+   "qid": "Q152871",
+   "year": 1980,
+   "tm": 72343,
+   "label": "Karl-Heinz Rummenigge"
+  },
+  {
+   "qid": "Q152871",
+   "year": 1981,
+   "tm": 72343,
+   "label": "Karl-Heinz Rummenigge"
+  },
+  {
+   "qid": "Q4261",
+   "year": 1983,
+   "tm": 88994,
+   "label": "Michel Platini"
+  },
+  {
+   "qid": "Q4261",
+   "year": 1984,
+   "tm": 88994,
+   "label": "Michel Platini"
+  },
+  {
+   "qid": "Q4261",
+   "year": 1985,
+   "tm": 88994,
+   "label": "Michel Platini"
+  },
+  {
+   "qid": "Q173972",
+   "year": 1987,
+   "tm": 101045,
+   "label": "Ruud Gullit"
+  },
+  {
+   "qid": "Q483629",
+   "year": 1988,
+   "tm": 74471,
+   "label": "Marco van Basten"
+  },
+  {
+   "qid": "Q483629",
+   "year": 1989,
+   "tm": 74471,
+   "label": "Marco van Basten"
+  },
+  {
+   "qid": "Q13494",
+   "year": 1991,
+   "tm": 17168,
+   "label": "Jean-Pierre Papin"
+  },
+  {
+   "qid": "Q483629",
+   "year": 1992,
+   "tm": 74471,
+   "label": "Marco van Basten"
+  },
+  {
+   "qid": "Q67964",
+   "year": 1993,
+   "tm": 4153,
+   "label": "Roberto Baggio"
+  },
+  {
+   "qid": "Q187125",
+   "year": 1994,
+   "tm": 7938,
+   "label": "Hristo Stoichkov"
+  },
+  {
+   "qid": "Q57183",
+   "year": 1996,
+   "tm": 77010,
+   "label": "Matthias Sammer"
+  },
+  {
+   "qid": "Q529207",
+   "year": 1997,
+   "tm": 3140,
+   "label": "Ronaldo"
+  },
+  {
+   "qid": "Q1835",
+   "year": 1998,
+   "tm": 3111,
+   "label": "Zinedine Zidane"
+  },
+  {
+   "qid": "Q483577",
+   "year": 1999,
+   "tm": 3372,
+   "label": "Rivaldo"
+  },
+  {
+   "qid": "Q483145",
+   "year": 2000,
+   "tm": 3446,
+   "label": "Luís Figo"
+  },
+  {
+   "qid": "Q128829",
+   "year": 2001,
+   "tm": 1397,
+   "label": "Michael Owen"
+  },
+  {
+   "qid": "Q529207",
+   "year": 2002,
+   "tm": 3140,
+   "label": "Ronaldo"
+  },
+  {
+   "qid": "Q171295",
+   "year": 2003,
+   "tm": 3603,
+   "label": "Pavel Nedvěd"
+  },
+  {
+   "qid": "Q41244",
+   "year": 2004,
+   "tm": 3522,
+   "label": "Andriy Shevchenko"
+  },
+  {
+   "qid": "Q39444",
+   "year": 2005,
+   "tm": 3373,
+   "label": "Ronaldinho"
+  },
+  {
+   "qid": "Q102027",
+   "year": 2006,
+   "tm": 5775,
+   "label": "Fabio Cannavaro"
+  },
+  {
+   "qid": "Q531814",
+   "year": 2007,
+   "tm": 3366,
+   "label": "Kaká"
+  },
+  {
+   "qid": "Q11571",
+   "year": 2008,
+   "tm": 8198,
+   "label": "Cristiano Ronaldo"
+  },
+  {
+   "qid": "Q615",
+   "year": 2009,
+   "tm": 28003,
+   "label": "Lionel Messi"
+  },
+  {
+   "qid": "Q483837",
+   "year": 2018,
+   "tm": 27992,
+   "label": "Luka Modrić"
+  },
+  {
+   "qid": "Q615",
+   "year": 2019,
+   "tm": 28003,
+   "label": "Lionel Messi"
+  },
+  {
+   "qid": "Q615",
+   "year": 2021,
+   "tm": 28003,
+   "label": "Lionel Messi"
+  },
+  {
+   "qid": "Q1912",
+   "year": 2022,
+   "tm": 18922,
+   "label": "Karim Benzema"
+  },
+  {
+   "qid": "Q615",
+   "year": 2023,
+   "tm": 28003,
+   "label": "Lionel Messi"
+  },
+  {
+   "qid": "Q20994118",
+   "year": 2024,
+   "tm": 357565,
+   "label": "Rodri"
+  },
+  {
+   "qid": "Q27995553",
+   "year": 2024,
+   "tm": null,
+   "label": "Aitana Bonmatí"
+  },
+  {
+   "qid": "Q20851003",
+   "year": 2025,
+   "tm": 288230,
+   "label": "Ousmane Dembélé"
+  },
+  {
+   "qid": "Q969725",
+   "year": 2026,
+   "tm": 132098,
+   "label": "Harry Kane"
+  }
+ ],
+ "scarpa": [
+  {
+   "qid": "Q21621995",
+   "year": null,
+   "tm": 342229,
+   "label": "Kylian Mbappé"
+  },
+  {
+   "qid": "Q2754626",
+   "year": null,
+   "tm": null,
+   "label": "Vivianne Miedema"
+  },
+  {
+   "qid": "Q28967995",
+   "year": null,
+   "tm": 418560,
+   "label": "Erling Haaland"
+  },
+  {
+   "qid": "Q311362",
+   "year": null,
+   "tm": 100098,
+   "label": "Darko Pančev"
+  },
+  {
+   "qid": "Q315114",
+   "year": null,
+   "tm": 102785,
+   "label": "Josip Skoblar"
+  },
+  {
+   "qid": "Q440417",
+   "year": null,
+   "tm": 150618,
+   "label": "Kees Kist"
+  },
+  {
+   "qid": "Q458101",
+   "year": null,
+   "tm": 105521,
+   "label": "Ciro Immobile"
+  },
+  {
+   "qid": "Q969725",
+   "year": null,
+   "tm": 132098,
+   "label": "Harry Kane"
+  },
+  {
+   "qid": "Q351862",
+   "year": 1976,
+   "tm": 266561,
+   "label": "Sotiris Kaiafas"
+  },
+  {
+   "qid": "Q187125",
+   "year": 1990,
+   "tm": 7938,
+   "label": "Hristo Stoichkov"
+  },
+  {
+   "qid": "Q487155",
+   "year": 1990,
+   "tm": 84528,
+   "label": "Hugo Sánchez"
+  },
+  {
+   "qid": "Q529207",
+   "year": 1997,
+   "tm": 3140,
+   "label": "Ronaldo"
+  },
+  {
+   "qid": "Q317863",
+   "year": 1999,
+   "tm": 3625,
+   "label": "Mário Jardel"
+  },
+  {
+   "qid": "Q179334",
+   "year": 2001,
+   "tm": 3514,
+   "label": "Henrik Larsson"
+  },
+  {
+   "qid": "Q317863",
+   "year": 2002,
+   "tm": 3625,
+   "label": "Mário Jardel"
+  },
+  {
+   "qid": "Q152725",
+   "year": 2003,
+   "tm": 3994,
+   "label": "Roy Makaay"
+  },
+  {
+   "qid": "Q45901",
+   "year": 2004,
+   "tm": 3207,
+   "label": "Thierry Henry"
+  },
+  {
+   "qid": "Q261534",
+   "year": 2005,
+   "tm": 3408,
+   "label": "Diego Forlán"
+  },
+  {
+   "qid": "Q45901",
+   "year": 2005,
+   "tm": 3207,
+   "label": "Thierry Henry"
+  },
+  {
+   "qid": "Q186478",
+   "year": 2006,
+   "tm": 5980,
+   "label": "Luca Toni"
+  },
+  {
+   "qid": "Q80471",
+   "year": 2006,
+   "tm": 10,
+   "label": "Miroslav Klose"
+  },
+  {
+   "qid": "Q20110",
+   "year": 2007,
+   "tm": 5958,
+   "label": "Francesco Totti"
+  },
+  {
+   "qid": "Q11571",
+   "year": 2008,
+   "tm": 8198,
+   "label": "Cristiano Ronaldo"
+  },
+  {
+   "qid": "Q261534",
+   "year": 2009,
+   "tm": 3408,
+   "label": "Diego Forlán"
+  },
+  {
+   "qid": "Q43666",
+   "year": 2010,
+   "tm": 58358,
+   "label": "Thomas Müller"
+  },
+  {
+   "qid": "Q615",
+   "year": 2010,
+   "tm": 28003,
+   "label": "Lionel Messi"
+  },
+  {
+   "qid": "Q11571",
+   "year": 2011,
+   "tm": 8198,
+   "label": "Cristiano Ronaldo"
+  },
+  {
+   "qid": "Q615",
+   "year": 2012,
+   "tm": 28003,
+   "label": "Lionel Messi"
+  },
+  {
+   "qid": "Q615",
+   "year": 2013,
+   "tm": 28003,
+   "label": "Lionel Messi"
+  },
+  {
+   "qid": "Q26517",
+   "year": 2014,
+   "tm": 44352,
+   "label": "Luis Suárez"
+  },
+  {
+   "qid": "Q26517",
+   "year": 2016,
+   "tm": 44352,
+   "label": "Luis Suárez"
+  },
+  {
+   "qid": "Q615",
+   "year": 2017,
+   "tm": 28003,
+   "label": "Lionel Messi"
+  },
+  {
+   "qid": "Q615",
+   "year": 2018,
+   "tm": 28003,
+   "label": "Lionel Messi"
+  },
+  {
+   "qid": "Q615",
+   "year": 2019,
+   "tm": 28003,
+   "label": "Lionel Messi"
+  },
+  {
+   "qid": "Q151269",
+   "year": 2021,
+   "tm": 38253,
+   "label": "Robert Lewandowski"
+  }
+ ]
+}

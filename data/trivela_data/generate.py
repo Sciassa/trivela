@@ -1,4 +1,4 @@
-"""Generate the question packs (SPEC §0.6): Transfermarkt dataset for everything, Wikidata only for managers' birth dates.
+"""Generate the question packs (SPEC §0.6): Transfermarkt dataset for everything; Wikidata only for managers' birth dates and (v17) the Ballon d'Or and Golden Shoe winners.
 
 Writes apps/web/public/data/: manifest.json, entities.json and games/<game_id>.json (loaded on demand by the app).
 """
@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import datetime as dt
 import json
+from collections import Counter
 
 from . import (
     gen_anomalie,
@@ -14,6 +15,7 @@ from . import (
     gen_figurina,
     gen_lists,
     gen_matches,
+    gen_nazionali,
     gen_players,
     gen_quiz,
     gen_seasons,
@@ -35,9 +37,18 @@ CAPS = {"tiro_secco": 3600, "mercato": 2400, "decina": 1400, "dischetto": 1350, 
         "testa_a_testa": 1500, "bandiere": 1500, "stemma": 2000, "figurina": 2000,
         # Tiro Secco: the questions of v10, plus the families added later, each with a cap of its own:
         # true-or-false transfers (v14, gen_vf) and the season questions of v15 (gen_seasons)
-        "tiro_secco_vf": 2000, "tiro_secco_scheda": 900, "tiro_secco_campioni": 1200, "tiro_secco_confronto": 600, "tiro_secco_valore": 300}
+        "tiro_secco_vf": 2000, "tiro_secco_scheda": 900, "tiro_secco_campioni": 1200, "tiro_secco_confronto": 600, "tiro_secco_valore": 300,
+        # v17: World Cups, Euros, caps and the great awards (gen_nazionali), a family of its own
+        "tiro_secco_nazionali": 450}
 # families of the Tiro Secco kept apart from the v10 cap (tag of the item)
-TS_FAMILIES = ("vf", "scheda", "campioni", "confronto", "valore")
+TS_FAMILIES = ("vf", "scheda", "campioni", "confronto", "valore", "nazionali")
+# v17: the national-team questions of every other game are a small share of its pack, never the bulk of it
+NAT_SHARE = 0.12
+NAT_COMPS = ("comp:FIWC", "comp:EURO")
+
+
+def is_national(it: dict) -> bool:
+    return any(e in NAT_COMPS for e in it["entities"])
 
 
 def cap(items: list[dict], n: int) -> list[dict]:
@@ -100,7 +111,8 @@ def main(only: list[str] | None = None) -> None:
     written: after new photos or logos, `--only figurina,stemma` leaves the other games' questions as they are."""
     t = TM()
     packs: dict[str, list[dict]] = {g: [] for g in GAMES}
-    for mod in (gen_quiz, gen_anomalie, gen_valore, gen_matches, gen_lists, gen_players, gen_testa, gen_seasons, gen_bandiere, gen_vf, gen_stemma, gen_figurina):
+    for mod in (gen_quiz, gen_anomalie, gen_valore, gen_matches, gen_lists, gen_players, gen_testa, gen_seasons, gen_bandiere, gen_vf, gen_stemma, gen_figurina,
+                gen_nazionali):
         for game, items in mod.generate(t).items():
             packs[game] += items
     for game, items in packs.items():
@@ -110,6 +122,15 @@ def main(only: list[str] | None = None) -> None:
     # Tiro Secco: its v10 questions keep their own cap; the later families are added on top of them
     fam = {f: [it for it in packs["tiro_secco"] if it.get("tag") == f] for f in TS_FAMILIES}
     packs["tiro_secco"] = [it for it in packs["tiro_secco"] if it.get("tag") not in TS_FAMILIES]
+    for g, items in packs.items():
+        if g != "tiro_secco":
+            nat = [it for it in items if is_national(it)]
+            club = [it for it in items if not is_national(it)]
+            if g == "maglia":
+                # at most two shirts per player (SPEC §4.10): a national shirt only for who has room left
+                per = Counter(next(e for e in it["entities"] if e.startswith("tm:p:")) for it in club)
+                nat = [it for it in nat if per[next(e for e in it["entities"] if e.startswith("tm:p:"))] < 2]
+            packs[g] = club + cap(nat, int(CAPS[g] * NAT_SHARE))
     packs = {g: cap(v, CAPS[g]) for g, v in packs.items()}
     vf = fam.pop("vf")
     # after the filters, as many true as false moves again («always VERO» must not pay)
@@ -145,7 +166,7 @@ def main(only: list[str] | None = None) -> None:
         "sources": [
             {"family": "transfermarkt", "label": "Transfermarkt (dataset dcaribou/transfermarkt-datasets, stagioni 2012/13–2025/26)",
              "url": TM_DATASET, "licence": "Dati © Transfermarkt; dataset pubblico, uso non commerciale"},
-            {"family": "wikidata", "label": "Wikidata (date di nascita degli allenatori; ID Transfermarkt per stemmi e foto)", "url": "https://www.wikidata.org", "licence": "CC0"},
+            {"family": "wikidata", "label": "Wikidata (date di nascita degli allenatori; albo d'oro di Pallone d'oro e Scarpa d'oro; ID Transfermarkt per stemmi e foto)", "url": "https://www.wikidata.org", "licence": "CC0"},
             {"family": "wikimedia", "label": "Wikimedia Commons (stemmi e foto con licenza libera, vedi assets-manifest.json)", "url": "https://commons.wikimedia.org",
              "licence": "per file: CC0, pubblico dominio, CC BY, CC BY-SA"},
             {"family": "football-logos", "label": "luukhopman/football-logos (loghi delle squadre, vedi assets-manifest.json)",

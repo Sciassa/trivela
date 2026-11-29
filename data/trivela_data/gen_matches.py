@@ -125,7 +125,7 @@ def memorable(g: dict) -> bool:
 # the five to find are drawn among the best-known starters of the side: an unknown full-back would make it a lottery
 HIDDEN_FROM = 7
 
-WHY_IT = {"coppa": "", "derby": "Derby e grandi classiche", "vetta": "Scontro al vertice: prima contro seconda", "punteggio": "Risultato fuori scala"}
+WHY_IT = {"coppa": "", "derby": "Derby e grandi classiche", "vetta": "Scontro al vertice: prima contro seconda", "punteggio": "Risultato fuori scala", "mondiale": ""}
 
 
 def weight(t: TM, g: dict) -> int:

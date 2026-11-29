@@ -143,8 +143,8 @@ def test_formazione_only_iconic_matches():
     """SPEC §4.6, v16: only memorable matches, many different teams; derbies only when they ended 5+ goals or 3+ apart."""
     items = load("formazione")
     kinds = {it["generator"] for it in items}
-    assert kinds <= {"formazione_coppa", "formazione_derby", "formazione_vetta", "formazione_punteggio"}, kinds
-    assert len(kinds) == 4
+    assert kinds <= {"formazione_coppa", "formazione_derby", "formazione_vetta", "formazione_punteggio", "formazione_mondiale"}, kinds
+    assert len(kinds) == 5
     for it in items:
         comp = it["competition"]
         if it["generator"] == "formazione_coppa":
@@ -158,6 +158,9 @@ def test_formazione_only_iconic_matches():
         elif it["generator"] == "formazione_derby":
             a, b = map(int, re.search(r" (\d+)-(\d+)$", it["title"]).groups())
             assert a + b >= 5 or abs(a - b) >= 3, it["title"]
+        elif it["generator"] == "formazione_mondiale":
+            # v17: the 2026 World Cup, the only national tournament with line-ups (group stage)
+            assert comp.startswith("Mondiale 2026"), comp
         elif it["generator"] == "formazione_punteggio":
             a, b = map(int, re.search(r" (\d+)-(\d+)$", it["title"]).groups())
             assert a + b >= 8 or abs(a - b) >= 6, it["title"]
@@ -211,9 +214,11 @@ def test_testa_a_testa_chains():
         kind = {"cm": "cm", "anni": "years"}.get(it["unit"], "rel")
         for step, (a, b) in enumerate(zip(ch, ch[1:])):
             assert a["value"] != b["value"] and Testa.gap_ok(kind, step, a["value"], b["value"]), (it["title"], step, a, b)
+        comps = {e for e in it["entities"] if e.startswith("comp:")}
         if it["unit"] in ("gol", "presenze"):
-            assert re.search(r"\(dal \d{4}/\d{2} al \d{4}/\d{2}\)|\(stagione \d{4}/\d{2}\)", it["title"]), it["title"]
-        assert sum(1 for e in it["entities"] if e.startswith("comp:")) == 1
+            # a league window, or (v17, national teams) the date of the caps or the editions of the tournaments
+            assert re.search(r"\(dal \d{4}/\d{2} al \d{4}/\d{2}\)|\(stagione \d{4}/\d{2}\)|\(al 6 luglio 2026\)|\(\d{4}–\d{4}\)", it["title"]), it["title"]
+        assert len(comps) == 1 or comps == set(NAT), comps
 
 
 def test_tiro_secco_true_or_false_transfers():
@@ -406,3 +411,51 @@ def test_figurina():
     assert sizes == sorted(sizes) and sizes[0] == (12, 16) and sizes[-1][0] < 60  # a face shape from the start, never the sharp portrait before the reveal
     styles = Counter(it["card"]["style"] for it in items)
     assert styles["classica"] > 0 and styles["speciale"] > 0 and styles["leggendaria"] > 0, styles
+
+
+NAT = ("comp:FIWC", "comp:EURO")
+
+
+def test_national_teams_are_a_small_share_of_every_game():
+    """v17: World Cups and Euros in every game where they make sense, never the bulk of a pack."""
+    share = {}
+    for g in (*GAMES, "stemma", "figurina"):
+        items = load(g)
+        share[g] = sum(1 for it in items if any(e in NAT for e in it["entities"])) / len(items)
+    for g in ("tiro_secco", "decina", "dischetto", "asta", "testa_a_testa", "maglia", "formazione"):
+        assert share[g] > 0, (g, share)
+    for g in ("mercato", "bandiere", "stemma", "figurina", "giramondo"):
+        assert share[g] == 0, (g, share)
+    assert all(v <= 0.125 for v in share.values()), share
+    fam = Counter(it.get("tag") for it in load("tiro_secco"))
+    assert 300 <= fam["nazionali"] <= 450, fam
+
+
+def test_national_questions_only_on_finished_tournaments_and_known_players():
+    """The 2026 World Cup stops at the group stage in the dataset: no ranking or champion of it, only its line-ups and
+    shirt numbers. Every player named is known to the dataset."""
+    names = {e["id"] for e in json.loads((DATA / "entities.json").read_text(encoding="utf-8"))}
+    for it in load("tiro_secco"):
+        if it.get("tag") != "nazionali":
+            continue
+        assert "2026" not in it["question"] or "Transfermarkt, dati al 6 luglio 2026" in it["question"], it["question"]
+        assert len(set(it["options"])) == 4
+        assert all(e in names for e in it["entities"] if e.startswith("tm:p:")), it["id"]
+    for g in ("dischetto", "decina", "asta"):
+        for it in load(g):
+            if any(e in NAT for e in it["entities"]):
+                assert it["yearMax"] <= 2024, (g, it["id"], it["yearMax"])
+    for it in load("maglia") + load("formazione"):
+        if "comp:FIWC" in it["entities"]:
+            assert it["yearMin"] == 2026, it["id"]
+
+
+def test_awards_only_trusted_years():
+    """Ballon d'Or and Golden Shoe from Wikidata (SPEC §0.9): one winner per year, known to the dataset; no year after
+    the dataset snapshot; the Golden Shoe only when the dataset confirms the clear top scorer of the five leagues."""
+    items = [it for it in load("tiro_secco") if it["generator"] in ("ts_pallone_oro", "ts_scarpa_oro")]
+    assert 8 <= len(items) <= 30
+    for it in items:
+        assert it["yearMax"] <= 2025
+        assert any(s["family"] == "wikidata" for s in it["sources"])
+        assert "comp:PREMI" in it["entities"]

@@ -1,31 +1,31 @@
 {
-  "version": "2026-11-23",
-  "generatedAt": "2026-11-23T00:26:00+00:00",
+  "version": "2026-11-29",
+  "generatedAt": "2026-11-29T17:34:09+00:00",
   "snapshot": "2026-07-06",
   "counts": {
-    "tiro_secco": 7815,
+    "tiro_secco": 8265,
     "mercato": 1857,
     "decina": 1400,
-    "dischetto": 1336,
-    "formazione": 1057,
+    "dischetto": 1350,
+    "formazione": 1067,
     "giramondo": 1400,
     "asta": 1500,
     "maglia": 1500,
-    "testa_a_testa": 1200,
+    "testa_a_testa": 1290,
     "bandiere": 1142,
     "stemma": 539,
     "figurina": 434
   },
   "generators": {
-    "tiro_secco": 94,
+    "tiro_secco": 112,
     "mercato": 2,
-    "decina": 23,
-    "dischetto": 67,
-    "formazione": 4,
+    "decina": 24,
+    "dischetto": 71,
+    "formazione": 5,
     "giramondo": 1,
-    "asta": 28,
-    "maglia": 6,
-    "testa_a_testa": 12,
+    "asta": 29,
+    "maglia": 9,
+    "testa_a_testa": 15,
     "bandiere": 2,
     "stemma": 2,
     "figurina": 1
@@ -39,7 +39,7 @@
     },
     {
       "family": "wikidata",
-      "label": "Wikidata (date di nascita degli allenatori; ID Transfermarkt per stemmi e foto)",
+      "label": "Wikidata (date di nascita degli allenatori; albo d'oro di Pallone d'oro e Scarpa d'oro; ID Transfermarkt per stemmi e foto)",
       "url": "https://www.wikidata.org",
       "licence": "CC0"
     },
@@ -48,12 +48,18 @@
       "label": "Wikimedia Commons (stemmi e foto con licenza libera, vedi assets-manifest.json)",
       "url": "https://commons.wikimedia.org",
       "licence": "per file: CC0, pubblico dominio, CC BY, CC BY-SA"
+    },
+    {
+      "family": "football-logos",
+      "label": "luukhopman/football-logos (loghi delle squadre, vedi assets-manifest.json)",
+      "url": "https://github.com/luukhopman/football-logos",
+      "licence": "non dichiarata: usati per decisione dell'utente (SPEC §0.8)"
     }
   ],
   "filters": {
     "tiro_secco": {
-      "kept": 11379,
-      "excluded_show": 215,
+      "kept": 11993,
+      "excluded_show": 223,
       "excluded_not_notable": 0
     },
     "mercato": {
@@ -62,17 +68,17 @@
       "excluded_not_notable": 0
     },
     "decina": {
-      "kept": 1403,
+      "kept": 1423,
       "excluded_show": 1,
       "excluded_not_notable": 0
     },
     "dischetto": {
-      "kept": 1336,
+      "kept": 1351,
       "excluded_show": 5,
       "excluded_not_notable": 0
     },
     "formazione": {
-      "kept": 1057,
+      "kept": 1067,
       "excluded_show": 20,
       "excluded_not_notable": 0
     },
@@ -82,17 +88,17 @@
       "excluded_not_notable": 0
     },
     "asta": {
-      "kept": 3168,
+      "kept": 3249,
       "excluded_show": 5,
       "excluded_not_notable": 0
     },
     "maglia": {
-      "kept": 4662,
+      "kept": 4843,
       "excluded_show": 0,
       "excluded_not_notable": 0
     },
     "testa_a_testa": {
-      "kept": 1200,
+      "kept": 1290,
       "excluded_show": 0,
       "excluded_not_notable": 0
     },

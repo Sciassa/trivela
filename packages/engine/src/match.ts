@@ -147,6 +147,9 @@ export function subjectsOf(item: InstanceMeta): string[] {
  * still hold. Two picked items are never about the same person (or club), nor about one in `people` (the people
  * already met in this match); the people of the picked items are added to it.
  */
+/** How much a kind of question used in the last matches on the device still weighs in the draw (SPEC §5.3, v17). */
+export const REST_WEIGHT = 0.25;
+
 export function sampleVaried<T extends InstanceMeta>(
   items: T[],
   n: number,
@@ -155,6 +158,7 @@ export function sampleVaried<T extends InstanceMeta>(
   people: Set<string> = new Set(),
   family?: (item: T) => string,
   itemWeight?: (item: T) => number,
+  rest: Set<string> = new Set(),
 ): T[] | null {
   const groups = new Map<string, T[]>();
   for (const it of rng.shuffle(items)) {
@@ -168,7 +172,9 @@ export function sampleVaried<T extends InstanceMeta>(
   const taken = new Set(people);
   const free = (it: T) => !subjectsOf(it).some((p) => taken.has(p));
   const w = (it: T) => (itemWeight ? itemWeight(it) : 1);
-  const size = (k: string) => groups.get(k)!.reduce((sum, it) => sum + (free(it) ? w(it) : 0), 0);
+  // a kind of question of the last matches weighs less: it comes back, but not match after match
+  const rested = (k: string) => (rest.has(k) ? REST_WEIGHT : 1);
+  const size = (k: string) => rested(k) * groups.get(k)!.reduce((sum, it) => sum + (free(it) ? w(it) : 0), 0);
   /** A generator with a probability proportional to its instances still free. */
   const bySize = (keys: string[]): string | null => {
     const sizes = keys.map(size);
@@ -217,7 +223,7 @@ export function sampleVaried<T extends InstanceMeta>(
       if (!live.length) break;
       // a weight belongs to the generator: its variants ("…@estero") share it
       const base = (k: string) => k.split("@")[0]!;
-      const share = (k: string) => (weightOf(k) ?? 1) / live.filter((x) => base(x) === base(k)).length;
+      const share = (k: string) => (rested(k) * (weightOf(k) ?? 1)) / live.filter((x) => base(x) === base(k)).length;
       const total = live.reduce((sum, k) => sum + share(k), 0);
       let x = rng.next() * total;
       const k = live.find((key) => (x -= share(key)) < 0) ?? live[live.length - 1]!;
@@ -267,15 +273,23 @@ export function createMatch(config: MatchConfig, packs: Packs, _ctx?: EngineCtx)
   }
   const content: unknown[][] = [];
   const recent = new Set(config.avoidPeople ?? []);
+  const seen = new Set(config.seenIds ?? []);
+  const rest = new Set(config.restGenerators ?? []);
   const people = new Set<string>();
   for (let k = 0; k < order.length; k++) {
     const g = order[k]!;
-    // people met in the last matches on this device come back only when there is nobody else to ask about
+    // questions already seen on this device, then people met in the last matches, come back only when this game has
+    // nothing else left (one game running out does not bring back the seen questions of the others)
     const pool = eligibleItems(g, packs, config);
-    const fresh = pool.filter((it) => !subjectsOf(it).some((p) => recent.has(p)));
+    const unseen = pool.filter((it) => !seen.has(it.id));
+    const noRecent = (xs: InstanceMeta[]) => xs.filter((it) => !subjectsOf(it).some((p) => recent.has(p)));
     const fam = FAMILY_OF[g];
     const iw = ITEM_WEIGHT[g];
-    const items = sampleVaried(fresh, needs[k]!, rng, used, people, fam, iw) ?? sampleVaried(pool, needs[k]!, rng, used, people, fam, iw);
+    let items: InstanceMeta[] | null = null;
+    for (const cand of [noRecent(unseen), unseen, noRecent(pool), pool]) {
+      items = sampleVaried(cand, needs[k]!, rng, used, people, fam, iw, rest);
+      if (items) break;
+    }
     if (!items) return { ok: false, reason: `Contenuti insufficienti per ${g}.` };
     content.push(items);
   }
@@ -456,6 +470,17 @@ export function usedPeople(s: MatchState): string[] {
   const walk = (x: unknown) => {
     if (Array.isArray(x)) x.forEach(walk);
     else if (x && typeof x === "object" && "id" in x && "generator" in x) subjectsOf(x as InstanceMeta).forEach((p) => out.add(p));
+  };
+  s.content.forEach(walk);
+  return [...out];
+}
+
+/** Kinds of question (generators) of a match: they rest for the next matches on the device (SPEC §5.3, v17). */
+export function usedGenerators(s: MatchState): string[] {
+  const out = new Set<string>();
+  const walk = (x: unknown) => {
+    if (Array.isArray(x)) x.forEach(walk);
+    else if (x && typeof x === "object" && "id" in x && "generator" in x) out.add((x as InstanceMeta).generator);
   };
   s.content.forEach(walk);
   return [...out];
