@@ -127,6 +127,7 @@ const TAG_LABEL: Partial<Record<NonNullable<TiroSeccoItem["tag"]>, string>> = {
   valore: "€ VALORE DELLA ROSA",
   campioni: "★ STAGIONE DEI CAMPIONI",
   confronto: "▲ CHI NE HA FATTI DI PIÙ?",
+  nazionali: "◆ NAZIONALI E GRANDI PREMI",
 };
 
 /** Tiro Secco, «di chi è questa stagione?» (SPEC §4.1, v15): a league season of a player as an arcade scoreboard. */

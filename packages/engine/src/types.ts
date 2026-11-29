@@ -23,8 +23,18 @@ export interface MatchConfig {
    * False: no countdown at all; clues are uncovered by hand and a player may pass.
    */
   timer?: boolean;
-  /** Instance ids that must not be used (tournament / device history). */
+  /** Instance ids that must not be used (tournament history). */
   excludeIds?: string[];
+  /**
+   * Instance ids already seen on this device (SPEC §5.3, v17): left out game by game while each game has enough
+   * others, used again only in the game that ran out (before, one game short dropped the whole history).
+   */
+  seenIds?: string[];
+  /**
+   * Generators (kinds of question) of the last matches on this device (SPEC §5.3, v17): they are drawn less often,
+   * so that the same kind of question does not come back match after match.
+   */
+  restGenerators?: string[];
   /**
    * People the last matches on this device were about: their questions are picked only when nobody else is left,
    * so that the same player does not come back match after match.

@@ -1,7 +1,7 @@
 # TRIVELA — Specifica di prodotto e architettura
 
 > Documento di riferimento del progetto. Ogni decisione di design o architettura che cambia va aggiornata qui **prima** di essere implementata.
-> Stato: **v16 — 12 giochi (con due giochi visivi, Indovina lo Stemma e Indovina la Figurina), stanze senza server, tastiera di gioco, timer a scelta, interfaccia «tramonto pixel» pensata per il telefono in orizzontale (vedi §0.6, che prevale sulle sezioni precedenti). Vincolo: tutto gratuito.**
+> Stato: **v17 — 12 giochi, con le nazionali (Mondiali ed Europei) e i grandi premi dentro i giochi (con due giochi visivi, Indovina lo Stemma e Indovina la Figurina), stanze senza server, tastiera di gioco, timer a scelta, interfaccia «tramonto pixel» pensata per il telefono in orizzontale (vedi §0.6, che prevale sulle sezioni precedenti). Vincolo: tutto gratuito.**
 
 ---
 
@@ -176,6 +176,11 @@ Decisione del committente (novembre 2026): semplificazione radicale. **Tutti i g
 
 ## 0.6 Decisione v5/v6/v7: 8 giochi, niente argomento, round brevi, stanze senza server
 
+> **v17** (novembre 2026): **nazionali e grandi premi** dentro i giochi.
+> - Domande su **Mondiali ed Europei** (solo questi: niente Coppa America) in ogni gioco dove hanno senso (§4.17): famiglia «nazionali» del Tiro Secco, classifiche di Dal Dischetto, insiemi di La Decina e L'Asta, catene di Testa a Testa, numeri di maglia e formazioni del Mondiale 2026. Non in Mercato, Giramondo, Le Bandiere, Indovina lo Stemma e Indovina la Figurina. Sono una parte piccola di ogni gioco (al più il 12%), mai la maggioranza.
+> - **Pallone d'oro e Scarpa d'oro** da Wikidata (§0.9, decisione dell'utente), solo per gli anni che si possono verificare.
+> - **Più varietà nel sorteggio** (§5.3): i tipi di domanda delle ultime 3 partite sul dispositivo escono meno spesso; le domande già viste si lasciano fuori gioco per gioco, non tutte o nessuna.
+
 > **v16** (novembre 2026), Fase 2: asset calcistici.
 > - Nuova decisione sulle fonti (§0.8): **stemmi e foto** solo da Wikidata + Wikimedia Commons, con la licenza di ogni file verificata; API-Football e TheSportsDB valutate e scartate.
 > - Nuovo gioco **Indovina lo Stemma** (§4.15), con una soglia di domande dedicata ai giochi visivi.
@@ -273,6 +278,16 @@ Decisione del committente (novembre 2026). Questa sezione prevale su tutte le pr
 - Grafica: stadio notturno animato (stelle, riflettori, pubblico, prato), sprite pixel-art per ogni gioco, tabellone a LED con punteggi animati, sorteggio a carte, coriandoli, lampi verde/rosso, transizioni a scatti. Sempre nel rispetto di `prefers-reduced-motion`.
 - I moduli (nuova sfida, sala d'attesa, torneo) sono pagine a scorrimento normale, a due colonne sugli schermi larghi; le schermate dei telefoni seguono §12.5.
 - Identità visiva «tramonto pixel» (§0.7) e menu principale rifatto.
+
+## 0.9 Decisione v17: albo d'oro di Pallone d'oro e Scarpa d'oro da Wikidata
+
+Il dataset Transfermarkt non ha i premi individuali. L'utente ha scelto **Wikidata** (CC0, già usata per le date di nascita degli allenatori) per l'albo d'oro del **Pallone d'oro** (`Q166177`) e della **Scarpa d'oro europea** (`Q233454`): dichiarazioni `P166` con l'anno `P585`, vincitore abbinato **solo per ID Transfermarkt** (`P2446`), mai per nome. File versionato: `data/static/awards.json` (`uv run python -m trivela_data.awards` lo rinnova; `trusted()` applica i controlli).
+
+Wikidata su questi premi è **incompleta e a volte sbagliata** (a novembre 2026 la Scarpa d'oro elenca i capocannonieri dei Mondiali Klose 2006 e Müller 2010, mancano diversi anni e i premi condivisi; il Pallone d'oro non ha gli anni 2010–2017, quelli del «FIFA Ballon d'Or»). Un anno si usa solo se è affidabile:
+- **Pallone d'oro**: un solo vincitore con ID Transfermarkt, uomo, presente nel dataset, cerimonia prima della data dei dati (fino al 2025). Oggi 11 anni: 2001, 2007–2009, 2018, 2019, 2021–2025.
+- **Scarpa d'oro**: il vincitore dev'essere, nella stagione che finisce in quell'anno, il **capocannoniere netto** dei cinque campionati nel dataset (gol tutti registrati, nessuno a pari gol): un premio condiviso o una voce sbagliata non passano. Oggi 3 anni: 2016, 2018, 2019.
+
+Le domande portano la fonte Wikidata e il tag `comp:PREMI` (nessun campionato: escono con qualsiasi filtro campionati). Non aggiungere altri premi senza una decisione dell'utente.
 
 ## 0.8 Decisione v16: asset grafici da fonti libere (stemmi e foto)
 
@@ -465,7 +480,7 @@ I nomi dei giochi sono **provvisori** (§19) e stanno in un solo file (`apps/web
 ### 4.1 `tiro_secco` — Tiro Secco
 - **2 domande a testa** (4 totali), risposta multipla A/B/C/D, a turno alternato. Nessuna possibilità di rubare.
 - Timer: **25 s** (20 fino alla v6: le domande sui record sono più lunghe). Punti: **+2** esatta, 0 errata.
-- **Sette famiglie** di domande (v15), tutte con distrattori **verificati come errati**; un'etichetta sopra la domanda dice la famiglia (le curiosità non ne hanno):
+- **Otto famiglie** di domande (v15; l'ottava, le nazionali, nella v17), tutte con distrattori **verificati come errati**; un'etichetta sopra la domanda dice la famiglia (le curiosità non ne hanno):
   1. **Curiosità** "da maniaco" calcolate sui dati (compleanni, rimonte, omonimi, gol dalla panchina…).
   2. **Record rarissimi** (`tag: "record"`, generatori `an_*`): erano il gioco *L'Anomalia Statistica*, vedi §4.2.
   3. **Valore della rosa** (v16, `tag: "valore"`, generatore `ts_valore_rosa`, `data/trivela_data/gen_valore.py`): «Premier League 2023/24: quale di queste squadre aveva la rosa di maggior valore?». Solo le **ultime tre stagioni** del dataset (2023/24–2025/26). La definizione è scritta nella domanda: la rosa sono i giocatori scesi in campo in campionato con quella squadra in quella stagione; il valore è la somma delle loro **valutazioni Transfermarkt al 1° gennaio** della stagione (l'ultima valutazione di ognuno, se ha al più un anno; una squadra con più di un giocatore su dieci senza valutazione recente resta fuori). Le quattro squadre sono dello stesso campionato e della stessa stagione, vicine in classifica di valore (entro otto posti) e ognuna almeno l'**8% sotto** la precedente: mai la capolista contro tre neopromosse, mai due valori quasi uguali. Il Copione dice i quattro valori. Circa 170 domande. I **giochi di nomi** (cognomi che sono nomi di animali, città, mestieri in tedesco…) sono stati **tolti** nella v16: troppo facili.
@@ -484,7 +499,8 @@ I nomi dei giochi sono **provvisori** (§19) e stanno in un solo file (`apps/web
      - Un campionato e una stagione con le righe di presenza complete; giocatori noti (fama ≥ 70) con almeno 15 presenze, di reparti adatti (attaccanti e centrocampisti per gol e assist, difensori e centrocampisti per i gialli).
      - La risposta è tra i primi della stagione; le altre tre opzioni hanno **valori poco sotto** (entro 6 gol, 4 assist o 4 gialli) e **tutti diversi**: mai un pari merito, mai un distacco enorme.
      - Gialli: un giocatore entra solo se i gialli delle sue righe di presenza tornano, uno per uno, con i cartellini registrati negli eventi di quella stagione.
-- **Sorteggio per famiglie (v15)**. Con sette famiglie e generatori molto diversi per numero (35 tipi di curiosità, 2 di schede) il sorteggio per generatore dava quasi sempre curiosità. Ora il motore (`FAMILY_OF`, `sampleVaried` in `match.ts`) pesca **una famiglia alla volta in ordine casuale**: le 4 domande di una partita sono di **4 famiglie diverse** e ogni famiglia esce con la stessa frequenza (circa una domanda su sette), qualunque sia il numero delle sue domande; dentro la famiglia **ogni domanda ha la stessa probabilità** (v16, §5.3). Con i filtri attivi, se restano meno di 4 famiglie, una si ripete.
+  8. **Nazionali e grandi premi** (v17, `tag: "nazionali"`, generatori `ts_naz_*`, `ts_pallone_oro`, `ts_scarpa_oro`, `gen_nazionali.py`), vedi §4.17. Tetto 450 domande: una famiglia come le altre, quindi circa una domanda su otto del Tiro Secco.
+- **Sorteggio per famiglie (v15)**. Con sette famiglie e generatori molto diversi per numero (35 tipi di curiosità, 2 di schede) il sorteggio per generatore dava quasi sempre curiosità. Ora il motore (`FAMILY_OF`, `sampleVaried` in `match.ts`) pesca **una famiglia alla volta in ordine casuale**: le 4 domande di una partita sono di **4 famiglie diverse** e ogni famiglia esce con la stessa frequenza (circa una domanda su otto dalla v17), qualunque sia il numero delle sue domande; dentro la famiglia **ogni domanda ha la stessa probabilità** (v16, §5.3). Con i filtri attivi, se restano meno di 4 famiglie, una si ripete.
 - **Opzioni sbagliate che non si scartano a colpo d'occhio (v10)**. Fino alla v8 le opzioni sbagliate erano le stelle del campionato: la risposta giusta era il nome meno noto (nel 52% dei record e nel 40% delle curiosità), e bastava scegliere «quello che non conosco». Regole valide per tutte le famiglie:
   - **stessa fama della risposta**: tra i candidati verificati come errati si prendono quelli con la fama più vicina a quella della risposta (`TM.near_in_fame`), tutti noti (filtro notorietà); la risposta risulta la più famosa delle quattro, la meno famosa o una di mezzo **con la stessa frequenza** (circa un quarto ciascuna);
   - **«quasi riusciti» per primi**, dove il dato c'è: per i record vedi §4.2; tra le curiosità, per «chi non ha mai segnato» giocatori dello **stesso ruolo** con 1–3 gol, per «chi ha segnato con due squadre» giocatori che **hanno cambiato squadra** quella stagione ma hanno segnato con una sola (solo se i gol di entrambe le squadre sono completi);
@@ -493,7 +509,7 @@ I nomi dei giochi sono **provvisori** (§19) e stanno in un solo file (`apps/web
   - **stadi**: mai lo stadio di una grande squadra tra le opzioni di una piccola; prima gli altri stadi usati da quella squadra, poi quelli dei club non grandi del campionato;
   - **una domanda per fatto e per cognome**: niente varianti dello stesso fatto con altre opzioni.
 - Test: `test_wrong_options_are_not_spotted_by_fame` (ogni posizione della risposta per fama tra il 10% e il 40%), `test_one_question_per_rare_fact`.
-- Stato (v16): 7815 domande: 2534 curiosità, 1066 record, 1864 vero o falso, 542 schede, 1200 domande sui campioni, 436 confronti, 173 sul valore della rosa (tetti per famiglia in `generate.py`).
+- Stato (v17): 8265 domande: 2534 curiosità, 1066 record, 1864 vero o falso, 542 schede, 1200 domande sui campioni, 436 confronti, 173 sul valore della rosa, 450 su nazionali e premi (tetti per famiglia in `generate.py`).
 
 ### 4.2 I record rarissimi del Tiro Secco (ex *L'Anomalia Statistica*)
 - Fino alla v6 erano un gioco a sé (`anomalia`, +3 a domanda); dalla v7 sono domande del Tiro Secco (+2), generate da `data/trivela_data/gen_anomalie.py`.
@@ -666,6 +682,23 @@ I nomi dei giochi sono **provvisori** (§19) e stanno in un solo file (`apps/web
 
 ---
 
+### 4.17 Nazionali: Mondiali ed Europei (v17)
+
+Richiesta dell'utente: domande sulle nazionali in tutti i giochi dove hanno senso, coerenti con le regole di ogni gioco, **solo Mondiali ed Europei** (niente Coppa America), più Pallone d'oro e Scarpa d'oro (§0.9). Non devono diventare la maggioranza: entrano nel totale.
+
+- **Dati** (`data/trivela_data/gen_nazionali.py`): fasi finali **concluse** del dataset, Mondiali 2006–2022 ed Europei 2008–2024 (il nome dell'edizione è quello ufficiale: «Europei 2020», giocati nel 2021). Ogni edizione ha gol, cartellini e rigori che tornano con i risultati; un risultato ai rigori conta come pareggio nel punteggio e la serie decide chi passa. Il **Mondiale 2026** è nel dataset solo fino ai gironi (28 giugno 2026): niente classifiche né campioni, solo formazioni e numeri di maglia. Il dataset non ha le formazioni delle edizioni precedenti.
+- **Solo giocatori con un nome**: chi ha smesso prima del 2012 (Ronaldo il Fenomeno, Cannavaro, Henry…) non è nella tabella dei giocatori. Una domanda, una classifica o un insieme si fa solo se ogni giocatore che nomina è noto.
+- **Quota per gioco**: `NAT_SHARE` in `generate.py`, al massimo il **12%** del tetto di ogni gioco (tag `comp:FIWC`/`comp:EURO`); nel Tiro Secco sono una famiglia con il suo tetto. Le nazionali non sono un campionato del filtro (§3.4): escono sempre.
+- **Giochi**:
+  - **Tiro Secco**, famiglia «nazionali» (§4.1): chi ha vinto, chi ha perso la finale, chi è arrivato terzo, lo stadio della finale, chi ha segnato in finale, il capocannoniere (solo se è uno solo), la nazionale con più gol, il marcatore più giovane, triplette, partite finite ai rigori, risultati (dai quarti, senza rigori: le opzioni li svelerebbero), un marcatore di una partita a eliminazione diretta, espulsi, commissari tecnici (solo delle grandi nazionali e di chi è arrivato almeno ai quarti; prima gli altri CT della stessa nazionale), chi ha più presenze o più gol in nazionale tra quattro giocatori dello stesso paese (Transfermarkt al 6 luglio 2026, ognuno almeno il 10% sotto il precedente), Pallone d'oro e Scarpa d'oro (§0.9). Le opzioni sbagliate seguono le regole di §4.1: stessa fama, quasi riusciti prima.
+  - **Dal Dischetto**: migliori marcatori, assist, ammoniti di ogni competizione (tutte le edizioni o le più recenti) e dei due tornei insieme (2014–2024); migliori marcatori di una nazionale.
+  - **La Decina** e **L'Asta**: i marcatori di una nazionale in una competizione e in una finestra di edizioni.
+  - **Testa a Testa**: presenze e gol in nazionale (al 6 luglio 2026), gol ai Mondiali e agli Europei.
+  - **La Maglia**: il numero di un giocatore noto al Mondiale 2026, lo stesso in tutte le partite; mai banale (§4.10) e mai il numero classico del suo ruolo, tranne il 7 e il 10. Al più due maglie per giocatore in tutto il gioco.
+  - **La Formazione**: le partite del Mondiale 2026 da ricordare (due grandi nazionali, una grande fermata o battuta, una grande con cinque gol o più, sei gol o più), generatore `formazione_mondiale`.
+- **Stato (v17)**: Tiro Secco 450 nella famiglia «nazionali» (di cui 14 sui premi), Dal Dischetto 23 (comprese le classifiche dei tornei di prima), La Decina 20, L'Asta 81, Testa a Testa 90, La Maglia 105, La Formazione 10.
+- Test: `test_national_teams_are_a_small_share_of_every_game`, `test_national_questions_only_on_finished_tournaments_and_known_players`, `test_awards_only_trusted_years`.
+
 ## 5. Bilanciamento e sorteggio
 
 ### 5.1 Budget punti (massimo teorico per giocatore)
@@ -709,8 +742,10 @@ Nella preparazione della Partita Classica (schermo singolo e sala d'attesa delle
 - Poi:
   - **una persona per partita**: due domande sulla stessa persona (le entità `tm:p:` di una domanda che ne nomina al massimo due; le liste non contano) non escono mai nella stessa partita; lo stesso vale per le **squadre** di La Formazione, Le Bandiere e Indovina lo Stemma (le entità `tm:c:`);
   - **riposo sul dispositivo**: le persone (e quelle squadre) delle ultime **6 partite** (`trivela.people` in `localStorage`, comodità del singolo dispositivo) passano in fondo: escono solo se senza di loro le domande non bastano;
-  - le domande già viste su quel dispositivo (`trivela.seen`) restano escluse come prima. Domande e persone si registrano **quando la partita viene creata**, quindi contano anche le partite interrotte.
-- Il motore resta deterministico: le persone da far riposare arrivano nella configurazione (`MatchConfig.avoidPeople`).
+  - **domande già viste** su quel dispositivo (`trivela.seen`, le ultime 10.000): restano fuori **gioco per gioco** (v17, `MatchConfig.seenIds`). Se un gioco non ne ha abbastanza di nuove, riprende le sue già viste; gli altri giochi no. Fino alla v16 un solo gioco a corto faceva ignorare tutta la cronologia, e le domande tornavano per tutti. Ordine dei ripieghi: nuove e senza persone a riposo → nuove → senza persone a riposo → tutte;
+  - **tipi di domanda a riposo** (v17, `MatchConfig.restGenerators`, `trivela.generators`): i generatori delle ultime **3 partite** sul dispositivo pesano un quarto (`REST_WEIGHT`) nel sorteggio. Escono ancora, ma la stessa formula («chi era il CT di…», «quale partita è finita ai rigori…») non torna partita dopo partita. Dentro un generatore ogni domanda resta alla pari.
+  - Domande, persone e tipi si registrano **quando la partita viene creata**, quindi contano anche le partite interrotte.
+- Il motore resta deterministico: le persone e i tipi da far riposare e le domande già viste arrivano nella configurazione (`MatchConfig.avoidPeople`, `restGenerators`, `seenIds`).
 
 ---
 

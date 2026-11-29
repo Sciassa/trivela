@@ -145,6 +145,30 @@ describe("year filter and sampling", () => {
     if (!rested.ok) throw new Error(rested.reason);
     expect(rested.state.content.flat().some((m) => (m as { entities: string[] }).entities.some((e) => all.slice(0, 10).includes(e)))).toBe(false);
   });
+  it("rests the kinds of question of the last matches: drawn about four times less, never banned (SPEC §5.3, v17)", () => {
+    const items = [
+      ...Array.from({ length: 200 }, (_, k) => meta({ generator: "a", entities: [`tm:p:${k}`] })),
+      ...Array.from({ length: 200 }, (_, k) => meta({ generator: "b", entities: [`tm:p:${1000 + k}`] })),
+    ];
+    let a = 0;
+    for (let seed = 1; seed <= 400; seed++) a += sampleVaried(items, 2, new Rng(seed), new Set(), new Set(), undefined, undefined, new Set(["a"]))!.filter((x) => x.generator === "a").length;
+    expect(a / 800).toBeGreaterThan(0.12);
+    expect(a / 800).toBeLessThan(0.3);
+    // only rested kinds left: they are drawn all the same
+    expect(sampleVaried(items.slice(0, 50), 4, new Rng(1), new Set(), new Set(), undefined, undefined, new Set(["a"]))).toHaveLength(4);
+  });
+  it("leaves out the questions seen on the device game by game, not all or nothing (SPEC §5.3, v17)", () => {
+    const packs = makePacks();
+    const cfg: MatchConfig = { judging: "auto", players: ["A", "B"], yearFrom: null, seed: 3, forcedGames: ["maglia"], rounds: 3 };
+    const maglia = packs.items.maglia.map((m) => (m as { id: string }).id);
+    // all but four seen: the four unseen come out
+    const first = createMatch({ ...cfg, rounds: 2, seenIds: maglia.slice(4) }, packs);
+    if (!first.ok) throw new Error(first.reason);
+    const ids = first.state.content.flat().map((m) => (m as { id: string }).id);
+    expect(ids.filter((i) => maglia.slice(0, 4).includes(i))).toHaveLength(ids.length >= 4 ? 4 : ids.length);
+    // everything seen: the match is made anyway, with seen questions
+    expect(createMatch({ ...cfg, seenIds: maglia }, packs).ok).toBe(true);
+  });
   it("draws about four transfers in five above 20 million (SPEC §4.3)", () => {
     const items = [
       ...Array.from({ length: 300 }, (_, k) => meta({ generator: "mercato", entities: [`tm:p:${k}`] })),
@@ -840,6 +864,7 @@ describe("tiro secco: famiglie di domande (SPEC §4.1, v15)", () => {
     ...tagged("scheda", 2, 200, 9000),
     ...tagged("campioni", 20, 50, 10000),
     ...tagged("confronto", 6, 60, 12000),
+    ...tagged("nazionali", 18, 25, 14000),
   ];
   const fam = FAMILY_OF.tiro_secco!;
   it("the four questions of a match come from four different families", () => {
@@ -851,9 +876,9 @@ describe("tiro secco: famiglie di domande (SPEC §4.1, v15)", () => {
   it("every family comes out about as often, however many generators or questions it has", () => {
     const seen = new Map<string, number>();
     for (let seed = 1; seed <= 700; seed++) for (const it of sampleVaried(items, 4, new Rng(seed), new Set(), new Set(), fam)!) seen.set(fam(it), (seen.get(fam(it)) ?? 0) + 1);
-    for (const f of ["curiosita", "record", "valore", "vf", "scheda", "campioni", "confronto"]) {
-      expect(seen.get(f)! / 2800).toBeGreaterThan(0.1);
-      expect(seen.get(f)! / 2800).toBeLessThan(0.19);
+    for (const f of ["curiosita", "record", "valore", "vf", "scheda", "campioni", "confronto", "nazionali"]) {
+      expect(seen.get(f)! / 2800).toBeGreaterThan(0.085);
+      expect(seen.get(f)! / 2800).toBeLessThan(0.17);
     }
   });
   it("with fewer families than questions, families repeat instead of failing", () => {

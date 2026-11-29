@@ -523,7 +523,8 @@ class Lists:
             seasons = [s for s in seasons if vg.get(s)]
             if len(seasons) < 3:
                 continue
-            years = [s + 1 for s in seasons]
+            # the official name of the edition: «Euro 2020» was played in 2021
+            years = [2020 if comp == "EURO" and s == 2020 else s + 1 for s in seasons]
             span = f"{years[0]}–{years[-1]}"
             goals, dates = defaultdict(int), defaultdict(list)
             marks = ",".join(str(s) for s in seasons)

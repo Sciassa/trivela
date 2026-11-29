@@ -96,7 +96,8 @@ export type AnswerKey =
   | { kind: "text"; accepted: string[]; display: string }
   | { kind: "number"; value: number; display: string };
 
-export type TiroSeccoTag = "record" | "valore" | "vf" | "scheda" | "campioni" | "confronto";
+/** Families of the Tiro Secco (SPEC §4.1); `nazionali` (v17): World Cups, Euros, caps, Ballon d'Or and Golden Shoe. */
+export type TiroSeccoTag = "record" | "valore" | "vf" | "scheda" | "campioni" | "confronto" | "nazionali";
 
 export interface TiroSeccoItem extends InstanceMeta {
   question: string;

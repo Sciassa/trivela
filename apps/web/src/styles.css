@@ -967,6 +967,7 @@ canvas.voxel { display: block; image-rendering: pixelated; }
 .q-tag.scheda { background: #ffd166; }
 .q-tag.campioni { background: #f4a261; }
 .q-tag.confronto { background: #8ce99a; }
+.q-tag.nazionali { background: #9ad1ff; }
 
 /* ------------------------------------------------------------ Le Bandiere (SPEC §4.14) */
 .flags-pitch .pl { width: 150px; }
