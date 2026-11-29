@@ -172,38 +172,74 @@ class Matches:
                 continue
             if g["pens"] and not g["ev_ok"]:
                 continue
-            teams, all_ids = [], []
+            teams = []
             for club, form in ((g["home"], g["hform"]), (g["away"], g["aform"])):
                 pl = self.lineups.get((g["gid"], club), [])
-                if len(pl) != 11 or any(p["pos"] not in POS_XY for p in pl) or sum(1 for p in pl if p["pos"] == "Goalkeeper") != 1:
-                    break
-                r = random.Random(f"{g['gid']}-{club}" + (f"-{variant}" if variant else ""))
-                outfield = [p["pid"] for p in pl if p["pos"] != "Goalkeeper"]
-                notable = sorted((p for p in outfield if t.is_notable(p)), key=lambda p: (-t.fame(p), p))
-                if len(notable) < 5:
-                    break
-                hidden = set(r.sample(notable[:HIDDEN_FROM], 5))
-                spread = defaultdict(list)
-                for p in pl:
-                    spread[POS_XY[p["pos"]]].append(p)
-                players = []
-                for (x, y), ps in spread.items():
-                    for k, p in enumerate(ps):
-                        xx = x if len(ps) == 1 else min(0.92, max(0.08, x + (k - (len(ps) - 1) / 2) * 0.2))
-                        players.append({"id": t.pid(p["pid"]), "name": t.pname(p["pid"]), "number": p["num"], "x": round(xx, 3), "y": y,
-                                        "hidden": p["pid"] in hidden})
-                        all_ids.append(t.pid(p["pid"]))
-                teams.append({"id": t.cid(club), "name": t.club(club), "formation": form or "", "players": players})
-            if len(teams) != 2:
-                continue
-            forms = " e ".join(x["formation"] for x in teams if x["formation"])
-            it = base(f"formazione_{g['why']}", (g["gid"], variant) if variant else g["gid"], year=g["date"].year, fame=weight(t, g), entities=self.ents(g) + all_ids, sources=[t.src_game(g)],
-                      script=f"Le formazioni titolari di {t.label(g)} ({t.ctx(g)}, {date_it(g['date'])})"
-                             + (f": moduli {forms}." if forms else "."))
-            it.update({"title": t.label(g), "date": date_it(g["date"]), "competition": t.ctx(g) + (f" · {WHY_IT[g['why']]}" if WHY_IT[g["why"]] else ""),
-                       "teams": teams})
-            out.append(it)
+                teams.append((t.cid(club), t.club(club), form or "", [
+                    {"id": t.pid(p["pid"]), "name": t.pname(p["pid"]), "num": p["num"], "pos": p["pos"], "fame": t.fame(p["pid"]),
+                     "notable": t.is_notable(p["pid"])} for p in pl]))
+            forms = " e ".join(f for _, _, f, _ in teams if f)
+            it = lineup_item(f"formazione_{g['why']}", (g["gid"], variant) if variant else g["gid"], teams, variant=variant, seed=g["gid"],
+                             year=g["date"].year, fame=weight(t, g), entities=self.ents(g), sources=[t.src_game(g)], title=t.label(g),
+                             date=date_it(g["date"]), competition=t.ctx(g) + (f" · {WHY_IT[g['why']]}" if WHY_IT[g["why"]] else ""),
+                             script=f"Le formazioni titolari di {t.label(g)} ({t.ctx(g)}, {date_it(g['date'])})" + (f": moduli {forms}." if forms else "."))
+            if it:
+                out.append(it)
         return out
+
+
+# the gap allowed between the two fives to find (mean fame): the player who chooses a side must not get the easy one
+BALANCE = 10
+# a side whose five best-known players are this obscure is not asked about (a lottery for both)
+MIN_FIVE = 50
+
+
+def pick_five(players: list[dict], target: float, r: random.Random) -> list[dict]:
+    """Five known outfield players of a side, as close as possible to the target fame (the five to find)."""
+    cands = sorted(players, key=lambda p: (abs(p["fame"] - target), -p["fame"], p["id"]))[:HIDDEN_FROM]
+    return r.sample(cands, 5)
+
+
+def lineup_item(gen: str, key, teams: list[tuple], *, variant: int, seed, year: int, fame: int, entities: list[str], sources: list[dict],
+                title: str, date: str, competition: str, script: str) -> dict | None:
+    """A Formazione instance from two starting elevens (SPEC §4.6, v19): the five to find of each side are chosen so
+    that the two sides are about as hard (mean fame of the five within BALANCE): «Spagna–Burundi» is not a question,
+    whoever chose Spain would win it. teams: (entity id, name, formation, [{id, name, num, pos, fame, notable}])."""
+    if len(teams) != 2:
+        return None
+    sides = []
+    for _cid, _name, _form, pl in teams:
+        if len(pl) != 11 or any(p["pos"] not in POS_XY for p in pl) or sum(1 for p in pl if p["pos"] == "Goalkeeper") != 1:
+            return None
+        known = [p for p in pl if p["pos"] != "Goalkeeper" and p["notable"]]
+        if len(known) < 5:
+            return None
+        sides.append(known)
+    best = [sum(sorted((p["fame"] for p in k), reverse=True)[:5]) / 5 for k in sides]
+    target = min(best)
+    if target < MIN_FIVE:
+        return None
+    r = random.Random(f"{seed}" + (f"-{variant}" if variant else ""))
+    hidden_sets = [pick_five(k, target, r) for k in sides]
+    means = [sum(p["fame"] for p in h) / 5 for h in hidden_sets]
+    if abs(means[0] - means[1]) > BALANCE:
+        return None
+    out_teams, all_ids = [], []
+    for (cid, name, form, pl), hidden in zip(teams, hidden_sets):
+        hid = {p["id"] for p in hidden}
+        spread = defaultdict(list)
+        for p in pl:
+            spread[POS_XY[p["pos"]]].append(p)
+        players = []
+        for (x, y), ps in spread.items():
+            for k, p in enumerate(ps):
+                xx = x if len(ps) == 1 else min(0.92, max(0.08, x + (k - (len(ps) - 1) / 2) * 0.2))
+                players.append({"id": p["id"], "name": p["name"], "number": p["num"], "x": round(xx, 3), "y": y, "hidden": p["id"] in hid})
+                all_ids.append(p["id"])
+        out_teams.append({"id": cid, "name": name, "formation": form, "players": players})
+    it = base(gen, key, year=year, fame=fame, entities=entities + all_ids, sources=sources, script=script)
+    it.update({"title": title, "date": date, "competition": competition, "teams": out_teams})
+    return it
 
 
 def generate(t: TM) -> dict[str, list[dict]]:

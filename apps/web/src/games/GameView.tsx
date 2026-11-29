@@ -1,5 +1,5 @@
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
-import type { BandiereItem, DischettoItem, FigurinaItem, FormazioneItem, MagliaItem, PlayerIdx, SetItem, SourceRef, StemmaItem, TestaItem, TiroSeccoItem } from "@trivela/protocol";
+import type { BandiereItem, DischettoItem, FigurinaItem, FormazioneItem, IncrocioCriterion, IncrocioItem, MagliaItem, PlayerIdx, SetItem, SourceRef, StemmaItem, TestaItem, TiroSeccoItem } from "@trivela/protocol";
 import { isTimed, type EngineCtx, type GameStateAny, type Intent, type MatchState } from "@trivela/engine";
 import { AnswerBox, Copione, Fit, NextButton, NumberPad, PhoneHint, Result, StateTimer, usePlay, VoteBadge, WrongSaid } from "../components/ui";
 import { Sprite } from "../components/sprites";
@@ -925,6 +925,106 @@ function Maglia({ state, g, dispatch, start }: GameProps) {
   );
 }
 
+/* ------------------------------------------------------------ L'Incrocio */
+
+type IncrocioCell = { player: PlayerIdx; id: string; name: string } | null;
+
+function CritLabel({ c }: { c: IncrocioCriterion }) {
+  return (
+    <span className={`inc-crit ${c.kind}`}>
+      {c.flag && <img className="inc-flag" src={`./flags/${c.flag}.svg`} alt="" />}
+      <span>{c.label}</span>
+    </span>
+  );
+}
+
+/**
+ * L'Incrocio (SPEC §4.18): a 3×3 goal in pixel art. The criteria stand on the crossbar and by the post; a cell taken
+ * shows a ball in the colour of its player and the name he wrote; three in a row light up as a goal.
+ */
+function Incrocio({ state, g, dispatch, ctx, start }: GameProps) {
+  const { readonly, pad } = usePlay();
+  const item = g.item as IncrocioItem;
+  const board = g.board as IncrocioCell[];
+  const final = g.stage === "final";
+  const cell = g.cell as number | null;
+  const line = (g.line as number[] | null) ?? [];
+  const taken = board.filter(Boolean).length;
+  const canPick = !readonly && g.stage === "ask" && !final;
+  return (
+    <div className={`incrocio ${pad ? "on-pad" : ""}`}>
+      <TurnBar state={state} p={final ? null : g.turn} info={`${taken}/9 · TRIS = GOL`} />
+      <StateTimer state={state} start={start} />
+      <div className="inc-goal" role="grid" aria-label="La porta: tre righe per tre colonne">
+        <div className="inc-corner" aria-hidden />
+        {item.cols.map((c) => (
+          <div key={c.id} className="inc-head col">
+            <CritLabel c={c} />
+          </div>
+        ))}
+        {item.rows.map((r, ri) => (
+          <div key={r.id} className={`inc-row ${ri === 0 ? "first" : ""}`} role="row">
+            <div className="inc-head row">
+              <CritLabel c={r} />
+            </div>
+            {item.cols.map((_c, ci) => {
+              const k = ri * 3 + ci;
+              const b = board[k];
+              const examples = final && !b ? (item.cells[k] ?? []).slice(0, 2).map((m) => m.name) : [];
+              return (
+                <button
+                  key={k}
+                  type="button"
+                  role="gridcell"
+                  className={`inc-cell ${b ? `taken ${pc(b.player)}` : ""} ${cell === k ? "sel" : ""} ${line.includes(k) ? "tris" : ""}`}
+                  disabled={!canPick || !!b}
+                  aria-label={`${r.label} e ${item.cols[ci]!.label}${b ? `: ${b.name}` : ""}`}
+                  onClick={() => dispatch({ type: "CHOOSE", value: k, player: g.turn })}
+                >
+                  {b ? (
+                    <>
+                      <Sprite name="ball" size={34} />
+                      <span className="inc-name">{b.name}</span>
+                    </>
+                  ) : examples.length ? (
+                    <span className="inc-hint">{examples.join(" · ")}</span>
+                  ) : cell === k ? (
+                    <span className="inc-aim">◎</span>
+                  ) : null}
+                </button>
+              );
+            })}
+          </div>
+        ))}
+      </div>
+      {g.stage === "ask" && readonly && <PhoneHint />}
+      {canPick && cell === null && <div className="inc-pick">{state.config.players[g.turn as PlayerIdx]}, TOCCA UN ANGOLO DELLA PORTA</div>}
+      {canPick && cell !== null && (
+        <AnswerBox
+          key={`${g.turn}-${cell}-${taken}-${g.misses}`}
+          index={ctx.index}
+          placeholder="Un calciatore"
+          prompt={`${item.rows[Math.floor(cell / 3)]!.label} × ${item.cols[cell % 3]!.label}`}
+          timer={<StateTimer state={state} start={start} />}
+          actions={<PassButton state={state} dispatch={dispatch} player={g.turn} />}
+          onSubmit={(text) => dispatch({ type: "ANSWER", payload: { text } })}
+        />
+      )}
+      {canPick && cell === null && <PassButton state={state} dispatch={dispatch} player={g.turn} />}
+      {g.stage === "feedback" && <Result last={g.last} players={namesOf(state)} />}
+      {final && (
+        <RevealFooter
+          g={g}
+          state={state}
+          dispatch={dispatch}
+          sources={item.sources}
+          solution={g.winner !== null && g.winner !== undefined ? <>TRIS DI {state.config.players[g.winner as PlayerIdx]}!</> : <>NESSUN TRIS</>}
+        />
+      )}
+    </div>
+  );
+}
+
 /* ------------------------------------------------------------ switch */
 
 export function GameView(props: GameProps) {
@@ -947,6 +1047,8 @@ export function GameView(props: GameProps) {
       return <Stemma {...props} />;
     case "bandiere":
       return <Bandiere {...props} />;
+    case "incrocio":
+      return <Incrocio {...props} />;
     default:
       return null;
   }

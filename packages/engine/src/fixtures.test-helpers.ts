@@ -34,6 +34,20 @@ export function makePacks(): Packs {
     items.tiro_secco.push({ ...meta({ yearMin: 2005 + k, yearMax: 2005 + k }), question: `Q${k}`, options: ["a", "b", "c", "d"], correct: 1, archetype: 1 });
     items.maglia.push({ ...meta({ yearMin: 2010 + k, entities: [`tm:p:${k}`] }), player: P(k).name, team: "Juventus", season: "Serie A 2015/16", question: "Che numero?", answer: { kind: "number", value: 10 + k, display: String(10 + k) } });
   }
+  // L'Incrocio: four Serie A clubs for the even players, four Premier League clubs for the odd ones, a nationality,
+  // a coach and an achievement for everybody (SPEC §4.18)
+  items.incrocio.push({
+    ...meta({ generator: "incrocio", id: "universe" }),
+    leagues: ["IT1", "GB1", "ES1", "L1", "FR1"],
+    criteria: [
+      ...["A", "B", "C", "D"].map((x) => ({ id: `club:${x}`, kind: "club" as const, label: `Club ${x}`, league: "IT1" })),
+      ...["E", "F", "G", "H"].map((x) => ({ id: `club:${x}`, kind: "club" as const, label: `Club ${x}`, league: "GB1" })),
+      { id: "nat:Italy", kind: "nat" as const, label: "Italia", flag: "it" },
+      { id: "coach:X", kind: "coach" as const, label: "Allenato da X" },
+      { id: "flag:wc", kind: "flag" as const, label: "In gol ai Mondiali" },
+    ],
+    players: Array.from({ length: 20 }, (_, k) => [P(k).id, P(k).name, k % 2 ? 2 : 1, 1, [...(k % 2 ? [4, 5, 6, 7] : [0, 1, 2, 3]), 8, 9, 10]] as [string, string, number, number, number[]]),
+  });
   for (let k = 0; k < 6; k++) {
     items.mercato.push({ ...meta(), clues: ["10 mln €", "Estate 2015", "Attaccante", "Italia", "Dal Cedro FC", "Alla Juventus"], answer: { kind: "entity", ids: [P(k).id], display: P(k).name } });
     items.giramondo.push({ ...meta({ activeYears: [2020] }), clues: ["c1", "c2", "c3", "c4", "c5"], answer: { kind: "entity", ids: [P(k).id], display: P(k).name } });

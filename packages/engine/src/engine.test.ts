@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { GameId } from "@trivela/protocol";
 import { MODULES } from "./games";
+import { makeGrid, LINES } from "./incrocio";
 import { balance, createMatch, drawGames, eligibleItems, FAMILY_OF, focusWeight, ITEM_WEIGHT, ITALY, GAMES_PER_MATCH, itemsNeeded, passesLeagueFilter, passesYearFilter, POOL, reduce, sampleVaried, singleGamePlan, subjectsOf, viewFor } from "./match";
 import { Rng } from "./rng";
 import { createTournament, lastRecorded, leagueProgress, podium, recordResult, roundRobin, standings } from "./tournament";
@@ -29,7 +30,7 @@ const timeout = (s: MatchState) => {
 const first = (g: GameId) => [g, ...g5.filter((x) => x !== g)].slice(0, 5) as GameId[];
 
 describe("match flow", () => {
-  it("draws five games out of twelve, deterministically per seed, with no fixed final", () => {
+  it("draws five games out of thirteen, deterministically per seed, with no fixed final", () => {
     const cfg = { judging: "auto" as const, players: ["A", "B"] as [string, string], yearFrom: null, seed: 42 };
     const a = createMatch(cfg, packs);
     const b = createMatch(cfg, packs);
@@ -39,7 +40,7 @@ describe("match flow", () => {
       expect(a.state.order).toHaveLength(GAMES_PER_MATCH);
       expect(new Set(a.state.order).size).toBe(5);
     }
-    expect(POOL).toHaveLength(12);
+    expect(POOL).toHaveLength(13);
   });
 
   it("limits the rounds: at most two per player, one list per game", () => {
@@ -51,7 +52,7 @@ describe("match flow", () => {
     expect(itemsNeeded("decina")).toBe(1);
     expect(itemsNeeded("dischetto")).toBe(1);
     expect(itemsNeeded("formazione")).toBe(1);
-    expect(Object.keys(MODULES)).toHaveLength(12);
+    expect(Object.keys(MODULES)).toHaveLength(13);
   });
 
   it("lets the trailing player start the next game", () => {
@@ -202,7 +203,7 @@ describe("year filter and sampling", () => {
     for (let seed = 1; seed < 200; seed++) seen.add([...drawGames(new Rng(seed), POOL)].sort().join());
     expect(seen.size).toBeGreaterThan(6);
     const all = new Set(Array.from({ length: 200 }, (_, k) => drawGames(new Rng(k + 1), POOL)).flat());
-    expect(all.size).toBe(12); // every game comes out sooner or later
+    expect(all.size).toBe(13); // every game comes out sooner or later
   });
 });
 
@@ -890,6 +891,56 @@ describe("sorteggio v18: ripetizioni, equità, Serie A (SPEC §5.3)", () => {
     for (let seed = 1; seed <= 400; seed++) it1 += sampleVaried(items, 1, new Rng(seed), new Set(), new Set(), undefined, focusWeight)!.filter((x) => x.entities.includes("comp:IT1")).length;
     expect(it1 / 400).toBeGreaterThan(0.58);
     expect(it1 / 400).toBeLessThan(0.75);
+  });
+});
+
+describe("L'Incrocio (SPEC §4.18)", () => {
+  const universe = packs.items.incrocio[0]!;
+  it("draws a grid of three clubs by three criteria, every cell with at least three answers", () => {
+    for (let seed = 1; seed <= 20; seed++) {
+      const g = makeGrid(universe, new Rng(seed), null)!;
+      expect(g.rows.every((r) => r.kind === "club")).toBe(true);
+      expect(new Set([...g.rows, ...g.cols].map((c) => c.id)).size).toBe(6);
+      expect(g.cells).toHaveLength(9);
+      g.cells.forEach((c) => expect(c.length).toBeGreaterThanOrEqual(3));
+    }
+  });
+  it("follows the league filter: only Serie A clubs, only players who passed through Serie A", () => {
+    for (let seed = 1; seed <= 20; seed++) {
+      const g = makeGrid(universe, new Rng(seed), ["IT1"])!;
+      expect([...g.rows, ...g.cols].filter((c) => c.kind === "club").every((c) => c.league === "IT1")).toBe(true);
+      const odd = new Set(Array.from({ length: 10 }, (_, k) => P(2 * k + 1).id));
+      g.cells.flat().forEach((m) => expect(odd.has(m.id)).toBe(false));
+    }
+  });
+  it("gives a cell for a right name, three in a row win the game, the answers stay hidden until the reveal", () => {
+    let s = start(["incrocio", "tiro_secco", "maglia", "decina", "dischetto"]);
+    expect(s.game!.game).toBe("incrocio");
+    const item = s.game!.item as { cells: { id: string; name: string }[][] };
+    // the Screen and the phones get no valid answer before the reveal (invariant 5)
+    expect((viewFor(s, "screen").game!.item as { cells: unknown[] }).cells).toHaveLength(0);
+    expect((viewFor(s, "host").game!.item as { cells: unknown[] }).cells).toHaveLength(9);
+    const p = s.game!.turn as 0 | 1;
+    const used = new Set<string>();
+    const name = (cell: number) => {
+      const m = item.cells[cell]!.find((x) => !used.has(x.id))!;
+      used.add(m.id);
+      return m.name;
+    };
+    // the player on turn takes 0, the other misses, the player takes 1, the other misses, the player takes 2: tris
+    s = run(s, { type: "CHOOSE", value: 0 }, { type: "ANSWER", payload: { text: name(0) } }, { type: "NEXT" });
+    expect((s.game!.board as ({ player: number } | null)[])[0]!.player).toBe(p);
+    expect(s.scores[p]).toBe(1);
+    s = run(s, { type: "CHOOSE", value: 4 }, { type: "ANSWER", payload: { text: "Nessuno Inventato" } }, { type: "NEXT" });
+    expect((s.game!.board as unknown[])[4]).toBeNull();
+    s = run(s, { type: "CHOOSE", value: 1 }, { type: "ANSWER", payload: { text: name(1) } }, { type: "NEXT" });
+    s = timeout(s); // the other one lets the time run out
+    s = run(s, { type: "NEXT" });
+    s = run(s, { type: "CHOOSE", value: 2 }, { type: "ANSWER", payload: { text: name(2) } });
+    expect(s.game!.stage).toBe("final");
+    expect(s.game!.line).toEqual([0, 1, 2]);
+    expect(s.scores[p]).toBe(3 + 3); // three cells and the tris
+    expect(LINES).toContainEqual([0, 1, 2]);
   });
 });
 

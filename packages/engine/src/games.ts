@@ -16,6 +16,7 @@ import type {
 } from "@trivela/protocol";
 import { judgeInSet, judgeText } from "@trivela/matcher";
 import { other, type Env, type GameModule, type GameStateAny, type Intent } from "./types";
+import { incrocio } from "./incrocio";
 
 /** Default timers (ms). */
 export const TIMERS = {
@@ -986,6 +987,7 @@ export const MODULES: Record<GameId, GameModule> = {
   bandiere,
   stemma,
   figurina,
+  incrocio,
 };
 
 export function redactGame(s: GameStateAny, role: Role): GameStateAny {

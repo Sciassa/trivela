@@ -1,4 +1,4 @@
-"""Generate the question packs (SPEC §0.6): Transfermarkt dataset for everything; Wikidata only for managers' birth dates and (v17) the Ballon d'Or and Golden Shoe winners.
+"""Generate the question packs (SPEC §0.6): Transfermarkt dataset for everything; Wikidata only for managers' birth dates and (v17) the Ballon d'Or and Golden Shoe winners; (v19) the line-ups of the World Cups and the Euros from intl.py (SPEC §0.10).
 
 Writes apps/web/public/data/: manifest.json, entities.json and games/<game_id>.json (loaded on demand by the app).
 """
@@ -14,6 +14,7 @@ from . import (
     gen_anomalie,
     gen_bandiere,
     gen_figurina,
+    gen_incrocio,
     gen_lists,
     gen_matches,
     gen_nazionali,
@@ -29,13 +30,16 @@ from .paths import PACKS_OUT
 from .postprocess import finalize
 from .tm_core import SNAPSHOT, TM, TM_DATASET, norm
 
-GAMES = ["tiro_secco", "mercato", "decina", "dischetto", "formazione", "giramondo", "asta", "maglia", "testa_a_testa", "bandiere", "stemma", "figurina"]
+GAMES = ["tiro_secco", "mercato", "decina", "dischetto", "formazione", "giramondo", "asta", "maglia", "testa_a_testa", "bandiere", "stemma", "figurina",
+         "incrocio"]
 MIN_ITEMS = 1000
 # visual games (SPEC §0.8): as many questions as licensed assets allow, never padded with copies; their own floor
 MIN_ITEMS_VISUAL = {"stemma": 150, "figurina": 300}
 CAPS = {"tiro_secco": 3600, "mercato": 2400, "decina": 1400, "dischetto": 1350, "formazione": 1400,
         "giramondo": 1400, "asta": 1500, "maglia": 1500,
         "testa_a_testa": 1800, "bandiere": 1500, "stemma": 2000, "figurina": 2000,
+        # L'Incrocio: one universe, the engine draws the grids (SPEC §4.18)
+        "incrocio": 1,
         # Tiro Secco: the questions of v10, plus the families added later, each with a cap of its own:
         # true-or-false transfers (v14, gen_vf) and the season questions of v15 (gen_seasons)
         "tiro_secco_vf": 2000, "tiro_secco_scheda": 900, "tiro_secco_campioni": 1200, "tiro_secco_confronto": 600, "tiro_secco_valore": 300,
@@ -103,7 +107,7 @@ def collect_ids(x, acc: dict[str, str]) -> None:
         if x.get("kind") == "entity":
             for i in x.get("ids", []):
                 acc.setdefault(i, x.get("display", ""))
-        if isinstance(x.get("id"), str) and isinstance(x.get("name"), str) and x["id"].startswith("tm:"):
+        if isinstance(x.get("id"), str) and isinstance(x.get("name"), str) and x["id"].startswith(("tm:", "x:p:")):
             acc.setdefault(x["id"], x["name"])
         for v in x.values():
             collect_ids(v, acc)
@@ -128,6 +132,9 @@ def build_entities(t: TM, packs: dict[str, list[dict]]) -> list[dict]:
         seen_people.setdefault(key, eid)
         ents[eid] = {"id": eid, "kind": "person", "name": name, "aliases": [], "fame": t.fame(pid), "family": t.surname(pid)}
     for eid, name in used.items():
+        # v19: players of the World Cup and Euro line-ups that Transfermarkt does not have (intl.py), with the source's name
+        if eid.startswith("x:p:") and eid not in ents:
+            ents[eid] = {"id": eid, "kind": "person", "name": name, "aliases": [], "fame": 50, "family": name.split()[-1]}
         if eid.startswith(("tm:m:", "tm:r:")) and eid not in ents:
             ents[eid] = {"id": eid, "kind": "person", "name": name, "aliases": [], "fame": 55 if eid.startswith("tm:m:") else 25,
                          "family": name.split()[-1]}
@@ -140,7 +147,7 @@ def main(only: list[str] | None = None) -> None:
     t = TM()
     packs: dict[str, list[dict]] = {g: [] for g in GAMES}
     for mod in (gen_quiz, gen_anomalie, gen_valore, gen_matches, gen_lists, gen_players, gen_testa, gen_seasons, gen_bandiere, gen_vf, gen_stemma, gen_figurina,
-                gen_nazionali):
+                gen_nazionali, gen_incrocio):
         for game, items in mod.generate(t).items():
             packs[game] += items
     for game, items in packs.items():
@@ -156,8 +163,14 @@ def main(only: list[str] | None = None) -> None:
             club = [it for it in items if not is_national(it)]
             if g == "maglia":
                 # at most two shirts per player (SPEC §4.10): a national shirt only for who has room left
-                per = Counter(next(e for e in it["entities"] if e.startswith("tm:p:")) for it in club)
-                nat = [it for it in nat if per[next(e for e in it["entities"] if e.startswith("tm:p:"))] < 2]
+                per = Counter(next(e for e in it["entities"] if e.startswith(("tm:p:", "x:p:"))) for it in club)
+                kept = []
+                for it in sorted(nat, key=lambda x: (-x["fame"], x["id"])):
+                    who = next(e for e in it["entities"] if e.startswith(("tm:p:", "x:p:")))
+                    if per[who] < 2:
+                        per[who] += 1
+                        kept.append(it)
+                nat = kept
             packs[g] = club + cap(nat, int(CAPS[g] * NAT_SHARE))
     packs = {g: cap(v, CAPS[g]) for g, v in packs.items()}
     vf = fam.pop("vf")
@@ -168,17 +181,20 @@ def main(only: list[str] | None = None) -> None:
     packs["tiro_secco"] += sorted(rank(true) + rank(false), key=lambda x: (-x["fame"], x["id"]))
     for f, items in fam.items():
         packs["tiro_secco"] += cap(items, CAPS[f"tiro_secco_{f}"])
-    short = {g: len(v) for g, v in packs.items() if len(v) < MIN_ITEMS_VISUAL.get(g, MIN_ITEMS)}
+    # L'Incrocio counts the grids its universe can give, not the items of its pack (one universe)
+    grids = gen_incrocio.estimate_grids(packs["incrocio"][0]) if packs["incrocio"] else 0
+    size = lambda g, v: grids if g == "incrocio" else len(v)  # noqa: E731
+    short = {g: size(g, v) for g, v in packs.items() if size(g, v) < MIN_ITEMS_VISUAL.get(g, MIN_ITEMS)}
     if short:
         raise SystemExit(f"Giochi sotto le {MIN_ITEMS} domande: {short}")
     if only:
         m = json.loads((PACKS_OUT / "manifest.json").read_text(encoding="utf-8"))
         for game in only:
             dump(PACKS_OUT / "games" / f"{game}.json", packs[game])
-            m["counts"][game] = len(packs[game])
+            m["counts"][game] = size(game, packs[game])
             m["generators"][game] = len({it["generator"] for it in packs[game]})
             m["filters"][game] = report[game]
-            m.setdefault("eligibility", {})[game] = eligibility(game, packs[game])
+            m.setdefault("eligibility", {})[game] = {"0:0": grids} if game == "incrocio" else eligibility(game, packs[game])
         (PACKS_OUT / "manifest.json").write_text(json.dumps(m, ensure_ascii=False, indent=2), encoding="utf-8")
         print(json.dumps({g: m["counts"][g] for g in only}, indent=2))
         return
@@ -191,7 +207,7 @@ def main(only: list[str] | None = None) -> None:
         "version": hashlib.sha1(json.dumps(packs, ensure_ascii=False, sort_keys=True).encode()).hexdigest()[:12],
         "generatedAt": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
         "snapshot": SNAPSHOT,
-        "counts": {k: len(v) for k, v in packs.items()},
+        "counts": {k: size(k, v) for k, v in packs.items()},
         "generators": {k: len({it["generator"] for it in v}) for k, v in packs.items()},
         "sources": [
             {"family": "transfermarkt", "label": "Transfermarkt (dataset dcaribou/transfermarkt-datasets, stagioni 2012/13–2025/26)",
@@ -199,11 +215,15 @@ def main(only: list[str] | None = None) -> None:
             {"family": "wikidata", "label": "Wikidata (date di nascita degli allenatori; albo d'oro di Pallone d'oro e Scarpa d'oro; ID Transfermarkt per stemmi e foto)", "url": "https://www.wikidata.org", "licence": "CC0"},
             {"family": "wikimedia", "label": "Wikimedia Commons (stemmi e foto con licenza libera, vedi assets-manifest.json)", "url": "https://commons.wikimedia.org",
              "licence": "per file: CC0, pubblico dominio, CC BY, CC BY-SA"},
+            {"family": "fjelstul", "label": "Fjelstul World Cup Database (formazioni dei Mondiali 2006–2022)", "url": "https://github.com/jfjelstul/worldcup",
+             "licence": "CC BY-SA 4.0, © 2023 Joshua C. Fjelstul, Ph.D. (dati modificati: abbinati a Transfermarkt); le domande che li usano sono CC BY-SA 4.0"},
+            {"family": "bokamosho98", "label": "bokamosho98/EURO-1960-2024 (formazioni degli Europei 2008–2024, dati UEFA)", "url": "https://github.com/bokamosho98/EURO-1960-2024",
+             "licence": "non dichiarata: usata per decisione dell'utente (SPEC §0.10)"},
             {"family": "football-logos", "label": "luukhopman/football-logos (loghi delle squadre, vedi assets-manifest.json)",
              "url": "https://github.com/luukhopman/football-logos", "licence": "non dichiarata: usati per decisione dell'utente (SPEC §0.8)"},
         ],
         "filters": report,
-        "eligibility": {g: eligibility(g, v) for g, v in packs.items()},
+        "eligibility": {g: {"0:0": grids} if g == "incrocio" else eligibility(g, v) for g, v in packs.items()},
     }
     (PACKS_OUT / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps(manifest["counts"], indent=2))

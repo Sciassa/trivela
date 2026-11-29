@@ -80,6 +80,11 @@ export const GAME_CATALOG: Record<GameId, GameInfo> = {
     color: "#ffb347",
     rules: ["2 figurine coperte: la foto è a quadrettoni.", "A ogni indizio si scopre una riga e la foto si fa più nitida.", "Prenotati e scrivi chi è: 12-8-4-2 punti."],
   },
+  incrocio: {
+    name: "L'INCROCIO",
+    color: "#4dd2ff",
+    rules: ["Il tris su una porta 3×3: tre criteri sulla traversa, tre sul palo.", "A turno scegli un angolo e scrivi un calciatore che li soddisfa entrambi.", "+1 per casella, tris = gol (+3). 25 secondi a turno."],
+  },
 };
 
 /** Games in catalogue order (the order of `GAME_IDS`), for menus and pickers. */
