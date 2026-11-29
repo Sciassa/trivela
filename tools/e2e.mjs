@@ -630,7 +630,7 @@ try {
     await p2.getByText(/VIA! ▶/).click();
     await screen.locator(".crest-board").waitFor({ timeout: 15000 });
     await screen.waitForTimeout(600);
-    const shownBefore = (await screen.locator(".crest-img:not(.original)").count()) + (await screen.locator(".color-bands").count());
+    const shownBefore = await screen.locator(".crest-img:not(.original)").count();
     check(shownBefore === 1 && (await screen.locator(".crest-img.original").count()) === 0, "Indovina lo Stemma: the transformed crest on the Screen, never the original before the answer");
     check(screen.assetRequests.length <= 1, `... and the Screen has fetched only that picture (${screen.assetRequests.length})`);
     await Promise.race([p1.locator(PAD_OPT).first().waitFor({ timeout: 9000 }), p2.locator(PAD_OPT).first().waitFor({ timeout: 9000 })]);
@@ -666,14 +666,14 @@ try {
     await screen.locator(".fig-photo img").waitFor({ timeout: 15000 });
     await screen.waitForTimeout(600);
     const size = async () => screen.locator(".fig-photo img").evaluate((i) => [i.naturalWidth, i.naturalHeight].join("x"));
-    check((await size()) === "3x4" && (await screen.locator(".fig-line.shown").count()) === 1, `Indovina la Figurina: first clue, the photo in 3x4 big pixels (${await size()})`);
+    check((await size()) === "12x16" && (await screen.locator(".fig-line.shown").count()) === 1, `Indovina la Figurina: first clue, the photo in 12x16 pixels (${await size()})`);
     check((await screen.locator(".pcard").count()) === 0 && (await screen.locator(".fig-name").innerText()).includes("?"), "... no card and no name on the Screen before the answer");
     check(screen.assetRequests.length === 1, `... and the Screen has fetched only that frame (${screen.assetRequests.length})`);
     await p1.getByText("PROSSIMO INDIZIO ▶").click({ timeout: 8000 });
     await p2.getByText(/PROSSIMO INDIZIO ▶/).click();
     await screen.waitForFunction(() => document.querySelectorAll(".fig-line.shown").length === 2, null, { timeout: 5000 });
     await screen.waitForTimeout(400);
-    check((await size()) === "6x8" && (await screen.locator(".fig-line .pc-flag").count()) === 1, `the next clue sharpens the photo (${await size()}) and brings the flag`);
+    check((await size()) === "15x20" && (await screen.locator(".fig-line .pc-flag").count()) === 1, `the next clue sharpens the photo (${await size()}) and brings the flag`);
     await p2.locator(".buzz3d:not(:disabled)").waitFor({ timeout: 8000 });
     await p2.locator(".buzz3d").dispatchEvent("pointerdown");
     await p2.getByText("NON LO SO").click({ timeout: 8000 });

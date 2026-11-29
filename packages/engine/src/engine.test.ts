@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { GameId } from "@trivela/protocol";
 import { MODULES } from "./games";
-import { createMatch, drawGames, eligibleItems, FAMILY_OF, GAMES_PER_MATCH, itemsNeeded, passesLeagueFilter, passesYearFilter, POOL, reduce, sampleVaried, singleGamePlan, subjectsOf, viewFor } from "./match";
+import { createMatch, drawGames, eligibleItems, FAMILY_OF, ITEM_WEIGHT, GAMES_PER_MATCH, itemsNeeded, passesLeagueFilter, passesYearFilter, POOL, reduce, sampleVaried, singleGamePlan, subjectsOf, viewFor } from "./match";
 import { Rng } from "./rng";
 import { createTournament, recordResult, roundRobin, standings } from "./tournament";
 import type { Intent, MatchConfig, MatchState } from "./types";
@@ -96,10 +96,28 @@ describe("year filter and sampling", () => {
     expect(passesYearFilter("dischetto", item, 2025)).toBe(true);
     expect(passesYearFilter("asta", item, 2025)).toBe(true);
   });
-  it("alternates question types regardless of how many instances each has", () => {
-    const items = [...Array.from({ length: 50 }, () => meta({ generator: "big" })), meta({ generator: "rare1" }), meta({ generator: "rare2" }), meta({ generator: "rare3" })];
-    const picked = sampleVaried(items, 4, new Rng(3), new Set())!;
-    expect(new Set(picked.map((p) => p.generator)).size).toBe(4);
+  it("every instance has the same chance: the few instances of a small generator do not come back all the time", () => {
+    // two «defender's hat-trick» questions against 300 others of the same family: once they were drawn as often as all of them
+    const items = [
+      ...Array.from({ length: 2 }, () => meta({ generator: "an_difensore_tripletta" })),
+      ...Array.from({ length: 300 }, () => meta({ generator: "an_gol_lampo_2" })),
+    ];
+    let rare = 0;
+    for (let seed = 1; seed <= 2000; seed++) {
+      const picked = sampleVaried(items, 1, new Rng(seed), new Set(), new Set(), () => "record")!;
+      if (picked[0]!.generator === "an_difensore_tripletta") rare += 1;
+    }
+    expect(rare / 2000).toBeLessThan(0.02); // 2 out of 302, about 0.7%; it was 50%
+    let plain = 0;
+    for (let seed = 1; seed <= 2000; seed++) if (sampleVaried(items, 1, new Rng(seed), new Set())![0]!.generator === "an_difensore_tripletta") plain += 1;
+    expect(plain / 2000).toBeLessThan(0.02);
+  });
+  it("a club in a line-up or a crest is not asked twice in a match", () => {
+    const items = Array.from({ length: 12 }, (_, k) => meta({ generator: "bandiere", entities: ["comp:IT1", `tm:c:${k % 3}`] }));
+    for (let seed = 1; seed < 40; seed++) {
+      const picked = sampleVaried(items, 3, new Rng(seed), new Set())!;
+      expect(new Set(picked.map((p) => p.entities[1])).size).toBe(3);
+    }
   });
   it("never asks twice about the same person in a match, and rests the people of the last matches", () => {
     // one player fills half of a generator, as Viviano did with five seasons of the same shirt
@@ -260,6 +278,27 @@ describe("la formazione, l'asta, le domande a 4 opzioni", () => {
     s = run(s, { type: "BID", player: a, amount: 3 }, { type: "PASS", player: 1 - a } as Intent);
     s = run(s, { type: "ANSWER", payload: { text: P(0).name } }, { type: "FINISH" });
     expect(s.scores[1 - a]).toBe(5);
+  });
+  it("asta and formazione: every right name adds 10 seconds; a wrong one, the last one or no countdown add nothing", () => {
+    const bonus = (st: MatchState) => st.events.filter((e) => e.type === "time_bonus").map((e) => (e as { ms: number }).ms);
+    let s = run(start(first("formazione")), { type: "CHOOSE", value: 0 });
+    const hidden = s.game!.item.teams[0].players.filter((p: { hidden: boolean }) => p.hidden);
+    s = run(s, { type: "ANSWER", payload: { text: hidden[0].name } });
+    expect(bonus(s)).toEqual([10_000]);
+    s = run(s, { type: "ANSWER", payload: { text: "Mario Fantasma" } });
+    expect(bonus(s)).toEqual([]);
+    for (const h of hidden.slice(1, 4)) s = run(s, { type: "ANSWER", payload: { text: h.name } });
+    s = run(s, { type: "ANSWER", payload: { text: hidden[4].name } });
+    expect(bonus(s)).toEqual([]); // five out of five: the game is over
+    let a = start(first("asta"));
+    const t = a.game!.turn;
+    a = run(a, { type: "BID", player: t, amount: 3 }, { type: "PASS", player: 1 - t } as Intent);
+    const member = (a.game!.item.members as { name: string }[])[0]!;
+    a = run(a, { type: "ANSWER", payload: { text: member.name } });
+    expect(bonus(a)).toEqual([10_000]);
+    let off = run(start(first("formazione"), { timer: false }), { type: "CHOOSE", value: 0 });
+    off = run(off, { type: "ANSWER", payload: { text: off.game!.item.teams[0].players.filter((p: { hidden: boolean }) => p.hidden)[0].name } });
+    expect(bonus(off)).toEqual([]);
   });
   it("tiro secco: every wrong option is wrong, and only the right one scores", () => {
     for (const choice of [0, 1, 2, 3]) {
@@ -629,7 +668,7 @@ describe("indovina lo stemma (SPEC §4.15)", () => {
       expect(it.team).toBe("");
       expect(it.credit).toBe("");
       expect(it.options).toHaveLength(4);
-      expect(it.image ?? it.colors).toBeTruthy();
+      expect(it.image).toBeTruthy();
       expect(viewFor(s, role).game!.items[1]).toBeNull(); // the next crest is not sent at all
     }
     const p = s.game!.turn as 0 | 1;
@@ -639,12 +678,19 @@ describe("indovina lo stemma (SPEC §4.15)", () => {
     expect(shown.original).toMatch(/^crests\//);
     expect(shown.team).toMatch(/^Club /);
   });
-  it("four crests of four different clubs, in different variants", () => {
+  it("known clubs come out more often than the ones nobody has heard of, which still come out", () => {
+    const items = Array.from({ length: 200 }, (_, k) => meta({ generator: "stemma_blur", fame: k < 100 ? 40 : 70, entities: ["comp:IT1", `tm:c:${k}`] }));
+    let known = 0;
+    for (let seed = 1; seed <= 1000; seed++) if (sampleVaried(items, 1, new Rng(seed), new Set(), new Set(), undefined, ITEM_WEIGHT.stemma)![0]!.fame === 70) known += 1;
+    expect(known / 1000).toBeGreaterThan(0.75); // weight 5 against 1: about 83%
+    expect(known / 1000).toBeLessThan(0.92);
+  });
+  it("four crests of four different clubs", () => {
     for (let seed = 1; seed <= 40; seed++) {
       const s = start(first("stemma"), { seed });
       const items = s.game!.items as { entities: string[]; variant: string }[];
       expect(new Set(items.map((x) => x.entities.find((e) => e.startsWith("tm:c:")))).size).toBe(4);
-      expect(new Set(items.map((x) => x.variant)).size).toBe(4);
+
     }
   });
 });
@@ -701,7 +747,7 @@ describe("indovina la figurina (SPEC §4.16)", () => {
     expect(two.flag).toBe("it");
     const target = s.game!.items[0].answer.display as string;
     s = run(s, { type: "BUZZ", player: 1 }, { type: "ANSWER", player: 1, payload: { text: target } });
-    expect(s.scores).toEqual([0, 9]); // second clue: 9 points
+    expect(s.scores).toEqual([0, 8]); // second clue: 8 points
     const shown = viewFor(s, "p1").game!.items[0];
     expect(shown.card.name).toBe(target);
     expect(shown.card.photo).toMatch(/^photos\//);
@@ -789,7 +835,7 @@ describe("tiro secco: famiglie di domande (SPEC §4.1, v15)", () => {
   const items = [
     ...tagged(undefined, 35, 40, 0),
     ...tagged("record", 28, 10, 5000),
-    ...tagged("nomi", 8, 10, 6000),
+    ...tagged("valore", 1, 170, 6000),
     ...tagged("vf", 2, 500, 7000),
     ...tagged("scheda", 2, 200, 9000),
     ...tagged("campioni", 20, 50, 10000),
@@ -805,7 +851,7 @@ describe("tiro secco: famiglie di domande (SPEC §4.1, v15)", () => {
   it("every family comes out about as often, however many generators or questions it has", () => {
     const seen = new Map<string, number>();
     for (let seed = 1; seed <= 700; seed++) for (const it of sampleVaried(items, 4, new Rng(seed), new Set(), new Set(), fam)!) seen.set(fam(it), (seen.get(fam(it)) ?? 0) + 1);
-    for (const f of ["curiosita", "record", "nomi", "vf", "scheda", "campioni", "confronto"]) {
+    for (const f of ["curiosita", "record", "valore", "vf", "scheda", "campioni", "confronto"]) {
       expect(seen.get(f)! / 2800).toBeGreaterThan(0.1);
       expect(seen.get(f)! / 2800).toBeLessThan(0.19);
     }

@@ -12,7 +12,9 @@ from collections import Counter, defaultdict
 
 from .tm_core import IN_COMP, L5, POS_XY, TM, base, date_it, nat_it, opts4, season_label
 
-PER_CLUB_SEASON = 2
+PER_CLUB_SEASON = 1
+# a club is asked about when it played at least this many seasons in that league in the dataset (SPEC §4.14, v16)
+REGULAR_SEASONS = 5
 
 # Transfermarkt nationality -> flag code of the `flag-icons` set (ISO 3166-1 alpha-2, or gb-eng & co. for the home nations)
 FLAG_CODE = {
@@ -85,7 +87,8 @@ def generate(t: TM) -> dict[str, list[dict]]:
     for (gid, club), pl in lineups.items():
         g = games[gid]
         comp, season = g["comp"], g["season"]
-        if not (club in t.big or club in t.top_clubs.get(comp, [])[:10] or (comp == "IT1" and club in t.sa_clubs[:14])):
+        # every club with a few seasons in that league, not only the big ones: the same five teams every match got old
+        if t.seasons_in.get(comp, {}).get(club, 0) < REGULAR_SEASONS:
             continue
         if len(pl) != 11 or sum(1 for _, pos in pl if pos == "Goalkeeper") != 1 or any(pos not in POS_XY for _, pos in pl):
             continue

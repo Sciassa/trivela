@@ -54,8 +54,8 @@ def test_giramondo_is_chronological_and_has_no_repeated_club():
 def test_league_tags():
     """Every item names the competition it belongs to, so the league filter can work."""
     tagged = {g: sum(1 for it in load(g) if any(e.startswith("comp:") for e in it["entities"])) for g in GAMES}
-    assert all(n == len(load(g)) for g, n in tagged.items() if g != "giramondo"), tagged
-    assert tagged["giramondo"] > 900  # careers through at least one top-five league
+    # v16: a career too, tagged with the leagues the player really played in (league appearances), never untagged
+    assert all(n == len(load(g)) for g, n in tagged.items()), tagged
     leagues = {"IT1", "GB1", "ES1", "L1", "FR1"}
     for lg in leagues:
         enough = [g for g in GAMES if sum(1 for it in load(g) if f"comp:{lg}" in it["entities"]) >= 40 or g in ("giramondo",)]
@@ -123,54 +123,24 @@ def test_rare_records_are_part_of_tiro_secco_and_only_genuinely_rare():
             assert "autogol" in it["script"] and "gol per la propria squadra" in it["script"]
 
 
-def test_name_games_offer_four_surnames_of_one_family():
-    """«Quale di questi cognomi (tutti nomi di animali) appartiene a un giocatore che ha giocato in Serie A?» Gatti · Cani · Topi · Salmoni.
-    The right one is the surname of the player named in the script; the wrong ones are surnames of no player there."""
-    from trivela_data import lexicon
-
-    items = [it for it in load("tiro_secco") if it.get("tag") == "nomi"]
-    # v10: only wrong surnames that belong to a known footballer, as famous as the right one: fewer questions, none
-    # answered by "it is the only surname I have heard of"
-    assert len(items) >= 50
-    gens = {it["generator"].split("@")[0] for it in items}
-    cats = {g[5:] for g in gens if g[5:] in {*lexicon.CATEGORIES, "dittatori"}}
-    assert len(cats) >= 3, cats
-    assert "nomi_gol" in gens  # crossed with goals
-    comp = lambda it: next(e for e in it["entities"] if e.startswith("comp:"))
-    asked = Counter((it["options"][it["correct"]], it["generator"].split("@")[0], comp(it)) for it in items)
-    assert max(asked.values()) == 1, asked.most_common(3)  # one question per surname and competition
+def test_squad_value_questions():
+    """SPEC §4.1, v16: «which of these four clubs had the most valuable squad?», last three seasons only, the definition in
+    the question, four clubs of the same league and season each at least 8% below the previous, the right one the top."""
+    items = [it for it in load("tiro_secco") if it.get("tag") == "valore"]
+    assert len(items) >= 120
+    seasons = {it["yearMin"] for it in items}
+    assert len(seasons) == 3 and max(seasons) - min(seasons) == 2
     for it in items:
-        assert it["question"].startswith("Quale di questi cognomi (")
-        assert all(" " not in o for o in it["options"]) and len(set(it["options"])) == 4
-        right = it["options"][it["correct"]]
-        assert re.search(rf"\b{re.escape(right)}\b", it["script"]), it["script"]
-        assert sum(1 for e in it["entities"] if e.startswith("tm:p:")) == 1  # one real player: the owner of the right surname
-        assert "«" in it["script"]  # the script says what the word means
-    played = [it for it in items if it["generator"].split("@")[0] != "nomi_gol"]
-    assert all("ha giocato" in it["question"] and "sono cognomi di calciatori veri (" in it["script"] for it in played)  # with their bearers
-    # credible wrong options: words of the same family, never made-up plurals like «Salmoni» or «Topi»
-    family = {f"nomi_{c}": {lexicon_word for lexicon_word in words} for c, words in lexicon.CATEGORIES.items()}
-    family["nomi_dittatori"] = set(lexicon.CATEGORIES["storia"])
-    for it in played:
-        g = it["generator"].split("@")[0]
-        lower = {o.lower() for o in it["options"]}
-        assert lower <= family[g], (it["options"], g)
-    assert not any(o in {"Salmoni", "Topi", "Cani", "Maiali"} for it in items for o in it["options"])
-    goals = [it for it in items if it["generator"].split("@")[0] == "nomi_gol"]
-    assert all(re.search(r"almeno \d+ gol", it["question"]) for it in goals)
-
-
-def test_lexicon_words_are_lower_case_and_unambiguous():
-    from trivela_data import lexicon
-
-    for cat, words in lexicon.CATEGORIES.items():
-        for w, (meaning, note) in words.items():
-            assert w == w.strip().lower() and meaning and note, (cat, w)
-    assert all(c in {*lexicon.CATEGORIES, "dittatori"} for cs in lexicon.ALSO.values() for c in cs)
+        assert "Valori Transfermarkt al 1° gennaio" in it["question"] and "scesi in campo in campionato" in it["question"]
+        assert sum(1 for e in it["entities"] if e.startswith("comp:")) == 1 and sum(1 for e in it["entities"] if e.startswith("tm:c:")) == 4
+        values = [float(v.replace(",", ".")) for v in re.findall(r" (\d+(?:,\d+)?) mln €", it["script"])]
+        assert len(values) == 4 and all(a >= 1.08 * b for a, b in zip(values, values[1:])), it["script"]
+        first = re.match(r"(.+?) \d", it["script"].split("in campionato. ")[1]).group(1)
+        assert it["options"][it["correct"]] == first, it["script"]  # the right option is the most valuable of the four
 
 
 def test_formazione_only_iconic_matches():
-    """Cups from the quarter-finals on; league games only as derbies, first against second, or freak scores."""
+    """SPEC §4.6, v16: only memorable matches, many different teams; derbies only when they ended 5+ goals or 3+ apart."""
     items = load("formazione")
     kinds = {it["generator"] for it in items}
     assert kinds <= {"formazione_coppa", "formazione_derby", "formazione_vetta", "formazione_punteggio"}, kinds
@@ -180,11 +150,24 @@ def test_formazione_only_iconic_matches():
         if it["generator"] == "formazione_coppa":
             assert re.search(r"quarti|semifinale|finale", comp), comp
             assert not re.search(r"girone|ottavi|giornata|spareggi", comp), comp
+            # Coppa Italia and Conference League only in the final, Europa League from the semi-finals on
+            if re.match(r"(Coppa Italia|Conference League)", comp):
+                assert re.search(r"\bfinale\b", comp) and "semifinale" not in comp, comp
+            if comp.startswith("Europa League"):
+                assert "quarti" not in comp, comp
+        elif it["generator"] == "formazione_derby":
+            a, b = map(int, re.search(r" (\d+)-(\d+)$", it["title"]).groups())
+            assert a + b >= 5 or abs(a - b) >= 3, it["title"]
         elif it["generator"] == "formazione_punteggio":
             a, b = map(int, re.search(r" (\d+)-(\d+)$", it["title"]).groups())
             assert a + b >= 8 or abs(a - b) >= 6, it["title"]
         else:
             assert "giornata" in comp, comp
+    teams = Counter(t["name"] for it in items for t in it["teams"])
+    # the big clubs play most of the great nights; the draw rests a club for six matches (SPEC §5.3)
+    assert len(teams) >= 120 and max(teams.values()) <= 0.15 * len(items), teams.most_common(3)
+    # the five to find are among the best-known starters: never an unknown full-back
+    assert all(sum(1 for p in t["players"] if p["hidden"]) == 5 for it in items for t in it["teams"])
 
 
 def test_dischetto_has_the_new_rankings():
@@ -255,7 +238,8 @@ def test_tiro_secco_season_families():
     fam = Counter(it.get("tag") for it in items)
     assert fam["scheda"] >= 400 and fam["campioni"] >= 1000 and fam["confronto"] >= 300, fam
     # every family of questions is there, so the four questions of a match can all be of a different kind
-    assert {"record", "nomi", "vf", "scheda", "campioni", "confronto", None} <= set(fam)
+    assert {"record", "valore", "vf", "scheda", "campioni", "confronto", None} <= set(fam)
+    assert "nomi" not in fam  # the word games on surnames are gone (v16)
     cards = Counter()
     for it in (x for x in items if x.get("tag") == "scheda"):
         c = it["card"]
@@ -290,6 +274,10 @@ def test_bandiere_lineups():
         assert sum(1 for p in it["players"] if p["y"] == min(q["y"] for q in it["players"])) == 1  # one goalkeeper at the back
         assert len(set(it["options"])) == 4 and it["options"][it["correct"]] == it["team"]
         assert it["formation"] is None or re.fullmatch(r"\d(-\d)+", it["formation"])
+    # v16: every club with five seasons in its league, one line-up per club and season: not always the same big six
+    teams = Counter(it["team"] for it in items)
+    assert len(teams) >= 100 and max(teams.values()) <= 14, teams.most_common(3)
+    assert len({(it["team"], it["season"]) for it in items}) == len(items)
 
 
 def test_maglia_asks_for_a_number_and_skips_banal_ones():
@@ -383,28 +371,24 @@ def test_stemma_questions():
     crest_files = {f for a in m["assets"] if a["kind"] == "stemma" for f in a["files"].values()}
     items = load("stemma")
     for it in items:
-        assert it["variant"] in ("notext", "blur", "silhouette", "colors")
+        assert it["variant"] in ("notext", "blur", "silhouette")  # no colour bands since v16: too hard
         assert len(set(it["options"])) == 4 and it["options"][it["correct"]] == it["team"]
         assert it["original"] in crest_files and it["credit"]
-        if it["variant"] == "colors":
-            assert it["image"] is None and 2 <= len(it["colors"]) <= 4
-            assert all(re.fullmatch(r"#[0-9a-f]{6}", c) for c, _ in it["colors"])
-        else:
-            assert it["image"] in crest_files and it["image"] != it["original"]
+        assert it["image"] in crest_files and it["image"] != it["original"]
         # the file names never name the club
         assert not any(w.lower() in (it["image"] or "") for w in it["team"].split() if len(w) > 3)
         assert sum(1 for e in it["entities"] if e.startswith("comp:")) == 1
     per = Counter(it["variant"] for it in items)
-    assert per["blur"] and per["silhouette"] and per["colors"], per
+    assert per["blur"] and per["silhouette"] and not per["colors"], per
 
 
 def test_figurina():
-    """SPEC §4.16 and §14.3: a covered card of a notable player with a licensed photo; five clues, five frames from coarse to
-    sharp, real numbers only, no rating; the style from objective thresholds; the answer is the player on the card."""
+    """SPEC §4.16 and §14.3: a covered card of a notable player with a licensed photo; four clues (never the season's
+    numbers), four frames from coarse to sharp, real numbers only, no rating; the style from objective thresholds; the answer is the player on the card."""
     m = json.loads((DATA / "assets-manifest.json").read_text(encoding="utf-8"))
     photo_files = {a["subject"]: set(a["files"].values()) for a in m["assets"] if a["kind"] == "foto"}
     items = load("figurina")
-    labels = ("Ruolo", "Nazionalità", "Stagione", "Squadra in quella stagione", "Anno di nascita")
+    labels = ("Ruolo", "Nazionalità", "Anno di nascita", "Squadra")
     for it in items:
         c, pid = it["card"], it["answer"]["ids"][0]
         assert c["id"] == pid and c["name"] == it["answer"]["display"] and it["entities"].count(pid) == 1
@@ -413,12 +397,12 @@ def test_figurina():
         assert re.fullmatch(r"\d{4}/\d{2}", c["season"]) and c["credit"]
         assert [x.split(": ")[0] for x in it["clues"]] == list(labels)
         # every picture is a licensed photo of this very player (matched by Transfermarkt id), never named after him
-        assert len(it["frames"]) == 5 and set(it["frames"]) | {c["photo"]} <= photo_files[pid]
+        assert len(it["frames"]) == 4 and set(it["frames"]) | {c["photo"]} <= photo_files[pid]
         surname = it["answer"]["display"].split()[-1].lower()
         assert len(surname) < 5 or not any(surname in f for f in it["frames"] + [c["photo"]])
         assert it["flag"] == c["flag"] and (c["flag"] is None or (PUBLIC / "flags" / f"{c['flag']}.svg").exists())
         assert sum(1 for e in it["entities"] if e.startswith("comp:")) == 1 and it["activeYears"]
     sizes = [Image.open(PUBLIC / f).size for f in items[0]["frames"]]
-    assert sizes == sorted(sizes) and sizes[0][0] <= 4 and sizes[-1][0] < 60  # never the sharp portrait before the reveal
+    assert sizes == sorted(sizes) and sizes[0] == (12, 16) and sizes[-1][0] < 60  # a face shape from the start, never the sharp portrait before the reveal
     styles = Counter(it["card"]["style"] for it in items)
     assert styles["classica"] > 0 and styles["speciale"] > 0 and styles["leggendaria"] > 0, styles

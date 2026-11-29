@@ -68,7 +68,9 @@ export type EngineEvent =
   | { type: "game_start"; game: GameId }
   | { type: "game_end"; game: GameId }
   | { type: "match_over"; winner: PlayerIdx | null }
-  | { type: "notice"; text: string };
+  | { type: "notice"; text: string }
+  /** More time on the running countdown (Asta, Formazione: every right name, SPEC §4.6, §4.9); the runtime extends it. */
+  | { type: "time_bonus"; ms: number };
 
 export type Intent =
   | { type: "START" }

@@ -218,7 +218,8 @@ def photo(path: Path) -> Image.Image:
 
 
 # Indovina la Figurina (SPEC §4.16): the photo in big pixels, sharper at each clue. The app scales them up `pixelated`.
-FRAMES = ((3, 4), (6, 8), (9, 12), (15, 20), (30, 40))
+# v16: no more 3x4 or 6x8 blocks at the start, they showed nothing but colours: the first frame already has a face shape
+FRAMES = ((12, 16), (15, 20), (21, 28), (30, 40))
 
 
 def frames(path: Path) -> list[Image.Image]:

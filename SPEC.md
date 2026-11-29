@@ -182,6 +182,14 @@ Decisione del committente (novembre 2026): semplificazione radicale. **Tutti i g
 > - Nuovo gioco **Indovina la Figurina** (§4.16): la figurina di un calciatore (§14.3) coperta, con la foto a quadrettoni che si fa più nitida a ogni indizio. Le figurine **non compaiono più** nelle rivelazioni degli altri giochi né a fine partita: decisione dell'utente, le figurine sono un gioco e basta.
 > - **Loghi di football-logos** (§0.8, decisione dell'utente): Indovina lo Stemma usa i loghi del repository GitHub `luukhopman/football-logos`, che non dichiara una licenza, abbinati a mano agli ID Transfermarkt. Il gioco passa da 108 a **504 stemmi** e da 163 a **991 domande**, con 23 campionati.
 > - **Scelta dei giochi** nella Partita Classica (§5.4): casuali come prima, scelti insieme a mano, oppure **draft** (uno a testa a turno; chi sceglie per primo è sorteggiato, l'altro inizia la partita).
+> - **Ritocchi dopo le prove dell'utente** (v16):
+>   - **domande ripetute**: il sorteggio pescava un tipo di domanda e poi una domanda di quel tipo, così le 2 domande del tipo «difensore con una tripletta in Champions» (una su Kurzawa) uscivano quanto le 290 di un tipo grande. Ora **ogni domanda ha la stessa probabilità** (§5.3); le squadre di Formazione, Bandiere e Stemma riposano come i giocatori;
+>   - **Asta e Formazione**: **+10 secondi** per ogni nome giusto (§4.6, §4.9);
+>   - **La Formazione**: solo partite davvero memorabili, i cinque da trovare tra i titolari più noti (§4.6); **Le Bandiere**: 114 squadre invece di 54 (§4.14);
+>   - **Tiro Secco**: via i **giochi di nomi** (troppo facili); nuova famiglia **«Valore della rosa»** sulle ultime tre stagioni (§4.1);
+>   - **Indovina lo Stemma**: via la variante **solo i colori**; le squadre note escono più spesso di quelle che nessuno conosce (§4.15);
+>   - **Indovina la Figurina**: 4 indizi invece di 5 (via la stagione con presenze, gol e assist) e foto meno quadrettata all'inizio (§4.16);
+>   - **Il Giramondo**: con il filtro campionati escono solo carriere passate davvero da quei campionati; le squadre giovanili e le seconde squadre non contano (§4.7).
 > - Correzione (invariante 5): prima della rivelazione le domande arrivano a Schermo e pulsantiere **senza fonti né entità**. Le fonti nominavano la risposta («Transfermarkt: <giocatore>») nel Tiro Secco, nel Mercato e nel Giramondo, e gli ID delle entità si traducono in nomi con l'indice dei nomi.
 
 > **v15** (novembre 2026):
@@ -459,7 +467,7 @@ I nomi dei giochi sono **provvisori** (§19) e stanno in un solo file (`apps/web
 - **Sette famiglie** di domande (v15), tutte con distrattori **verificati come errati**; un'etichetta sopra la domanda dice la famiglia (le curiosità non ne hanno):
   1. **Curiosità** "da maniaco" calcolate sui dati (compleanni, rimonte, omonimi, gol dalla panchina…).
   2. **Record rarissimi** (`tag: "record"`, generatori `an_*`): erano il gioco *L'Anomalia Statistica*, vedi §4.2.
-  3. **Giochi di nomi** (`tag: "nomi"`, generatori `nomi_*`, `data/trivela_data/gen_nomi.py`): che cosa vuol dire un cognome, **incrociato con statistiche vere**.
+  3. **Valore della rosa** (v16, `tag: "valore"`, generatore `ts_valore_rosa`, `data/trivela_data/gen_valore.py`): «Premier League 2023/24: quale di queste squadre aveva la rosa di maggior valore?». Solo le **ultime tre stagioni** del dataset (2023/24–2025/26). La definizione è scritta nella domanda: la rosa sono i giocatori scesi in campo in campionato con quella squadra in quella stagione; il valore è la somma delle loro **valutazioni Transfermarkt al 1° gennaio** della stagione (l'ultima valutazione di ognuno, se ha al più un anno; una squadra con più di un giocatore su dieci senza valutazione recente resta fuori). Le quattro squadre sono dello stesso campionato e della stessa stagione, vicine in classifica di valore (entro otto posti) e ognuna almeno l'**8% sotto** la precedente: mai la capolista contro tre neopromosse, mai due valori quasi uguali. Il Copione dice i quattro valori. Circa 170 domande. I **giochi di nomi** (cognomi che sono nomi di animali, città, mestieri in tedesco…) sono stati **tolti** nella v16: troppo facili.
   4. **Trasferimento vero o falso** (v14, `tag: "vf"`, generatore `ts_vero_falso`, `data/trivela_data/gen_vf.py`): la scheda mostra `GIOCATORE`, `DA` → `A`, `STAGIONE`; due pulsanti grandi **VERO** / **FALSO** (anche sulle pulsantiere e per la Regia), +2 se esatta.
      - **Veri**: trasferimenti reali del dataset, di giocatori noti (fama ≥ 75), con almeno una delle due squadre in un campionato top in quel momento.
      - **Falsi**: lo stesso trasferimento reale con la squadra di arrivo sostituita da una squadra dello stesso campionato e della stessa stagione, di peso simile, che il giocatore **non ha mai avuto** in tutta la sua storia: nessun trasferimento da o verso di lei, nessuna presenza, nessuna formazione. Un trasferimento non è mai dichiarato falso solo perché manca nei dati. Il Copione dice il trasferimento vero.
@@ -475,27 +483,16 @@ I nomi dei giochi sono **provvisori** (§19) e stanno in un solo file (`apps/web
      - Un campionato e una stagione con le righe di presenza complete; giocatori noti (fama ≥ 70) con almeno 15 presenze, di reparti adatti (attaccanti e centrocampisti per gol e assist, difensori e centrocampisti per i gialli).
      - La risposta è tra i primi della stagione; le altre tre opzioni hanno **valori poco sotto** (entro 6 gol, 4 assist o 4 gialli) e **tutti diversi**: mai un pari merito, mai un distacco enorme.
      - Gialli: un giocatore entra solo se i gialli delle sue righe di presenza tornano, uno per uno, con i cartellini registrati negli eventi di quella stagione.
-- **Sorteggio per famiglie (v15)**. Con sette famiglie e generatori molto diversi per numero (35 tipi di curiosità, 2 di schede) il sorteggio per generatore dava quasi sempre curiosità. Ora il motore (`FAMILY_OF`, `sampleVaried` in `match.ts`) pesca **una famiglia alla volta in ordine casuale**: le 4 domande di una partita sono di **4 famiglie diverse** e ogni famiglia esce con la stessa frequenza (circa una domanda su sette), qualunque sia il numero delle sue domande; dentro la famiglia i generatori si alternano. Con i filtri attivi, se restano meno di 4 famiglie, una si ripete.
-- **Giochi di nomi (v7.1)**. Le quattro opzioni sono **solo cognomi** della stessa famiglia di parole, e uno solo appartiene davvero a un giocatore che ha fatto la cosa chiesta:
-  - «Quale di questi cognomi (tutti nomi di animali) appartiene a un giocatore che ha giocato in Serie A (dal 2013/14 al 2025/26)?» Gatti · Cani · Topi · Salmoni;
-  - «Quale di questi cognomi (tutti nomi di mestieri in tedesco) appartiene a un giocatore che ha segnato almeno 30 gol in Bundesliga?» Schmid · Bauer · Klempner · Bergmann.
-  Undici famiglie: animali, personaggi storici, **dittatori**, città, colori, mestieri, cibo, piante, titoli nobiliari, parole di chiesa, calendario. Per le famiglie legate a una lingua la domanda dice la lingua («in portoghese») e le opzioni sbagliate sono nella stessa lingua (in italiano anche nello stesso numero: Gatti con Cani, Gallo con Cane).
-- **Regole dei giochi di nomi**:
-  - la risposta giusta è il **cognome di una sola parola** di un giocatore vero e noto (nome e cognome distinti: niente nomi d'arte come «Ganso» o «Chory Castro»), che combacia con una voce del lessico, accenti compresi;
-  - le opzioni sbagliate (v8.1) sono **cognomi veri di calciatori** presenti nel dataset (di qualunque campionato o livello), scritti come li porta il giocatore e della stessa famiglia e lingua della risposta: per «Gatti» in Serie A, «Volpi», «Orsi», «Lupi»; per «Gallo», «Gatto», «Cavallo», «Leone». Il dataset dimostra che **nessun giocatore con quel cognome ha giocato nella competizione**: si controllano tutte le righe (presenze, righe di presenza, formazioni, gol), di tutte le stagioni, e ogni parola del nome. Le parole inventate come «Salmoni» o «Topi» (v7.1) sono state tolte perché svelavano la risposta. Servono tre cognomi così: se mancano, la domanda non viene fatta (oggi circa 270);
-  - per i gol una sola persona deve aver raggiunto la soglia (100, 50, 30, 20, 10 o 5), contando solo le stagioni con i gol completi; un'opzione sbagliata può essere anche un cognome vero della stessa famiglia, se tutti quelli che lo portano insieme non arrivano a un quarto della soglia;
-  - una domanda per cognome e competizione; lo script dice di chi è il cognome, che cosa significa e perché le altre tre sono sbagliate;
-  - i tipi «chi è?», «l'intruso», «più gol», «più presenze» e «chi ha giocato» con nomi completi della v7 sono stati **tolti**: non si capiva che cosa c'entrasse il cognome.
+- **Sorteggio per famiglie (v15)**. Con sette famiglie e generatori molto diversi per numero (35 tipi di curiosità, 2 di schede) il sorteggio per generatore dava quasi sempre curiosità. Ora il motore (`FAMILY_OF`, `sampleVaried` in `match.ts`) pesca **una famiglia alla volta in ordine casuale**: le 4 domande di una partita sono di **4 famiglie diverse** e ogni famiglia esce con la stessa frequenza (circa una domanda su sette), qualunque sia il numero delle sue domande; dentro la famiglia **ogni domanda ha la stessa probabilità** (v16, §5.3). Con i filtri attivi, se restano meno di 4 famiglie, una si ripete.
 - **Opzioni sbagliate che non si scartano a colpo d'occhio (v10)**. Fino alla v8 le opzioni sbagliate erano le stelle del campionato: la risposta giusta era il nome meno noto (nel 52% dei record e nel 40% delle curiosità), e bastava scegliere «quello che non conosco». Regole valide per tutte le famiglie:
   - **stessa fama della risposta**: tra i candidati verificati come errati si prendono quelli con la fama più vicina a quella della risposta (`TM.near_in_fame`), tutti noti (filtro notorietà); la risposta risulta la più famosa delle quattro, la meno famosa o una di mezzo **con la stessa frequenza** (circa un quarto ciascuna);
   - **«quasi riusciti» per primi**, dove il dato c'è: per i record vedi §4.2; tra le curiosità, per «chi non ha mai segnato» giocatori dello **stesso ruolo** con 1–3 gol, per «chi ha segnato con due squadre» giocatori che **hanno cambiato squadra** quella stagione ma hanno segnato con una sola (solo se i gol di entrambe le squadre sono completi);
   - **nessun nome ripetuto tra le opzioni** («Gourvennec e X» in tre coppie su quattro indicava la risposta);
   - **omonimi**: le opzioni sbagliate sono i cognomi **più comuni** tra gli altri titolari, così «Silva» non è l'unico cognome diffuso;
   - **stadi**: mai lo stadio di una grande squadra tra le opzioni di una piccola; prima gli altri stadi usati da quella squadra, poi quelli dei club non grandi del campionato;
-  - **giochi di nomi**: i cognomi sbagliati sono di un **calciatore noto** (supera il filtro notorietà), il più vicino per fama al portatore della risposta, e lo script dice di chi sono («Soria, Valencia e Lucca sono cognomi di calciatori veri (David Soria, Antonio Valencia, Lorenzo Lucca)…»). Le domande scendono da circa 270 a circa 70, ma le quattro opzioni «suonano» tutte;
   - **una domanda per fatto e per cognome**: niente varianti dello stesso fatto con altre opzioni.
 - Test: `test_wrong_options_are_not_spotted_by_fame` (ogni posizione della risposta per fama tra il 10% e il 40%), `test_one_question_per_rare_fact`.
-- Stato: 7652 domande. Le 3600 della v10 (circa 2470 curiosità, 1060 record, 70 giochi di nomi) e i 1874 vero o falso restano identici; si aggiungono 542 schede, 1200 domande sui campioni e 436 confronti (tetti per famiglia in `generate.py`).
+- Stato (v16): 7815 domande: 2534 curiosità, 1066 record, 1864 vero o falso, 542 schede, 1200 domande sui campioni, 436 confronti, 173 sul valore della rosa (tetti per famiglia in `generate.py`).
 
 ### 4.2 I record rarissimi del Tiro Secco (ex *L'Anomalia Statistica*)
 - Fino alla v6 erano un gioco a sé (`anomalia`, +3 a domanda); dalla v7 sono domande del Tiro Secco (+2), generate da `data/trivela_data/gen_anomalie.py`.
@@ -555,29 +552,31 @@ I nomi dei giochi sono **provvisori** (§19) e stanno in un solo file (`apps/web
 
 ### 4.6 `formazione` — La Formazione
 - **Una** partita con i moduli di entrambe le squadre: **6 titolari visibili, 5 oscurati** per squadra (solo giocatori noti di movimento).
-- Chi è in svantaggio **sceglie quale squadra completare**; l'avversario completa l'altra. **60 s** a testa.
+- Chi è in svantaggio **sceglie quale squadra completare**; l'avversario completa l'altra. **60 s** a testa, **+10 s per ogni nome giusto** (v16): con il conto alla rovescia acceso il motore manda l'evento `time_bonus` e lo Schermo allunga il timer in corso.
+- **I cinque da trovare** (v16) sono pescati tra i **sette titolari di movimento più noti** della squadra: un terzino sconosciuto rendeva la partita impossibile.
 - Punti: 5/5 = **15**, 4/5 = **10**, 3/5 = **5**, 2/5 = **3**, 1/5 = **2**, 0/5 = **0**.
-- **Solo partite iconiche (v7)**, quattro generatori (`formazione_coppa`, `_derby`, `_vetta`, `_punteggio`) che il sorteggio alterna:
-  - **coppe: solo dai quarti di finale in poi** (quarti, semifinali, finali) di Champions, Europa e Conference League, Coppa Italia; le Supercoppe, che sono finali. Niente gironi né ottavi;
-  - **derby e grandi classiche** dei cinque campionati, da un elenco scritto a mano (`gen_matches.DERBIES`: Inter-Milan, Roma-Lazio, Juventus-Torino, Juventus-Inter, Arsenal-Tottenham, Real Madrid-Barcellona, Bayern-Dortmund, PSG-Marsiglia…);
+- **Solo partite memorabili (v7, ristrette nella v16)**, quattro generatori (`formazione_coppa`, `_derby`, `_vetta`, `_punteggio`); il sorteggio dà a ogni partita la stessa probabilità (§5.3) e fa riposare le squadre già uscite:
+  - **coppe**: tutte le **finali** (Champions, Europa e Conference League, Coppa Italia, Supercoppe, Mondiali, Europei); le **semifinali** di Champions, Europa League, Mondiali ed Europei; i **quarti** di Champions, Mondiali ed Europei. Niente Coppa Italia e Conference League prima della finale, niente quarti di Europa League;
+  - **derby e grandi classiche** dei cinque campionati, da un elenco scritto a mano (`gen_matches.DERBIES`: Inter-Milan, Roma-Lazio, Juventus-Torino, Juventus-Inter, Arsenal-Tottenham, Real Madrid-Barcellona, Bayern-Dortmund, PSG-Marsiglia…), **solo se finiti con almeno 5 gol o almeno 3 di scarto**: un derby qualunque non lo ricorda nessuno;
   - **scontri al vertice**: prima contro seconda in classifica, dalla 10ª giornata, con la classifica ricalcolata sui risultati prima del calcio d'inizio e nessuna terza a pari punti con la seconda;
   - **risultati fuori scala**: almeno 8 gol in tutto o almeno 6 di scarto.
-- Il motivo compare accanto alla competizione («Scontro al vertice: prima contro seconda»). Le partite di coppa possono tornare una seconda volta con cinque titolari diversi da trovare.
+- Il motivo compare accanto alla competizione («Scontro al vertice: prima contro seconda»). Le grandi notti di coppa (dai quarti in poi) possono tornare una seconda volta con cinque titolari diversi da trovare.
 - **Filtro campionati**: come per ogni gioco (§3.4). Con la sola Serie A escono le coppe europee, la Coppa Italia e le partite iconiche di Serie A.
-- **Mondiali ed Europei non ci sono**: per le nazionali il dataset non ha le formazioni con i ruoli, quindi non si può disegnare il campo. Servirebbe un'altra fonte.
-- Stato: 1400 partite (su circa 2400 generate).
+- **Mondiali ed Europei**: quasi sempre fuori, perché per le nazionali il dataset di rado ha le formazioni con i ruoli.
+- Stato (v16): 1057 partite, 141 squadre diverse (prima 1400, con molti derby qualunque e quarti di coppa minori).
 
 ### 4.7 `giramondo` — Il Giramondo
 - **2 carriere**, rivelate in **ordine cronologico** (anno del trasferimento → squadra), in 5 indizi.
 - Prenotazione col pulsante, un tentativo per giocatore per profilo (stesse regole del Mercato).
 - Punti per indizio: **12 / 9 / 6 / 3 / 1**.
+- **Filtro campionati (v16)**: una carriera porta i tag `comp:` dei campionati in cui il giocatore **ha giocato davvero** (presenze in campionato nel dataset), non di quelli in cui stanno oggi le sue squadre; le carriere senza nessuno dei cinque campionati sono tolte. Con la sola Serie A escono solo carriere passate dalla Serie A. Le squadre giovanili e le seconde squadre (U19, Primavera, Next Gen, Jong, Castilla, B, II…) non sono tappe della carriera.
 
 ### 4.8 *(libero)*
 *Il Frame* è stato rimosso in v6; la numerazione dei giochi successivi resta invariata per non rompere i riferimenti.
 
 ### 4.9 `asta` — L'Asta
 - **2 categorie** (insiemi come La Decina). Per ognuna: asta a rilanci alternati, puntata da 1 a min(10, dimensione); "passo" assegna l'asta all'altro alla puntata corrente.
-- Chi vince l'asta deve dire **tanti nomi validi quanto la puntata** in 60 s.
+- Chi vince l'asta deve dire **tanti nomi validi quanto la puntata** in 60 s, **+10 s per ogni nome giusto** (v16): con una puntata alta non si finisce più fuori tempo.
 - Punti: successo **+puntata**; fallimento **+5 all'avversario**.
 
 ### 4.10 `maglia` — La Maglia
@@ -622,41 +621,43 @@ I nomi dei giochi sono **provvisori** (§19) e stanno in un solo file (`apps/web
 - **Timer dei 5 secondi**: è un timer di pausa (`memo`) del motore, separato da quello della risposta. Gira anche con il **timer spento** (§3.8), come «PRONTI…». Il motore resta deterministico: lo Schermo che ospita la partita fa scattare la fine dei 5 secondi con il normale evento `TIMEOUT`, e Regia e pulsantiere seguono lo stato via relay. Durante i 5 secondi i telefoni dicono «GUARDA LO SCHERMO».
 - **Dati** (`data/trivela_data/gen_bandiere.py`):
   - partite dei campionati top con le **formazioni complete** (11 + 11), un solo portiere, posizione registrata per tutti e 11, **nazionalità per tutti e 11** con la sua bandiera;
-  - squadre note; al massimo 2 formazioni per squadra e stagione, con bandiere diverse;
+  - **tutte le squadre con almeno 5 stagioni** in quel campionato nel dataset (v16: 114 squadre, prima 54 grandi); **una formazione per squadra e stagione**;
   - le risposte sbagliate sono squadre dello stesso campionato e della stessa stagione con il **mix di nazionalità più simile**.
-  - Pacchetto: 1336 formazioni.
+  - Pacchetto (v16): 1142 formazioni, al massimo 13 per squadra. Nel sorteggio la stessa squadra non esce due volte in una partita e riposa per le 6 partite successive (§5.3): prima uscivano sempre Napoli e Juventus.
 - **Bandiere**: SVG del pacchetto `flag-icons` (MIT), 4:3, nitide su ogni schermo; `tools/flags.mjs` copia in `apps/web/public/flags/` solo le 106 usate (circa 1 MB in tutto). Si scaricano solo quando il gioco è sorteggiato.
 - **Soluzioni**: Schermo e telefoni ricevono le bandiere solo durante i 5 secondi, le opzioni solo dopo, nomi e squadra solo alla rivelazione; la Regia vede tutto.
 
 ### 4.15 `stemma` — Indovina lo Stemma (v16)
 - **2 stemmi a testa**, a turno: sul tabellone in pixel compare lo stemma di una squadra **trasformato offline** dalla pipeline (§0.8); il giocatore di turno sceglie la squadra tra **quattro** (20 secondi, **+2**). Le quattro risposte sono più comode sul telefono di un nome da scrivere, e sono le stesse sulle pulsantiere e per la Regia. Alla rivelazione compare lo **stemma vero**, con il nome della squadra e l'attribuzione del file.
-- **Quattro varianti**, applicate solo agli stemmi la cui licenza consente modifiche; nessun menu né livello, si alternano nel sorteggio (in una partita le varianti sono diverse finché ce ne sono, e la stessa squadra non torna):
+- **Tre varianti**, applicate solo agli stemmi la cui licenza consente modifiche; nessun menu né livello. La stessa squadra non torna nella partita e riposa per 6 partite (§5.3):
   - **SENZA SCRITTE** (`notext`): l'SVG originale senza i suoi elementi di testo, disegnato con resvg. Solo se l'SVG ha testo vero da togliere e il risultato è pulito (cambia tra l'1% e il 30% dell'immagine e resta almeno il 60% della figura); mai rettangoli o cancellature. La maggior parte degli stemmi ha le lettere già trasformate in tracciati: per questi la variante non esiste;
   - **SFOCATO** (`blur`): sfocatura gaussiana (raggio 7 su 128 px) che lascia forme e colori;
   - **SILHOUETTE** (`silhouette`): la sagoma piena calcolata dal **canale alfa vero** (angoli trasparenti, sagoma tra il 20% e il 95% del quadrato), mai dal bordo del file; esclusi dischi e rettangoli semplici, che non dicono nulla;
-  - **SOLO I COLORI** (`colors`): i colori caratteristici (riduzione a 6 colori dei pixel opachi, colori vicini uniti, quelli sotto il 7% scartati, da 2 a 4) disegnati dall'app come **bande in pixel** dentro uno scudo a gradini. Nessuna immagine derivata.
-- **Risposte sbagliate**: squadre dello stesso campionato (l'ultimo dei cinque in cui ha giocato, altrimenti il campionato nazionale per le squadre viste nelle coppe) con il peso più vicino. Per la silhouette, nessuna con una sagoma quasi uguale (sovrapposizione > 0,8); per i colori, solo squadre dai colori noti e **diversi** (distanza di palette > 55 in entrambe le direzioni), altrimenti la domanda avrebbe due risposte.
+  - *SOLO I COLORI* (`colors`, bande in pixel dei colori dello stemma) è stata **tolta** nella v16: si tirava a indovinare.
+- **Squadre note più spesso (v16)**: la maggior parte dei loghi è di campionati esteri che quasi nessuno segue. Il sorteggio pesa ogni stemma con la notorietà della squadra (`ITEM_WEIGHT` in `match.ts`): peso 5 per le squadre note (fama ≥ 55: chi gioca da anni nei cinque campionati o in Champions), 3 per quelle di mezzo (≥ 45), 1 per le altre. Le sconosciute escono ancora, circa una volta su tre invece di due su tre.
+- **Risposte sbagliate**: squadre dello stesso campionato (l'ultimo dei cinque in cui ha giocato, altrimenti il campionato nazionale per le squadre viste nelle coppe) con il peso più vicino. Per la silhouette, nessuna con una sagoma quasi uguale (sovrapposizione > 0,8), altrimenti la domanda avrebbe due risposte.
 - **Filtri**: tag `comp:` del campionato della squadra (l'ultimo dei cinque in cui ha giocato, altrimenti il suo campionato nel dataset Transfermarkt, es. `comp:NL1`). Gli altri campionati non sono tra quelli che si accendono e spengono (§3.4), quindi le loro squadre sono sempre incluse. Il filtro anno non si applica.
-- **Soluzioni**: fino alla rivelazione Schermo e pulsantiere ricevono solo l'immagine trasformata (o i colori) e le quattro squadre; stemma originale, squadra, attribuzione (che nomina il file) e risposta arrivano solo alla rivelazione. I nomi dei file sono hash e non nominano la squadra.
+- **Soluzioni**: fino alla rivelazione Schermo e pulsantiere ricevono solo l'immagine trasformata e le quattro squadre; stemma originale, squadra, attribuzione (che nomina il file) e risposta arrivano solo alla rivelazione. I nomi dei file sono hash e non nominano la squadra.
 - **Quali file valgono come stemma**: solo disegni (SVG o PNG). I 5 JPEG sulla proprietà del logo sono foto (una partita, una strada, un emblema scolpito) e restano fuori; restano fuori anche 4 file che non sono uno stemma, controllati a occhio sull'intero insieme (`NOT_A_CREST` in `asset_build.py`): la sola scritta di Roma e Liverpool (la scritta direbbe la risposta) e le bandiere di Sampdoria e Braunschweig. La variante dei colori vale solo per gli stemmi con trasparenza vera: senza, lo sfondo bianco diventerebbe un «colore». Sul tabellone lo stemma sta su una scacchiera chiara, perché quelli blu notte o neri si vedano.
-- **Perimetro reale** (2026-11-27): **504 stemmi** di **23 campionati**: 486 loghi di football-logos (§0.8) e 18 stemmi di Commons per le squadre che il repository non ha. Domande: **991** (493 sfocati, 452 colori, 46 silhouette, 0 senza scritte: i loghi del repository sono PNG, senza testo da togliere). **Silhouette senza scritte**: molti loghi hanno il nome scritto intorno o sotto, e la silhouette lo lascerebbe leggere; restano solo le parti grandi della sagoma (almeno l'8% della figura), e se le scritte sono più del 15% o più di 6 pezzi la silhouette non si fa. Restano fuori anche 10 loghi che sono le iniziali della squadra o hanno la scritta attaccata alla sagoma (`MONOGRAM` in `asset_build.py`, controllati a occhio sull'intero insieme). La sfocatura invece rende illeggibili le scritte. Per campionato: Liga 62, Bundesliga 59, Süper Lig 59, Premier League 58, Premier League ucraina 55, Serie A 54, Primeira Liga 53, Ligue 1 50, Eredivisie 49 e via fino al campionato croato (21). Le risposte sbagliate restano squadre dello stesso campionato.
+- **Perimetro reale** (2026-11-27): **504 stemmi** di **23 campionati**: 486 loghi di football-logos (§0.8) e 18 stemmi di Commons per le squadre che il repository non ha. Domande: **539** (493 sfocati, 46 silhouette, 0 senza scritte: i loghi del repository sono PNG, senza testo da togliere); erano 991 con i 452 «solo i colori». **Silhouette senza scritte**: molti loghi hanno il nome scritto intorno o sotto, e la silhouette lo lascerebbe leggere; restano solo le parti grandi della sagoma (almeno l'8% della figura), e se le scritte sono più del 15% o più di 6 pezzi la silhouette non si fa. Restano fuori anche 10 loghi che sono le iniziali della squadra o hanno la scritta attaccata alla sagoma (`MONOGRAM` in `asset_build.py`, controllati a occhio sull'intero insieme). La sfocatura invece rende illeggibili le scritte. Per campionato: Liga 62, Bundesliga 59, Süper Lig 59, Premier League 58, Premier League ucraina 55, Serie A 54, Primeira Liga 53, Ligue 1 50, Eredivisie 49 e via fino al campionato croato (21). Le risposte sbagliate restano squadre dello stesso campionato.
 - **Prima dei loghi di football-logos** (2026-11-23): **108 stemmi** pubblicati su 347 squadre del dataset (i cinque campionati e le coppe europee): 93 pubblico dominio, 10 CC BY-SA, 4 CC0, 1 CC BY. Domande: **163** (90 sfocati, 50 colori, 23 silhouette, 0 senza scritte); le altre combinazioni non hanno tre squadre rivali valide. Senza scritte: 0, perché gli SVG originali scaricati finora hanno le lettere già convertite in tracciati e gli altri sono ancora da scaricare (limiti di Wikimedia); la pipeline li prende quando li trova.
 
 ### 4.16 `figurina` — Indovina la Figurina (v16)
-- **2 figurine**, coperte. È la figurina del calciatore (§14.3) ma senza nome: a sinistra la **foto a quadrettoni**, a destra **cinque righe** ancora vuote. Ci si prenota col pulsante e si scrive il nome, con le stesse regole del Giramondo (un tentativo per giocatore per figurina, chi sbaglia è fuori; un indizio ogni 8 s, dopo un errore a comando; con il timer spento «PROSSIMO INDIZIO ▶»).
-- **Indizi**, ognuno riempie una riga e rende la foto più nitida. La foto parte da **3×4 quadrettoni** (solo i colori: pelle, maglia, sfondo) e arriva a 30×40, mai al ritratto vero:
+- **2 figurine**, coperte. È la figurina del calciatore (§14.3) ma senza nome: a sinistra la **foto a quadrettoni**, a destra **quattro righe** ancora vuote. Ci si prenota col pulsante e si scrive il nome, con le stesse regole del Giramondo (un tentativo per giocatore per figurina, chi sbaglia è fuori; un indizio ogni 8 s, dopo un errore a comando; con il timer spento «PROSSIMO INDIZIO ▶»).
+- **Indizi**, ognuno riempie una riga e rende la foto più nitida. La foto parte da **12×16** (si vede già la forma di un volto) e arriva a 30×40, mai al ritratto vero:
 
   | Passo | Riga della figurina | Foto | Punti |
   |---|---|---|---|
-  | 1 | Ruolo | 3×4 | 12 |
-  | 2 | Nazionalità, con la bandiera | 6×8 | 9 |
-  | 3 | Stagione della figurina: competizione, presenze, gol, assist | 9×12 | 6 |
-  | 4 | Squadra in quella stagione | 15×20 | 3 |
-  | 5 | Anno di nascita | 30×40 | 1 |
+  | 1 | Ruolo | 12×16 | 12 |
+  | 2 | Nazionalità, con la bandiera | 15×20 | 8 |
+  | 3 | Anno di nascita | 21×28 | 4 |
+  | 4 | Squadra (e stagione) della figurina | 30×40 | 2 |
+
+  **v16**: prima erano 5 indizi e la foto partiva da 3×4 quadrettoni, solo colori. Con la riga «stagione: presenze, gol, assist» si indovinava senza guardare la foto: quei numeri ora compaiono solo sulla figurina della rivelazione.
 
   Anche i giocatori più famosi così non si riconoscono al primo colpo: chi li riconosce presto prende di più. Alla rivelazione compare la **figurina vera**, con nome, foto 60×80, stile (classica, speciale, leggendaria) e attribuzione della foto.
-- **Quali giocatori**: solo quelli con una **foto con licenza** (§0.8, abbinata per ID Transfermarkt) e una figurina (§14.3), notevoli (§0.4), con tutti e cinque gli indizi. Uno per giocatore: mai la stessa foto due volte. Soglia propria dei giochi visivi: **300** (`MIN_ITEMS_VISUAL`).
-- **Immagini**: i cinque quadrettoni li calcola `assets build` dalla stessa foto (media dei colori di ogni blocco, poi pochi colori) e sono file separati con nomi a hash (`photos/`), che non nominano il giocatore. L'app li ingrandisce `pixelated`.
+- **Quali giocatori**: solo quelli con una **foto con licenza** (§0.8, abbinata per ID Transfermarkt) e una figurina (§14.3), notevoli (§0.4), con tutti e quattro gli indizi. Uno per giocatore: mai la stessa foto due volte. Soglia propria dei giochi visivi: **300** (`MIN_ITEMS_VISUAL`).
+- **Immagini**: i quattro mosaici li calcola `assets build` dalla stessa foto (media dei colori di ogni blocco, poi pochi colori) e sono file separati con nomi a hash (`photos/`), che non nominano il giocatore. L'app li ingrandisce `pixelated`.
 - **Filtri**: tag `comp:` del campionato della stagione sulla figurina; filtro anno come Il Giramondo (§3.3).
 - **Soluzioni**: fino alla rivelazione Schermo e pulsantiere ricevono solo i quadrettoni e le righe già scoperti (la bandiera dal secondo indizio); figurina, nome, ritratto 60×80 e attribuzione (che nomina il file) arrivano solo alla rivelazione. Lo Schermo scarica un quadrettone alla volta; i telefoni nessuna immagine.
 - Sorteggio: è un gioco «chi è?» a indizi, come Mercato e Giramondo: al massimo uno dei tre per partita (§5.2).
@@ -703,9 +704,10 @@ Nella preparazione della Partita Classica (schermo singolo e sala d'attesa delle
 - In entrambi i casi un gioco senza abbastanza domande per i filtri attivi fa fallire la partita con un messaggio che lo nomina; ogni gioco si sceglie una volta sola. Il motore riceve i giochi in `forcedGames`, con `pick` («manual» o «draft»), `pickedBy` e, nel draft, `starter`.
 
 ### 5.3 Scelta delle domande e persone già viste (v10)
-- Dentro un gioco le domande alternano i generatori (`sampleVaried`), poi:
-  - **una persona per partita**: due domande sulla stessa persona (le entità `tm:p:` di una domanda che ne nomina al massimo due; le liste non contano) non escono mai nella stessa partita;
-  - **riposo sul dispositivo**: le persone delle ultime **6 partite** (`trivela.people` in `localStorage`, comodità del singolo dispositivo) passano in fondo: escono solo se senza di loro le domande non bastano;
+- **Ogni domanda ha la stessa probabilità** (v16, `sampleVaried`): un generatore è pescato in proporzione alle domande che gli restano. Prima si pescava il generatore alla pari e poi una sua domanda: le poche domande dei generatori piccoli tornavano di continuo (le 2 del «difensore con una tripletta in Champions», una su Kurzawa, uscivano quanto le 290 dei «gol lampo»). Restano le famiglie del Tiro Secco (§4.1), i pesi del Mercato (`GENERATOR_WEIGHTS`) e quelli degli stemmi (`ITEM_WEIGHT`). Su 2000 partite simulate la domanda più frequente del Tiro Secco esce nello 0,8% delle partite.
+- Poi:
+  - **una persona per partita**: due domande sulla stessa persona (le entità `tm:p:` di una domanda che ne nomina al massimo due; le liste non contano) non escono mai nella stessa partita; lo stesso vale per le **squadre** di La Formazione, Le Bandiere e Indovina lo Stemma (le entità `tm:c:`);
+  - **riposo sul dispositivo**: le persone (e quelle squadre) delle ultime **6 partite** (`trivela.people` in `localStorage`, comodità del singolo dispositivo) passano in fondo: escono solo se senza di loro le domande non bastano;
   - le domande già viste su quel dispositivo (`trivela.seen`) restano escluse come prima. Domande e persone si registrano **quando la partita viene creata**, quindi contano anche le partite interrotte.
 - Il motore resta deterministico: le persone da far riposare arrivano nella configurazione (`MatchConfig.avoidPeople`).
 

@@ -11,12 +11,12 @@ from __future__ import annotations
 from .gen_cards import build, photos
 from .tm_core import SRC_DATASET, TM, base
 
-LABELS = ("Ruolo", "Nazionalità", "Stagione", "Squadra in quella stagione", "Anno di nascita")
+LABELS = ("Ruolo", "Nazionalità", "Anno di nascita", "Squadra")
 
 
 def generate(t: TM) -> dict[str, list[dict]]:
     ph = photos()
-    cards = build(t, [int(k) for k, v in ph.items() if len(v.get("frames", [])) == 5])
+    cards = build(t, [int(k) for k, v in ph.items() if len(v.get("frames", [])) == len(LABELS)])
     out = []
     for pid, rec in cards.items():
         c = rec["card"]
@@ -24,8 +24,7 @@ def generate(t: TM) -> dict[str, list[dict]]:
         if not (c["nat"] and dob and c["photo"]):
             continue  # every clue must be there: a card with a gap would play with four
         st = c["stats"]
-        values = (c["role"], c["nat"], f"{c['competition']} {c['season']} · {st['presenze']} presenze, {st['gol']} gol, {st['assist']} assist",
-                  c["club"], str(dob.year))
+        values = (c["role"], c["nat"], str(dob.year), f"{c['club']} ({c['competition']} {c['season']})")
         clues = [f"{k}: {v}" for k, v in zip(LABELS, values)]
         it = base(
             "figurina", pid, year=rec["season"], year_max=rec["last"], fame=t.fame(pid),

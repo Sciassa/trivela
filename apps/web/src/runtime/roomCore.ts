@@ -257,6 +257,11 @@ export class RoomCore {
     this.state = next;
     if (this.votes && this.votes.key !== this.momentKey()) this.votes = null; // the game moved on by itself
     if (next.timer?.id !== prevTimer) this.armTimer();
+    else {
+      // a right name in the Asta or the Formazione: more time on the same countdown
+      const bonus = next.events.reduce((n, e) => n + (e.type === "time_bonus" ? e.ms : 0), 0);
+      if (bonus) this.extend(bonus);
+    }
     this.broadcast();
   }
 
@@ -281,6 +286,18 @@ export class RoomCore {
     const t = this.state?.timer;
     if (!t || t.kind === "feedback" || t.kind === "ready") return null;
     return this.pausedLeft ?? Math.max(0, this.timerStart + this.timerMs - this.now());
+  }
+
+  private extend(ms: number) {
+    const t = this.state?.timer;
+    const left = this.timeLeft();
+    if (!t || left === null) return;
+    if (this.pausedLeft !== null) this.pausedLeft = left + ms;
+    else {
+      this.timerStart = this.now();
+      this.timerMs = left + ms;
+      this.schedule(t.id, left + ms);
+    }
   }
 
   /** Host controls: pause, resume, or add/remove time. The Screen follows at once through the new view. */

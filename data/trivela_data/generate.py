@@ -14,12 +14,12 @@ from . import (
     gen_figurina,
     gen_lists,
     gen_matches,
-    gen_nomi,
     gen_players,
     gen_quiz,
     gen_seasons,
     gen_stemma,
     gen_testa,
+    gen_valore,
     gen_vf,
 )
 from .paths import PACKS_OUT
@@ -35,9 +35,9 @@ CAPS = {"tiro_secco": 3600, "mercato": 2400, "decina": 1400, "dischetto": 1350, 
         "testa_a_testa": 1500, "bandiere": 1500, "stemma": 2000, "figurina": 2000,
         # Tiro Secco: the questions of v10, plus the families added later, each with a cap of its own:
         # true-or-false transfers (v14, gen_vf) and the season questions of v15 (gen_seasons)
-        "tiro_secco_vf": 2000, "tiro_secco_scheda": 900, "tiro_secco_campioni": 1200, "tiro_secco_confronto": 600}
+        "tiro_secco_vf": 2000, "tiro_secco_scheda": 900, "tiro_secco_campioni": 1200, "tiro_secco_confronto": 600, "tiro_secco_valore": 300}
 # families of the Tiro Secco kept apart from the v10 cap (tag of the item)
-TS_FAMILIES = ("vf", "scheda", "campioni", "confronto")
+TS_FAMILIES = ("vf", "scheda", "campioni", "confronto", "valore")
 
 
 def cap(items: list[dict], n: int) -> list[dict]:
@@ -100,7 +100,7 @@ def main(only: list[str] | None = None) -> None:
     written: after new photos or logos, `--only figurina,stemma` leaves the other games' questions as they are."""
     t = TM()
     packs: dict[str, list[dict]] = {g: [] for g in GAMES}
-    for mod in (gen_quiz, gen_anomalie, gen_nomi, gen_matches, gen_lists, gen_players, gen_testa, gen_seasons, gen_bandiere, gen_vf, gen_stemma, gen_figurina):
+    for mod in (gen_quiz, gen_anomalie, gen_valore, gen_matches, gen_lists, gen_players, gen_testa, gen_seasons, gen_bandiere, gen_vf, gen_stemma, gen_figurina):
         for game, items in mod.generate(t).items():
             packs[game] += items
     for game, items in packs.items():

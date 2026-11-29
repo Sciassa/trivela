@@ -8,14 +8,24 @@ export function useLocalMatch(initial: MatchState, ctx: EngineCtx) {
   const stateRef = useRef(state);
   stateRef.current = state;
   const [timerStart, setTimerStart] = useState<number>(Date.now());
+  /** When the current countdown runs out; a time bonus moves it (and the bar's start) forward. */
+  const deadline = useRef(0);
+  const [arm, setArm] = useState(0);
 
   const dispatch = useCallback(
     (intent: Intent) => {
-      const next = reduce(stateRef.current, intent, ctx);
-      if (next !== stateRef.current) {
+      const prev = stateRef.current;
+      const next = reduce(prev, intent, ctx);
+      if (next !== prev) {
         stateRef.current = next;
         setState(next);
         playEvents(next.events);
+        const bonus = next.events.reduce((n, e) => n + (e.type === "time_bonus" ? e.ms : 0), 0);
+        if (bonus && next.timer && next.timer.id === prev.timer?.id) {
+          deadline.current += bonus;
+          setTimerStart((s) => s + bonus);
+          setArm((a) => a + 1);
+        }
       }
     },
     [ctx],
@@ -25,10 +35,17 @@ export function useLocalMatch(initial: MatchState, ctx: EngineCtx) {
   useEffect(() => {
     const t = state.timer;
     if (!t) return;
-    setTimerStart(Date.now());
-    const id = window.setTimeout(() => dispatch({ type: "TIMEOUT", timerId: t.id }), t.ms);
+    const now = Date.now();
+    setTimerStart(now);
+    deadline.current = now + t.ms;
+    setArm((a) => a + 1);
+  }, [state.timer?.id]);
+  useEffect(() => {
+    const t = stateRef.current.timer;
+    if (!t) return;
+    const id = window.setTimeout(() => dispatch({ type: "TIMEOUT", timerId: t.id }), Math.max(0, deadline.current - Date.now()));
     return () => window.clearTimeout(id);
-  }, [state.timer?.id, dispatch]);
+  }, [arm, dispatch]);
 
   // Music intensity: tension in the last game, faster while a timer runs.
   useEffect(() => {

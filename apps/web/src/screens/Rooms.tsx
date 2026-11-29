@@ -302,7 +302,7 @@ function solutionOf(g: GameStateAny): string[] {
     }
     case "stemma": {
       const it = g.items[g.i] as StemmaItem;
-      return [`Risposta: ${"ABCD"[it.correct]}) ${it.team}`, `Variante: ${{ notext: "senza scritte", blur: "sfocato", silhouette: "silhouette", colors: "solo i colori" }[it.variant]}`];
+      return [`Risposta: ${"ABCD"[it.correct]}) ${it.team}`, `Variante: ${{ notext: "senza scritte", blur: "sfocato", silhouette: "silhouette" }[it.variant]}`];
     }
     case "bandiere": {
       const it = g.items[g.i] as BandiereItem;

@@ -96,7 +96,7 @@ export type AnswerKey =
   | { kind: "text"; accepted: string[]; display: string }
   | { kind: "number"; value: number; display: string };
 
-export type TiroSeccoTag = "record" | "nomi" | "vf" | "scheda" | "campioni" | "confronto";
+export type TiroSeccoTag = "record" | "valore" | "vf" | "scheda" | "campioni" | "confronto";
 
 export interface TiroSeccoItem extends InstanceMeta {
   question: string;
@@ -105,8 +105,8 @@ export interface TiroSeccoItem extends InstanceMeta {
   correct: number;
   archetype: 1 | 2 | 3 | 4 | 5 | 6;
   /**
-   * Family of the question, shown as a small label; no tag = a curiosity. "record" (rare records), "nomi" (word games
-   * on names), "vf" (true or false), "scheda" (whose season is this?), "campioni" (the champions of a season),
+   * Family of the question, shown as a small label; no tag = a curiosity. "record" (rare records), "valore" (which club
+   * had the most valuable squad), "vf" (true or false), "scheda" (whose season is this?), "campioni" (the champions of a season),
    * "confronto" (which of four did more). The draw takes the four questions of a match from different families.
    */
   tag?: TiroSeccoTag;
@@ -196,17 +196,15 @@ export interface TestaItem extends InstanceMeta {
 
 /** Le Bandiere (SPEC §4.14): the eleven starters of one side of a real game, as flags; the answer is the team. */
 /**
- * Indovina lo Stemma (SPEC §4.15): a club crest transformed offline (or its colours as pixel bands); which club is it?
+ * Indovina lo Stemma (SPEC §4.15): a club crest transformed offline (blurred, silhouette, without text); which club is it?
  * `original`, `team`, `credit` and `correct` reach the Screen and the phones only at the reveal: the credit names the
  * file, and the file names the club.
  */
 export interface StemmaItem extends InstanceMeta {
   question: string;
-  variant: "notext" | "blur" | "silhouette" | "colors";
-  /** The transformed crest (a path under `crests/`); null for the colour bands. */
-  image: string | null;
-  /** The characteristic colours with their share of the crest, for the "colors" variant. */
-  colors: [string, number][] | null;
+  variant: "notext" | "blur" | "silhouette";
+  /** The transformed crest (a path under `crests/`). */
+  image: string;
   original: string;
   team: string;
   /** Attribution of the Commons file (author, licence): shown with the original at the reveal and in the credits. */

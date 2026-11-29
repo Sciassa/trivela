@@ -1,4 +1,4 @@
-"""La Formazione, built on single famous matches."""
+"""La Formazione, built on single memorable matches (SPEC §4.6)."""
 
 from __future__ import annotations
 
@@ -101,6 +101,30 @@ def famous_games(t: TM) -> list[dict]:
     return t.games(f"({where})")
 
 
+def stage(g: dict) -> str:
+    rnd = (g["round"] or "").lower()
+    if "final" in rnd and "semi" not in rnd and "quarter" not in rnd:
+        return "final"
+    return "semi" if "semi" in rnd else "quarter" if "quarter" in rnd else "other"
+
+
+def memorable(g: dict) -> bool:
+    """A match people remember (SPEC §4.6, v16): every final; the semi-finals of Champions, Europa League, World Cup and
+    Euro; the quarter-finals of Champions, World Cup and Euro (and the World Cup's third place); first against second;
+    freak scores; a historic derby only when it ended with five goals or more, or by three goals or more. Coppa Italia
+    and Conference League before the final, the Super Cups' semi-finals and the ordinary derbies stay out."""
+    if g["why"] == "coppa":
+        s = stage(g)
+        return (s == "final" or (s == "semi" and g["comp"] in ("CL", "EL", "EURO", "FIWC"))
+                or (s == "quarter" and g["comp"] in ("CL", "EURO", "FIWC")) or g["comp"] == "FIWC")
+    if g["why"] == "derby":
+        return g["fh"] is not None and (g["fh"] + g["fa"] >= 5 or abs(g["fh"] - g["fa"]) >= 3)
+    return True
+
+
+# the five to find are drawn among the best-known starters of the side: an unknown full-back would make it a lottery
+HIDDEN_FROM = 7
+
 WHY_IT = {"coppa": "", "derby": "Derby e grandi classiche", "vetta": "Scontro al vertice: prima contro seconda", "punteggio": "Risultato fuori scala"}
 
 
@@ -119,7 +143,7 @@ def weight(t: TM, g: dict) -> int:
 class Matches:
     def __init__(self, t: TM):
         self.t = t
-        self.games = iconic_games(t)
+        self.games = [g for g in iconic_games(t) if memorable(g)]
         ids = ",".join(str(g["gid"]) for g in self.games)
         self.goals = defaultdict(list)
         for gid, minute, club, pid, own, pen in t.q(f"select gid, minute, club, pid, own, pen from goal where gid in ({ids}) order by gid, minute"):
@@ -155,10 +179,10 @@ class Matches:
                     break
                 r = random.Random(f"{g['gid']}-{club}" + (f"-{variant}" if variant else ""))
                 outfield = [p["pid"] for p in pl if p["pos"] != "Goalkeeper"]
-                notable = [p for p in outfield if t.is_notable(p)]
+                notable = sorted((p for p in outfield if t.is_notable(p)), key=lambda p: (-t.fame(p), p))
                 if len(notable) < 5:
                     break
-                hidden = set(r.sample(notable, 5))
+                hidden = set(r.sample(notable[:HIDDEN_FROM], 5))
                 spread = defaultdict(list)
                 for p in pl:
                     spread[POS_XY[p["pos"]]].append(p)
@@ -185,8 +209,11 @@ class Matches:
 def generate(t: TM) -> dict[str, list[dict]]:
     m = Matches(t)
     items = m.formazione()
-    # the same great cup night can come back with a different five to find: there are not a thousand quarter-finals
+    # the great cup nights (from the quarter-finals on) can come back with a different five to find: there are not a
+    # thousand of them
+    m.games, every = [g for g in m.games if g["why"] == "coppa" and stage(g) in ("final", "semi", "quarter")], m.games
     items += m.formazione(1, {"coppa"})
+    m.games = every
     items.sort(key=lambda x: -x["fame"])
     return {"formazione": items}
 

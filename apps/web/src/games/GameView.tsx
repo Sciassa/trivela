@@ -124,7 +124,7 @@ function TiroSecco({ state, g, dispatch, start }: GameProps) {
 /** The small label over a Tiro Secco question, by family (SPEC §4.1); the curiosities have none. */
 const TAG_LABEL: Partial<Record<NonNullable<TiroSeccoItem["tag"]>, string>> = {
   record: "⚠ RECORD RARISSIMO",
-  nomi: "✎ GIOCO DI NOMI",
+  valore: "€ VALORE DELLA ROSA",
   campioni: "★ STAGIONE DEI CAMPIONI",
   confronto: "▲ CHI NE HA FATTI DI PIÙ?",
 };
@@ -195,7 +195,6 @@ const VARIANT_LABEL: Record<StemmaItem["variant"], string> = {
   notext: "✂ SENZA SCRITTE",
   blur: "◌ SFOCATO",
   silhouette: "■ SILHOUETTE",
-  colors: "▤ SOLO I COLORI",
 };
 
 /**
@@ -215,10 +214,8 @@ function Stemma({ state, g, dispatch, start }: GameProps) {
           <div className="crest-stage">
             {reveal ? (
               <img className="crest-img original" src={`./${item.original}`} alt={`Stemma: ${item.team}`} />
-            ) : item.image ? (
-              <img className={`crest-img ${item.variant}`} src={`./${item.image}`} alt="Stemma trasformato" />
             ) : (
-              <ColorBands colors={item.colors ?? []} />
+              <img className={`crest-img ${item.variant}`} src={`./${item.image}`} alt="Stemma trasformato" />
             )}
           </div>
           {reveal && <div className="crest-team">{item.team}</div>}
@@ -231,26 +228,6 @@ function Stemma({ state, g, dispatch, start }: GameProps) {
       {reveal && <div className="crest-credit">Stemma: {item.credit}</div>}
       {g.stage === "reveal" && <RevealFooter g={g} state={state} dispatch={dispatch} sources={item.sources} />}
     </>
-  );
-}
-
-/** The colours of a crest as pixel bands, widest first, on a small shield: drawn here, no image is needed. */
-function ColorBands({ colors }: { colors: [string, number][] }) {
-  // 12 columns of pixels shared out by the colours' weight: every band at least one column
-  const cols: string[] = [];
-  const total = colors.reduce((t, [, w]) => t + w, 0) || 1;
-  colors.forEach(([c, w], k) => {
-    const n = k === colors.length - 1 ? 12 - cols.length : Math.max(1, Math.round((12 * w) / total));
-    for (let j = 0; j < n && cols.length < 12; j++) cols.push(c);
-  });
-  return (
-    <div className="color-shield">
-      <div className="color-bands" aria-label="I colori dello stemma">
-        {cols.map((c, k) => (
-          <i key={k} style={{ background: c }} />
-        ))}
-      </div>
-    </div>
   );
 }
 
