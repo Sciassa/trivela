@@ -253,10 +253,15 @@ try {
     check(graceAt > 27000, `the grace period starts when the 30 seconds are over (${(graceAt / 1000).toFixed(1)} s)`);
     check((await m.locator(".lives").allInnerTexts()).every((x) => !x.includes("♡")), "no error is counted when the countdown runs out");
     await m.screenshot({ path: "test-results/phone-grace.png" });
-    // the phone is turned upright by mistake, then back
+    // v20 (SPEC §12.11): the match goes on with the phone upright, on a canvas laid out for it, and back again
     await m.setViewportSize({ width: 390, height: 844 });
-    await m.locator(".rotate-overlay").waitFor();
-    check((await m.locator(".rotate-overlay").innerText()).includes("ruota il dispositivo") && !(await m.locator(".vk-layer").isVisible()), "held upright, the phone shows the rotate notice over everything");
+    await m.locator(".stage.portrait-match").waitFor();
+    // upright there is room: the keyboard docks under the board, the typed text is in the answer box (or in the strip)
+    await m.locator(".vk-layer").waitFor({ timeout: 5000 });
+    const typedUp = (await m.locator(".vk-mirror").count()) && (await m.locator(".vk-mirror").isVisible()) ? (await m.locator(".vk-mirror").innerText()).trim() : (await m.locator(".arena .input").first().evaluate((e) => e.value ?? e.textContent ?? "")).trim();
+    check(!(await m.locator(".rotate-overlay").isVisible()) && typedUp === "Mar", `held upright, the match goes on (no rotate notice), keyboard and typed text still there (${typedUp})`);
+    const upHud = await m.locator(".hud").boundingBox();
+    check(upHud && upHud.width <= 391 && upHud.height < 200, `upright, the score bar fits the width of the phone (${Math.round(upHud?.width ?? 0)}×${Math.round(upHud?.height ?? 0)})`);
     await m.screenshot({ path: "test-results/phone-rotated.png" });
     await m.setViewportSize({ width: 844, height: 390 });
     await m.locator(".vk-layer.over").waitFor();
@@ -764,8 +769,8 @@ try {
     await q.getByText("GIOCA ▶").click();
     await q.getByText("SI PARTE ▶").click({ timeout: 15000 });
     await q.getByText("VIA! ▶").click({ timeout: 15000 });
-    await q.locator(".inc-goal").waitFor({ timeout: 8000 });
-    check((await q.locator(".inc-cell").count()) === 9 && (await q.locator(".inc-head").count()) === 6, "L'Incrocio: a 3×3 goal with three criteria on the crossbar and three by the post");
+    await q.locator(".inc-goal3d").waitFor({ timeout: 8000 });
+    check((await q.locator(".inc-cell").count()) === 9 && (await q.locator(".inc-plaque").count()) === 6, "L'Incrocio: a 3×3 goal with three criteria on the crossbar and three by the post");
     const turn1 = await q.locator(".turnbar .who").innerText();
     await q.locator(".inc-cell").nth(4).click();
     check((await q.locator(".inc-cell.sel").count()) === 1, "the player on turn picks a corner of the goal");

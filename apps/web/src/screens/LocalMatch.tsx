@@ -3,7 +3,7 @@ import { usedIds, viewFor, type EngineCtx, type Intent, type MatchState } from "
 import { audio } from "@trivela/audio";
 import { VoxelTrophy } from "../components/Voxel3D";
 import { HAPTIC, vibrate } from "../runtime/haptics";
-import { useBackGuard, useLandscapeLock } from "../runtime/nav";
+import { useBackGuard } from "../runtime/nav";
 import { useLocalMatch } from "../runtime/useMatch";
 import { rememberSeen } from "../runtime/packs";
 import { ConfirmModal, Confetti, ExitButton, Fit, NextButton, PixelWipe, PlayCtx, PointsPops, Scoreboard, Stage, TimerClockCtx, turnOf, useVerdict, useWakeLock, VerdictCtx, type PlayMode, type Pop, type TimerClock } from "../components/ui";
@@ -90,7 +90,6 @@ export function MatchShell({
   const view = useMemo(() => viewFor(state, "screen"), [state]);
   // the system «back» never drops a match: it asks first, as the corner button does; at the end it goes home (SPEC §12.10)
   useBackGuard(!!onAbort, () => (state.phase === "match_over" ? onExit(state) : setAsking((a) => !a)));
-  useLandscapeLock(!mode.readonly);
   // on the device in the players' hands (not on a Screen with phones): the countdown ran out, ten more seconds (SPEC §12.9)
   const graceId = !mode.readonly && state.timer?.grace ? state.timer.id : null;
   useEffect(() => {
@@ -105,7 +104,8 @@ export function MatchShell({
   const turn = buzzer ? null : turnOf(state);
   const swap = useTurnSwap(turn);
   return (
-    <Stage>
+    // v20: the match is played with the phone upright too (SPEC §12.11), on a canvas laid out for it
+    <Stage portrait="match">
       <PlayCtx.Provider value={mode}>
         <TimerClockCtx.Provider value={clock}>
         <VerdictCtx.Provider value={verdict}>

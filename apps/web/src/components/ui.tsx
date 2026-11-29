@@ -136,13 +136,18 @@ const BASE_H = 900;
  * The stage always fills the viewport: a virtual canvas of at least 1600×900
  * (smaller on phones, so that text and buttons stay big) scaled to the device.
  */
-function stageMetrics(vw = window.innerWidth, vh = window.innerHeight, portraitOk = false) {
-  // menus held upright (SPEC §12.10): a canvas 560 units wide, scrolled down instead of squeezed into a landscape one
+/** Width of the upright canvas: the menus are read like a page, the matches need room for a board (SPEC §12.11, v20). */
+const PORTRAIT_W = { menu: 560, match: 720 };
+
+function stageMetrics(vw = window.innerWidth, vh = window.innerHeight, portraitOk: false | "menu" | "match" = false) {
+  // held upright (SPEC §12.10, §12.11): a canvas a few hundred units wide, taller than the screen is wide
   if (portraitOk && vh > vw) {
-    const scale = Math.min(1.25, Math.max(0.5, vw / 560));
+    const base = PORTRAIT_W[portraitOk];
+    const scale = Math.min(1.25, Math.max(0.45, vw / base));
     return { scale, w: Math.ceil(vw / scale), h: Math.ceil(vh / scale), portrait: true };
   }
-  const scale = Math.max(Math.min(vw / BASE_W, vh / BASE_H), Math.min(0.6, vh / 620, vw / 1100));
+  // a phone held sideways (v20): a little larger than before (0.66 instead of 0.6), the layouts below are compacted
+  const scale = Math.max(Math.min(vw / BASE_W, vh / BASE_H), Math.min(0.66, vh / 590, vw / 1100));
   return { scale, w: Math.ceil(vw / scale), h: Math.ceil(vh / scale), portrait: false };
 }
 
@@ -152,9 +157,10 @@ const PHONE_PORTRAIT = "(orientation: portrait) and (max-width: 700px)";
  * `portrait`: the screen also works with the phone held upright (start screen, menu); without it a phone held upright
  * shows the «rotate» notice (the matches on a single screen).
  */
-export function Stage({ children, variant = "dusk", portrait = false }: { children: ReactNode; variant?: "dusk" | "sunset"; portrait?: boolean }) {
+export function Stage({ children, variant = "dusk", portrait = false }: { children: ReactNode; variant?: "dusk" | "sunset"; portrait?: boolean | "match" }) {
+  const mode = portrait === true ? "menu" : portrait === "match" ? "match" : false;
   const wrap = useRef<HTMLDivElement>(null);
-  const [m, setM] = useState(() => stageMetrics(undefined, undefined, portrait));
+  const [m, setM] = useState(() => stageMetrics(undefined, undefined, mode));
   useLayoutEffect(() => {
     const el = wrap.current!;
     // the stage follows its own box: the window, minus the on-screen keyboard when it is docked below (SPEC §10.4).
@@ -162,8 +168,8 @@ export function Stage({ children, variant = "dusk", portrait = false }: { childr
     // remounted, so scores, timers and typed text are still there when the phone is turned back.
     const fit = () => {
       if (el.clientWidth < 1 || el.clientHeight < 1) return;
-      if (!portrait && matchMedia(PHONE_PORTRAIT).matches) return;
-      setM(stageMetrics(el.clientWidth, el.clientHeight, portrait));
+      if (!mode && matchMedia(PHONE_PORTRAIT).matches) return;
+      setM(stageMetrics(el.clientWidth, el.clientHeight, mode));
     };
     fit();
     const ro = new ResizeObserver(fit);
@@ -173,13 +179,13 @@ export function Stage({ children, variant = "dusk", portrait = false }: { childr
       ro.disconnect();
       window.removeEventListener("orientationchange", fit);
     };
-  }, [portrait]);
+  }, [mode]);
   return (
     <StageCtx.Provider value={true}>
       <div ref={wrap} className={`stage-wrap ${portrait ? "" : "need-landscape"}`}>
         {!portrait && <RotateOverlay />}
         {/* --inv turns the safe-area insets of the device into units of the scaled canvas */}
-        <div className={`stage ${m.h < 760 && !m.portrait ? "short" : ""} ${m.portrait ? "portrait" : ""}`} style={{ width: m.w, height: m.h, transform: `scale(${m.scale})`, "--inv": 1 / m.scale } as CSSProperties}>
+        <div className={`stage ${m.h < 760 && !m.portrait ? "short" : ""} ${m.portrait ? `portrait ${mode === "match" ? "portrait-match" : ""}` : ""}`} style={{ width: m.w, height: m.h, transform: `scale(${m.scale})`, "--inv": 1 / m.scale } as CSSProperties}>
           <Backdrop variant={variant} />
           <div className="stage-body">{children}</div>
           <div className="scanlines" />
