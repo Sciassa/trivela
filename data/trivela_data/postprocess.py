@@ -26,12 +26,27 @@ def is_show_case(item: dict) -> bool:
     return any(all(part in blob for part in fp) for fp in SHOW_FINGERPRINTS)
 
 
+def blacklist() -> set[str]:
+    """Questions the author threw out after reading them (SPEC §16, v18): an editorial list, versioned in
+    data/static/blacklist.json and filled with `python -m trivela_data.review`. Never a button for the players."""
+    import json
+
+    from .paths import ROOT
+
+    f = ROOT / "static" / "blacklist.json"
+    return set(json.loads(f.read_text(encoding="utf-8")).get("ids", [])) if f.exists() else set()
+
+
 def finalize(packs: dict[str, list[dict]], notable_ids: set[str]) -> tuple[dict[str, list[dict]], dict]:
     report = {}
     out = {}
+    banned = blacklist()
     for game, items in packs.items():
-        keep, show, obscure = [], 0, 0
+        keep, show, obscure, black = [], 0, 0, 0
         for it in items:
+            if it["id"] in banned:
+                black += 1
+                continue
             if is_show_case(it):
                 show += 1
                 continue
@@ -40,5 +55,5 @@ def finalize(packs: dict[str, list[dict]], notable_ids: set[str]) -> tuple[dict[
                 continue
             keep.append(it)
         out[game] = keep
-        report[game] = {"kept": len(keep), "excluded_show": show, "excluded_not_notable": obscure}
+        report[game] = {"kept": len(keep), "excluded_show": show, "excluded_not_notable": obscure, "excluded_blacklist": black}
     return out, report

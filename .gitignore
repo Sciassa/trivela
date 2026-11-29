@@ -9,6 +9,7 @@ playwright-report/
 # data pipeline
 data/.venv/
 data/cache/
+data/review/
 data/build/
 __pycache__/
 *.pyc

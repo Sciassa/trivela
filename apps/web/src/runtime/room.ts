@@ -3,7 +3,8 @@ import type { EngineCtx, Intent, MatchState } from "@trivela/engine";
 import { playEvents } from "./useMatch";
 import type { TimerClock } from "../components/ui";
 import { openRoom, relayParam, type RoomLink } from "./transport";
-import { RoomCore, roomCode, type ClientRole, type DownMsg, type Roster, type UpMsg, type Votes } from "./roomCore";
+import { rememberSeen, seenIds } from "./packs";
+import { RoomCore, roomCode, SEEN_FROM_PHONE, type ClientRole, type DownMsg, type Roster, type UpMsg, type Votes } from "./roomCore";
 
 export type { ClientRole, Roster };
 
@@ -70,6 +71,8 @@ export function useHostedRoom(ctx: EngineCtx) {
     judging: () => core.current?.judging() ?? "auto",
     dispatch: (intent: Intent) => core.current?.intent("screen", intent),
     start: (state: MatchState | null, matchCtx?: EngineCtx) => core.current?.start(state, matchCtx),
+    /** What the phones in the room have already played (SPEC §5.3, v18). */
+    peerSeen: () => [...(core.current?.peerSeen ?? [])],
   };
 }
 
@@ -102,6 +105,8 @@ export function useRoom(role: ClientRole, code: string) {
           samples.push(m.s - (m.c + (now - m.c) / 2));
           offset.current = samples.slice(-9).sort((a, b) => a - b)[Math.floor(Math.min(samples.length, 9) / 2)]!;
           if (m.rev !== rev) hello();
+        } else if (m.t === "used") {
+          rememberSeen(m.ids); // this phone's owner has now played these questions too
         } else if (m.t === "view") {
           if (m.rev < rev && m.rev > rev - 1000) return; // late duplicate from another relay
           rev = m.rev;
@@ -117,6 +122,8 @@ export function useRoom(role: ClientRole, code: string) {
         setConnected(ok);
         if (ok) {
           hello();
+          // what this phone's owner has already played: the Screen leaves it out of the next match (v18)
+          window.setTimeout(() => l.send("up", { t: "seen", ids: seenIds().slice(-SEEN_FROM_PHONE) } satisfies UpMsg), 400);
           for (let i = 0; i < 5; i++) window.setTimeout(ping, 150 + i * 250);
         }
       },

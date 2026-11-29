@@ -23,6 +23,8 @@ STEPS = [(0.45, 9.0), (0.35, 0.6), (0.28, 0.45), (0.22, 0.36), (0.17, 0.3), (0.1
 STEPS_CM = [(10, 99), (8, 14), (6, 11), (5, 9), (4, 7), (3, 6), (2, 5), (2, 4)]
 STEPS_YEARS = [(8, 99), (6, 10), (5, 8), (4, 7), (3, 6), (2, 5), (2, 4), (2, 3)]
 CHAINS_PER_STAT = 40
+# v18: Serie A is the main focus of the game, more chains there
+CHAINS_PER_STAT_IT = 90
 MAX_CHAINS_PER_PLAYER = 4
 MIN_FAME = 75
 
@@ -125,7 +127,8 @@ class Testa:
                 used: dict[int, int] = defaultdict(int)
                 made, tries = 0, 0
                 r = random.Random(f"testa-{comp}-{stat}")
-                while made < CHAINS_PER_STAT and tries < CHAINS_PER_STAT * 20:
+                want = CHAINS_PER_STAT_IT if comp == "IT1" else CHAINS_PER_STAT
+                while made < want and tries < want * 20:
                     tries += 1
                     ch = self.chain(values, kind, r, used)
                     if not ch:
@@ -135,7 +138,8 @@ class Testa:
                     made += 1
                     chain = [{"id": t.pid(p), "name": t.pname(p), "value": values[p], "label": label(values[p])} for p in ch]
                     fame = round(sum(t.fame(p) for p in ch) / len(ch))
-                    it = base(gen_id(stat, comp), (comp, stat, made), year=2012, year_max=2026, fame=fame,
+                    # the id names the chain itself (v18): the same chain keeps its id, another chain never takes it
+                    it = base(gen_id(stat, comp), (comp, stat, *ch), year=2012, year_max=2026, fame=fame,
                               entities=[f"comp:{comp}", *(t.pid(p) for p in ch)], sources=[SRC_DATASET],
                               script=f"{title}: " + " · ".join(f"{c['name']} {c['label']}" for c in chain) + ".")
                     it.update({"title": title, "definition": definition, "unit": unit, "chain": chain})

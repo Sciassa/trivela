@@ -1260,3 +1260,7 @@ canvas.voxel { display: block; image-rendering: pixelated; }
 }
 .t-match.tap { cursor: pointer; }
 .t-match.tap:active { transform: scale(.98); }
+
+/* v18: filters that leave a game with few questions (SPEC §3.4) */
+.filter-warn { border: 2px solid var(--warn); background: rgba(255, 200, 60, 0.08); padding: 10px 12px; display: grid; gap: 6px; font-size: 13px; line-height: 1.4; }
+.filter-warn .warn-line { color: var(--warn); opacity: 1; }

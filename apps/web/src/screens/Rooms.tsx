@@ -7,7 +7,7 @@ import { joinUrl, useHostedRoom, useRoom, type ClientRole, type RoomClient } fro
 import { CODE_LENGTH, isRoomCode } from "../runtime/roomCore";
 import { emptyCtx, forcedGamesFromUrl, leaguesForMatch, loadNamesIndex, newSeed, prepareFreshMatch, rememberSeen, savedLeagues } from "../runtime/packs";
 import { MatchShell } from "./LocalMatch";
-import { friendlyReason, LeaguesField, parseYear, PlayersFields, YearField } from "./Setup";
+import { FilterWarning, friendlyReason, LeaguesField, parseYear, PlayersFields, YearField } from "./Setup";
 import { choiceConfig, choiceReady, emptyChoice, GamesChoice } from "./GamesChoice";
 import { useBackGuard } from "../runtime/nav";
 import { AnswerBox, ConfirmModal, Page, shareLink, PlayCtx, StateTimer, TimerClockCtx, useTimeLeft, useVerdict, useWakeLock, VerdictCtx, VotesCtx } from "../components/ui";
@@ -111,7 +111,7 @@ export function RoomScreen({ ctx, onBack }: { ctx: EngineCtx; onBack: () => void
       seed: newSeed(),
       forcedGames: formatKind === "quick" && quickGame ? [quickGame] : forcedGamesFromUrl(),
       ...(formatKind === "quick" && quickGame ? { rounds: 3 } : choiceConfig(choice)),
-    });
+    }, room.peerSeen());
     setLoading(false);
     if (!r.ok) {
       setError(friendlyReason(r.reason, yearFrom));
@@ -189,6 +189,7 @@ export function RoomScreen({ ctx, onBack }: { ctx: EngineCtx; onBack: () => void
       {formatKind === "classic" && <GamesChoice value={choice} onChange={setChoice} players={[p1.trim() || "GIOCATORE 1", p2.trim() || "GIOCATORE 2"]} />}
       <YearField year={year} setYear={setYear} />
       <LeaguesField value={leagues} onChange={setLeagues} />
+      <FilterWarning leagues={leagues} yearFrom={parseYear(year)} />
 
     </Page>
   );

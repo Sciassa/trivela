@@ -293,6 +293,9 @@ class TM:
     def __init__(self):
         ensure_db()
         self.db = duckdb.connect(str(TM_DB), read_only=True)
+        # v18: one thread, so that rows come back in the same order every run (queries without ORDER BY), and the same
+        # dataset always gives the same packs: the device history of seen questions relies on stable ids and content
+        self.db.execute("set threads = 1")
         self._facts()
         self._people()
         self._clubs()

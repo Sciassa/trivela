@@ -1,0 +1,5 @@
+{
+  "about": "Domande scartate dall'autore dopo averle rilette (SPEC §16, v18). Si aggiungono con: cd data && uv run python -m trivela_data.review --ban <id> --why \"motivo\". Mai un pulsante per i giocatori (invariante 3).",
+  "ids": [],
+  "why": {}
+}

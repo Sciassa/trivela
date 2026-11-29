@@ -3,9 +3,10 @@
 from __future__ import annotations
 
 import email.utils
+import os
+import sys
 import urllib.request
 
-from . import generate
 from .tm_core import TM_DB, TM_DB_URL, USER_AGENT, ensure_db
 
 
@@ -29,7 +30,8 @@ def refresh_tm() -> None:
 
 def main() -> None:
     refresh_tm()
-    generate.main()
+    # the packs are generated with a fixed hash seed (v18), so that the same dataset always gives the same packs
+    os.execve(sys.executable, [sys.executable, "-m", "trivela_data.generate"], {**os.environ, "PYTHONHASHSEED": "0"})
 
 
 if __name__ == "__main__":

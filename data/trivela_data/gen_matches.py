@@ -213,6 +213,9 @@ def generate(t: TM) -> dict[str, list[dict]]:
     # thousand of them
     m.games, every = [g for g in m.games if g["why"] == "coppa" and stage(g) in ("final", "semi", "quarter")], m.games
     items += m.formazione(1, {"coppa"})
+    # v18: Serie A is the main focus: its memorable league matches come back with a different five too
+    m.games = [g for g in every if g["comp"] == "IT1"]
+    items += m.formazione(1, {"derby", "vetta", "punteggio"})
     m.games = every
     items.sort(key=lambda x: -x["fame"])
     return {"formazione": items}

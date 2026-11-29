@@ -1,11 +1,12 @@
-import { useState } from "react";
-import { LEAGUES } from "@trivela/protocol";
+import { useEffect, useState } from "react";
+import { eligibleCount, LEAGUES, type GameId, type PackManifest } from "@trivela/protocol";
+import { itemsNeeded, POOL } from "@trivela/engine";
 import { DRAW_LINE, GAME_NAMES } from "../rules";
 import { choiceConfig, choiceReady, emptyChoice, GamesChoice } from "./GamesChoice";
 import type { Format } from "./GamePicker";
 import type { EngineCtx, MatchState } from "@trivela/engine";
 import { audio } from "@trivela/audio";
-import { ALL_LEAGUES, forcedGamesFromUrl, leaguesForMatch, newSeed, prepareFreshMatch, saveLeagues, savedLeagues } from "../runtime/packs";
+import { ALL_LEAGUES, forcedGamesFromUrl, leaguesForMatch, loadCore, newSeed, prepareFreshMatch, saveLeagues, savedLeagues } from "../runtime/packs";
 import { Page } from "../components/ui";
 import { savedYear, timerOn } from "../runtime/settings";
 
@@ -55,6 +56,38 @@ export function YearField({ year, setYear, locked }: { year: string; setYear: (v
 }
 
 /** Which championships the questions may come from; national teams and big tournaments are always in. */
+/** Below this many questions a game repeats soon on a device that plays every day (a dozen matches). */
+const FEW = 60;
+
+/**
+ * The filter warning (SPEC §3.4, v18): with the leagues and the year chosen, which games have few questions (they will
+ * repeat soon) or none (they will not be drawn). Counted on the manifest, without downloading the packs.
+ */
+export function FilterWarning({ leagues, yearFrom }: { leagues: string[]; yearFrom: number | null | undefined }) {
+  const [manifest, setManifest] = useState<PackManifest | null>(null);
+  useEffect(() => {
+    let live = true;
+    void loadCore().then((c) => live && setManifest(c.packs.manifest));
+    return () => {
+      live = false;
+    };
+  }, []);
+  if (!manifest || yearFrom === undefined) return null;
+  const chosen = leaguesForMatch(leagues);
+  const n = (g: GameId) => eligibleCount(manifest, g, chosen, yearFrom);
+  const none = POOL.filter((g) => (n(g) ?? FEW) < itemsNeeded(g));
+  const few = POOL.filter((g) => !none.includes(g) && (n(g) ?? FEW) < FEW);
+  if (!none.length && !few.length) return null;
+  const names = (gs: GameId[]) => gs.map((g) => GAME_NAMES[g]).join(", ");
+  return (
+    <div className="filter-warn" role="status">
+      {none.length > 0 && <span className="note warn-line">Con questi filtri non escono: {names(none)}.</span>}
+      {few.length > 0 && <span className="note warn-line">Hanno poche domande e si ripeteranno presto: {names(few)}.</span>}
+      <span className="note">Attiva altri campionati o scegli un anno precedente per avere più domande.</span>
+    </div>
+  );
+}
+
 export function LeaguesField({ value, onChange, locked }: { value: string[]; onChange: (v: string[]) => void; locked?: boolean }) {
   const toggle = (id: string) => {
     if (locked) return;
@@ -170,6 +203,7 @@ export function Setup({
       </div>
       <div className="form-col">
       <LeaguesField value={leagues} onChange={setLeagues} locked={presetLeagues !== undefined} />
+      <FilterWarning leagues={leagues} yearFrom={parseYear(year)} />
       {format?.kind !== "training" && (
       <div className="field">
         <label>DOVE STA LO SCHERMO?</label>

@@ -250,6 +250,8 @@ class Nazionali:
                          entities=self.ents(e, t.pid(p)), sources=[t.src_game(g)])
 
     def knockouts(self) -> None:
+        """Shoot-outs; results and a scorer of every knockout game and (v18) of every group game of the great teams,
+        and of every game of Italy (its own generators: the national team the players follow most)."""
         t = self.t
         for k, e in enumerate(self.eds):
             ko = [g for g in e.games if g["round"] in KO]
@@ -261,26 +263,100 @@ class Nazionali:
                          [lab(x) for x in sorted(others, key=lambda x: (x["round"] != g["round"], x["gid"]))], fame=72, head=5,
                          script=f"{self.score(g)}, {round_it(g['round'])} {e.dei}.", entities=self.ents(e, t.cid(g["home"]), t.cid(g["away"])),
                          sources=[t.src_game(g)])
-            for g in ko:
+            for g in e.games:
+                is_ko = g["round"] in KO
+                names = {t.club(g["home"]), t.club(g["away"])}
+                italy = "Italia" in names
+                if not (is_ko or italy or names & BIG):
+                    continue
+                kind = "italia" if italy else "" if is_ko else "gironi"
+                gen = lambda what: f"ts_naz_{what}" + (f"_{kind}" if kind else "")  # noqa: E731
                 rnd = round_it(g["round"])
-                # the result (no shoot-out: the options would give it away)
-                if not g["pens"] and g["round"] != "Round of 16":
+                fame = 85 if italy else 74 if is_ko else 66
+                # the result (no shoot-out: the options would give it away); a knockout game is never a draw
+                if not g["pens"] and not (is_ko and g["round"] == "Round of 16" and not italy):
                     a, b = g["fh"], g["fa"]
-                    cands = [(a + 1, b), (a, b + 1), (b, a), (a + 1, b + 1), (max(a - 1, 0), b), (a, max(b - 1, 0)), (a + 2, b), (a, b + 2)]
-                    wrong = [f"{x}-{y}" for x, y in dict.fromkeys(cands) if (x, y) != (a, b) and x != y]
-                    self.ask("ts_naz_risultato", (e.comp, e.year, g["gid"]), e,
-                             f"{self.teams(g)}, {rnd} {e.dei}: come è finita (supplementari compresi)?", f"{a}-{b}", wrong, fame=74,
-                             script=f"{self.score(g)} ({g['stadium']}, {date_it(g['date'])}).", entities=self.ents(e, t.cid(g["home"]), t.cid(g["away"])),
-                             sources=[t.src_game(g)], head=5)
+                    cands = [(a + 1, b), (a, b + 1), (b, a), (a + 1, b + 1), (max(a - 1, 0), b), (a, max(b - 1, 0)), (a + 2, b), (a, b + 2),
+                             (max(a - 1, 0), max(b - 1, 0))]
+                    wrong = [f"{x}-{y}" for x, y in dict.fromkeys(cands) if (x, y) != (a, b) and not (is_ko and x == y)]
+                    self.ask(gen("risultato"), (e.comp, e.year, g["gid"]), e,
+                             f"{self.teams(g)}, {rnd} {e.dei}: come è finita" + (" (supplementari compresi)?" if is_ko else "?"), f"{a}-{b}", wrong,
+                             fame=fame, script=f"{self.score(g)} ({g['stadium']}, {date_it(g['date'])}).",
+                             entities=self.ents(e, t.cid(g["home"]), t.cid(g["away"])), sources=[t.src_game(g)], head=5)
                 # one scorer of the game (the most famous), against players of the two teams who did not score
                 sc = [p for p in dict.fromkeys(self.scorers(g)) if t.known(p)]
                 if sc:
                     p = max(sc, key=lambda x: (t.fame(x), -x))
                     pool = (self.played[(k, g["home"])] | self.played[(k, g["away"])]) - set(self.scorers(g))
-                    self.ask("ts_naz_marcatore", (e.comp, e.year, g["gid"]), e, f"Chi ha segnato in {self.teams(g)}, {rnd} {e.dei}?", t.pname(p),
+                    self.ask(gen("marcatore"), (e.comp, e.year, g["gid"]), e, f"Chi ha segnato in {self.teams(g)}, {rnd} {e.dei}?", t.pname(p),
                              [t.pname(q) for q in self.peers(p, pool, (g["gid"], p))], fame=t.fame(p),
                              script=f"{self.score(g)}: " + ", ".join(f"{t.pname(q)} {m}'" for m, _, q, own, _ in self.goals[g["gid"]] if not own and t.known(q)) + ".",
                              entities=self.ents(e, t.pid(p), t.cid(g["home"]), t.cid(g["away"])), sources=[t.src_game(g)])
+
+    def journeys(self) -> None:
+        """v18: how far a great team went, who knocked it out, against whom a player scored."""
+        t = self.t
+        for k, e in enumerate(self.eds):
+            teams = {x for g in e.games for x in (g["home"], g["away"])}
+            has_r16 = any(g["round"] == "Round of 16" for g in e.games)
+            stages = ["fuori ai gironi", *(["fuori agli ottavi"] if has_r16 else []), "fuori ai quarti", "fuori in semifinale", "finalista sconfitta",
+                      "campione"]
+            order = {"Round of 16": 1, "Quarter-Finals": 2, "Semi-Finals": 3, "Third Place Play-Off": 3, "Final": 4}
+            for c in teams:
+                if t.club(c) not in BIG:
+                    continue
+                games = [g for g in e.games if c in (g["home"], g["away"])]
+                last = max(games, key=lambda g: (order.get(g["round"], 0), g["date"]))
+                lvl = order.get(last["round"], 0)
+                if last["round"] == "Final":
+                    reached = "campione" if self.winner(last) == c else "finalista sconfitta"
+                elif lvl == 3:
+                    reached = "fuori in semifinale"
+                elif lvl == 2:
+                    reached = "fuori ai quarti"
+                elif lvl == 1:
+                    reached = "fuori agli ottavi"
+                else:
+                    reached = "fuori ai gironi"
+                i = stages.index(reached)
+                near = sorted((s for s in stages if s != reached), key=lambda s: abs(stages.index(s) - i))
+                fame = 88 if t.club(c) == "Italia" else 78
+                self.ask("ts_naz_percorso", (e.comp, e.year, c), e, f"Fin dove è arrivata {t.il(c)} {e.ai}?", reached.capitalize(),
+                         [s.capitalize() for s in near], fame=fame, head=3,
+                         script=f"{t.club(c)} {e.ai}: " + "; ".join(f"{self.score(g)} ({round_it(g['round'])})" for g in games) + ".",
+                         entities=self.ents(e, t.cid(c)))
+                # who knocked it out
+                # (a lost final is not «knocked out»: ts_naz_finalista asks about it)
+                if 1 <= lvl and last["round"] != "Final" and self.winner(last) not in (None, c):
+                    w = self.winner(last)
+                    faced = [x for g in games for x in (g["home"], g["away"]) if x not in (c, w)]
+                    went_far = [x for g in e.games if order.get(g["round"], 0) >= lvl for x in (g["home"], g["away"]) if x not in (c, w)]
+                    self.ask("ts_naz_eliminata", (e.comp, e.year, c), e, f"Chi ha eliminato {t.il(c)} {e.ai}?", t.club(w),
+                             [t.club(x) for x in dict.fromkeys([*faced, *went_far])], fame=fame, head=5,
+                             script=f"{self.score(last)}, {round_it(last['round'])} {e.dei}.", entities=self.ents(e, t.cid(c), t.cid(w)),
+                             sources=[t.src_game(last)])
+            # against whom a known player scored: one opponent only, the other teams he met as near misses
+            vs = defaultdict(set)
+            team_of = {}
+            for g in e.games:
+                for _, club, p, own, _ in self.goals[g["gid"]]:
+                    if not own:
+                        vs[p].add(g["away"] if club == g["home"] else g["home"])
+                        team_of[p] = club
+            for p, opp in vs.items():
+                if len(opp) != 1 or not t.known(p) or not t.is_notable(p) or t.fame(p) < 70:
+                    continue
+                c = team_of[p]
+                met = [x for g in e.games if c in (g["home"], g["away"]) for x in (g["home"], g["away"]) if x != c and x not in opp]
+                if len(set(met)) < 2:
+                    continue
+                others = [x for x in teams if x != c and x not in opp and x not in met]
+                r = random.Random(f"vs-{k}-{p}")
+                r.shuffle(others)
+                o = next(iter(opp))
+                self.ask("ts_naz_vittima", (e.comp, e.year, p), e, f"Contro quale nazionale ha segnato {t.pname(p)} {e.ai}?", t.club(o),
+                         [t.club(x) for x in dict.fromkeys([*met, *others])], fame=t.fame(p), head=None,
+                         script=f"{t.pname(p)} ({t.club(c)}) segnò {e.ai} solo contro {t.il(o)}.", entities=self.ents(e, t.pid(p), t.cid(o)))
 
     def sent_off(self) -> None:
         t = self.t
@@ -456,6 +532,64 @@ class Nazionali:
                 self.add_rank("dis_naz_squadra", (tag, w, club), f"I 10 migliori marcatori {t.di(club)}: {label}", dfn, "gol", dict(sc), w=w, comps=comps,
                               min10=1, max_ties=6)
 
+    def lists_more(self) -> None:
+        """v18: more sets and rankings on the same tournaments (each a different question, never a copy):
+        per window penalty scorers, headers, players sent off; per edition the scorers of the knockout rounds, the
+        players with two goals or more, the assists and the bookings; the scorers of both tournaments."""
+        t = self.t
+        pen_set = {(gid, p) for gid, gl in self.goals.items() for _, _, p, own, pen in gl if pen and not own}
+        head = {r for r in t.q("select gid, pid from goal where header and not own")}
+        for comps, eds, label, w in self.windows():
+            tag = "_".join(comps)
+            pens, heads, reds = Counter(), Counter(), set()
+            for k in eds:
+                for g in self.eds[k].games:
+                    for _, _, p, own, pen in self.goals[g["gid"]]:
+                        if own:
+                            continue
+                        if pen:
+                            pens[p] += 1
+                        if (g["gid"], p) in head:
+                            heads[p] += 1
+                    reds.update(p for _, _, p in self.reds[g["gid"]])
+            self.add_set("set_naz_rigori", (tag, w), f"Hanno segnato su rigore: {label}",
+                         f"Ogni giocatore che ha segnato almeno un rigore in partita nelle fasi finali ({label}); le serie di rigori non contano.",
+                         sorted(pens), w=w, comps=comps)
+            self.add_set("set_naz_testa", (tag, w), f"Hanno segnato di testa: {label}",
+                         f"Ogni giocatore che ha segnato almeno un gol di testa nelle fasi finali ({label}), secondo Transfermarkt.",
+                         sorted(heads), w=w, comps=comps)
+            self.add_set("set_naz_espulsi", (tag, w), f"Espulsi: {label}",
+                         f"Ogni giocatore espulso (rosso diretto o doppia ammonizione) nelle fasi finali ({label}).", sorted(reds), w=w, comps=comps)
+            self.add_rank("dis_naz_testa", (tag, w), f"I 10 giocatori con più gol di testa: {label}", f"{label}, fasi finali · gol di testa secondo Transfermarkt",
+                          "gol", dict(heads), w=w, comps=comps, min10=1, max_ties=8)
+        for k, e in enumerate(self.eds):
+            w = (e.real_year, e.real_year)
+            ko, goals = set(), Counter()
+            for g in e.games:
+                for p in self.scorers(g):
+                    goals[p] += 1
+                    if g["round"] in KO:
+                        ko.add(p)
+            self.add_set("set_naz_eliminazione", (e.comp, e.year), f"Marcatori della fase a eliminazione diretta {e.dei}",
+                         f"Ogni giocatore che ha segnato dagli ottavi (o dai quarti) alla finale {e.dei}; autogol e serie di rigori esclusi.",
+                         sorted(ko), w=w, comps=(e.comp,))
+            self.add_set("set_naz_doppietta", (e.comp, e.year), f"Almeno due gol {e.ai}",
+                         f"Ogni giocatore che ha segnato almeno due gol {e.ai}; autogol e serie di rigori esclusi.",
+                         sorted(p for p, n in goals.items() if n >= 2), w=w, comps=(e.comp,))
+            ass = {p: n for (kk, p), n in self.assists.items() if kk == k}
+            yel = {p: n for (kk, p), n in self.yellows.items() if kk == k}
+            self.add_rank("dis_naz_assist_edizione", (e.comp, e.year), f"I 10 giocatori con più assist {e.ai}", f"{e.name}, assist registrati da Transfermarkt",
+                          "assist", ass, w=w, comps=(e.comp,), min10=1, max_ties=8)
+            self.add_rank("dis_naz_gialli_edizione", (e.comp, e.year), f"I 10 giocatori più ammoniti {e.ai}", f"{e.name}, ammonizioni (la seconda gialla che espelle esclusa)",
+                          "ammonizioni", yel, w=w, comps=(e.comp,), min10=1, max_ties=8)
+        # the scorers of both tournaments, 2014–2024
+        wc = {p for e in self.eds if e.comp == "FIWC" and e.real_year >= 2014 for g in e.games for p in self.scorers(g)}
+        eu = {p for e in self.eds if e.comp == "EURO" and e.real_year >= 2016 for g in e.games for p in self.scorers(g)}
+        self.add_set("set_naz_entrambi", "2014-2024", "In gol sia ai Mondiali sia agli Europei (2014–2024)",
+                     "Ogni giocatore che ha segnato almeno un gol ai Mondiali 2014–2022 e almeno uno agli Europei 2016–2024; autogol esclusi.",
+                     sorted(wc & eu), w=(2014, 2024), comps=NAT)
+        del pen_set
+
     # ------------------------------------------------------------------ Testa a Testa
     def chains(self) -> None:
         t = self.t
@@ -474,12 +608,12 @@ class Nazionali:
                 tour.update(p for p in self.scorers(g) if t.known(p) and t.is_notable(p) and t.fame(p) >= 70)
         stats = [
             ("presenze_naz", "Presenze in nazionale (al 6 luglio 2026)", "Partite giocate con la nazionale maggiore, secondo Transfermarkt (dati al 6 luglio 2026).",
-             "presenze", caps, lambda n: f"{n} presenze", 40),
+             "presenze", caps, lambda n: f"{n} presenze", 60),
             ("gol_naz", "Gol in nazionale (al 6 luglio 2026)", "Gol segnati con la nazionale maggiore, secondo Transfermarkt (dati al 6 luglio 2026).",
-             "gol", goals, lambda n: f"{n} gol", 40),
+             "gol", goals, lambda n: f"{n} gol", 60),
             ("gol_tornei", f"Gol ai Mondiali e agli Europei ({min(e.year for e in self.eds)}–{max(e.year for e in self.eds)})",
              "Gol nelle fasi finali dei Mondiali 2006–2022 e degli Europei 2008–2024; serie di rigori e autogol esclusi.",
-             "gol", {p: n for p, n in tour.items() if n >= 2}, lambda n: f"{n} gol", 20),
+             "gol", dict(tour), lambda n: f"{n} gol", 40),
         ]
         for stat, title, definition, unit, values, label, want in stats:
             used: dict[int, int] = defaultdict(int)
@@ -494,7 +628,7 @@ class Nazionali:
                     used[p] += 1
                 made += 1
                 chain = [{"id": t.pid(p), "name": t.pname(p), "value": values[p], "label": label(values[p])} for p in ch]
-                it = base(f"testa_{stat}", ("naz", stat, made), year=2006, year_max=2026, fame=round(sum(t.fame(p) for p in ch) / len(ch)),
+                it = base(f"testa_{stat}", ("naz", stat, *ch), year=2006, year_max=2026, fame=round(sum(t.fame(p) for p in ch) / len(ch)),
                           entities=["comp:FIWC", "comp:EURO", *(t.pid(p) for p in ch)], sources=[SRC_DATASET],
                           script=f"{title}: " + " · ".join(f"{c['name']} {c['label']}" for c in chain) + ".")
                 it.update({"title": title, "definition": definition, "unit": unit, "chain": chain})
@@ -504,17 +638,13 @@ class Nazionali:
     def wc2026(self) -> tuple[list[dict], list[dict]]:
         """The only national tournament of the dataset with line-ups (group stage, up to 28 June 2026).
 
-        La Formazione: the games people remember (two great teams, a great team held or beaten, six goals or more).
+        La Formazione (v18): every game of the World Cup whose two line-ups have five known players to find, and the games
+        of the great teams again with a different five.
         La Maglia: the number of a known player at the tournament, the same in every game he played, never banal."""
         t = self.t
         lu_ok = {r[0] for r in t.q("select gid from g_lu_ok")}
         games = [g for g in t.games("comp = 'FIWC' and season = 2025") if g["gid"] in lu_ok and g["ev_ok"]]
-        pick = []
-        for g in games:
-            hb, ab = t.club(g["home"]) in BIG, t.club(g["away"]) in BIG
-            big_held = (hb and g["fh"] <= g["fa"]) or (ab and g["fa"] <= g["fh"])
-            if (hb and ab) or ((hb or ab) and (big_held or g["fh"] + g["fa"] >= 5)) or g["fh"] + g["fa"] >= 6:
-                pick.append(dict(g, why="mondiale"))
+        pick = [dict(g, why="mondiale") for g in games]
         m = Matches.__new__(Matches)
         m.t, m.games = t, pick
         ids = ",".join(str(g["gid"]) for g in pick)
@@ -525,6 +655,10 @@ class Nazionali:
         for gid, club, pid, pos, num, cap in t.q(f"select gid, club, pid, pos, num, cap from lu where starter and gid in ({ids})"):
             m.lineups[(gid, int(club))].append({"pid": int(pid), "pos": pos, "num": num, "cap": cap})
         formazione = m.formazione()
+        every = m.games
+        m.games = [g for g in every if t.club(g["home"]) in BIG or t.club(g["away"]) in BIG]
+        formazione += m.formazione(1, {"mondiale"})
+        m.games = every
         # La Maglia
         ids = ",".join(str(g["gid"]) for g in games)
         nums, roles = defaultdict(Counter), defaultdict(Counter)
@@ -555,8 +689,8 @@ class Nazionali:
         return formazione, sorted(maglia, key=lambda x: (-x["fame"], x["id"]))
 
     def run(self) -> dict[str, list[dict]]:
-        for fn in (self.finals, self.top_scorers, self.hat_tricks, self.knockouts, self.sent_off, self.coaches, self.caps, self.prizes,
-                   self.lists, self.chains):
+        for fn in (self.finals, self.top_scorers, self.hat_tricks, self.knockouts, self.journeys, self.sent_off, self.coaches, self.caps,
+                   self.prizes, self.lists, self.lists_more, self.chains):
             fn()
         formazione, maglia = self.wc2026()
         decina = [dict(it, id=it["id"] + "d") for it in self.sets if DECINA_RANGE[0] <= len(it["members"]) <= DECINA_RANGE[1]]

@@ -279,10 +279,15 @@ def test_bandiere_lineups():
         assert sum(1 for p in it["players"] if p["y"] == min(q["y"] for q in it["players"])) == 1  # one goalkeeper at the back
         assert len(set(it["options"])) == 4 and it["options"][it["correct"]] == it["team"]
         assert it["formation"] is None or re.fullmatch(r"\d(-\d)+", it["formation"])
-    # v16: every club with five seasons in its league, one line-up per club and season: not always the same big six
-    teams = Counter(it["team"] for it in items)
-    assert len(teams) >= 100 and max(teams.values()) <= 14, teams.most_common(3)
-    assert len({(it["team"], it["season"]) for it in items}) == len(items)
+    # v16: every club with five seasons in its league, one line-up per club and season: not always the same big six;
+    # v18: Serie A, the main focus, up to three per club and season, each with a different mix of flags
+    teams = Counter(it["team"] for it in items if it["league"] != "in Serie A")
+    assert len(teams) >= 80 and max(teams.values()) <= 14, teams.most_common(3)
+    per = Counter((it["team"], it["season"]) for it in items)
+    assert all(n <= (3 if it["league"] == "in Serie A" else 1) for it in items for n in [per[(it["team"], it["season"])]])
+    mixes = {(it["team"], it["season"], tuple(sorted(p["nat"] for p in it["players"]))) for it in items}
+    assert len(mixes) == len(items)
+    assert sum(1 for it in items if it["league"] == "in Serie A") >= 500
 
 
 def test_maglia_asks_for_a_number_and_skips_banal_ones():
@@ -426,9 +431,9 @@ def test_national_teams_are_a_small_share_of_every_game():
         assert share[g] > 0, (g, share)
     for g in ("mercato", "bandiere", "stemma", "figurina", "giramondo"):
         assert share[g] == 0, (g, share)
-    assert all(v <= 0.125 for v in share.values()), share
+    assert all(v <= 0.155 for v in share.values()), share
     fam = Counter(it.get("tag") for it in load("tiro_secco"))
-    assert 300 <= fam["nazionali"] <= 450, fam
+    assert 450 <= fam["nazionali"] <= 600, fam
 
 
 def test_national_questions_only_on_finished_tournaments_and_known_players():
@@ -459,3 +464,22 @@ def test_awards_only_trusted_years():
         assert it["yearMax"] <= 2025
         assert any(s["family"] == "wikidata" for s in it["sources"])
         assert "comp:PREMI" in it["entities"]
+
+
+def test_manifest_eligibility_for_the_filter_warning():
+    """v18: the app warns before a match when the filters leave a game with few questions, without downloading the
+    packs: the manifest counts every pack by league mask and «from year»."""
+    m = json.loads((DATA / "manifest.json").read_text(encoding="utf-8"))
+    for g, n in m["counts"].items():
+        el = m["eligibility"][g]
+        assert sum(el.values()) == n, g
+        assert all(re.fullmatch(r"\d+:\d+", k) for k in el)
+
+
+def test_editorial_blacklist_is_applied():
+    """v18: the questions the author threw out (data/static/blacklist.json) are not in the packs."""
+    from trivela_data.postprocess import blacklist
+
+    banned = blacklist()
+    for g in (*GAMES, "stemma", "figurina"):
+        assert not banned & {it["id"] for it in load(g)}, g
