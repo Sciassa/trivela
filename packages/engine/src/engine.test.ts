@@ -3,7 +3,7 @@ import type { GameId } from "@trivela/protocol";
 import { MODULES } from "./games";
 import { createMatch, drawGames, eligibleItems, FAMILY_OF, ITEM_WEIGHT, GAMES_PER_MATCH, itemsNeeded, passesLeagueFilter, passesYearFilter, POOL, reduce, sampleVaried, singleGamePlan, subjectsOf, viewFor } from "./match";
 import { Rng } from "./rng";
-import { createTournament, recordResult, roundRobin, standings } from "./tournament";
+import { createTournament, lastRecorded, leagueProgress, podium, recordResult, roundRobin, standings } from "./tournament";
 import type { Intent, MatchConfig, MatchState } from "./types";
 import { makeCtx, makePacks, meta, P } from "./fixtures.test-helpers";
 
@@ -863,6 +863,31 @@ describe("tiro secco: famiglie di domande (SPEC §4.1, v15)", () => {
 });
 
 describe("tournament", () => {
+  it("knows the order of the results, the table before the last one, the progress and the podium (SPEC §6)", () => {
+    let t = createTournament(["A", "B", "C", "D"]);
+    expect(leagueProgress(t)).toMatchObject({ played: 0, total: 6, round: 1 });
+    const league = t.matches.filter((m) => m.stage === "league");
+    league.forEach((m, i) => {
+      t = recordResult(t, m.id, i === league.length - 1 ? 30 : 10 + i, 5);
+    });
+    expect(leagueProgress(t)).toMatchObject({ played: 6, total: 6 });
+    const last = lastRecorded(t)!;
+    expect(last.id).toBe(league[league.length - 1]!.id);
+    expect(last.seq).toBe(6);
+    // the table without the last match is the table before it
+    const before = standings(t, last.id);
+    expect(before.find((r) => r.player === last.a)!.points).toBe(standings(t).find((r) => r.player === last.a)!.points - 30);
+    expect(podium(t)).toBeNull();
+    const [s1, s2] = t.matches.filter((m) => m.stage === "semi");
+    t = recordResult(t, s1!.id, 9, 9); // a draw in a semi-final goes to the better-placed player, listed first
+    t = recordResult(t, s2!.id, 4, 12);
+    const f = t.matches.find((m) => m.stage === "final")!;
+    expect(f.a).toBe(s1!.a);
+    expect(f.b).toBe(s2!.b);
+    t = recordResult(t, f.id, 7, 11);
+    expect(t.phase).toBe("done");
+    expect(podium(t)).toEqual({ champion: s2!.b, runnerUp: s1!.a, thirds: [s1!.b, s2!.a] });
+  });
   it("round robin pairs everybody once", () => {
     expect(roundRobin(4)).toHaveLength(6);
     expect(roundRobin(5)).toHaveLength(10);

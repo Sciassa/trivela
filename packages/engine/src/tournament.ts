@@ -11,6 +11,8 @@ export interface TournamentMatch {
   b: number;
   scoreA: number | null;
   scoreB: number | null;
+  /** Order in which the results were recorded (1, 2, …): the table before the last match, its arrows (SPEC §6). */
+  seq?: number;
 }
 
 export interface TournamentState {
@@ -105,6 +107,7 @@ export function recordResult(
   if (!m) throw new Error("Partita inesistente");
   m.scoreA = scoreA;
   m.scoreB = scoreB;
+  m.seq = Math.max(0, ...next.matches.map((x) => x.seq ?? 0)) + 1;
   next.usedIds.push(...(extra.usedIds ?? []));
   return advance(next);
 }
@@ -140,7 +143,35 @@ export function winnerOfMatch(m: TournamentMatch): number {
   return m.a;
 }
 
-export function standings(t: TournamentState): Standing[] {
+/** The match recorded last, if any (the one the result screen is about). */
+export function lastRecorded(t: TournamentState): TournamentMatch | null {
+  return t.matches.reduce<TournamentMatch | null>((best, m) => ((m.seq ?? 0) > (best?.seq ?? 0) ? m : best), null);
+}
+
+/** League matches played and planned (a Swiss tournament knows its pairings one round at a time). */
+export function leagueProgress(t: TournamentState): { played: number; total: number; round: number; rounds: number } {
+  const league = t.matches.filter((m) => m.stage === "league");
+  const played = league.filter((m) => m.scoreA !== null).length;
+  const total = t.format === "round_robin" ? league.length : t.rounds * Math.floor(t.players.length / 2);
+  const open = league.find((m) => m.scoreA === null);
+  const round = open ? open.round : Math.max(1, ...league.map((m) => m.round));
+  return { played, total, round, rounds: t.rounds };
+}
+
+/**
+ * The podium once the final is played: the champion, the runner-up and the two losing semi-finalists (third place
+ * shared, there is no third-place match).
+ */
+export function podium(t: TournamentState): { champion: number; runnerUp: number; thirds: number[] } | null {
+  const f = t.matches.find((m) => m.stage === "final" && m.scoreA !== null);
+  if (!f) return null;
+  const champion = winnerOfMatch(f);
+  const thirds = t.matches.filter((m) => m.stage === "semi" && m.scoreA !== null).map((m) => (winnerOfMatch(m) === m.a ? m.b : m.a));
+  return { champion, runnerUp: champion === f.a ? f.b : f.a, thirds };
+}
+
+/** `without`: leave one recorded match out, to compare the table before and after it (the arrows of SPEC §6). */
+export function standings(t: TournamentState, without?: string): Standing[] {
   const rows: Standing[] = t.players.map((name, player) => ({
     player,
     name,
@@ -151,7 +182,7 @@ export function standings(t: TournamentState): Standing[] {
     best: -Infinity,
   }));
   for (const m of t.matches) {
-    if (m.stage !== "league" || m.scoreA === null || m.scoreB === null) continue;
+    if (m.stage !== "league" || m.scoreA === null || m.scoreB === null || m.id === without) continue;
     const ra = rows[m.a]!;
     const rb = rows[m.b]!;
     ra.played++;
@@ -171,7 +202,7 @@ export function standings(t: TournamentState): Standing[] {
   const h2h = (a: number, b: number) => {
     let diff = 0;
     for (const m of t.matches) {
-      if (m.stage !== "league" || m.scoreA === null || m.scoreB === null) continue;
+      if (m.stage !== "league" || m.scoreA === null || m.scoreB === null || m.id === without) continue;
       if (m.a === a && m.b === b) diff += m.scoreA - m.scoreB;
       if (m.a === b && m.b === a) diff += m.scoreB - m.scoreA;
     }
