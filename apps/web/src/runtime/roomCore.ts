@@ -3,7 +3,7 @@
  * views, permissions, timers, presence and clock-corrected buzzer arbitration.
  * It runs inside the Screen device: no server is involved (SPEC §12).
  */
-import { reduce, viewFor, type EngineCtx, type Intent, type MatchState } from "@trivela/engine";
+import { reduce, usedIds, viewFor, type EngineCtx, type Intent, type MatchState } from "@trivela/engine";
 import type { PlayerIdx } from "@trivela/protocol";
 
 export type ClientRole = "host" | "p1" | "p2";
@@ -26,7 +26,12 @@ export type UpMsg =
   /** Timer controls of the host: pause, resume, or move the remaining time by `ms` (negative to shorten). */
   | { t: "timer"; op: "pause" | "resume" | "add"; ms?: number }
   /** The host ends the match for good: everybody goes back to the lobby. */
-  | { t: "end" };
+  | { t: "end" }
+  /**
+   * The questions this phone's owner has already played (ids only, SPEC §5.3, v18): the Screen leaves them out of the
+   * next match too. Sent once on joining.
+   */
+  | { t: "seen"; ids: string[] };
 
 /**
  * Consensus of the two controllers (SPEC §12.8): with two phones and no Regia, "next clue" and the flow buttons
@@ -43,13 +48,17 @@ export interface Votes {
 /** Messages from the Screen to the phones. */
 export type DownMsg =
   | { t: "view"; rev: number; state: MatchState | null; timerStart: number; timerMs: number; pausedLeft: number | null; now: number; roster: Roster; votes: Votes | null }
-  | { t: "pong"; c: number; s: number; rev: number };
+  | { t: "pong"; c: number; s: number; rev: number }
+  /** The ids of the questions of a new match (no question, no solution): the phones add them to their own history. */
+  | { t: "used"; ids: string[] };
 
 /** "pub": controllers (never receives solutions). "host": the Regia. */
 export type Channel = "pub" | "host" | { to: string };
 
 export const BUZZ_WINDOW_MS = 250;
 export const CLIENT_TTL_MS = 12_000;
+/** How many seen questions a phone sends on joining (the most recent ones: a message must stay small for the relays). */
+export const SEEN_FROM_PHONE = 1500;
 
 export class RoomCore {
   state: MatchState | null = null;
@@ -61,6 +70,8 @@ export class RoomCore {
   votes: Votes | null = null;
   private voteIntent: Intent | null = null;
   private clients = new Map<string, { role: ClientRole; seen: number }>();
+  /** Questions the phones in the room have already played (v18), oldest first. */
+  peerSeen = new Set<string>();
   private timer: ReturnType<typeof setTimeout> | null = null;
   private buzzWindow: { entries: { player: PlayerIdx; at: number }[] } | null = null;
   /** Local listener (the Screen UI). */
@@ -93,6 +104,11 @@ export class RoomCore {
     this.votes = null;
     this.armTimer();
     this.broadcast();
+    if (state) {
+      const ids = usedIds(state);
+      this.out("pub", { t: "used", ids });
+      this.out("host", { t: "used", ids });
+    }
   }
 
   onMessage(clientId: string, msg: UpMsg): void {
@@ -122,6 +138,9 @@ export class RoomCore {
         return;
       case "end":
         if (known?.role === "host" && this.state) this.start(null);
+        return;
+      case "seen":
+        if (known && Array.isArray(msg.ids)) for (const id of msg.ids.slice(-SEEN_FROM_PHONE)) if (typeof id === "string" && this.peerSeen.size < 8000) this.peerSeen.add(id);
         return;
     }
   }

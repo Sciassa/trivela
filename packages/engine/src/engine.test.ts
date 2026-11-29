@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { GameId } from "@trivela/protocol";
 import { MODULES } from "./games";
-import { createMatch, drawGames, eligibleItems, FAMILY_OF, ITEM_WEIGHT, GAMES_PER_MATCH, itemsNeeded, passesLeagueFilter, passesYearFilter, POOL, reduce, sampleVaried, singleGamePlan, subjectsOf, viewFor } from "./match";
+import { balance, createMatch, drawGames, eligibleItems, FAMILY_OF, focusWeight, ITEM_WEIGHT, ITALY, GAMES_PER_MATCH, itemsNeeded, passesLeagueFilter, passesYearFilter, POOL, reduce, sampleVaried, singleGamePlan, subjectsOf, viewFor } from "./match";
 import { Rng } from "./rng";
 import { createTournament, lastRecorded, leagueProgress, podium, recordResult, roundRobin, standings } from "./tournament";
 import type { Intent, MatchConfig, MatchState } from "./types";
@@ -849,6 +849,47 @@ describe("tiro secco: trasferimento vero o falso (SPEC §4.1, v14)", () => {
     expect(run(s, { type: "ANSWER", player: p, payload: { choice: 2 } }).game!.stage).toBe("ask");
     s = run(s, { type: "ANSWER", player: p, payload: { choice: (vf as { correct: number }).correct } });
     expect(s.scores[p]).toBe(2);
+  });
+});
+
+describe("sorteggio v18: ripetizioni, equità, Serie A (SPEC §5.3)", () => {
+  const cfg = (over: Partial<MatchConfig> = {}): MatchConfig => ({ judging: "auto", players: ["A", "B"], yearFrom: null, seed: 3, ...over });
+  it("brings back the questions seen longest ago first", () => {
+    const packs = makePacks();
+    const ids = packs.items.maglia.map((m) => (m as { id: string }).id);
+    // everything seen: the oldest half comes back, never the newest
+    for (let seed = 1; seed <= 20; seed++) {
+      const r = createMatch(cfg({ seed, forcedGames: ["maglia"], rounds: 2, seenIds: ids }), packs);
+      if (!r.ok) throw new Error(r.reason);
+      for (const it of r.state.content.flat() as { id: string }[]) expect(ids.indexOf(it.id)).toBeLessThan(ids.length / 2);
+    }
+  });
+  it("draws a game this device has used up less often", () => {
+    let tiny = 0;
+    for (let seed = 1; seed <= 300; seed++) if (drawGames(new Rng(seed), [...POOL], 5, { stemma: 0.05 }).includes("stemma")) tiny++;
+    let plain = 0;
+    for (let seed = 1; seed <= 300; seed++) if (drawGames(new Rng(seed), [...POOL]).includes("stemma")) plain++;
+    expect(tiny).toBeLessThan(plain / 3);
+  });
+  it("gives each player one easier and one harder question", () => {
+    const four = [90, 20, 60, 40].map((fame) => meta({ fame }));
+    const [a, b, c, d] = balance(four).map((x) => x.fame);
+    expect(a! + c!).toBe(110); // the starter: 90 and 20
+    expect(b! + d!).toBe(100); // the other: 60 and 40
+  });
+  it("puts Serie A and Italy first: twice as likely in the draw", () => {
+    expect(focusWeight(meta({ entities: ["comp:IT1"] }))).toBe(2);
+    expect(focusWeight(meta({ entities: ["comp:CIT"] }))).toBe(2);
+    expect(focusWeight(meta({ entities: ["comp:EURO", ITALY] }))).toBe(2);
+    expect(focusWeight(meta({ entities: ["comp:GB1"] }))).toBe(1);
+    const items = [
+      ...Array.from({ length: 200 }, (_, k) => meta({ generator: "g", entities: ["comp:IT1", `tm:p:${k}`] })),
+      ...Array.from({ length: 200 }, (_, k) => meta({ generator: "g", entities: ["comp:GB1", `tm:p:${1000 + k}`] })),
+    ];
+    let it1 = 0;
+    for (let seed = 1; seed <= 400; seed++) it1 += sampleVaried(items, 1, new Rng(seed), new Set(), new Set(), undefined, focusWeight)!.filter((x) => x.entities.includes("comp:IT1")).length;
+    expect(it1 / 400).toBeGreaterThan(0.58);
+    expect(it1 / 400).toBeLessThan(0.75);
   });
 });
 

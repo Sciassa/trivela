@@ -75,9 +75,19 @@ const OPENERS: GameId[] = ["tiro_secco", "maglia"];
 const SET_GAMES: GameId[] = ["decina", "asta"];
 const MAX_LIST_GAMES = 2;
 
-export function drawGames(rng: Rng, available: GameId[], n = GAMES_PER_MATCH): GameId[] {
+/**
+ * Games in a random order where a game with weight w comes earlier with the odds of its weight (SPEC §5.3, v18): a game
+ * whose questions this device has almost all seen is drawn less often. No weights: a plain shuffle.
+ */
+function weightedOrder(rng: Rng, games: GameId[], weights?: Partial<Record<GameId, number>>): GameId[] {
+  if (!weights) return rng.shuffle(games);
+  const key = new Map(games.map((g) => [g, -Math.log(1 - rng.next()) / Math.max(0.01, weights[g] ?? 1)]));
+  return [...games].sort((a, b) => key.get(a)! - key.get(b)!);
+}
+
+export function drawGames(rng: Rng, available: GameId[], n = GAMES_PER_MATCH, weights?: Partial<Record<GameId, number>>): GameId[] {
   const avail = new Set(available);
-  const openers = OPENERS.filter((g) => avail.has(g));
+  const openers = weightedOrder(rng, OPENERS.filter((g) => avail.has(g)), weights);
   const out: GameId[] = [];
   const ok = (g: GameId) => {
     if (out.includes(g)) return false;
@@ -86,8 +96,8 @@ export function drawGames(rng: Rng, available: GameId[], n = GAMES_PER_MATCH): G
     if (SET_GAMES.includes(g) && out.some((x) => SET_GAMES.includes(x))) return false;
     return true;
   };
-  if (openers.length) out.push(rng.pick(openers));
-  for (const g of rng.shuffle([...avail])) {
+  if (openers.length) out.push(weights ? openers[0]! : rng.pick(openers));
+  for (const g of weightedOrder(rng, [...avail], weights)) {
     if (out.length >= n) break;
     if (ok(g)) out.push(g);
   }
@@ -126,6 +136,18 @@ export const ITEM_WEIGHT: Partial<Record<GameId, (item: InstanceMeta) => number>
   stemma: (item) => (item.fame >= 55 ? 5 : item.fame >= 45 ? 3 : 1),
 };
 const weightOf = (generator: string): number | null => GENERATOR_WEIGHTS[generator.split("@")[0]!] ?? null;
+
+/** The Italian national team (Transfermarkt id). */
+export const ITALY = "tm:c:3376";
+/**
+ * Serie A first (SPEC §5.3, v18): Serie A (with its cups) is the main focus of TRIVELA, with the national teams. A
+ * question of Serie A or of Italy weighs `FOCUS_WEIGHT` in the draw, the others 1. With «only Serie A» in the filter
+ * every question weighs the same again.
+ */
+export const FOCUS_WEIGHT = 2;
+export function focusWeight(item: InstanceMeta): number {
+  return leaguesOf(item).includes("IT1") || item.entities.includes(ITALY) ? FOCUS_WEIGHT : 1;
+}
 
 /**
  * The people a question is about: its player entities, when there are at most two of them (a list or a ranking
@@ -245,6 +267,21 @@ export function sampleVaried<T extends InstanceMeta>(
 /* Match creation                                                       */
 /* ------------------------------------------------------------------ */
 
+/** How much of the device history may come back, oldest first, when a game has run out of unseen questions (v18). */
+const RECYCLE = [0, 0.5, 0.8, 1];
+
+/**
+ * Turn games of four questions, two each, the first to the starter (SPEC §5.3, v18): the questions are put in the
+ * order easy, less easy, hardest, hard, so that each player gets one easier and one harder question and the two pairs
+ * weigh about the same. Difficulty: the fame of the question (well-known players are easier).
+ */
+const BALANCED: GameId[] = ["tiro_secco", "maglia", "stemma", "bandiere"];
+export function balance<T extends InstanceMeta>(items: T[]): T[] {
+  if (items.length !== 4) return items;
+  const s = [...items].sort((a, b) => b.fame - a.fame || (a.id < b.id ? -1 : 1));
+  return [s[0]!, s[1]!, s[3]!, s[2]!];
+}
+
 export type CreateResult = { ok: true; state: MatchState } | { ok: false; reason: string };
 
 export function createMatch(config: MatchConfig, packs: Packs, _ctx?: EngineCtx): CreateResult {
@@ -260,7 +297,7 @@ export function createMatch(config: MatchConfig, packs: Packs, _ctx?: EngineCtx)
     needs = order.map(() => plan.need);
   } else {
     const available = POOL.filter((g) => eligibleItems(g, packs, config).length >= itemsNeeded(g));
-    order = config.forcedGames ?? drawGames(rng, available);
+    order = config.forcedGames ?? drawGames(rng, available, GAMES_PER_MATCH, config.gameWeights);
     // games chosen by the players (SPEC §5.4): each one once, and only games with enough questions for the filters
     const lacking = config.forcedGames?.find((g) => !available.includes(g));
     if (config.pick && config.pick !== "draw" && (new Set(order).size !== order.length || lacking)) {
@@ -273,7 +310,9 @@ export function createMatch(config: MatchConfig, packs: Packs, _ctx?: EngineCtx)
   }
   const content: unknown[][] = [];
   const recent = new Set(config.avoidPeople ?? []);
-  const seen = new Set(config.seenIds ?? []);
+  const seenOrder = config.seenIds ?? []; // oldest first
+  const seen = new Set(seenOrder);
+  const seenAge = new Map(seenOrder.map((id, i) => [id, i]));
   const rest = new Set(config.restGenerators ?? []);
   const people = new Set<string>();
   for (let k = 0; k < order.length; k++) {
@@ -281,15 +320,22 @@ export function createMatch(config: MatchConfig, packs: Packs, _ctx?: EngineCtx)
     // questions already seen on this device, then people met in the last matches, come back only when this game has
     // nothing else left (one game running out does not bring back the seen questions of the others)
     const pool = eligibleItems(g, packs, config);
-    const unseen = pool.filter((it) => !seen.has(it.id));
     const noRecent = (xs: InstanceMeta[]) => xs.filter((it) => !subjectsOf(it).some((p) => recent.has(p)));
     const fam = FAMILY_OF[g];
-    const iw = ITEM_WEIGHT[g];
+    const gw = ITEM_WEIGHT[g];
+    const iw = (it: InstanceMeta) => focusWeight(it) * (gw ? gw(it) : 1);
+    // seen questions come back oldest first (v18): the unseen ones, then the half seen longest ago, then more
     let items: InstanceMeta[] | null = null;
-    for (const cand of [noRecent(unseen), unseen, noRecent(pool), pool]) {
-      items = sampleVaried(cand, needs[k]!, rng, used, people, fam, iw, rest);
+    for (const cut of RECYCLE) {
+      const limit = Math.floor(seenOrder.length * cut);
+      const cand = pool.filter((it) => !seen.has(it.id) || seenAge.get(it.id)! < limit);
+      for (const c of [noRecent(cand), cand]) {
+        items = sampleVaried(c, needs[k]!, rng, used, people, fam, iw, rest);
+        if (items) break;
+      }
       if (items) break;
     }
+    if (items && BALANCED.includes(g)) items = balance(items);
     if (!items) return { ok: false, reason: `Contenuti insufficienti per ${g}.` };
     content.push(items);
   }

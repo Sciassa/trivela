@@ -1,7 +1,7 @@
 # TRIVELA — Specifica di prodotto e architettura
 
 > Documento di riferimento del progetto. Ogni decisione di design o architettura che cambia va aggiornata qui **prima** di essere implementata.
-> Stato: **v17 — 12 giochi, con le nazionali (Mondiali ed Europei) e i grandi premi dentro i giochi (con due giochi visivi, Indovina lo Stemma e Indovina la Figurina), stanze senza server, tastiera di gioco, timer a scelta, interfaccia «tramonto pixel» pensata per il telefono in orizzontale (vedi §0.6, che prevale sulle sezioni precedenti). Vincolo: tutto gratuito.**
+> Stato: **v18 — 12 giochi, Serie A al centro, le nazionali (Mondiali ed Europei) e i grandi premi dentro i giochi, domande che non si ripetono (con due giochi visivi, Indovina lo Stemma e Indovina la Figurina), stanze senza server, tastiera di gioco, timer a scelta, interfaccia «tramonto pixel» pensata per il telefono in orizzontale (vedi §0.6, che prevale sulle sezioni precedenti). Vincolo: tutto gratuito.**
 
 ---
 
@@ -148,6 +148,7 @@ Contenuti dopo la v2:
 
 Decisione del committente (novembre 2026): semplificazione radicale. **Tutti i giochi usano solo il dataset Transfermarkt** `dcaribou/transfermarkt-datasets`. Le fonti di §0.3–§0.4 (openfootball, Wikipedia/Wikidata, StatsBomb, martj42, open-matchday, engsoccerdata, Fjelstul, ewenme, salimt) e l'archivio redazionale `content/` sono stati rimossi. Questa sezione prevale su §0.1–§0.4.
 
+- **Aggiornamento mensile** (v18): il workflow `.github/workflows/data-update.yml` riscarica il dataset il 3 di ogni mese, rigenera i pacchetti, fa girare i test dei dati e, se qualcosa è cambiato, apre una pull request `dati/aggiornamento-mensile` da rileggere e unire (mai un push diretto su `main`). Con la generazione riproducibile (§16) un mese senza dati nuovi non propone nulla.
 - **Copertura:** stagioni 2012/13–2025/26 di Serie A, Premier League, LaLiga, Bundesliga, Ligue 1, Champions, Europa e Conference League, Coppa Italia e Supercoppe; Mondiali 2006–2026 (gironi 2026); Europei 2008–2024; trasferimenti con cifra (quasi tutti dal 2004). Si perdono gli anni precedenti, la Serie B, le amichevoli e qualificazioni delle Nazionali e la stagione 2026/27 (il dataset si ferma al 6 luglio 2026).
 - **Coerenza:** si scartano le partite in cui gli eventi-gol non tornano con il risultato (nel dataset i rigori delle serie finali sono sommati ai gol).
 - **Il Mappamondo** è vuoto: Transfermarkt non fornisce coordinate. Il gioco è escluso dal sorteggio finché non si decide una fonte geografica.
@@ -175,6 +176,13 @@ Decisione del committente (novembre 2026): semplificazione radicale. **Tutti i g
 ---
 
 ## 0.6 Decisione v5/v6/v7: 8 giochi, niente argomento, round brevi, stanze senza server
+
+> **v18** (novembre 2026): **ottimizzare quello che c'è**, senza giochi nuovi (richiesta dell'utente; restiamo in italiano).
+> - **Serie A al centro** (§5.3): nel sorteggio una domanda di Serie A (o della nazionale italiana) pesa il doppio; più Serie A dove era poca: Le Bandiere fino a 3 formazioni per squadra e stagione (649 invece di 220), Testa a Testa 90 catene per statistica (510 invece di 240), La Formazione con un secondo gruppo di cinque da trovare nelle partite memorabili di Serie A (252 invece di 151).
+> - **Più nazionali** (§4.17): l'Italia in tutte le sue partite, i gironi delle grandi, «fin dove è arrivata», «chi l'ha eliminata», «contro chi ha segnato»; La Formazione su tutto il Mondiale 2026 (43 invece di 10); più insiemi, classifiche e catene. Quota per gioco fino al 15%.
+> - **Ripetizioni** (§5.3): le domande già viste tornano dalle più vecchie; un gioco quasi esaurito sul dispositivo esce meno; i protagonisti riposano 12 partite; la memoria passa da un dispositivo all'altro (stanze e file).
+> - **Equità**: nei giochi a due domande a testa ognuno riceve una domanda più facile e una più difficile (§5.3).
+> - **Qualità e manutenzione**: generazione riproducibile (§16), lista nera dell'autore e strumento di revisione (§16), avviso sui filtri (§3.4), aggiornamento mensile automatico dei dati (§0.5), pacchetti in cache per versione (§12.7).
 
 > **v17** (novembre 2026): **nazionali e grandi premi** dentro i giochi.
 > - Domande su **Mondiali ed Europei** (solo questi: niente Coppa America) in ogni gioco dove hanno senso (§4.17): famiglia «nazionali» del Tiro Secco, classifiche di Dal Dischetto, insiemi di La Decina e L'Asta, catene di Testa a Testa, numeri di maglia e formazioni del Mondiale 2026. Non in Mercato, Giramondo, Le Bandiere, Indovina lo Stemma e Indovina la Figurina. Sono una parte piccola di ogni gioco (al più il 12%), mai la maggioranza.
@@ -431,6 +439,7 @@ Regola generale: **elenchi e classifiche usano tutte le stagioni e ignorano il f
 - Regola: ogni istanza porta i campionati a cui appartiene (tag `comp:` in `entities`). Un'istanza senza campionato è sempre ammessa; altrimenti basta **uno** dei suoi campionati selezionato (un trasferimento Premier → Serie A esce se è attiva una delle due; una carriera esce se ha toccato un campionato attivo).
 - Vale per tutti i giochi, **liste e classifiche comprese** (una Top 10 della Ligue 1 esce solo con la Ligue 1 attiva), a differenza del filtro anno.
 - Se i giochi ancora ammissibili sono meno di 5, la partita non parte e lo dice. Con un solo campionato attivo tutti e 8 i giochi hanno abbastanza domande.
+- **Avviso sui filtri** (v18, `FilterWarning`): mentre si scelgono campionati e anno (nuova sfida, sala d'attesa, torneo) un riquadro dice quali giochi **non escono** e quali hanno **poche domande** (meno di 60: si ripeteranno presto). Si conta sul manifest (`eligibility`: per gioco, domande per maschera di campionati e «dall'anno»), senza scaricare i pacchetti.
 - **Serie B e altri campionati**: il dataset che usiamo non ha la Serie B. Gli altri campionati di prima fascia presenti (Eredivisie, Liga Portugal, Süper Lig…) non sono ancora generati: aggiungerli è una decisione futura.
 
 ### 3.5 Sfida Rapida e Allenamento
@@ -697,6 +706,7 @@ Richiesta dell'utente: domande sulle nazionali in tutti i giochi dove hanno sens
   - **La Maglia**: il numero di un giocatore noto al Mondiale 2026, lo stesso in tutte le partite; mai banale (§4.10) e mai il numero classico del suo ruolo, tranne il 7 e il 10. Al più due maglie per giocatore in tutto il gioco.
   - **La Formazione**: le partite del Mondiale 2026 da ricordare (due grandi nazionali, una grande fermata o battuta, una grande con cinque gol o più, sei gol o più), generatore `formazione_mondiale`.
 - **Stato (v17)**: Tiro Secco 450 nella famiglia «nazionali» (di cui 14 sui premi), Dal Dischetto 23 (comprese le classifiche dei tornei di prima), La Decina 20, L'Asta 81, Testa a Testa 90, La Maglia 105, La Formazione 10.
+- **v18, più nazionali**: l'**Italia** in tutte le sue partite (risultato e marcatore, generatori `_italia`), risultati e marcatori anche nei **gironi delle grandi**, «**fin dove è arrivata**» una grande nazionale, «**chi l'ha eliminata**» (non la finale persa, che ha la sua domanda), «**contro chi ha segnato**» un giocatore che ha segnato a una sola squadra (le altre affrontate sono i quasi riusciti); insiemi di marcatori su rigore, di testa, espulsi, marcatori della fase a eliminazione diretta e con almeno due gol per edizione, in gol in entrambi i tornei; classifiche di gol di testa, assist e ammoniti per edizione; La Formazione su **tutte** le partite del Mondiale 2026 con cinque titolari noti per squadra (e le partite delle grandi una seconda volta, con altri cinque); Testa a Testa 60 catene per presenze e gol in nazionale. Quota per gioco `NAT_SHARE` = **15%**, tetto della famiglia del Tiro Secco 600. Stato: Tiro Secco 600 nella famiglia, Dal Dischetto 26, La Decina 23, L'Asta 91, Testa a Testa 129, La Maglia 105, La Formazione 43. Dischetto e Decina restano piccoli per un limite dei dati: molti marcatori del 2006–2010 non hanno un nome nel dataset, e una classifica o un insieme con un nome mancante non si fa.
 - Test: `test_national_teams_are_a_small_share_of_every_game`, `test_national_questions_only_on_finished_tournaments_and_known_players`, `test_awards_only_trusted_years`.
 
 ## 5. Bilanciamento e sorteggio
@@ -745,7 +755,14 @@ Nella preparazione della Partita Classica (schermo singolo e sala d'attesa delle
   - **domande già viste** su quel dispositivo (`trivela.seen`, le ultime 10.000): restano fuori **gioco per gioco** (v17, `MatchConfig.seenIds`). Se un gioco non ne ha abbastanza di nuove, riprende le sue già viste; gli altri giochi no. Fino alla v16 un solo gioco a corto faceva ignorare tutta la cronologia, e le domande tornavano per tutti. Ordine dei ripieghi: nuove e senza persone a riposo → nuove → senza persone a riposo → tutte;
   - **tipi di domanda a riposo** (v17, `MatchConfig.restGenerators`, `trivela.generators`): i generatori delle ultime **3 partite** sul dispositivo pesano un quarto (`REST_WEIGHT`) nel sorteggio. Escono ancora, ma la stessa formula («chi era il CT di…», «quale partita è finita ai rigori…») non torna partita dopo partita. Dentro un generatore ogni domanda resta alla pari.
   - Domande, persone e tipi si registrano **quando la partita viene creata**, quindi contano anche le partite interrotte.
-- Il motore resta deterministico: le persone e i tipi da far riposare e le domande già viste arrivano nella configurazione (`MatchConfig.avoidPeople`, `restGenerators`, `seenIds`).
+- **v18, ripetizioni ancora più rare** (simulazione: 400 partite di fila sullo stesso dispositivo senza nessuna ripetizione, tranne Indovina lo Stemma dalla partita ~300):
+  - **dalle più vecchie**: quando un gioco ha finito le domande nuove, tornano prima quelle viste più tempo fa (metà più vecchia della cronologia, poi l'80%, poi tutte), mai l'ultima partita;
+  - **giochi quasi esauriti**: nel sorteggio dei 5 giochi ognuno pesa 0,15 + 0,85 × la quota di domande che il dispositivo non ha ancora visto (`MatchConfig.gameWeights`, conteggi `trivela.seenGames`): Stemma, Figurina e Bandiere escono meno quando li hai quasi finiti;
+  - **protagonisti**: riposano **12 partite** (prima 6);
+  - **memoria condivisa** senza server: nelle stanze ogni telefono, entrando, manda allo Schermo le ultime 1500 domande che il suo proprietario ha giocato (messaggio `seen`, solo ID) e riceve quelle della nuova partita (`used`): chi gioca su schermi diversi non ritrova le stesse domande. Nelle Impostazioni «Memoria delle domande»: salva su file e carica da file, per cambiare telefono o browser.
+- **Serie A al centro** (v18, `focusWeight`): una domanda di Serie A (con Coppa Italia e Supercoppa) o sulla nazionale italiana pesa **2** nel sorteggio, le altre 1. Con il filtro «solo Serie A» tutte tornano alla pari.
+- **Equità tra i due giocatori** (v18, `balance`): nei giochi a turni con due domande a testa (Tiro Secco, La Maglia, Indovina lo Stemma, Le Bandiere) le quattro domande sono messe in ordine di notorietà così che ognuno ne riceva una più facile e una più difficile e le due coppie si equivalgano. I giochi a indizi si giocano sullo stesso profilo col pulsante, le liste e le catene sono comuni: già equi.
+- Il motore resta deterministico: le persone e i tipi da far riposare, le domande già viste e i pesi dei giochi arrivano nella configurazione (`MatchConfig.avoidPeople`, `restGenerators`, `seenIds`, `gameWeights`).
 
 ---
 
@@ -1182,6 +1199,8 @@ trivela/
 - **Realtime**: test e2e Playwright con 3–4 contesti (Schermo, Regia, P1, P2): abbinamento, rientro, arbitraggio del pulsante, **nessuna soluzione nella vista Schermo prima della rivelazione** (ispezione dei messaggi).
 - **Dati**: test sui generatori (ogni istanza usa solo campi `concordant`), report di copertura per anno e per competizione, validatore dell'archivio redazionale.
 - **UI**: screenshot di riferimento per Prima Pagina e schermate principali; overlay di orientamento.
+- **Generazione riproducibile** (v18): lo stesso dataset dà sempre gli stessi pacchetti, byte per byte (DuckDB a un thread, seme fisso per l'ordine degli insiemi in Python, ID delle catene di Testa a Testa legati ai giocatori della catena). Serve alla cronologia delle domande viste: un ID indica sempre la stessa domanda. Il passaggio alla v18 ha cambiato una volta sola il contenuto di 681 domande su 21.744 (quasi sempre le opzioni sbagliate della stessa domanda).
+- **Revisione dell'autore** (v18): `uv run python -m trivela_data.review --game <id>` scrive in `data/review/` un campione di ogni generatore; `--ban <id> --why "…"` mette la domanda nella lista nera `data/static/blacklist.json`, tolta alla generazione successiva (`test_editorial_blacklist_is_applied`). È uno strumento dell'autore: per i giocatori niente pulsanti «contesta» (invariante 3).
 
 ---
 

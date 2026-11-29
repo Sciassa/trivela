@@ -57,7 +57,14 @@ export default defineConfig({
             options: { cacheName: "trivela-assets", expiration: { maxEntries: 300, maxAgeSeconds: 60 * 60 * 24 * 90 } },
           },
           {
-            // packs change with every data update: the network first, the cache when offline
+            // a game pack is asked for with the version of the data (?v=…): the same address never changes content, so
+            // from the second match on it comes from the cache, instantly and without data traffic (v18)
+            urlPattern: ({ url }) => url.pathname.includes("/data/games/") && url.searchParams.has("v"),
+            handler: "CacheFirst",
+            options: { cacheName: "trivela-packs", expiration: { maxEntries: 30 } },
+          },
+          {
+            // manifest and names index change with every data update: the network first, the cache when offline
             urlPattern: ({ url }) => url.pathname.includes("/data/"),
             handler: "NetworkFirst",
             options: { cacheName: "trivela-data", networkTimeoutSeconds: 5, expiration: { maxEntries: 40 } },

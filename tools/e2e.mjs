@@ -312,9 +312,28 @@ try {
     await o.getByText("PREMI START").click();
     check((await o.locator('.set-seg button[aria-pressed="true"]').innerText()) === "OFF" && (await o.locator(".set-value").innerText()) === "DAL 2014 IN POI", "timer and year filter are remembered");
     await o.locator(".set-step button").first().click();
+    // v18: the memory of the questions already played, saved and loaded as a file
+    await o.getByText("♪ IMPOSTAZIONI").click();
+    await o.getByText("MEMORIA DELLE DOMANDE").waitFor();
+    const dl = o.waitForEvent("download");
+    await o.getByText("SALVA SU FILE").click();
+    const memo = JSON.parse(await (await (await dl).createReadStream()).toArray().then((b) => Buffer.concat(b).toString()));
+    check(memo.trivela === "memoria" && Array.isArray(memo.seen), "the settings save the memory of the questions played to a file");
+    await o.goBack();
+    await o.getByText("PARTITA CLASSICA").waitFor();
     await o.getByText("PARTITA CLASSICA").click();
     await o.getByText(/TIMER SPENTO/).waitFor({ timeout: 5000 }).catch(() => undefined);
     check((await o.getByText(/TIMER SPENTO/).count()) === 1, "the set-up page says that the timer is off");
+    // v18: the filter warning, counted on the manifest (only Serie A from 2024: some games have few questions or none)
+    check((await o.locator(".filter-warn").count()) === 0, "with every league and no year, no filter warning");
+    for (const lg of ["Premier League", "LaLiga", "Bundesliga", "Ligue 1"]) await o.locator(".league-pick button", { hasText: lg }).click();
+    await o.getByPlaceholder("es. 2018").fill("2024");
+    await o.locator(".filter-warn").waitFor({ timeout: 5000 });
+    const warn = await o.locator(".filter-warn").innerText();
+    check(/poche domande|non escono/.test(warn), `with only Serie A from 2024 the set-up warns about the games left with few questions (${warn.split("\n")[0]})`);
+    await o.screenshot({ path: "test-results/filter-warning.png" });
+    await o.getByPlaceholder("es. 2018").fill("");
+    await o.locator(".league-pick button.all").click();
     await o.getByText("GIOCA ▶").click();
     await o.getByText("SI PARTE ▶").click({ timeout: 15000 });
     await o.getByText("VIA! ▶").click();
@@ -356,6 +375,10 @@ try {
     await screen.getByPlaceholder("Nome").first().fill("Anna");
     await screen.getByPlaceholder("Nome").nth(1).fill("Bruno");
     await screen.getByText("INIZIA LA PARTITA ▶").click();
+    // v18: the phones keep the ids of the questions of the match in their own history (to share it with the next Screen)
+    await p1.waitForFunction(() => JSON.parse(localStorage.getItem("trivela.seen") ?? "[]").length > 0, null, { timeout: 15000 }).catch(() => undefined);
+    const phoneSeen = await p1.evaluate(() => JSON.parse(localStorage.getItem("trivela.seen") ?? "[]").length);
+    check(phoneSeen >= 5, `the phone remembers the questions of the match it plays (${phoneSeen} ids, no question and no solution)`);
     // consensus (SPEC §12.8): one phone alone does not move the game on
     await p1.getByText("SI PARTE ▶").click({ timeout: 15000 });
     await p1.getByText("1/2 · IN ATTESA DELL'AVVERSARIO…").waitFor({ timeout: 5000 });

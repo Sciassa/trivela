@@ -13,6 +13,8 @@ from collections import Counter, defaultdict
 from .tm_core import IN_COMP, L5, POS_XY, TM, base, date_it, nat_it, opts4, season_label
 
 PER_CLUB_SEASON = 1
+# v18: Serie A is the main focus of the game: up to three line-ups per club and season (each with a different mix of flags)
+PER_CLUB_SEASON_IT = 3
 # a club is asked about when it played at least this many seasons in that league in the dataset (SPEC §4.14, v16)
 REGULAR_SEASONS = 5
 
@@ -105,7 +107,7 @@ def generate(t: TM) -> dict[str, list[dict]]:
         seen_nats = set()
         made = 0
         for fame, gid, pl in sorted(lst, key=lambda x: (-x[0], x[1])):
-            if made >= PER_CLUB_SEASON:
+            if made >= (PER_CLUB_SEASON_IT if comp == "IT1" else PER_CLUB_SEASON):
                 break
             g = games[gid]
             key = tuple(sorted(t.players[pid]["nat"] for pid, _ in pl))

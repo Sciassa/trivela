@@ -16,7 +16,7 @@ import {
 } from "@trivela/engine";
 import { audio } from "@trivela/audio";
 import { LocalMatch } from "./LocalMatch";
-import { friendlyReason, LeaguesField } from "./Setup";
+import { FilterWarning, friendlyReason, LeaguesField } from "./Setup";
 import { leaguesForMatch, newSeed, prepareFreshMatch, savedLeagues } from "../runtime/packs";
 import { savedYear, YEAR_CHOICES } from "../runtime/settings";
 import { useBackLayer } from "../runtime/nav";
@@ -260,6 +260,7 @@ function CreateTournament({ onBack, onCreate }: { onBack: () => void; onCreate: 
         </div>
       </div>
       <LeaguesField value={leagues} onChange={setLeagues} />
+      <FilterWarning leagues={leagues} yearFrom={year} />
       <Rules />
     </Page>
   );

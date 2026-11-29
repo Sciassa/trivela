@@ -1,0 +1,54 @@
+name: Aggiornamento mensile dei dati
+# SPEC §0.5, v18: once a month the Transfermarkt dataset is downloaded again and the packs regenerated. The packs are
+# deterministic: when nothing changed in the data, nothing is proposed. When something changed, a pull request is
+# opened for the author to read and merge (never a direct push to main).
+on:
+  schedule:
+    - cron: "17 4 3 * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+  pull-requests: write
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.13"
+      - name: Scarica il dataset e rigenera i pacchetti
+        run: uv run python -m trivela_data.sync
+        working-directory: data
+      - run: node tools/flags.mjs
+      - name: Test dei dati
+        run: uv run pytest
+        working-directory: data
+      - name: È cambiato qualcosa?
+        id: diff
+        run: |
+          if git diff --quiet -- apps/web/public/data/games apps/web/public/data/entities.json apps/web/public/flags; then
+            git checkout -- apps/web/public/data/manifest.json
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Apri la pull request
+        if: steps.diff.outputs.changed == 'true'
+        uses: peter-evans/create-pull-request@v6
+        with:
+          branch: dati/aggiornamento-mensile
+          commit-message: "data: monthly update of the Transfermarkt dataset"
+          title: "data: aggiornamento mensile del dataset Transfermarkt"
+          body: |
+            Aggiornamento automatico (SPEC §0.5): dataset Transfermarkt riscaricato, pacchetti rigenerati, test dei dati passati.
+            Rileggi un campione con `cd data && uv run python -m trivela_data.review --game tiro_secco` prima di unire.
+          add-paths: |
+            apps/web/public/data
+            apps/web/public/flags

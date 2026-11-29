@@ -6,6 +6,7 @@ Writes apps/web/public/data/: manifest.json, entities.json and games/<game_id>.j
 from __future__ import annotations
 
 import datetime as dt
+import hashlib
 import json
 from collections import Counter
 
@@ -34,21 +35,48 @@ MIN_ITEMS = 1000
 MIN_ITEMS_VISUAL = {"stemma": 150, "figurina": 300}
 CAPS = {"tiro_secco": 3600, "mercato": 2400, "decina": 1400, "dischetto": 1350, "formazione": 1400,
         "giramondo": 1400, "asta": 1500, "maglia": 1500,
-        "testa_a_testa": 1500, "bandiere": 1500, "stemma": 2000, "figurina": 2000,
+        "testa_a_testa": 1800, "bandiere": 1500, "stemma": 2000, "figurina": 2000,
         # Tiro Secco: the questions of v10, plus the families added later, each with a cap of its own:
         # true-or-false transfers (v14, gen_vf) and the season questions of v15 (gen_seasons)
         "tiro_secco_vf": 2000, "tiro_secco_scheda": 900, "tiro_secco_campioni": 1200, "tiro_secco_confronto": 600, "tiro_secco_valore": 300,
         # v17: World Cups, Euros, caps and the great awards (gen_nazionali), a family of its own
-        "tiro_secco_nazionali": 450}
+        "tiro_secco_nazionali": 600}
 # families of the Tiro Secco kept apart from the v10 cap (tag of the item)
 TS_FAMILIES = ("vf", "scheda", "campioni", "confronto", "valore", "nazionali")
 # v17: the national-team questions of every other game are a small share of its pack, never the bulk of it
-NAT_SHARE = 0.12
+NAT_SHARE = 0.15
 NAT_COMPS = ("comp:FIWC", "comp:EURO")
 
 
 def is_national(it: dict) -> bool:
     return any(e in NAT_COMPS for e in it["entities"])
+
+
+# league filter of the app (protocol LEAGUES): cups count as their league
+LEAGUE_BITS = {"IT1": 1, "CIT": 1, "SCI": 1, "GB1": 2, "ES1": 4, "L1": 8, "FR1": 16}
+EVENT_GAMES = ("tiro_secco", "mercato", "formazione", "maglia", "bandiere")
+PERSON_GAMES = ("giramondo", "figurina")
+
+
+def eligibility(game: str, items: list[dict]) -> dict[str, int]:
+    """For the filter warning of the app (SPEC §3.4, v18): how many questions pass each filter, without downloading the
+    packs. Key «mask:year»: the leagues of the item as a bit mask (0 = always eligible) and the latest «from year» it
+    still passes (0 = the year filter does not apply), exactly as passesYearFilter / passesLeagueFilter in match.ts."""
+    out: dict[str, int] = {}
+    for it in items:
+        mask = 0
+        for e in it["entities"]:
+            if e.startswith("comp:"):
+                mask |= LEAGUE_BITS.get(e[5:], 0)
+        if game in EVENT_GAMES:
+            year = it["yearMin"]
+        elif game in PERSON_GAMES:
+            year = min(it.get("activeYears") or [it["yearMax"]])
+        else:
+            year = 0
+        k = f"{mask}:{year}"
+        out[k] = out.get(k, 0) + 1
+    return dict(sorted(out.items()))
 
 
 def cap(items: list[dict], n: int) -> list[dict]:
@@ -150,6 +178,7 @@ def main(only: list[str] | None = None) -> None:
             m["counts"][game] = len(packs[game])
             m["generators"][game] = len({it["generator"] for it in packs[game]})
             m["filters"][game] = report[game]
+            m.setdefault("eligibility", {})[game] = eligibility(game, packs[game])
         (PACKS_OUT / "manifest.json").write_text(json.dumps(m, ensure_ascii=False, indent=2), encoding="utf-8")
         print(json.dumps({g: m["counts"][g] for g in only}, indent=2))
         return
@@ -158,7 +187,8 @@ def main(only: list[str] | None = None) -> None:
         dump(PACKS_OUT / "games" / f"{game}.json", items)
     dump(PACKS_OUT / "entities.json", entities)
     manifest = {
-        "version": dt.date.today().isoformat(),
+        # the version is the fingerprint of the packs (v18): the app asks for games/<id>.json?v=<version>, cached once per update
+        "version": hashlib.sha1(json.dumps(packs, ensure_ascii=False, sort_keys=True).encode()).hexdigest()[:12],
         "generatedAt": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
         "snapshot": SNAPSHOT,
         "counts": {k: len(v) for k, v in packs.items()},
@@ -173,6 +203,7 @@ def main(only: list[str] | None = None) -> None:
              "url": "https://github.com/luukhopman/football-logos", "licence": "non dichiarata: usati per decisione dell'utente (SPEC §0.8)"},
         ],
         "filters": report,
+        "eligibility": {g: eligibility(g, v) for g, v in packs.items()},
     }
     (PACKS_OUT / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps(manifest["counts"], indent=2))
@@ -180,8 +211,13 @@ def main(only: list[str] | None = None) -> None:
 
 
 if __name__ == "__main__":
+    import os
     import sys
 
+    # v18: the same dataset must always give the same packs (same ids, same content), or the device history of seen
+    # questions goes wrong after every update: Python randomises the order of sets of strings unless the seed is fixed
+    if os.environ.get("PYTHONHASHSEED") != "0":
+        os.execve(sys.executable, [sys.executable, "-m", "trivela_data.generate", *sys.argv[1:]], {**os.environ, "PYTHONHASHSEED": "0"})
     args = sys.argv[1:]
     only = args[args.index("--only") + 1].split(",") if "--only" in args else None
     if only and not set(only) <= set(GAMES):

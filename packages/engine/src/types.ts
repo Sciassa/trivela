@@ -36,6 +36,11 @@ export interface MatchConfig {
    */
   restGenerators?: string[];
   /**
+   * Weight of each game in the draw of a classic match (SPEC §5.3, v18): the share of its questions this device has
+   * not seen yet, so that a game almost used up comes out less often. Absent: all alike.
+   */
+  gameWeights?: Partial<Record<PoolGameId, number>>;
+  /**
    * People the last matches on this device were about: their questions are picked only when nobody else is left,
    * so that the same player does not come back match after match.
    */

@@ -1,4 +1,4 @@
-import { emptyPackItems, LEAGUES, type GameId, type Packs } from "@trivela/protocol";
+import { eligibleCount, emptyPackItems, LEAGUES, type GameId, type Packs } from "@trivela/protocol";
 import { buildIndex, type MatchIndex } from "@trivela/matcher";
 import { timerOn } from "./settings";
 import { createMatch, drawGames, GAMES_PER_MATCH, itemsNeeded, POOL, Rng, usedGenerators, usedIds, usedPeople, type EngineCtx, type MatchConfig, type MatchState } from "@trivela/engine";
@@ -83,7 +83,8 @@ export function saveLeagues(v: string[]): void {
 export const leaguesForMatch = (v: string[]): string[] | null => (v.length >= ALL_LEAGUES.length ? null : v);
 
 function loadGame(g: GameId): Promise<unknown[]> {
-  if (!gameCache.has(g)) gameCache.set(g, getJson<unknown[]>(`games/${g}.json`, []));
+  // the version of the data in the address: the service worker keeps each pack once per data update (SPEC §12.7, v18)
+  if (!gameCache.has(g)) gameCache.set(g, loadCore().then((c) => getJson<unknown[]>(`games/${g}.json?v=${encodeURIComponent(c.packs.manifest.version)}`, [])));
   return gameCache.get(g)!;
 }
 
@@ -93,11 +94,16 @@ export type PrepareResult = { ok: true; state: MatchState; ctx: EngineCtx } | { 
 export async function prepareMatch(config: MatchConfig): Promise<PrepareResult> {
   const c = await loadCore();
   const counts = c.packs.manifest.counts;
-  let available = POOL.filter((g) => (counts[g] ?? 0) >= itemsNeeded(g));
+  const eligible = (g: GameId) => eligibleCount(c.packs.manifest, g, config.leagues, config.yearFrom) ?? counts[g] ?? 0;
+  let available = POOL.filter((g) => eligible(g) >= itemsNeeded(g));
+  // a game whose questions this device has almost all seen is drawn less often (SPEC §5.3, v18)
+  const seen = seenPerGame();
+  const gameWeights = Object.fromEntries(POOL.map((g) => [g, 0.15 + 0.85 * Math.max(0, 1 - (seen[g] ?? 0) / Math.max(1, eligible(g)))]));
+  config = { ...config, gameWeights };
   const rng = new Rng(config.seed ^ 0x5eed);
   let lastReason = "Contenuti insufficienti.";
   for (let attempt = 0; attempt < 8; attempt++) {
-    const games = config.forcedGames ?? drawGames(rng, available);
+    const games = config.forcedGames ?? drawGames(rng, available, GAMES_PER_MATCH, gameWeights);
     if (games.length < GAMES_PER_MATCH && !config.forcedGames) break;
     await Promise.all(
       games.map(async (g) => {
@@ -144,8 +150,18 @@ export function rememberSeen(ids: string[]): void {
   }
 }
 
-/** How many matches a person rests after a question about them. */
-const PEOPLE_REST = 6;
+/** How many matches a person rests after a question about them (v18: 12, before 6). */
+const PEOPLE_REST = 12;
+
+/** Questions seen on this device, per game (for the draw of the games, SPEC §5.3, v18). */
+export function seenPerGame(): Partial<Record<GameId, number>> {
+  try {
+    const v = JSON.parse(localStorage.getItem("trivela.seenGames") ?? "{}") as unknown;
+    return v && typeof v === "object" ? (v as Partial<Record<GameId, number>>) : {};
+  } catch {
+    return {};
+  }
+}
 
 /** People the last matches on this device were about (one list per match, newest last). */
 function recentPeople(): string[][] {
@@ -174,6 +190,9 @@ function recentGenerators(): string[][] {
 export function rememberMatch(s: MatchState): void {
   rememberSeen(usedIds(s));
   try {
+    const per = seenPerGame();
+    s.order.forEach((g, k) => (per[g] = (per[g] ?? 0) + (s.content[k]?.length ?? 0)));
+    localStorage.setItem("trivela.seenGames", JSON.stringify(per));
     localStorage.setItem("trivela.people", JSON.stringify([...recentPeople(), usedPeople(s)].slice(-PEOPLE_REST)));
     localStorage.setItem("trivela.generators", JSON.stringify([...recentGenerators(), usedGenerators(s)].slice(-GENERATOR_REST)));
   } catch {
@@ -181,14 +200,51 @@ export function rememberMatch(s: MatchState): void {
   }
 }
 
-/** Create a match avoiding questions already seen on this device, when possible. */
-export async function prepareFreshMatch(base: MatchConfig): Promise<PrepareResult> {
+/**
+ * The memory of this device as a file (SPEC §5.3, v18): seen questions, people and kinds of question that rest, so that
+ * a new phone or a cleared browser does not start again from questions already played. No server: the player moves it.
+ */
+export function exportMemory(): string {
+  const read = (k: string, d: string) => {
+    try {
+      return JSON.parse(localStorage.getItem(k) ?? d) as unknown;
+    } catch {
+      return JSON.parse(d) as unknown;
+    }
+  };
+  return JSON.stringify({ trivela: "memoria", v: 1, seen: seenIds(), seenGames: seenPerGame(), people: read("trivela.people", "[]"), generators: read("trivela.generators", "[]") });
+}
+
+/** Merge a memory file into this device (union of the seen questions, the larger counts). Returns how many were new. */
+export function importMemory(text: string): number {
+  const m = JSON.parse(text) as { trivela?: string; seen?: unknown; seenGames?: unknown };
+  if (m.trivela !== "memoria" || !Array.isArray(m.seen)) throw new Error("Questo file non è una memoria di TRIVELA.");
+  const before = new Set(seenIds());
+  const ids = m.seen.filter((x): x is string => typeof x === "string");
+  // the imported ones count as older than those of this device: they come back first, if anything has to
+  try {
+    localStorage.setItem("trivela.seen", JSON.stringify(Array.from(new Set([...ids, ...before])).slice(-10000)));
+    const per = seenPerGame();
+    for (const [g, n] of Object.entries((m.seenGames ?? {}) as Record<string, number>)) per[g as GameId] = Math.max(per[g as GameId] ?? 0, Number(n) || 0);
+    localStorage.setItem("trivela.seenGames", JSON.stringify(per));
+  } catch {
+    /* storage full or blocked */
+  }
+  return ids.filter((x) => !before.has(x)).length;
+}
+
+/** Create a match avoiding questions already seen on this device (and, in a room, on the players' phones). */
+export async function prepareFreshMatch(base: MatchConfig, peerSeen: string[] = []): Promise<PrepareResult> {
   // the timer switch of the home screen applies to every match started on this device (SPEC §3.8)
   const config: MatchConfig = base.timer === undefined && !timerOn() ? { ...base, timer: false } : base;
   const avoidPeople = [...new Set(recentPeople().flat())];
   const restGenerators = [...new Set(recentGenerators().flat())];
   // the questions seen on this device are left out game by game (the engine falls back per game, SPEC §5.3)
-  const r = await prepareMatch({ ...config, avoidPeople, restGenerators, seenIds: seenIds() });
+  // the phones of a room tell what their owners have already played: older than this device's own history
+  const own = seenIds();
+  const ownSet = new Set(own);
+  const seenAll = [...new Set(peerSeen.filter((id) => !ownSet.has(id))), ...own];
+  const r = await prepareMatch({ ...config, avoidPeople, restGenerators, seenIds: seenAll });
   const out = r.ok ? r : await prepareMatch({ ...config, avoidPeople });
   if (out.ok) rememberMatch(out.state);
   return out;

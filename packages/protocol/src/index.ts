@@ -286,6 +286,26 @@ export interface PackManifest {
   snapshot: string;
   counts: Partial<Record<GameId, number>>;
   sources: { family: string; label: string; url: string; licence: string }[];
+  /**
+   * For the filter warning (SPEC §3.4, v18): per game, how many questions pass each filter, key «mask:year» (league
+   * bit mask in LEAGUES order, 0 = always eligible; the latest «from year» the question still passes, 0 = no year).
+   */
+  eligibility?: Partial<Record<GameId, Record<string, number>>>;
+}
+
+/** How many questions of a game pass the filters, from the manifest alone (no pack download). */
+export function eligibleCount(manifest: PackManifest, game: GameId, leagues: string[] | null | undefined, yearFrom: number | null): number | null {
+  const el = manifest.eligibility?.[game];
+  if (!el) return null;
+  const chosen = leagues ? LEAGUES.reduce((m, l, i) => (leagues.includes(l.id) ? m | (1 << i) : m), 0) : -1;
+  let n = 0;
+  for (const [k, v] of Object.entries(el)) {
+    const [mask, year] = k.split(":").map(Number) as [number, number];
+    if (mask !== 0 && chosen !== -1 && !(mask & chosen)) continue;
+    if (yearFrom !== null && year !== 0 && year < yearFrom) continue;
+    n += v;
+  }
+  return n;
 }
 
 export interface Packs {
