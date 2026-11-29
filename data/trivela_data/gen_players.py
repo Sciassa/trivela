@@ -8,7 +8,9 @@ from collections import Counter, defaultdict
 from .tm_core import COMP_IT, IN_COMP, L5, POS_IT, SRC_DATASET, TM, articled, base, clean_club, fee_label, nat_it, season_label, window_label
 
 ICONIC = {7, 9, 10, 11, 45, 77, 80, 88, 99}
-SKIP_CLUB = re.compile(r"\b(U\d\d|Youth|Primavera|Retired|Without Club|Career break|Unknown|Ban|Juvenil|Sub-\d\d|Jgd|Yth)\b|\b(II|B)$", re.I)
+# youth and reserve sides are not steps of a career (v16: «Juve Next Gen», «Jong Ajax», «Real Madrid Castilla» too)
+SKIP_CLUB = re.compile(r"\b(U\d\d+|Youth|Primavera|Retired|Without Club|Career break|Unknown|Ban|Juvenil|Sub-\d\d|Jgd|Yth|Next Gen|Jong|Castilla|"
+                       r"Atl[eè]tic|Reserves?|Amat\.?|Amateure)\b|\b(II|B|C)$", re.I)
 
 
 # Il Mercato (SPEC §4.3, v11): about four transfers in five above 20 million (generator "mercato"); the cheaper ones
@@ -77,12 +79,16 @@ def giramondo(t: TM, limit: int = 2000) -> list[dict]:
     careers = defaultdict(list)
     for pid, d, cid, cname in rows:
         careers[int(pid)].append((d, cid, cname))
+    # the leagues a player really played in (league appearances in the dataset): the league filter keeps a career only if
+    # it went through one of the selected leagues, not because one of his clubs plays there today (SPEC §3.4, v16)
+    played = defaultdict(set)
+    for pid, comp in t.q(f"select a.pid, gm.comp from apx a join gm using(gid) where gm.comp in ({','.join(repr(c) for c in L5)}) group by 1, 2"):
+        played[int(pid)].add(comp)
     out = []
     for pid, steps in careers.items():
         if not t.is_notable(pid):
             continue
         clubs: list[tuple] = []
-        leagues: set[str] = set()
         for d, cid, cname in steps:
             raw = " ".join((cname or "").split())
             if SKIP_CLUB.search(raw):
@@ -90,11 +96,10 @@ def giramondo(t: TM, limit: int = 2000) -> list[dict]:
             name = t.club(cid, cname) if cid else clean_club(cname)
             if SKIP_CLUB.search(name):
                 continue
-            if cid and t.club_league.get(int(cid)) in L5:
-                leagues.add(t.club_league[int(cid)])
             if all(c[1] != name for c in clubs):
                 clubs.append((d, name))
-        if len(clubs) < 4 or any(clubs[i][0] > clubs[i + 1][0] for i in range(len(clubs) - 1)):
+        leagues = played.get(pid, set())
+        if len(clubs) < 4 or not leagues or any(clubs[i][0] > clubs[i + 1][0] for i in range(len(clubs) - 1)):
             continue
         p = t.players[pid]
         n = len(clubs)

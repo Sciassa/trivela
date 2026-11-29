@@ -31,6 +31,8 @@ export const TIMERS = {
   formazione: 60_000,
   asta: 60_000,
   maglia: 30_000,
+  /** L'Asta and La Formazione: every right name adds this much to the countdown. */
+  bonus: 10_000,
   /** Le Bandiere: the flags stay up for exactly 5 seconds, then the question has its own time. */
   memo: 5_000,
   bandiere: 20_000,
@@ -451,7 +453,7 @@ export const giramondo = clueBuzzer<GiramondoItem>("giramondo", 2, [12, 9, 6, 3,
  * photo, from a few big pixels to a recognisable portrait; buzz in and write the name. Until the reveal the Screen and
  * the phones get only the frames and the clues shown so far: never the card itself (name, real photo, credit).
  */
-export const figurina = clueBuzzer<FigurinaItem>("figurina", 2, [12, 9, 6, 3, 1], (it, revealed) => ({
+export const figurina = clueBuzzer<FigurinaItem>("figurina", 2, [12, 8, 4, 2], (it, revealed) => ({
   ...it,
   frames: it.frames.slice(0, revealed),
   flag: revealed >= 2 ? it.flag : null,
@@ -799,6 +801,7 @@ export const formazione: GameModule = {
           s.wrong = null;
           env.emit({ type: "notice", text: m.name });
           if (s.found.length >= 5) score();
+          else if (env.timed) env.emit({ type: "time_bonus", ms: TIMERS.bonus });
         } else {
           s.wrong = { player: s.turn, text: intent.payload.text };
           env.emit({ type: "miss", player: s.turn });
@@ -932,6 +935,7 @@ export const asta: GameModule = {
         s.wrong = null;
         env.emit({ type: "notice", text: m.name });
         if (s.said.length >= s.bid.amount) resolveAuction(true);
+        else if (env.timed) env.emit({ type: "time_bonus", ms: TIMERS.bonus });
       } else {
         s.wrong = { player: s.turn, text: typedText(intent) ?? null };
         env.emit({ type: "miss", player: s.turn });

@@ -475,10 +475,13 @@ class TM:
                                       union all select from_club_id, from_club_name, count(*) from transfers where from_club_name is not null group by 1, 2"""):
             if cid is not None:
                 short[int(cid)][name] += n
-        self.short_names = {cid: c.most_common(1)[0][0] for cid, c in short.items()}
-        self.game_names = {}
-        for cid, name in self.q("select home, mode(hname) from gm where hname is not null group by 1"):
-            self.game_names[int(cid)] = name
+        # the most used name; ties broken by the name itself, so that every run picks the same one
+        self.short_names = {cid: min(c.items(), key=lambda kv: (-kv[1], kv[0]))[0] for cid, c in short.items()}
+        # the name most used in the match sheets (as above, ties broken by the name: `mode()` picks one at random)
+        by_game = defaultdict(Counter)
+        for cid, name, n in self.q("select home, hname, count(*) from gm where hname is not null group by 1, 2"):
+            by_game[int(cid)][name] += n
+        self.game_names = {cid: min(c.items(), key=lambda kv: (-kv[1], kv[0]))[0] for cid, c in by_game.items()}
         self.nations = {int(a): COUNTRY_IT.get(b, b) for a, b in self.q("select national_team_id, name from national_teams")}
         self.club_league = {int(a): b for a, b in self.q("select club_id, domestic_competition_id from clubs")}
         fame = {int(a): int(b) for a, b in self.q("select club, count(*) from pres join gm using(gid) where comp = 'CL' group by 1")}

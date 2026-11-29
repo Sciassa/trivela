@@ -41,7 +41,7 @@ export const GAME_CATALOG: Record<GameId, GameInfo> = {
   formazione: {
     name: "LA FORMAZIONE",
     color: "#2fbf4a",
-    rules: ["Una partita, 5 titolari oscurati per squadra.", "Chi è in svantaggio sceglie la squadra. 60 secondi.", "5/5 = 15 · 4/5 = 10 · 3/5 = 5 · 2/5 = 3 · 1/5 = 2."],
+    rules: ["Una partita, 5 titolari oscurati per squadra.", "Chi è in svantaggio sceglie la squadra. 60 secondi, +10 per ogni nome giusto.", "5/5 = 15 · 4/5 = 10 · 3/5 = 5 · 2/5 = 3 · 1/5 = 2."],
   },
   giramondo: {
     name: "IL GIRAMONDO",
@@ -51,7 +51,7 @@ export const GAME_CATALOG: Record<GameId, GameInfo> = {
   asta: {
     name: "L'ASTA",
     color: "#e0a060",
-    rules: ["2 categorie: quanti nomi sai dire?", "Chi vince l'asta ha 60 secondi per dirne quanti ne ha puntati.", "Ci riesce: +puntata. Fallisce: +5 all'avversario."],
+    rules: ["2 categorie: quanti nomi sai dire?", "Chi vince l'asta ha 60 secondi per dirne quanti ne ha puntati, +10 per ogni nome giusto.", "Ci riesce: +puntata. Fallisce: +5 all'avversario."],
   },
   maglia: {
     name: "LA MAGLIA",
@@ -78,7 +78,7 @@ export const GAME_CATALOG: Record<GameId, GameInfo> = {
     name: "INDOVINA LA FIGURINA",
     short: "LA FIGURINA",
     color: "#ffb347",
-    rules: ["2 figurine coperte: la foto è a quadrettoni.", "A ogni indizio si scopre una riga e la foto si fa più nitida.", "Prenotati e scrivi chi è: 12-9-6-3-1 punti."],
+    rules: ["2 figurine coperte: la foto è a quadrettoni.", "A ogni indizio si scopre una riga e la foto si fa più nitida.", "Prenotati e scrivi chi è: 12-8-4-2 punti."],
   },
 };
 

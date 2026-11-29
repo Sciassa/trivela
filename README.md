@@ -58,6 +58,16 @@ cd data && uv run python -m trivela_data.assets logos
 cd data && uv run python -m trivela_data.assets build
 ```
 
+Poi si rigenerano solo i due giochi visivi (le domande degli altri restano come sono) e si copiano le bandiere:
+
+```bash
+cd data && uv run python -m trivela_data.generate --only figurina,stemma
+```
+
+```bash
+node tools/flags.mjs
+```
+
 Poi `pnpm data:generate` e `node tools/flags.mjs`.
 
 ## Test

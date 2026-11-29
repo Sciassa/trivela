@@ -3,21 +3,21 @@
   "generatedAt": "2026-11-23T00:26:00+00:00",
   "snapshot": "2026-07-06",
   "counts": {
-    "tiro_secco": 7652,
+    "tiro_secco": 7815,
     "mercato": 1857,
     "decina": 1400,
     "dischetto": 1336,
-    "formazione": 1400,
+    "formazione": 1057,
     "giramondo": 1400,
     "asta": 1500,
     "maglia": 1500,
     "testa_a_testa": 1200,
-    "bandiere": 1336,
-    "stemma": 991,
+    "bandiere": 1142,
+    "stemma": 539,
     "figurina": 434
   },
   "generators": {
-    "tiro_secco": 101,
+    "tiro_secco": 94,
     "mercato": 2,
     "decina": 23,
     "dischetto": 67,
@@ -27,7 +27,7 @@
     "maglia": 6,
     "testa_a_testa": 12,
     "bandiere": 2,
-    "stemma": 3,
+    "stemma": 2,
     "figurina": 1
   },
   "sources": [
@@ -52,7 +52,7 @@
   ],
   "filters": {
     "tiro_secco": {
-      "kept": 11286,
+      "kept": 11379,
       "excluded_show": 215,
       "excluded_not_notable": 0
     },
@@ -72,7 +72,7 @@
       "excluded_not_notable": 0
     },
     "formazione": {
-      "kept": 2385,
+      "kept": 1057,
       "excluded_show": 20,
       "excluded_not_notable": 0
     },
@@ -97,12 +97,17 @@
       "excluded_not_notable": 0
     },
     "bandiere": {
-      "kept": 1336,
+      "kept": 1142,
       "excluded_show": 1,
       "excluded_not_notable": 0
     },
     "stemma": {
-      "kept": 183,
+      "kept": 539,
+      "excluded_show": 0,
+      "excluded_not_notable": 0
+    },
+    "figurina": {
+      "kept": 434,
       "excluded_show": 0,
       "excluded_not_notable": 0
     }

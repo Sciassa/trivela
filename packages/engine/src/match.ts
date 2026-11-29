@@ -116,8 +116,14 @@ export const GENERATOR_WEIGHTS: Record<string, number> = {
  */
 export const FAMILY_OF: Partial<Record<GameId, (item: InstanceMeta) => string>> = {
   tiro_secco: (item) => (item as InstanceMeta & { tag?: string }).tag ?? "curiosita",
-  // Indovina lo Stemma: the four crests of a match in as many different variants as there are
-  stemma: (item) => (item as InstanceMeta & { variant?: string }).variant ?? "",
+  // Indovina lo Stemma is not drawn by variant any more (v16): the few silhouettes came back every dozen matches
+};
+/**
+ * Instances drawn with a weight instead of all alike (SPEC §4.15, v16): in Indovina lo Stemma the clubs nobody has
+ * heard of (most of the foreign leagues) come out less often than the known ones, but they do come out.
+ */
+export const ITEM_WEIGHT: Partial<Record<GameId, (item: InstanceMeta) => number>> = {
+  stemma: (item) => (item.fame >= 55 ? 5 : item.fame >= 45 ? 3 : 1),
 };
 const weightOf = (generator: string): number | null => GENERATOR_WEIGHTS[generator.split("@")[0]!] ?? null;
 
@@ -126,17 +132,20 @@ const weightOf = (generator: string): number | null => GENERATOR_WEIGHTS[generat
  * names many people and is not "about" any of them).
  */
 export function subjectsOf(item: InstanceMeta): string[] {
-  // a crest is about its club: the same club never comes back twice in a match (Indovina lo Stemma, SPEC §4.15)
-  if (item.generator.startsWith("stemma_")) return item.entities.filter((e) => e.startsWith("tm:c:"));
+  // a crest is about its club, a line-up about its teams: the same club never comes back twice in a match, and it rests
+  // for a few matches like a player (Indovina lo Stemma, La Formazione, Le Bandiere: SPEC §4.6, §4.14, §4.15)
+  if (/^(stemma_|formazione_|bandiere)/.test(item.generator)) return item.entities.filter((e) => e.startsWith("tm:c:"));
   const people = item.entities.filter((e) => e.startsWith("tm:p:"));
   return people.length <= 2 ? people : [];
 }
 
 /**
- * Pick n items evenly across generators: question types alternate instead of
- * being proportional to how many instances each type has. Two picked items are
- * never about the same person, nor about one in `people` (the people already met
- * in this match); the people of the picked items are added to it.
+ * Pick n items, every instance with the same chance (SPEC §5.3, v16): a generator is drawn with a probability
+ * proportional to the instances it still has. Drawing the generator first and then an instance made the few
+ * instances of a small generator come back all the time (the same «defender's hat-trick» match after match).
+ * Families (Tiro Secco, Indovina lo Stemma) still come one after the other, and the weights of GENERATOR_WEIGHTS
+ * still hold. Two picked items are never about the same person (or club), nor about one in `people` (the people
+ * already met in this match); the people of the picked items are added to it.
  */
 export function sampleVaried<T extends InstanceMeta>(
   items: T[],
@@ -145,6 +154,7 @@ export function sampleVaried<T extends InstanceMeta>(
   used: Set<string>,
   people: Set<string> = new Set(),
   family?: (item: T) => string,
+  itemWeight?: (item: T) => number,
 ): T[] | null {
   const groups = new Map<string, T[]>();
   for (const it of rng.shuffle(items)) {
@@ -157,7 +167,25 @@ export function sampleVaried<T extends InstanceMeta>(
   const picked: T[] = [];
   const taken = new Set(people);
   const free = (it: T) => !subjectsOf(it).some((p) => taken.has(p));
+  const w = (it: T) => (itemWeight ? itemWeight(it) : 1);
+  const size = (k: string) => groups.get(k)!.reduce((sum, it) => sum + (free(it) ? w(it) : 0), 0);
+  /** A generator with a probability proportional to its instances still free. */
+  const bySize = (keys: string[]): string | null => {
+    const sizes = keys.map(size);
+    const total = sizes.reduce((a, b) => a + b, 0);
+    if (!total) return null;
+    let x = rng.next() * total;
+    for (let i = 0; i < keys.length; i++) if ((x -= sizes[i]!) < 0) return keys[i]!;
+    return keys[keys.length - 1]!;
+  };
   const take = (g: T[]) => {
+    if (itemWeight) {
+      // a weighted instance: moved to the end of its (shuffled) group, then taken as usual
+      const total = g.reduce((sum, it) => sum + (free(it) ? w(it) : 0), 0);
+      let x = rng.next() * total;
+      const at = g.findIndex((it) => free(it) && (x -= w(it)) < 0);
+      if (at >= 0) g.push(g.splice(at, 1)[0]!);
+    }
     while (g.length && !free(g[g.length - 1]!)) g.pop();
     const it = g.pop();
     if (it) {
@@ -177,8 +205,8 @@ export function sampleVaried<T extends InstanceMeta>(
       const before = picked.length;
       for (const f of famOrder) {
         if (picked.length >= n) break;
-        const live = fams.get(f)!.filter((k) => groups.get(k)!.some(free));
-        if (live.length) take(groups.get(live[rng.int(live.length)]!)!);
+        const k = bySize(fams.get(f)!);
+        if (k) take(groups.get(k)!);
       }
       if (picked.length === before) break;
     }
@@ -196,11 +224,10 @@ export function sampleVaried<T extends InstanceMeta>(
       take(groups.get(k)!);
     }
   }
-  while (picked.length < n && order.some((k) => groups.get(k)!.some(free))) {
-    for (const k of order) {
-      if (picked.length >= n) break;
-      take(groups.get(k)!);
-    }
+  while (picked.length < n) {
+    const k = bySize(order);
+    if (!k) break;
+    take(groups.get(k)!);
   }
   if (picked.length < n) return null;
   picked.forEach((it) => used.add(it.id));
@@ -247,7 +274,8 @@ export function createMatch(config: MatchConfig, packs: Packs, _ctx?: EngineCtx)
     const pool = eligibleItems(g, packs, config);
     const fresh = pool.filter((it) => !subjectsOf(it).some((p) => recent.has(p)));
     const fam = FAMILY_OF[g];
-    const items = sampleVaried(fresh, needs[k]!, rng, used, people, fam) ?? sampleVaried(pool, needs[k]!, rng, used, people, fam);
+    const iw = ITEM_WEIGHT[g];
+    const items = sampleVaried(fresh, needs[k]!, rng, used, people, fam, iw) ?? sampleVaried(pool, needs[k]!, rng, used, people, fam, iw);
     if (!items) return { ok: false, reason: `Contenuti insufficienti per ${g}.` };
     content.push(items);
   }
