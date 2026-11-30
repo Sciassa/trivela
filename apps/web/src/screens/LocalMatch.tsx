@@ -379,27 +379,38 @@ function MatchOver({ state, onExit, onAgain }: { state: MatchState; onExit: () =
               <TeamAvatars members={sideMembers(state.config, (1 - winner) as 0 | 1)} size={84} side={(1 - winner) as 0 | 1} mood="sad" className="podium-loser" />
             </div>
           )}
-          <div className="px c-accent" style={{ fontSize: 34 }}>
-            {winner === null ? "PAREGGIO!" : "VINCE"}
+          {/* who won, in one block: never two names stacked around the score (SPEC §3.7) */}
+          <div className="mo-title">
+            <span className="mo-kicker">{winner === null ? "FINE PARTITA" : "VINCE"}</span>
+            {winner === null ? <span className="winner-name c-accent">PAREGGIO!</span> : <span className={`winner-name ${winner === 0 ? "c-p1" : "c-p2"}`}>{state.config.players[winner]}</span>}
           </div>
-          {winner !== null && <div className={`winner-name ${winner === 0 ? "c-p1" : "c-p2"}`}>{state.config.players[winner]}</div>}
-          <div className="final-score">
-            <span className="c-p1">{state.config.players[0]}</span>
+          <div className="mo-score">
+            <span className={`mo-name c-p1 ${winner === 0 ? "won" : ""}`}>{state.config.players[0]}</span>
             <span className="led big">
-              {a} - {b}
+              {a}–{b}
             </span>
-            <span className="c-p2">{state.config.players[1]}</span>
+            <span className={`mo-name c-p2 ${winner === 1 ? "won" : ""}`}>{state.config.players[1]}</span>
           </div>
-          <div className="breakdown">
-            {state.order.map((g, k) => (
-              <div key={`${g}${k}`} style={{ display: "contents" }}>
-                <span className="c-p1" style={{ textAlign: "right" }}>
-                  +{state.gamePoints[k]![0]}
-                </span>
-                <span className="px dim">{GAME_NAMES[g]}</span>
-                <span className="c-p2">+{state.gamePoints[k]![1]}</span>
-              </div>
-            ))}
+          <div className="mo-table" role="table" aria-label="Punti per gioco">
+            <span className="mo-h c-p1" role="columnheader">
+              {state.config.players[0]}
+            </span>
+            <span className="mo-h" role="columnheader">
+              GIOCO
+            </span>
+            <span className="mo-h c-p2" role="columnheader">
+              {state.config.players[1]}
+            </span>
+            {state.order.map((g, k) => {
+              const [x, y] = state.gamePoints[k]!;
+              return (
+                <div key={`${g}${k}`} role="row" style={{ display: "contents" }}>
+                  <span className={`mo-pt c-p1 ${x > y ? "won" : ""}`}>+{x}</span>
+                  <span className="mo-game">{GAME_NAMES[g]}</span>
+                  <span className={`mo-pt c-p2 ${y > x ? "won" : ""}`}>+{y}</span>
+                </div>
+              );
+            })}
           </div>
           <div className="row">
             {onAgain && (

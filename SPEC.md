@@ -177,6 +177,13 @@ Decisione del committente (novembre 2026): semplificazione radicale. **Tutti i g
 
 ## 0.6 Decisione v5/v6/v7: 8 giochi, niente argomento, round brevi, stanze senza server
 
+> **v22** (novembre 2026): **il telefono in verticale, da solo o come pulsantiera**, dopo una partita 1 contro 2 provata dall'utente su iPhone.
+> - La pagina non scivola più: il campo delle risposte sui touch non è un `<input>` (iPhone faceva scorrere la pagina fino a lui e la lasciava spostata in alto, con uno spazio vuoto in basso e i tocchi che prendevano il tasto sopra), e partite e pulsantiere bloccano lo scorrimento del documento (§10.4).
+> - L'audio non si presenta più a iOS come un lettore musicale (l'indicatore nella Dynamic Island): sessione «ambient», audio sospeso quando tace, e mai audio su pulsantiere e Regia (§13).
+> - Pulsantiera con l'impaginazione verticale delle partite (L'Incrocio non è più tagliato); in verticale le liste di Decina, Dal Dischetto e Asta diventano quadratini del colore di chi ha indovinato, con il nome tenendo premuto; barra dei punteggi a misura fissa; schermata finale con chi vince, il punteggio su una riga e i punti per gioco (§12.11, §3.7).
+> - «HO FINITO» e «MI ARRENDO» chiedono conferma e stanno nella barra del turno, lontano dalla tastiera; i suggerimenti del correttore stanno sulla tastiera e un tocco scrive il nome senza inviarlo (§10.4).
+> - L'Incrocio dichiara sotto la porta la finestra di squadre e allenatori (§4.18).
+
 > **v20** (novembre 2026): **il telefono come un'app, in ogni verso** (§12.11). Le partite si giocano anche con il telefono in verticale (niente più avviso «ruota»), con un'impaginazione pensata per lui; in orizzontale testi e pulsanti un po' più grandi. L'Incrocio rifatto in rilievo: pali e traversa tridimensionali, rete arretrata, le caselle prese diventano tessere piene del colore del giocatore (§4.18).
 
 > **v19** (novembre 2026):
@@ -485,6 +492,7 @@ In **tutti i giochi**, quando si risponde in modo errato lo Schermo scrive in **
 - **Termina Partita**: nella partita (schermo singolo, Schermo di una stanza, Sfida Rapida, torneo) c'è in un angolo del tabellone una piccola **X** semitrasparente (si accende al passaggio o al tocco). Apre una finestra 8-bit «Sei sicuro di voler terminare la sfida?» con **TERMINA** e **CONTINUA**; la finestra non ferma il gioco sottostante: l'orologio continua finché non si risponde. Confermando si torna al menu; in un torneo la sfida si annulla **senza registrare il risultato**. Nelle stanze, anche la Regia può terminare (§12.1).
 - **Torna alla Home**: nella schermata dei risultati e nell'Allenamento compare una piccola icona «casa» in alto, discreta quanto la X, e un pulsante «TORNA ALLA HOME» sotto i risultati.
 - Mai pulsanti vistosi che invitino a uscire per sbaglio: la conferma è obbligatoria e `Esc` equivale a CONTINUA.
+- **Fine partita (v22)**: un solo blocco dice chi ha vinto («VINCE» e il nome, oppure «PAREGGIO!»), poi il punteggio **su una riga** con i due nomi ai lati (prima i nomi stavano sopra e sotto il punteggio e non si capiva chi avesse vinto), poi una tabella con le colonne dei due giocatori e i punti di ogni gioco (in evidenza quelli di chi ha vinto il gioco). I coriandoli cadono dietro le scritte.
 
 ### 3.8 Timer a scelta e tempo extra per scrivere (v7)
 
@@ -494,7 +502,7 @@ In **tutti i giochi**, quando si risponde in modo errato lo Schermo scrive in **
   - Nel motore: allo scadere di un timer di quei tipi nasce un nuovo timer `grace` (`Timer.grace`), con evento `grace`; il vecchio timer non può più scattare.
 - **Timer OFF**: nessun conto alla rovescia. Restano solo le pause dello spettacolo («PRONTI…», l'esito dopo una risposta).
   - **Mercato, Giramondo e Figurina**: gli indizi non escono da soli; un pulsante **PROSSIMO INDIZIO ▶** li scopre a mano (e i punti scendono). Con tutti gli indizi scoperti diventa **NESSUNO LO SA ▶** e chiude il profilo. Sulle pulsantiere lo può premere chi è ancora in gioco.
-  - Chi deve rispondere può rinunciare: **PASSO** (Decina), **NON TIRO** (Dischetto), **NON LO SO** (dopo la prenotazione). Conta come il tempo scaduto. Formazione e Asta hanno già «HO FINITO» e «MI ARRENDO».
+  - Chi deve rispondere può rinunciare: **PASSO** (Decina), **NON TIRO** (Dischetto), **NON LO SO** (dopo la prenotazione). Conta come il tempo scaduto. Formazione e Asta hanno già «HO FINITO» e «MI ARRENDO», che dalla v22 **chiedono conferma** («HAI FINITO?», «TI ARRENDI?») e stanno nella barra del turno, in alto, lontano dalla tastiera e da INVIA.
   - Nel motore: `MatchConfig.timer === false`; intento `SKIP` (solo del giocatore di turno, solo senza timer).
 - L'interruttore è nella Home (§0.7) e vale per schermo singolo, stanze e torneo. La pagina di setup ricorda com'è impostato.
 
@@ -752,7 +760,7 @@ Il tris del calcio, ispirato a giochi come Tiki-Taka-Toe ma con regole e grafica
 - **A turno, 25 s**: il giocatore tocca un angolo libero della porta e scrive un calciatore che soddisfa **la riga e la colonna**. Giusto: la casella è sua (un pallone del suo colore e il nome scritto), **+1**. Sbagliato o tempo scaduto: passa il turno. Un nome si usa una volta sola nella partita; una casella presa resta di chi l'ha presa.
 - **Tris = gol**: tre caselle in fila (righe, colonne, diagonali) vincono il gioco, **+3**. Se la porta si riempie, o per quattro turni di fila nessuno prende una casella, il gioco finisce lì.
 - **Rivelazione**: a fine gioco, per ogni casella vuota, due risposte valide.
-- **Criteri** (tutti dal dataset, con la finestra dichiarata): **squadre** dei cinque campionati (le righe sono sempre squadre), **nazionalità**, **«allenato da …»**, traguardi (**in gol ai Mondiali 2006–2026, agli Europei 2008–2024, in Champions dal 2012/13; ha giocato un Mondiale o un Europeo; valutato almeno 50 mln €**). «Ha giocato per una squadra» = almeno una partita con lei nel dataset (2012/13–2025/26) **o** un trasferimento da o verso di lei (la tabella dei trasferimenti risale agli anni '90). «Allenato da» = almeno una partita sotto quell'allenatore.
+- **Criteri** (tutti dal dataset, con la finestra dichiarata): **squadre** dei cinque campionati (le righe sono sempre squadre), **nazionalità**, **«allenato da …»**, traguardi (**in gol ai Mondiali 2006–2026, agli Europei 2008–2024, in Champions dal 2012/13; ha giocato un Mondiale o un Europeo; valutato almeno 50 mln €**). «Ha giocato per una squadra» = almeno una partita con lei nel dataset (2012/13–2025/26) **o** un trasferimento da o verso di lei (la tabella dei trasferimenti risale agli anni '90). «Allenato da» = almeno una partita sotto quell'allenatore. **La finestra si vede sempre sotto la porta** (v22): «squadre e allenatori: dal 2012/13, prima solo i trasferimenti noti a Transfermarkt». Un passaggio più vecchio che il dataset non conosce non vale: Luca Toni fu alla Juventus nel 2011, ma il dataset non ha né sue partite in bianconero né il trasferimento, e un'altra fonte per le carriere prima del 2012 richiederebbe una decisione dell'utente (invariante 1).
 - **Griglie infinite** (`makeGrid` in `packages/engine/src/incrocio.ts`): il pacchetto `incrocio.json` non contiene domande ma un **universo** (11.615 giocatori dei cinque campionati con i criteri che soddisfano, 295 criteri, `gen_incrocio.py`). All'inizio della partita il motore pesca con il seme tre squadre per le righe (quelle di Serie A pesano doppio) e tre criteri per le colonne (squadre circa metà delle volte, poi nazionalità, allenatori e traguardi) e tiene la griglia solo se **ogni casella ha almeno tre risposte tra i giocatori noti**. Stima: circa 332 milioni di griglie con tutti i campionati (`estimate_grids`, al posto della soglia delle 1000 domande). L'ID della griglia è l'impronta dei sei criteri: una griglia già vista sul dispositivo non torna.
 - **Filtro campionati** (§3.4): le squadre che possono uscire sono solo quelle dei campionati scelti, e le **risposte valide** sono solo i giocatori **passati da quei campionati** (una partita in quel campionato, o una squadra di quel campionato nei trasferimenti). Con la sola Serie A, la porta è tutta di Serie A e ogni risposta è un giocatore che c'è passato.
 - **Risposte**: tutte quelle vere sono accettate, anche di giocatori poco noti (il nome intero, se non sono nell'indice dei nomi); le risposte valide non arrivano mai a Schermo e pulsantiere prima della rivelazione (`redact`, invariante 5). Con la Regia, chi gioca risponde a voce e la Regia tocca l'angolo e poi il nome detto (o ✗).
@@ -1046,10 +1054,10 @@ NFKD + rimozione diacritici; mappe speciali (ø→o, ł→l, ß→ss, đ→d, æ
 
 ### 10.4 Tastiera di gioco (v7)
 
-- Sui dispositivi **touch** i campi delle risposte **non aprono mai la tastiera del sistema** (campo `readonly` con `inputmode="none"`): quella di iOS e Android copriva i suggerimenti del correttore. Si scrive con una **tastiera 8-bit del gioco** (`PixelKeyboard`): lettere, apostrofo, trattino, SPAZIO, CANC, INVIA. La prima lettera di ogni parola diventa maiuscola.
+- Sui dispositivi **touch** i campi delle risposte **non aprono mai la tastiera del sistema**: dalla v22 il campo **non è un `<input>`** ma una casella che la tastiera del gioco riempie (prima era un campo `readonly` con `inputmode="none"`, ma iPhone faceva scorrere la pagina fino al campo e la lasciava spostata: contenuto in alto, spazio vuoto in basso, tocchi sulla riga di tasti sopra). Partite e pulsantiere **bloccano lo scorrimento del documento** (`useLockedDocument`): qualunque scorrimento viene annullato subito. La tastiera del sistema copriva anche i suggerimenti del correttore. Si scrive con una **tastiera 8-bit del gioco** (`PixelKeyboard`): lettere, apostrofo, trattino, SPAZIO, CANC, INVIA. La prima lettera di ogni parola diventa maiuscola.
 - **Agganciata in basso** dove c'è spazio (tablet, pulsantiere in verticale): il palco o la pagina si accorciano e finiscono dove comincia la tastiera, così tabellone, campo e suggerimenti restano tutti visibili sopra i tasti.
 - **Telefono in orizzontale** (altezza sotto i 560 px): il tabellone non starebbe sopra i tasti, quindi la tastiera porta con sé una striscia con **la domanda, il conto alla rovescia, ciò che si sta scrivendo e i suggerimenti** in una riga scorrevole. «▲ TABELLONE» la chiude per guardare lo schermo; toccando il campo si riapre. I pulsanti per passare (§3.8) restano nella striscia.
-- I **suggerimenti** stanno sempre sopra i tasti e si toccano senza conflitti. Il correttore non cambia: stessa funzione pura di §10.3.
+- I **suggerimenti** stanno sempre sopra i tasti e si toccano senza conflitti. Dalla v22, con la tastiera agganciata, stanno in una **striscia fissa della tastiera** subito sopra i tasti (sempre presente, così il tabellone sopra non salta quando compaiono), grandi e scorrevoli. **Un tocco scrive il nome nel campo e lo segna ✓, senza inviarlo**: un pollice che scivola non deve costare una risposta. Sulle pulsantiere il campo si porta da solo appena sopra la tastiera. Il correttore non cambia: stessa funzione pura di §10.3.
 - Si apre da sola quando tocca scrivere. Una tastiera fisica collegata continua a funzionare; su PC non cambia niente. Il tastierino dei numeri della Maglia era già del gioco.
 - I moduli (nomi dei giocatori, anno, codice stanza) usano ancora la tastiera del sistema: lì non ci sono suggerimenti da coprire e servono tutti i caratteri.
 - La tastiera sta dentro le aree sicure (§12.6).
@@ -1161,6 +1169,12 @@ Richiesta dell'utente: il gioco deve essere comodo sul telefono in ogni verso, c
 - **Tastiera di gioco**: in verticale c'è spazio, la tastiera si aggancia sotto il campo (in orizzontale lo copre, con la sua striscia). Girando il telefono a metà risposta non si perde niente: punteggi, tempo e testo scritto restano.
 - **Orizzontale**: sul telefono la scala minima passa da 0,60 a 0,66 (tela di circa 1280×590 invece di 1400×650): testi e pulsanti più grandi, impaginazione compatta di `.stage.short`.
 - Controlli: `tools/shots.mjs` ha il formato `portrait` (393×852) accanto a PC, tablet e telefono in orizzontale; l'e2e gira il telefono in verticale a metà risposta e verifica che la partita continui con tastiera e testo.
+- **v22, dopo una prova su iPhone 14 Pro**:
+  - **Pulsantiera** come una partita in verticale: il tabellone del telefono di turno è una tela larga 720 unità (prima 520, e L'Incrocio usciva tagliato) con le stesse regole di `.stage.portrait-match` (`:is(.stage.portrait-match, .pad-canvas)`); i caratteri e i pulsanti tornano alla misura del palco (le misure compatte delle pagine li rendevano minuscoli).
+  - **Liste a quadratini** (`Dots`, `CompactCtx`): in verticale e sulle pulsantiere le dieci posizioni di La Decina, Dal Dischetto e L'Asta sono quadratini (5 per riga) con il numero, il valore dove è noto, e il **colore di chi ha indovinato**; **tenendo premuto** un quadratino il nome compare sotto. Alla rivelazione torna l'elenco completo, in una colonna di righe basse.
+  - **Barra dei punteggi**: una riga per giocatore, riquadri del punteggio ad altezza fissa (su iPhone diventavano alti e vuoti), nome su una riga.
+  - **Barra del turno** su due righe: chi gioca sopra, vite, tiri e contatori sotto (i tiri di Dal Dischetto uscivano dallo schermo).
+  - Screenshot: `tools/shots.mjs` simula le aree sicure di un iPhone con Dynamic Island in `portrait`; `tools/pads.mjs` apre una stanza per gioco con due iPhone e fotografa la pulsantiera di turno, anche con la tastiera aperta.
 
 ---
 
@@ -1172,13 +1186,13 @@ Richiesta dell'utente: il gioco deve essere comodo sul telefono in ogni verso, c
 
 ## 13. Audio
 
-- **Sblocco**: la schermata "PREMI START" è il gesto che sblocca l'`AudioContext`. Su iOS: Audio Session API impostata su riproduzione + avviso sull'interruttore silenzioso.
+- **Sblocco**: la schermata "PREMI START" è il gesto che sblocca l'`AudioContext`. Su iOS l'Audio Session API è impostata su **«ambient»**, il tipo dei giochi (v22): con «playback» iPhone trattava TRIVELA come un lettore musicale e la Dynamic Island si allargava con l'indicatore di riproduzione. Con la musica spenta l'`AudioContext` si **sospende** un attimo dopo l'ultimo effetto e si riprende al successivo. L'interruttore silenzioso di iPhone ora zittisce il gioco, come ogni gioco.
 - **Musica ambient**: un loop lento e morbido, sintetizzato con la Web Audio API, di otto battute (Am9 – Fmaj7 – Cmaj7 – G6, due battute ciascuno) a **66 BPM**. Solo onde **sine e triangle** (mai square o sawtooth), attacchi e rilasci lunghi, un filtro passa-basso a 1500 Hz sul canale musica, nessun rumore: un tappeto sonoro, non un motivetto. Tre livelli appena percettibili: timer attivo ⇒ 72 BPM e un battito lieve; ultimo gioco ⇒ 78 BPM e un'eco più acuta. Volume predefinito basso (0.3, mix massimo 0.24).
 - **Effetti sintetizzati** (procedurali, stile sfxr): bip menu, comparsa indizio, pulsante, risposta esatta, risposta errata, tic del timer (accelera negli ultimi 5 s), sirena tempo scaduto, slot machine del sorteggio.
 - **Tromba triste**: 4 note cromatiche discendenti sintetizzate (dente di sega + filtro "wah", vibrato sull'ultima).
 - **Campioni** (registrati in proprio o CC0, passati in bitcrusher): "GOOOL!", rete che si gonfia, palo/traversa, fischi dello stadio.
 - Mix: ducking della musica sugli effetti; volumi separati musica/effetti + muto, salvati in `localStorage`; pausa con scheda in background.
-- In Modalità A e B3 suona **solo lo Schermo**; Regia e Controller usano vibrazione e clic minimi.
+- In Modalità A e B3 suona **solo lo Schermo**; Regia e Controller usano solo la vibrazione: su di loro l'audio è **spento e sospeso** (`audio.silence`), anche se il telefono era passato da «PREMI START».
 
 ---
 

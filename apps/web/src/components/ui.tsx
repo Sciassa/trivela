@@ -16,6 +16,9 @@ import { useReducedMotion } from "../runtime/motion";
 
 /** True inside the scaled stage (text inputs open the typing bar on touch devices). */
 const StageCtx = createContext(false);
+/** A narrow board (a match on a phone held upright, a phone used as a controller): lists become rows of squares. */
+export const CompactCtx = createContext(false);
+export const useCompact = () => useContext(CompactCtx);
 
 /**
  * The host can pause the countdown or move it: `ms` is the effective duration of the running timer (null: the
@@ -156,12 +159,39 @@ function stageMetrics(vw = window.innerWidth, vh = window.innerHeight, portraitO
 const PHONE_PORTRAIT = "(orientation: portrait) and (max-width: 700px)";
 
 /**
+ * Screens that fill the window (the stage, the phone controllers) never scroll the document. On iPhone the page could
+ * stay scrolled up (after the focus of a field, the keyboard of the system, a rotation): the content moved up, an empty
+ * band appeared at the bottom and the taps landed a row above the key that was touched. Any scroll is undone at once.
+ */
+export function useLockedDocument(on = true) {
+  useEffect(() => {
+    if (!on) return;
+    const root = document.documentElement;
+    root.classList.add("doc-locked");
+    const back = () => {
+      if (window.scrollX || window.scrollY) window.scrollTo(0, 0);
+    };
+    back();
+    window.addEventListener("scroll", back, { passive: true });
+    window.visualViewport?.addEventListener("resize", back);
+    window.addEventListener("orientationchange", back);
+    return () => {
+      root.classList.remove("doc-locked");
+      window.removeEventListener("scroll", back);
+      window.visualViewport?.removeEventListener("resize", back);
+      window.removeEventListener("orientationchange", back);
+    };
+  }, [on]);
+}
+
+/**
  * `portrait`: the screen also works with the phone held upright (start screen, menu); without it a phone held upright
  * shows the «rotate» notice (the matches on a single screen).
  */
 export function Stage({ children, variant = "dusk", portrait = false }: { children: ReactNode; variant?: "dusk" | "sunset"; portrait?: boolean | "match" }) {
   const mode = portrait === true ? "menu" : portrait === "match" ? "match" : false;
   const wrap = useRef<HTMLDivElement>(null);
+  useLockedDocument();
   const [m, setM] = useState(() => stageMetrics(undefined, undefined, mode));
   useLayoutEffect(() => {
     const el = wrap.current!;
@@ -184,6 +214,7 @@ export function Stage({ children, variant = "dusk", portrait = false }: { childr
   }, [mode]);
   return (
     <StageCtx.Provider value={true}>
+      <CompactCtx.Provider value={m.portrait && mode === "match"}>
       <div ref={wrap} className={`stage-wrap ${portrait ? "" : "need-landscape"}`}>
         {!portrait && <RotateOverlay />}
         {/* --inv turns the safe-area insets of the device into units of the scaled canvas */}
@@ -193,6 +224,7 @@ export function Stage({ children, variant = "dusk", portrait = false }: { childr
           <div className="scanlines" />
         </div>
       </div>
+      </CompactCtx.Provider>
     </StageCtx.Provider>
   );
 }
@@ -605,6 +637,7 @@ function PixelKeyboard({
   return (
     <div className={`vk-layer ${over ? "over" : "dock"} ${inStage ? "of-stage" : ""}`}>
       {!over && verdict && <VerdictStrip v={verdict} />}
+
       {over && (
         <div className="vk-top">
           {verdict && <VerdictStrip v={verdict} />}
@@ -625,7 +658,11 @@ function PixelKeyboard({
           {chips}
         </div>
       )}
-      <div ref={keys} className="vk" role="group" aria-label="Tastiera">
+      <div ref={keys} className="vk-base">
+      {/* docked: the suggestions ride on the keyboard, under the thumb, in a strip of their own that is always there (the
+          page above does not jump when they come and go) */}
+      {!over && !numeric && <div className="vk-sugg">{chips || <span className="vk-sugg-empty">scrivi: qui compaiono i nomi scritti giusti</span>}</div>}
+      <div className="vk" role="group" aria-label="Tastiera">
         {(numeric ? ["12345", "67890"] : KEY_ROWS).map((row, r, all) => (
           <div key={r} className="vk-row">
             {r === all.length - 1 && !over && key("HIDE", "▼", "wide hide")}
@@ -637,6 +674,7 @@ function PixelKeyboard({
           {!numeric && key(" ", "SPAZIO", "space")}
           {key("OK", "INVIA ▶", "ok")}
         </div>
+      </div>
       </div>
     </div>
   );
@@ -688,11 +726,12 @@ export function TextEntry({
     return () => window.removeEventListener("resize", h);
   }, [touch, inStage]);
 
+  // a tap writes the name in the field (it does not send it: a slip of the thumb must not cost an answer)
   const chips = index && sugg.length > 0 && (
     <div className="suggest" aria-label="Correttore ortografico">
       {sugg.map((s) => (
-        <button key={s.name} type="button" onPointerDown={(e) => e.preventDefault()} onClick={() => onChange(s.name)}>
-          {s.name}
+        <button key={s.name} type="button" className={s.name === value ? "on" : ""} onPointerDown={(e) => e.preventDefault()} onClick={() => (navigator.vibrate?.(8), onChange(s.name))}>
+          {s.name === value ? `✓ ${s.name}` : s.name}
         </button>
       ))}
     </div>
@@ -722,11 +761,41 @@ export function TextEntry({
       </div>
     );
   }
+  // on a phone controller the board scrolls: once the keyboard is up, bring the field just above it
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open || over) return;
+    let raf = requestAnimationFrame(() => {
+      raf = requestAnimationFrame(() => {
+        const el = box.current;
+        const scroller = el?.closest(".phone-scroll");
+        if (!el || !scroller) return;
+        const r = el.closest(".answer")?.getBoundingClientRect() ?? el.getBoundingClientRect();
+        const s = scroller.getBoundingClientRect();
+        if (r.bottom > s.bottom - 8) scroller.scrollTop += r.bottom - s.bottom + 12;
+        else if (r.top < s.top) scroller.scrollTop -= s.top - r.top + 12;
+      });
+    });
+    return () => cancelAnimationFrame(raf);
+  }, [open, over]);
   return (
-    <div className={`entry ${open ? "typing" : ""}`}>
-      {/* read-only and inputmode="none": the keyboard of the system never opens, the game's one does */}
-      <input className={`input vk-field ${open ? "on" : ""}`} style={{ borderColor: color }} readOnly inputMode="none" onPointerDown={() => setOpen(true)} onFocus={() => setOpen(true)} {...common} />
-      {!(open && over) && chips}
+    <div ref={box} className={`entry ${open ? "typing" : ""}`}>
+      {/* not an <input>: a field that can take the focus makes iPhone scroll the page to it (even read-only), and the page
+          then stays shifted up, with the taps landing on the key above the one touched. The game's keyboard writes here. */}
+      <div
+        className={`input vk-field ${open ? "on" : ""} ${value ? "" : "empty"}`}
+        style={{ borderColor: color }}
+        role="textbox"
+        aria-label={placeholder}
+        aria-readonly
+        onPointerDown={(e) => {
+          e.preventDefault();
+          setOpen(true);
+        }}
+      >
+        {value || placeholder}
+      </div>
+      {!open && chips}
       {open &&
         createPortal(
           <PixelKeyboard
@@ -1058,5 +1127,55 @@ export function PointsPops({ pops }: { pops: Pop[] }) {
         </div>
       ))}
     </>
+  );
+}
+
+/* ------------------------------------------------------------ Squares (v22) */
+
+export interface Dot {
+  /** What the square shows: the place in the ranking, the number of the answer. */
+  label: string;
+  /** The name behind it, once known (shown while the square is held down). */
+  name?: string;
+  /** A small value under the label (e.g. «44»). */
+  sub?: string;
+  owner?: PlayerIdx;
+}
+
+/**
+ * A list as a row of squares (SPEC §12.11, v22): on a narrow board the ten places of La Decina or Dal Dischetto take
+ * little room. A square takes the colour of who found it; holding it down shows the name.
+ */
+export function Dots({ dots, hint = "tieni premuto un quadrato per vedere il nome" }: { dots: Dot[]; hint?: string }) {
+  const [held, setHeld] = useState<number | null>(null);
+  const cur = held === null ? null : dots[held];
+  const off = () => setHeld(null);
+  return (
+    <div className="dots-wrap">
+      <div className="dots" style={{ gridTemplateColumns: `repeat(${Math.min(5, dots.length)}, 1fr)` }}>
+        {dots.map((d, k) => (
+          <button
+            key={k}
+            type="button"
+            className={`dot ${d.owner === 0 ? "p1" : d.owner === 1 ? "p2" : d.name ? "shown" : ""} ${held === k ? "held" : ""}`}
+            aria-label={d.name ? `${d.label}: ${d.name}` : `${d.label}: da trovare`}
+            onPointerDown={(e) => {
+              e.preventDefault();
+              setHeld(k);
+            }}
+            onPointerUp={off}
+            onPointerLeave={off}
+            onPointerCancel={off}
+            onContextMenu={(e) => e.preventDefault()}
+          >
+            <b>{d.label}</b>
+            {d.sub && <small>{d.sub}</small>}
+          </button>
+        ))}
+      </div>
+      <div className={`dots-caption ${cur ? (cur.owner === 0 ? "c-p1" : cur.owner === 1 ? "c-p2" : "") : "dim"}`}>
+        {cur ? `${cur.label} · ${cur.name || "? ? ?"}${cur.sub ? ` · ${cur.sub}` : ""}` : hint}
+      </div>
+    </div>
   );
 }

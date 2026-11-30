@@ -60,6 +60,11 @@ export class AudioEngine {
   private nextTime = 0;
   private intensity: Intensity = 0;
   private playing = false;
+  private silenced = false;
+  private wasPlaying = false;
+  private idleTimer: number | null = null;
+  /** performance.now() until which the last effect is still sounding. */
+  private busyUntil = 0;
   prefs: AudioPrefs = loadPrefs();
 
   get ready(): boolean {
@@ -85,20 +90,58 @@ export class AudioEngine {
       this.noiseBuf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
       const d = this.noiseBuf.getChannelData(0);
       for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+      // "ambient", the kind of a game: iOS does not treat TRIVELA as a media player (with "playback" the Dynamic Island
+      // and the lock screen showed a «now playing» indicator, like a music app) and other apps' audio keeps playing
       const nav = navigator as Navigator & { audioSession?: { type: string } };
       try {
-        if (nav.audioSession) nav.audioSession.type = "playback";
+        if (nav.audioSession) nav.audioSession.type = "ambient";
       } catch {
         /* not supported */
       }
       document.addEventListener("visibilitychange", () => {
         if (!this.ctx) return;
         if (document.hidden) void this.ctx.suspend();
-        else void this.ctx.resume();
+        else if (this.wanted()) void this.ctx.resume();
       });
       this.applyPrefs();
     }
+    if (this.silenced) return;
     if (this.ctx.state !== "running") await this.ctx.resume();
+    this.idle();
+  }
+
+  /** Whether the context has something to play: the music (audible), or an effect that is still sounding. */
+  private wanted(): boolean {
+    return !this.silenced && ((this.playing && this.musicLevel() > 0) || performance.now() < this.busyUntil);
+  }
+
+  /**
+   * A running AudioContext keeps the audio hardware busy (on iPhone it can show in the Dynamic Island): with the music
+   * off it is suspended a moment after the last effect, and resumed by the next one.
+   */
+  private idle(): void {
+    if (this.idleTimer) window.clearTimeout(this.idleTimer);
+    this.idleTimer = window.setTimeout(() => {
+      this.idleTimer = null;
+      if (this.ctx && this.ctx.state === "running" && !this.wanted()) void this.ctx.suspend();
+    }, Math.max(400, this.busyUntil - performance.now() + 400));
+  }
+
+  /**
+   * This device never plays (the controllers and the Regia, SPEC §13): music stopped and the context suspended,
+   * effects ignored. `silence(false)` lets it play again (back on a screen that is the Schermo).
+   */
+  silence(on = true): void {
+    if (on === this.silenced) return;
+    this.silenced = on;
+    if (on) {
+      this.wasPlaying = this.playing;
+      this.stopMusic();
+      if (this.ctx && this.ctx.state === "running") void this.ctx.suspend();
+    } else if (this.wasPlaying && this.ctx) {
+      void this.ctx.resume();
+      this.startMusic();
+    }
   }
 
   setPrefs(p: Partial<AudioPrefs>): void {
@@ -109,6 +152,11 @@ export class AudioEngine {
       /* storage unavailable */
     }
     this.applyPrefs();
+    // the music turned on or off: the context follows
+    if (this.ctx && !document.hidden) {
+      if (this.wanted() && this.ctx.state !== "running") void this.ctx.resume();
+      this.idle();
+    }
   }
 
   private applyPrefs() {
@@ -178,7 +226,20 @@ export class AudioEngine {
   }
 
   play(name: Sfx): void {
-    if (!this.ctx || !this.sfxGain || this.prefs.muted) return;
+    if (!this.ctx || !this.sfxGain || this.prefs.muted || this.silenced || document.hidden) return;
+    // the longest effects (fanfare, siren) last under two seconds
+    this.busyUntil = performance.now() + 2200;
+    if (this.ctx.state !== "running") {
+      void this.ctx.resume().then(() => this.playNow(name));
+      this.idle();
+      return;
+    }
+    this.playNow(name);
+    this.idle();
+  }
+
+  private playNow(name: Sfx): void {
+    if (!this.ctx || !this.sfxGain) return;
     const t = this.ctx.currentTime + 0.01;
     const o = this.sfxGain;
     this.duck();
@@ -299,7 +360,7 @@ export class AudioEngine {
   }
 
   startMusic(): void {
-    if (!this.ctx || this.playing) return;
+    if (!this.ctx || this.playing || this.silenced) return;
     this.playing = true;
     this.step = 0;
     this.nextTime = this.ctx.currentTime + 0.1;
@@ -318,6 +379,7 @@ export class AudioEngine {
   stopMusic(): void {
     this.playing = false;
     if (this.timer) window.clearTimeout(this.timer);
+    this.idle();
   }
 
   /** A soft note: slow attack, long release, no hard edges. */

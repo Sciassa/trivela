@@ -311,13 +311,14 @@ try {
     await tb.getByText("VIA! ▶").tap();
     await tb.locator(".vk-layer.dock .vk-key").first().waitFor();
     await typeVK(tb, "Lewandowsky");
-    await tb.locator(".arena .suggest button").first().waitFor();
-    const tkb = await boxOf(tb.locator(".vk"));
+    await tb.locator(".vk-sugg .suggest button").first().waitFor();
+    const tkb = await boxOf(tb.locator(".vk-base"));
     const wrap = await boxOf(tb.locator(".stage-wrap"));
-    const fieldBox = await boxOf(tb.locator(".arena input.vk-field"));
-    const tsg = await boxOf(tb.locator(".arena .suggest button").first());
+    const fieldBox = await boxOf(tb.locator(".arena .vk-field"));
+    const tsg = await boxOf(tb.locator(".vk-sugg .suggest button").first());
+    const keys = await boxOf(tb.locator(".vk"));
     check(Math.abs(wrap.y + wrap.height - tkb.y) <= 2, "on a tablet the stage shrinks to end where the keyboard begins");
-    check(fieldBox.y + fieldBox.height <= tkb.y + 1 && tsg.y + tsg.height <= tkb.y + 1 && (await tb.locator(".slots").isVisible()), "field, suggestions and board are all visible above the docked keyboard");
+    check(fieldBox.y + fieldBox.height <= tkb.y + 1 && tsg.y >= tkb.y - 1 && tsg.y + tsg.height <= keys.y + 1 && (await tb.locator(".slots").isVisible()), "field and board above the docked keyboard, the suggestions on the keyboard just above the keys");
     await tb.screenshot({ path: "test-results/tablet-keyboard.png" });
     await tb.context().close();
     check(errors.length === 0, `no page errors with the in-game keyboard (${errors.join(" | ")})`);
@@ -463,24 +464,31 @@ try {
     await p1.waitForFunction(() => window.__vib.includes("30,50,30"), null, { timeout: 5000 });
     check(true, "the phone that was beaten to the buzzer vibrates twice (30, 50, 30)");
     await screen.getByText("RISPONDE!").waitFor();
-    await p2.locator("input.input").waitFor();
-    // the controller writes with the game's keyboard: the system one never opens, so nothing covers the suggestions
-    const field = p2.locator("input.input.vk-field");
-    check((await field.getAttribute("inputmode")) === "none" && (await field.getAttribute("readonly")) !== null, "on a phone the answer field never opens the system keyboard");
+    await p2.locator(".vk-field").waitFor();
+    // the controller writes with the game's keyboard: the field is not an <input> (iPhone scrolled the page to a focused
+    // field and left it shifted, with the taps a row off), so the system keyboard never opens
+    const field = p2.locator(".vk-field");
+    check((await field.evaluate((e) => e.tagName)) !== "INPUT" && (await p2.locator(".phone-shell input").count()) === 0, "on a phone the answer field is not an input: the system keyboard never opens");
     await p2.locator(".vk-layer.dock .vk-key").first().waitFor();
     await typeVK(p2, "Lewandowsky");
-    check((await field.inputValue()) === "Lewandowsky", `the keys of the in-game keyboard write in the field (${await field.inputValue()})`);
+    check((await field.innerText()) === "Lewandowsky", `the keys of the in-game keyboard write in the field (${await field.innerText()})`);
     // the spelling helper works on the phones too, without revealing anything
     await p2.locator(".suggest button").first().waitFor({ timeout: 15000 });
     check((await p2.locator(".suggest button").allInnerTexts()).some((t) => /Lewandowski/.test(t)), "the controller shows spelling suggestions");
     const kb = await boxOf(p2.locator(".vk"));
     const sg = await boxOf(p2.locator(".suggest button").first());
-    check(sg.y + sg.height <= kb.y + 1 && sg.y >= 0, `the suggestions sit above the keyboard, in sight (${Math.round(sg.y + sg.height)} <= ${Math.round(kb.y)})`);
+    check(sg.y + sg.height <= kb.y + 1 && sg.y >= 0, `the suggestions sit above the keys, in sight (${Math.round(sg.y + sg.height)} <= ${Math.round(kb.y)})`);
+    // a tap on a suggestion writes the name, it does not send it
+    await p2.locator(".suggest button").first().tap();
+    check(/Lewandowski/.test(await field.innerText()) && (await p2.locator(".suggest button.on").count()) === 1, "a tap on a suggestion fills the field and marks it, without sending");
+    // the page never scrolls under the phone (iPhone left it shifted up, with the taps a row off)
+    check((await p2.evaluate(() => window.scrollY)) === 0 && (await p2.evaluate(() => document.documentElement.classList.contains("doc-locked"))), "the controller page is locked: the document never scrolls");
     const shell = await boxOf(p2.locator(".phone-shell"));
-    check(Math.abs(shell.y + shell.height - kb.y) <= 2, "the controller page ends where the keyboard begins");
+    const base = await boxOf(p2.locator(".vk-base"));
+    check(Math.abs(shell.y + shell.height - base.y) <= 2, "the controller page ends where the keyboard (with its suggestions strip) begins");
     check(kb.y + kb.height <= 780 + 1 && (await boxOf(p2.locator('.vk-key[data-key="Q"]'))).height >= 38, "the keyboard fits the phone and its keys are big enough");
     await p2.locator(".suggest button", { hasText: "Robert Lewandowski" }).tap();
-    check((await field.inputValue()) === "Robert Lewandowski", "a suggestion can be tapped while the keyboard is open");
+    check((await field.innerText()) === "Robert Lewandowski", "a suggestion can be tapped while the keyboard is open");
     await screen.screenshot({ path: "test-results/room-buzz.png" });
     await p2.screenshot({ path: "test-results/pad-answer.png" });
     check(true, "the buzzer pressed on a phone reaches the Screen");
@@ -561,9 +569,9 @@ try {
     await phones[1].locator(".buzz3d:not(:disabled)").waitFor({ timeout: 15000 });
     await screen.waitForTimeout(2600);
     await phones[1].locator(".buzz3d").dispatchEvent("pointerdown");
-    await phones[1].locator("input.input").waitFor({ timeout: 10000 });
+    await phones[1].locator(".vk-field").waitFor({ timeout: 10000 });
     await phones[0].waitForTimeout(600);
-    check((await phones[0].locator("input.input").count()) === 0, "in a team only the teammate who buzzed gets the answer box");
+    check((await phones[0].locator(".vk-field").count()) === 0, "in a team only the teammate who buzzed gets the answer box");
     await screen.screenshot({ path: "test-results/room-2v2-buzz.png" });
     for (const ph of phones) check((ph.dataRequests ?? []).filter((u) => u.includes("/data/games/")).length === 0, "a team phone downloads no question data");
     await screen.context().close();
