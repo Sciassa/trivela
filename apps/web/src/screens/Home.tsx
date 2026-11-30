@@ -71,6 +71,13 @@ export function Home({ go, tourney, total, snapshot }: { go: (t: HomeTarget) => 
   const [mode, setMode] = useState<Mode["id"]>(savedMode);
   const [sheet, setSheet] = useState<"modes" | "rooms" | null>(null);
   useBackLayer(sheet !== null, () => setSheet(null));
+  // what's new (v21): once, at the first visit of the new start screen
+  const [news, setNews] = useState(() => !newsSeen());
+  const closeNews = () => {
+    markNewsSeen();
+    setNews(false);
+  };
+  useBackLayer(news, closeNews);
   const [anim, setAnim] = useState<{ k: number; i: number } | null>(null);
   const last = useRef(-1);
   const timer = useRef(0);
@@ -263,6 +270,16 @@ export function Home({ go, tourney, total, snapshot }: { go: (t: HomeTarget) => 
         </div>
       </div>
 
+      {news && (
+        <News
+          loggedIn={!!profile}
+          onAccount={() => {
+            closeNews();
+            go("login");
+          }}
+          onClose={closeNews}
+        />
+      )}
       {sheet && (
         <Sheet onClose={() => setSheet(null)} title={sheet === "modes" ? "SCEGLI LA MODALITÀ" : "STANZE"}>
           {sheet === "modes" ? (
@@ -304,6 +321,78 @@ export function Home({ go, tourney, total, snapshot }: { go: (t: HomeTarget) => 
           )}
         </Sheet>
       )}
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------ what's new (v21) */
+
+const NEWS_ID = "v21";
+const NEWS_KEY = "trivela.news";
+function newsSeen(): boolean {
+  try {
+    return localStorage.getItem(NEWS_KEY) === NEWS_ID;
+  } catch {
+    return true; // without storage it would come back at every visit: better never
+  }
+}
+function markNewsSeen(): void {
+  try {
+    localStorage.setItem(NEWS_KEY, NEWS_ID);
+  } catch {
+    /* ignore */
+  }
+}
+
+const NEWS: { icon: SpriteName; color: string; title: string; text: string }[] = [
+  { icon: "face", color: "#ffd23f", title: "IL TUO ACCOUNT", text: "Nome e password, niente email: avatar, statistiche, trofei e domande già viste ti seguono su ogni telefono e PC. Si può sempre giocare da ospite." },
+  { icon: "maglia", color: "#7fd8ff", title: "IL TUO AVATAR", text: "Scegline uno a tema o crealo nello Spogliatoio. In partita reagisce alle risposte; qui in Home toccalo!" },
+  { icon: "testa_a_testa", color: "#ff8a3d", title: "SQUADRE", text: "1 contro 2 e 2 contro 2, anche su un solo schermo. Con i telefoni entrano fino a 4 giocatori e ognuno sceglie la sua squadra." },
+  { icon: "trophy", color: "#ff5a5a", title: "6 TROFEI", text: "Si sbloccano giocando (un torneo vinto, un tris all'Incrocio…) e danno accessori d'oro al tuo avatar." },
+];
+
+/** The what's-new card: four short items, one tap to the account or straight to play. */
+function News({ loggedIn, onAccount, onClose }: { loggedIn: boolean; onAccount: () => void; onClose: () => void }) {
+  return (
+    <div className="h-sheet-back news-back" onPointerDown={(e) => e.target === e.currentTarget && onClose()}>
+      <div className="news" role="dialog" aria-modal="true" aria-label="Novità">
+        <div className="news-head">
+          <span className="news-badge">NOVITÀ</span>
+          <h3>TRIVELA SI RINNOVA</h3>
+          <button className="h-close" onClick={onClose} aria-label="Chiudi">
+            ✕
+          </button>
+        </div>
+        <div className="news-list">
+          {NEWS.map((n, i) => (
+            <div key={n.title} className="news-item" style={{ "--c": n.color, "--i": i } as CSSProperties}>
+              <span className="h-mode-ic">
+                <Sprite name={n.icon} size={36} />
+              </span>
+              <span>
+                <b>{n.title}</b>
+                <small>{n.text}</small>
+              </span>
+            </div>
+          ))}
+        </div>
+        <div className="news-cta">
+          {loggedIn ? (
+            <button className="h-bigplay" onClick={onClose}>
+              CAPITO, SI GIOCA ▶
+            </button>
+          ) : (
+            <>
+              <button className="h-bigplay" onClick={onAccount}>
+                CREA IL TUO ACCOUNT ▶
+              </button>
+              <button className="news-later" onClick={onClose}>
+                DOPO · GIOCA DA OSPITE
+              </button>
+            </>
+          )}
+        </div>
+      </div>
     </div>
   );
 }

@@ -33,8 +33,10 @@ await new Promise((res, rej) => {
 
 const browser = await chromium.launch();
 const errors = [];
-const open = async (ctxOpts = {}) => {
+const open = async (ctxOpts = {}, { news = false } = {}) => {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 }, ...ctxOpts });
+  // the what's-new card shows once per device (v21): already seen, except where a test looks at it
+  if (!news) await ctx.addInitScript(() => localStorage.setItem("trivela.news", "v21"));
   // record the vibrations asked by the app (SPEC §12.9)
   await ctx.addInitScript(() => {
     window.__vib = [];
@@ -488,6 +490,38 @@ try {
     await screen.context().close();
     await p1.context().close();
     await p2.context().close();
+  }
+
+  // ---------------- what's new and «AGGIORNA» (v21, SPEC §12.7, §14.5)
+  {
+    const n = await open({ viewport: { width: 393, height: 852 }, hasTouch: true, isMobile: true }, { news: true });
+    await n.goto(BASE);
+    await n.getByText("PREMI START").click();
+    await n.locator(".news").waitFor({ timeout: 10000 });
+    check((await n.locator(".news-item").count()) === 4, "the first visit of the new app shows what's new (account, avatar, teams, trophies)");
+    await n.screenshot({ path: "test-results/news.png" });
+    await n.locator(".news-cta .h-bigplay").click();
+    await n.getByRole("tab", { name: "CREA ACCOUNT" }).waitFor({ timeout: 10000 });
+    check(true, "... and its main button opens the account page");
+    await n.goBack();
+    await n.locator(".h-root").waitFor();
+    await n.reload();
+    await n.getByText("PREMI START").click();
+    await n.locator(".h-root").waitFor();
+    await n.waitForTimeout(800);
+    check((await n.locator(".news").count()) === 0, "... only once: it does not come back");
+    check((await n.locator(".update-bar").count()) === 0, "the same version online: no update button");
+    // a newer build online: the button appears, and pressing it reloads the app
+    await n.route("**/version.json*", (r) => r.fulfill({ contentType: "application/json", body: JSON.stringify({ build: "a-newer-build" }) }));
+    await n.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+    await n.locator(".update-bar").waitFor({ timeout: 10000 });
+    check(true, "a newer version online shows «NUOVA VERSIONE · AGGIORNA»");
+    await n.screenshot({ path: "test-results/update.png" });
+    await n.evaluate(() => (window.__beforeUpdate = true));
+    await n.locator(".update-go").click();
+    await n.waitForFunction(() => !window.__beforeUpdate, null, { timeout: 25000 });
+    check(true, "... and AGGIORNA reloads the app on the new version");
+    await n.context().close();
   }
 
   // ---------------- 2 contro 2 (v21, SPEC §3.10): four phones choose their teams in the lobby

@@ -1,4 +1,4 @@
-import { defineConfig } from "vite";
+import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 import { VitePWA } from "vite-plugin-pwa";
 
@@ -7,12 +7,29 @@ import { VitePWA } from "vite-plugin-pwa";
  * The service worker precaches the app shell; question packs are fetched on demand and cached as they are used,
  * so the lazy loading of SPEC §0.4 is unchanged (phones never download them).
  */
+/**
+ * The id of this build (v21): written in the app and in `version.json`. An open app asks for `version.json` now and
+ * then (never cached): a different id means a newer version is online and the «AGGIORNA» button appears (SPEC §12.7).
+ */
+const BUILD_ID = `${new Date().toISOString().slice(0, 16).replace(/[-:T]/g, "")}-${Math.random().toString(36).slice(2, 6)}`;
+
+function versionFile(): Plugin {
+  return {
+    name: "trivela-version",
+    generateBundle() {
+      this.emitFile({ type: "asset", fileName: "version.json", source: JSON.stringify({ build: BUILD_ID }) });
+    },
+  };
+}
+
 export default defineConfig({
+  define: { __BUILD_ID__: JSON.stringify(BUILD_ID) },
   plugins: [
     react(),
+    versionFile(),
     VitePWA({
       registerType: "autoUpdate",
-      injectRegister: false, // registered in main.tsx
+      injectRegister: false, // registered by runtime/update.ts, which shows the «AGGIORNA» button
       manifest: {
         id: "./",
         name: "TRIVELA — il quiz per maniaci del calcio",
