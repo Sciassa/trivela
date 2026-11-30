@@ -200,39 +200,6 @@ export function rememberMatch(s: MatchState): void {
   }
 }
 
-/**
- * The memory of this device as a file (SPEC §5.3, v18): seen questions, people and kinds of question that rest, so that
- * a new phone or a cleared browser does not start again from questions already played. No server: the player moves it.
- */
-export function exportMemory(): string {
-  const read = (k: string, d: string) => {
-    try {
-      return JSON.parse(localStorage.getItem(k) ?? d) as unknown;
-    } catch {
-      return JSON.parse(d) as unknown;
-    }
-  };
-  return JSON.stringify({ trivela: "memoria", v: 1, seen: seenIds(), seenGames: seenPerGame(), people: read("trivela.people", "[]"), generators: read("trivela.generators", "[]") });
-}
-
-/** Merge a memory file into this device (union of the seen questions, the larger counts). Returns how many were new. */
-export function importMemory(text: string): number {
-  const m = JSON.parse(text) as { trivela?: string; seen?: unknown; seenGames?: unknown };
-  if (m.trivela !== "memoria" || !Array.isArray(m.seen)) throw new Error("Questo file non è una memoria di TRIVELA.");
-  const before = new Set(seenIds());
-  const ids = m.seen.filter((x): x is string => typeof x === "string");
-  // the imported ones count as older than those of this device: they come back first, if anything has to
-  try {
-    localStorage.setItem("trivela.seen", JSON.stringify(Array.from(new Set([...ids, ...before])).slice(-10000)));
-    const per = seenPerGame();
-    for (const [g, n] of Object.entries((m.seenGames ?? {}) as Record<string, number>)) per[g as GameId] = Math.max(per[g as GameId] ?? 0, Number(n) || 0);
-    localStorage.setItem("trivela.seenGames", JSON.stringify(per));
-  } catch {
-    /* storage full or blocked */
-  }
-  return ids.filter((x) => !before.has(x)).length;
-}
-
 /** Create a match avoiding questions already seen on this device (and, in a room, on the players' phones). */
 export async function prepareFreshMatch(base: MatchConfig, peerSeen: string[] = []): Promise<PrepareResult> {
   // the timer switch of the home screen applies to every match started on this device (SPEC §3.8)

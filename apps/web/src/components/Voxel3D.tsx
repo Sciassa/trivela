@@ -4,6 +4,8 @@ import { useReducedMotion } from "../runtime/motion";
 
 const BALL = ballModel(6);
 const CUP = trophyModel();
+/** Largest canvas for `res="auto"`: still cheap to paint 30 times a second. */
+const MAX_RES = 720;
 
 /**
  * A voxel model turning on itself (SPEC §14.2). The canvas is small (`res` pixels) and the page enlarges it with
@@ -14,7 +16,7 @@ const CUP = trophyModel();
 export function VoxelView({
   model,
   size,
-  res = 80,
+  res: resProp = 80,
   rpm = 9,
   tilt = -0.3,
   movingLight = false,
@@ -25,7 +27,8 @@ export function VoxelView({
 }: {
   model: VoxelModel;
   size: number;
-  res?: number;
+  /** Canvas pixels; "auto" follows the size on screen (stage scale × device pixels), for big, crisp avatars. */
+  res?: number | "auto";
   rpm?: number;
   tilt?: number;
   /** The light turns the other way round the model: highlights run over it. */
@@ -40,21 +43,44 @@ export function VoxelView({
   const canvas = useRef<HTMLCanvasElement>(null);
   const faces = useMemo(() => exposedFaces(model), [model]);
   const reduced = useReducedMotion();
+  const auto = resProp === "auto";
+  const [measured, setMeasured] = useState(() => Math.round(size * 1.5));
+  const res = auto ? measured : resProp;
+  useEffect(() => {
+    const el = canvas.current;
+    if (!auto || !el) return;
+    // the real size on screen, transforms of the stage included, in device pixels (steps of 16 to avoid redraws)
+    const measure = () => {
+      const w = el.getBoundingClientRect().width * (window.devicePixelRatio || 1);
+      if (w > 0) setMeasured(Math.min(MAX_RES, Math.max(64, Math.ceil(w / 16) * 16)));
+    };
+    measure();
+    const ro = typeof ResizeObserver === "function" ? new ResizeObserver(measure) : null;
+    ro?.observe(el);
+    window.addEventListener("resize", measure);
+    return () => {
+      ro?.disconnect();
+      window.removeEventListener("resize", measure);
+    };
+  }, [auto]);
   useEffect(() => {
     const el = canvas.current;
     const ctx = el?.getContext("2d");
     if (!el || !ctx) return;
+    // `shadow` is given for a canvas of 88 pixels: a bigger canvas gets a proportionally bigger shadow
+    const k = auto ? res / 88 : 1;
+    const sh = shadow * k;
     // room for the shadow: the model a little smaller and higher
-    const scale = ((res / 2 - 1) / (radius(model) * 1.08)) * (shadow ? (res - shadow * 2) / res : 1);
-    const cy = res / 2 - shadow / 2;
+    const scale = ((res / 2 - 1) / (radius(model) * 1.08)) * (sh ? (res - sh * 2) / res : 1);
+    const cy = res / 2 - sh / 2;
     const draw = (t: number) => {
       const spin = sway ? Math.sin((t / 60000) * rpm * Math.PI * 2) * sway : (t / 60000) * rpm * Math.PI * 2 + 0.6;
       const la = -spin * 0.6 + 0.9;
       const light: Vec = movingLight ? [Math.sin(la) * 0.9, 0.75, Math.cos(la) * 0.9 + 0.4] : [-0.55, 0.75, 0.65];
       ctx.clearRect(0, 0, res, res);
       const quads = frame(model, faces, spin, tilt, light, scale, res / 2, cy);
-      if (shadow) paintShadow(ctx, quads, shadow * 0.35, shadow, "rgba(0,0,0,.38)");
-      paint(ctx, quads);
+      if (sh) paintShadow(ctx, quads, sh * 0.35, sh, "rgba(0,0,0,.38)");
+      paint(ctx, quads, Math.max(0.6, k * 0.6));
     };
     if (reduced) {
       draw(0);
@@ -82,7 +108,7 @@ export function VoxelView({
       io?.disconnect();
       cancelAnimationFrame(raf);
     };
-  }, [model, faces, res, rpm, tilt, movingLight, shadow, reduced, sway]);
+  }, [model, faces, res, auto, rpm, tilt, movingLight, shadow, reduced, sway]);
   return <canvas ref={canvas} className={`voxel ${className}`} width={res} height={res} style={{ width: size, height: size }} role="img" aria-label={label} />;
 }
 

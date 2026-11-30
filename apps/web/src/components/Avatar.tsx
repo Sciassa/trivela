@@ -55,7 +55,7 @@ export const Avatar = memo(function Avatar({
 /** The avatar's bust in voxels, swaying gently (editor, start screen, winner's podium). */
 export function AvatarBust({ avatar, size = 200, mood = "neutral", sway = 0.55, label = "Avatar" }: { avatar: AvatarData; size?: number; mood?: Mood; sway?: number; label?: string }) {
   const model = useMemo(() => avatarModel(avatar, mood), [avatar, mood]);
-  return <VoxelView model={model} size={size} res={88} sway={sway} tilt={-0.16} label={label} className="ava-bust" shadow={6} />;
+  return <VoxelView model={model} size={size} res="auto" sway={sway} tilt={-0.16} label={label} className="ava-bust" shadow={6} />;
 }
 
 /** The people on one side of a match, with their avatars (teams, or the side's name alone). */

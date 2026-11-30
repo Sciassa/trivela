@@ -335,13 +335,10 @@ try {
     await o.getByText("PREMI START").click();
     check(((await o.locator(".h-wide .h-q", { hasText: "TIMER" }).innerText()) ?? "").includes("OFF") && (await o.locator(".h-wide .h-q.year span").innerText()) === "DAL 2014", "timer and year filter are remembered");
     await o.locator('.h-wide .h-q.year button[aria-label="Anno precedente"]').click();
-    // v18: the memory of the questions already played, saved and loaded as a file
+    // the memory of the questions already played works out of sight (SPEC §5.3): nothing about it in the settings
     await o.locator(".h-rail-btn", { hasText: "ALTRO" }).click();
-    await o.getByText("MEMORIA DELLE DOMANDE").waitFor();
-    const dl = o.waitForEvent("download");
-    await o.getByText("SALVA SU FILE").click();
-    const memo = JSON.parse(await (await (await dl).createReadStream()).toArray().then((b) => Buffer.concat(b).toString()));
-    check(memo.trivela === "memoria" && Array.isArray(memo.seen), "the settings save the memory of the questions played to a file");
+    await o.getByText("PROVA GLI EFFETTI").waitFor();
+    check((await o.getByText(/MEMORIA/).count()) === 0, "the settings say nothing about the memory of the questions");
     await o.goBack();
     await startMode(o, "classic");
     await o.getByText(/TIMER SPENTO/).waitFor({ timeout: 5000 }).catch(() => undefined);

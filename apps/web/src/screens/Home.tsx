@@ -213,15 +213,21 @@ export function Home({ go, tourney, total, snapshot }: { go: (t: HomeTarget) => 
       <div className="h-wide">
         <nav className="h-rail" aria-label="Sezioni">
           <div className="h-brand">TRIVELA</div>
-          {tabs.map((t) => (
-            <button key={t.id} className={`h-rail-btn ${t.id === "home" ? "on" : ""}`} onClick={t.onClick}>
-              <TabIcon name={t.icon} size={28} />
-              <span>{t.label}</span>
-            </button>
-          ))}
+          {accountChip}
+          <div className="h-rail-nav">
+            {tabs.map((t) => (
+              <button key={t.id} className={`h-rail-btn ${t.id === "home" ? "on" : ""}`} onClick={t.onClick}>
+                <TabIcon name={t.icon} size={28} />
+                <span>{t.label}</span>
+              </button>
+            ))}
+          </div>
+          <div className="h-rail-foot">
+            <span>{total.toLocaleString("it-IT")} DOMANDE</span>
+            <span>DATI AL {snapshot || "—"}</span>
+          </div>
         </nav>
         <div className="h-center">
-          <div className="h-center-top">{accountChip}</div>
           {stage}
           {st ? (
             <div className="h-stats">
@@ -235,7 +241,7 @@ export function Home({ go, tourney, total, snapshot }: { go: (t: HomeTarget) => 
               </div>
               <div>
                 <b>{accuracy(st.right, st.wrong) ?? "—"}{accuracy(st.right, st.wrong) === null ? "" : "%"}</b>
-                <span>risposte giuste</span>
+                <span>giuste</span>
               </div>
               <div>
                 <b className="small">{best ? GAME_NAMES[best] : "—"}</b>
@@ -243,11 +249,17 @@ export function Home({ go, tourney, total, snapshot }: { go: (t: HomeTarget) => 
               </div>
             </div>
           ) : (
-            record
+            <button className="h-join" onClick={() => go("login")}>
+              <b>CREA IL TUO ACCOUNT ▶</b>
+              <small>salva avatar, statistiche e trofei</small>
+            </button>
           )}
         </div>
         <div className="h-modes">
-          <QuickSettings />
+          <div className="h-modes-head">
+            <h2>MODALITÀ</h2>
+            <QuickSettings />
+          </div>
           <Fit className="h-modes-fit">
             <div className="h-mode-list">
               {MODES.map((m, i) => (
@@ -259,7 +271,7 @@ export function Home({ go, tourney, total, snapshot }: { go: (t: HomeTarget) => 
                     <b>{m.name}</b>
                     <small>{m.id === "tournament" && tourney ? `IN CORSO · ${tourney}` : m.text}</small>
                   </span>
-                  <span className="h-mode-go">{m.id === mode ? "▶" : "›"}</span>
+                  <span className="h-mode-go" aria-hidden>{m.id === mode ? "▶" : "›"}</span>
                 </button>
               ))}
             </div>
