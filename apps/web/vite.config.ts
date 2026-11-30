@@ -38,7 +38,7 @@ export default defineConfig({
       workbox: {
         globPatterns: ["**/*.{js,css,html,svg,png,webmanifest}"],
         // question packs and flags are fetched when a game needs them, never precached (SPEC §12.7)
-        globIgnores: ["data/**", "flags/**", "crests/**", "photos/**"],
+        globIgnores: ["data/**", "flags/**", "crests/**", "photos/**", "assets/firebase-*.js"], // the accounts SDK is loaded only when used (SPEC §16)
         navigateFallback: "index.html",
         cleanupOutdatedCaches: true,
         clientsClaim: true,

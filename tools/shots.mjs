@@ -22,8 +22,66 @@ await new Promise((res, rej) => {
 });
 const browser = await chromium.launch();
 const only = process.env.VP ? [process.env.VP] : Object.keys(VIEWPORTS);
+/** Open a mode from the start screen (v21): the list on wide screens (a second click plays), the sheet when upright. */
+const startMode = async (p, mode) => {
+  await p.locator(".h-root").waitFor();
+  await p.waitForTimeout(400); // the screen change (a view transition) is over
+  const wide = p.locator(`.h-wide .h-mode[data-mode="${mode}"]`);
+  if (await wide.isVisible()) {
+    if (!/\bon\b/.test((await wide.getAttribute("class")) ?? "")) await wide.click();
+    await p.locator(`.h-wide .h-mode.on[data-mode="${mode}"]`).waitFor();
+    await wide.click();
+  } else {
+    await p.locator(".h-modechip").click();
+    await p.locator(`.h-mcard[data-mode="${mode}"]`).click();
+    await p.locator(".h-sheet .h-bigplay").click();
+  }
+  await p.locator(".h-root").waitFor({ state: "detached" });
+};
+/** The screens of v21 (accounts, avatar editor, profile, teams), with local accounts. */
+const screens = async (vp) => {
+  const ctx = await browser.newContext({ viewport: VIEWPORTS[vp] });
+  const p = await ctx.newPage();
+  p.on("pageerror", (e) => console.error("PAGE ERROR", e.message));
+  const shot = async (n) => {
+    await p.waitForTimeout(700);
+    await p.screenshot({ path: `${OUT}/${vp}-${n}.png` });
+  };
+  await p.goto(`http://localhost:${PORT}/?backend=local`);
+  await p.getByText("PREMI START").click();
+  await shot("home-guest");
+  await p.locator(".h-me:visible").first().click();
+  await p.getByRole("tab", { name: "CREA ACCOUNT" }).click();
+  await p.locator('input[autocomplete="username"]').fill("bomber_10");
+  await p.locator('input[type="password"]').fill("segreto1");
+  await shot("login");
+  await p.locator(".page-cta .btn").click();
+  await p.locator(".h-root").waitFor();
+  await shot("home");
+  await p.locator(".h-avatar:visible").click();
+  await p.waitForTimeout(300);
+  await p.screenshot({ path: `${OUT}/${vp}-home-tap.png` });
+  if (vp === "portrait") {
+    await p.locator(".h-modechip").click();
+    await shot("home-sheet");
+    await p.locator(".h-close").click();
+  }
+  await p.locator(".h-tab:visible, .h-rail-btn:visible").filter({ hasText: "SPOGLIATOIO" }).click();
+  await shot("avatar-editor");
+  await p.getByRole("tab", { name: "MAGLIA" }).click();
+  await shot("avatar-editor-maglia");
+  await p.locator(".page-cta .btn.big").click();
+  await p.locator(".h-root").waitFor();
+  await p.locator(".h-me:visible").first().click();
+  await shot("profile");
+  await p.goBack();
+  await startMode(p, "teams");
+  await shot("setup-teams");
+  await ctx.close();
+};
 try {
   for (const vp of only) {
+    await screens(vp);
     for (let k = 0; k < games.length; k += 5) {
       const chunk = games.slice(k, k + 5);
       while (chunk.length < 5) chunk.push(ALL.find((g) => !chunk.includes(g)));
@@ -34,7 +92,7 @@ try {
       await p.getByText("PREMI START").click();
       await p.waitForTimeout(900);
       if (k === 0) await p.screenshot({ path: `${OUT}/${vp}-menu.png` });
-      await p.getByText("PARTITA CLASSICA").click();
+      await startMode(p, "classic");
       await p.getByPlaceholder("Nome").first().fill(process.env.LONG ? "Massimiliano Bellavista-Castelnuovo" : "Annalisa");
       await p.getByPlaceholder("Nome").nth(1).fill(process.env.LONG ? "Bartolomeo Castelnuovo di Sotto" : "Bruno");
       await p.waitForTimeout(600); // let the view transition between screens finish

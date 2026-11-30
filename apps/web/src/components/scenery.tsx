@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import { memo, type CSSProperties } from "react";
 import { Sprite } from "./sprites";
 
 /** Pixel scenery drawn from character maps: clouds, sparkles, moon and the logo. */
@@ -81,7 +81,7 @@ export function Logo({ size = 110, bob = true }: { size?: number; bob?: boolean 
 }
 
 /** Sky, sparkles, moon and slow clouds. `sunset` for the menu and the forms, `dusk` (darker, with stands and pitch) during the games. */
-export function Backdrop({ variant = "dusk" }: { variant?: "dusk" | "sunset" }) {
+export const Backdrop = memo(function Backdrop({ variant = "dusk" }: { variant?: "dusk" | "sunset" }) {
   return (
     <div className={`backdrop ${variant}`} aria-hidden>
       <div className="sky" />
@@ -120,4 +120,4 @@ export function Backdrop({ variant = "dusk" }: { variant?: "dusk" | "sunset" }) 
       {variant === "sunset" && <div className="bd-hills" />}
     </div>
   );
-}
+});

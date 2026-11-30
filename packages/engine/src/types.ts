@@ -3,10 +3,22 @@ import type { MatchIndex } from "@trivela/matcher";
 
 export type Judging = "auto" | "host";
 
+/** One person on a side (v21): the name shown and the avatar code (components/avatar.ts in the web app). */
+export interface TeamMember {
+  name: string;
+  avatar?: string;
+}
+
 export interface MatchConfig {
   /** "host": a human host validates spoken answers (Mode A). "auto": the app judges (Mode B). */
   judging: Judging;
+  /** The label of each side: a name, or the team («ANNA + BRUNO»). */
   players: [string, string];
+  /**
+   * The people on each side (v21, SPEC §3.10): one or two each (1v1, 1v2, 2v2), with their avatars. The engine never
+   * reads it (it scores sides): it is for the screens. Absent: one person per side, named as the side.
+   */
+  teams?: [TeamMember[], TeamMember[]];
   /** "Domande a partire dall'anno"; null = no filter. */
   yearFrom: number | null;
   /** Domestic leagues the questions may come from (SPEC §3.4); undefined or null = all of them. */
@@ -139,6 +151,18 @@ export interface MatchState {
   timerSeq: number;
   events: EngineEvent[];
   coin: PlayerIdx;
+  /**
+   * Right and wrong answers and tris of each side, per game slot (v21): what the players' statistics are made of
+   * (SPEC §16). Optional: states created before it have none.
+   */
+  tally?: Tally[];
+}
+
+/** Per side [0, 1]: answers judged right, answers judged wrong, tris (L'Incrocio). */
+export interface Tally {
+  right: [number, number];
+  wrong: [number, number];
+  tris: [number, number];
 }
 
 export interface GameStateBase {

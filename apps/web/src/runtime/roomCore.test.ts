@@ -348,6 +348,82 @@ describe("room authority", () => {
     });
   });
 
+  describe("lobby with up to four phones and teams (v21, SPEC §3.10)", () => {
+    const blank = () => new RoomCore(makeCtx(makePacks()), () => undefined);
+    it("seats at most two phones per side, with their names and avatars", () => {
+      const room = blank();
+      ["a", "b", "c", "d", "e"].forEach((id, k) => room.onMessage(id, { t: "hello", role: "pad", rev: 0, pid: `pid-${id}`, name: ` Anna${k} `, avatar: "a1100000300300a0a502" }));
+      room.onMessage("a", { t: "seat", side: 0 });
+      room.onMessage("b", { t: "seat", side: 0 });
+      room.onMessage("c", { t: "seat", side: 0 }); // full
+      room.onMessage("d", { t: "seat", side: 1 });
+      const m = room.roster().members!;
+      expect(m.filter((x) => x.side === 0).map((x) => x.pid)).toEqual(["pid-a", "pid-b"]);
+      expect(m.filter((x) => x.side === 1).map((x) => x.pid)).toEqual(["pid-d"]);
+      expect(m.find((x) => x.pid === "pid-c")!.side).toBeNull();
+      expect(m[0]!.name).toBe("Anna0");
+      expect(m[0]!.avatar).toBeNull(); // not a valid avatar code: dropped
+      expect(room.roster()).toMatchObject({ p1: true, p2: true });
+      room.dispose();
+    });
+
+    it("keeps the seat of a phone that reloads (same pid, new transport id), and no seat change during a match", () => {
+      const packs = makePacks();
+      const room = new RoomCore(makeCtx(packs), () => undefined);
+      room.onMessage("a", { t: "hello", role: "pad", rev: 0, pid: "P1" });
+      room.onMessage("a", { t: "seat", side: 1 });
+      room.onMessage("a2", { t: "hello", role: "p2", rev: 0, pid: "P1" });
+      expect(room.roster().members).toEqual([{ pid: "P1", name: "", avatar: null, side: 1 }]);
+      room.onMessage("x", { t: "hello", role: "p1", rev: 0, pid: "X" });
+      const r = createMatch({ judging: "auto", players: ["A", "B"], yearFrom: null, seed: 3, forcedGames: ["tiro_secco", "maglia", "formazione", "mercato", "decina"] }, packs);
+      if (!r.ok) throw new Error(r.reason);
+      room.start(r.state);
+      room.onMessage("a2", { t: "seat", side: 0 });
+      expect(room.roster().members!.find((x) => x.pid === "P1")!.side).toBe(1);
+      room.dispose();
+    });
+
+    it("in a team, only the teammate who buzzed answers; the other side's phones never can", () => {
+      vi.useFakeTimers();
+      const packs = makePacks();
+      const room = new RoomCore(makeCtx(packs), () => undefined);
+      room.onMessage("a", { t: "hello", role: "p1", rev: 0, pid: "A" });
+      room.onMessage("c", { t: "hello", role: "p1", rev: 0, pid: "C" });
+      room.onMessage("b", { t: "hello", role: "p2", rev: 0, pid: "B" });
+      const r = createMatch({ judging: "auto", players: ["A + C", "B"], yearFrom: null, seed: 3, forcedGames: ["mercato", "tiro_secco", "maglia", "formazione", "decina"] }, packs);
+      if (!r.ok) throw new Error(r.reason);
+      room.start(r.state);
+      room.apply({ type: "START" });
+      room.apply({ type: "BEGIN_GAME" });
+      if (room.state!.game!.stage === "ready") room.apply({ type: "TIMEOUT", timerId: room.state!.timer!.id });
+      expect(room.state!.game!.stage).toBe("clues");
+      room.onMessage("c", { t: "buzz", at: 1 });
+      vi.advanceTimersByTime(300);
+      expect(room.state!.game!.buzzer).toBe(0);
+      room.onMessage("a", { t: "intent", intent: { type: "ANSWER", payload: { text: "Nessuno" } } });
+      room.onMessage("b", { t: "intent", intent: { type: "ANSWER", payload: { text: "Nessuno" } } });
+      expect(room.state!.game!.stage).toBe("answering");
+      expect(room.state!.game!.last).toBeNull();
+      room.onMessage("c", { t: "intent", intent: { type: "ANSWER", payload: { text: "Nessuno" } } });
+      expect(room.state!.game!.last).toMatchObject({ player: 0, ok: false, said: "Nessuno" });
+      vi.useRealTimers();
+      room.dispose();
+    });
+
+    it("accepts the host role only on the Regia's own channel (its key)", () => {
+      const room = blank();
+      room.onMessage("h", { t: "hello", role: "host", rev: 0 }, false);
+      expect(room.roster().host).toBe(false);
+      room.onMessage("h", { t: "hello", role: "host", rev: 0 }, true);
+      expect(room.roster().host).toBe(true);
+      // somebody with the room code forging the Regia's id on the shared channel is ignored
+      room.onMessage("h", { t: "end" }, false);
+      room.onMessage("h", { t: "bye" }, false);
+      expect(room.roster().host).toBe(true);
+      room.dispose();
+    });
+  });
+
   it("creates readable room codes", () => {
     const code = roomCode(() => 0.5);
     expect(code).toMatch(/^[A-HJ-NP-Z]{5}$/);

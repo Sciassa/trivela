@@ -37,6 +37,7 @@ const MAPS = {
   maglia: ["..cc....cc..", ".cccwwwwccc.", "cccccwwccccc", "cccccccccccc", "cc.cccccc.cc", "...cccccc...", "...cwwwwc...", "...cccccc...", "...cccccc...", "...cccccc...", "...cccccc...", "...cccccc..."],
   face: ["..cccccccc..", ".cccccccccc.", ".cffffffffc.", ".ffkffffkff.", ".ffkffffkff.", ".ffffffffff.", ".fffkkkkfff.", "..ffffffff..", "...cccccc...", ".cccccccccc.", "cccccccccccc", "cccccccccccc"],
   phone: ["..dddddddd..", "..dkkkkkkd..", "..dkcccckd..", "..dkcccckd..", "..dkcccckd..", "..dkcccckd..", "..dkcccckd..", "..dkcccckd..", "..dkkkkkkd..", "..dddwwddd..", "..dddddddd..", "............"],
+  gear: ["....wwww....", "..w.wwww.w..", ".wwwwwwwwww.", "..wwwddwww..", "wwwwddddwwww", "wwwdd..ddwww", "wwwdd..ddwww", "wwwwddddwwww", "..wwwddwww..", ".wwwwwwwwww.", "..w.wwww.w..", "....wwww...."],
   screen: ["dddddddddddd", "dkkkkkkkkkkd", "dkccckkccckd", "dkccckkccckd", "dkkkkkkkkkkd", "dkyyyyyyyykd", "dkkkkkkkkkkd", "dddddddddddd", ".....dd.....", ".....dd.....", "...dddddd...", "............"],
 } as const;
 

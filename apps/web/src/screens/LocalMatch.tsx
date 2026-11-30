@@ -6,6 +6,10 @@ import { HAPTIC, vibrate } from "../runtime/haptics";
 import { useBackGuard } from "../runtime/nav";
 import { useLocalMatch } from "../runtime/useMatch";
 import { rememberSeen } from "../runtime/packs";
+import { recordMatch, type MatchAccounts } from "../runtime/account";
+import { toast } from "../runtime/toast";
+import { TROPHY_INFO } from "../components/avatar";
+import { AvatarBust, sideMembers, TeamAvatars } from "../components/Avatar";
 import { ConfirmModal, Confetti, ExitButton, Fit, NextButton, PixelWipe, PlayCtx, PointsPops, Scoreboard, Stage, TimerClockCtx, turnOf, useVerdict, useWakeLock, VerdictCtx, type PlayMode, type Pop, type TimerClock } from "../components/ui";
 import { GAME_COLORS, GameIcon, Sprite } from "../components/sprites";
 import { ClueBuzzer, GameView, isBuzzerGame } from "../games/GameView";
@@ -17,12 +21,14 @@ const NO_CLOCK: TimerClock = { ms: null, pausedLeft: null };
 /** Green/red flash (and confetti) after every judged answer. */
 function useFx(state: MatchState) {
   const [fx, setFx] = useState<{ kind: "ok" | "ko"; id: number; party: boolean } | null>(null);
+  const seq = useRef(0);
   useEffect(() => {
     const ev = state.events;
     const scored = ev.some((e) => (e.type === "correct" && e.points > 0) || e.type === "goal");
     const kind = scored || ev.some((e) => e.type === "notice") ? "ok" : ev.some((e) => e.type === "wrong" || e.type === "miss" || e.type === "false_start") ? "ko" : null;
     if (!kind) return;
-    setFx({ kind, id: Date.now(), party: scored });
+    // a counter, never a timestamp (React keys, CLAUDE.md)
+    setFx({ kind, id: ++seq.current, party: scored });
     const t = window.setTimeout(() => setFx(null), 1100);
     return () => window.clearTimeout(t);
   }, [state.events]);
@@ -33,6 +39,8 @@ function useFx(state: MatchState) {
 function usePops(state: MatchState): Pop[] {
   const [pops, setPops] = useState<Pop[]>([]);
   const seq = useRef(0);
+  const timers = useRef<number[]>([]);
+  useEffect(() => () => timers.current.forEach((t) => window.clearTimeout(t)), []);
   useEffect(() => {
     const fresh: Pop[] = [];
     state.events.forEach((e) => {
@@ -41,7 +49,7 @@ function usePops(state: MatchState): Pop[] {
     if (!fresh.length) return;
     setPops((p) => [...p, ...fresh]);
     // not cleared when the next event arrives: every pop must go away on its own, or earlier ones would pile up
-    window.setTimeout(() => setPops((p) => p.filter((x) => !fresh.includes(x))), 1500);
+    timers.current.push(window.setTimeout(() => setPops((p) => p.filter((x) => !fresh.includes(x))), 1500));
   }, [state.events]);
   return pops;
 }
@@ -172,7 +180,7 @@ export function MatchShell({
                 <div className="vs">
                   {([0, 1] as const).map((p) => (
                     <div key={p} className={`col center ${p === 0 ? "c-p1" : "c-p2"}`} style={{ gap: 12 }}>
-                      <Sprite name="face" size={110} />
+                      <TeamAvatars members={sideMembers(state.config, p)} size={110} side={p} mood={state.gamePoints[state.gameIdx]![p] > state.gamePoints[state.gameIdx]![1 - p]! ? "happy" : state.gamePoints[state.gameIdx]![p] < state.gamePoints[state.gameIdx]![1 - p]! ? "sad" : "neutral"} />
                       <span>{state.config.players[p]}</span>
                       <span className="led big" style={{ color: "inherit" }}>
                         +{state.gamePoints[state.gameIdx]![p]}
@@ -280,7 +288,7 @@ function Draw({ state, onStart }: { state: MatchState; onStart: () => void }) {
             </span>
           </div>
         ) : (
-          <CoinToss players={state.config.players} coin={state.coin} />
+          <CoinToss players={state.config.players} coin={state.coin} config={state.config} />
         ))}
       <div className={state.config.solo ? "" : "after-coin"} style={{ visibility: done ? "visible" : "hidden" }}>
         <NextButton label="SI PARTE ▶" onClick={onStart} />
@@ -293,7 +301,7 @@ function Draw({ state, onStart }: { state: MatchState; onStart: () => void }) {
  * Who starts (SPEC §3.2): a pixel coin with one face per player is tossed, spins in the air and lands on the face of
  * the starter. Transform and opacity only; with reduced motion it simply lies on the right face.
  */
-function CoinToss({ players, coin }: { players: string[]; coin: number }) {
+function CoinToss({ players, coin, config }: { players: string[]; coin: number; config?: MatchState["config"] }) {
   useEffect(() => {
     const t = window.setTimeout(() => audio.play("coin"), 1450);
     return () => window.clearTimeout(t);
@@ -305,8 +313,8 @@ function CoinToss({ players, coin }: { players: string[]; coin: number }) {
         <div className="coin-shadow" />
         <div className="coin-arc">
           <div className={`coin land-${coin}`}>
-            <span className="coin-face p1">{initial(players[0])}</span>
-            <span className="coin-face p2">{initial(players[1])}</span>
+            <span className="coin-face p1">{config ? <TeamAvatars members={sideMembers(config, 0)} size={64} side={0} /> : initial(players[0])}</span>
+            <span className="coin-face p2">{config ? <TeamAvatars members={sideMembers(config, 1)} size={64} side={1} /> : initial(players[1])}</span>
           </div>
         </div>
       </div>
@@ -354,7 +362,23 @@ function MatchOver({ state, onExit, onAgain }: { state: MatchState; onExit: () =
       <Confetti rain count={60} />
       <Fit center>
         <div className="splash enter">
-          {winner === null ? <Sprite name="trophy" size={150} className="blink-slow" /> : <VoxelTrophy size={230} />}
+          {winner === null ? (
+            <div className="podium draw">
+              <TeamAvatars members={sideMembers(state.config, 0)} size={110} side={0} mood="happy" />
+              <Sprite name="trophy" size={150} className="blink-slow" />
+              <TeamAvatars members={sideMembers(state.config, 1)} size={110} side={1} mood="happy" />
+            </div>
+          ) : (
+            <div className="podium">
+              <div className="podium-busts">
+                {sideMembers(state.config, winner).map((m, k) => (
+                  <AvatarBust key={k} avatar={m.avatar} size={sideMembers(state.config, winner).length > 1 ? 170 : 220} mood="cheer" label={`${m.name}, vincitore`} />
+                ))}
+              </div>
+              <VoxelTrophy size={200} />
+              <TeamAvatars members={sideMembers(state.config, (1 - winner) as 0 | 1)} size={84} side={(1 - winner) as 0 | 1} mood="sad" className="podium-loser" />
+            </div>
+          )}
           <div className="px c-accent" style={{ fontSize: 34 }}>
             {winner === null ? "PAREGGIO!" : "VINCE"}
           </div>
@@ -398,6 +422,7 @@ export function LocalMatch({
   onAgain,
   onAbort,
   tableMode,
+  accounts,
 }: {
   initial: MatchState;
   ctx: EngineCtx;
@@ -405,11 +430,20 @@ export function LocalMatch({
   onAgain?: (s: MatchState) => void;
   onAbort?: () => void;
   tableMode?: boolean;
+  /** The accounts playing (SPEC §16): statistics, rivalries and trophies are saved when the match is over. */
+  accounts?: MatchAccounts;
 }) {
   const { state, dispatch, timerStart } = useLocalMatch(initial, ctx);
   useWakeLock(true);
+  const recorded = useRef(false);
   useEffect(() => {
-    if (state.phase === "match_over") rememberSeen(usedIds(state));
-  }, [state.phase, state]);
+    if (state.phase !== "match_over" || recorded.current) return;
+    recorded.current = true;
+    rememberSeen(usedIds(state));
+    if (accounts && (accounts[0].length || accounts[1].length))
+      void recordMatch(state, accounts, usedIds(state)).then((done) =>
+        done.forEach(({ username, fresh }) => fresh.forEach((t) => toast({ kind: "trophy", trophy: t, title: `TROFEO SBLOCCATO · ${TROPHY_INFO[t].name}`, text: `${username.toUpperCase()}: ${TROPHY_INFO[t].how.toLowerCase()}` }))),
+      );
+  }, [state.phase, state, accounts]);
   return <MatchShell state={state} dispatch={dispatch} ctx={ctx} start={timerStart} onExit={onExit} onAgain={onAgain} onAbort={onAbort} tableMode={tableMode} />;
 }

@@ -14,6 +14,8 @@ export const HAPTIC = {
   right: [25],
   /** The name I typed is wrong. */
   wrong: [70, 40, 70, 40, 70],
+  /** A light tick: a part of the avatar chosen, a tap on the avatar of the start screen. */
+  tap: [12],
 } as const;
 
 export function hapticsOn(): boolean {

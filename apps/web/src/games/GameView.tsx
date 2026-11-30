@@ -1,9 +1,10 @@
-import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import { memo, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import type { BandiereItem, DischettoItem, FigurinaItem, FormazioneItem, IncrocioCriterion, IncrocioItem, MagliaItem, PlayerIdx, SetItem, SourceRef, StemmaItem, TestaItem, TiroSeccoItem } from "@trivela/protocol";
 import { isTimed, type EngineCtx, type GameStateAny, type Intent, type MatchState } from "@trivela/engine";
 import { AnswerBox, Copione, Fit, NextButton, NumberPad, PhoneHint, Result, StateTimer, usePlay, VoteBadge, WrongSaid } from "../components/ui";
 import { Sprite } from "../components/sprites";
 import { PlayerCard } from "../components/PlayerCard";
+import { sideMembers, TeamAvatars } from "../components/Avatar";
 import { HAPTIC, vibrate } from "../runtime/haptics";
 
 export interface GameProps {
@@ -353,16 +354,19 @@ export function ClueBuzzer({ state, g, dispatch, ctx, start, tableMode }: GamePr
       dispatch({ type: "BUZZ", player: p });
     }
   };
+  // the listener is added once; it reads the latest `buzz` through a ref (it was re-added on every render)
+  const buzzRef = useRef(buzz);
+  buzzRef.current = buzz;
   useEffect(() => {
     if (readonly) return;
     const h = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLInputElement) return;
-      if (e.key.toLowerCase() === "a") buzz(0);
-      if (e.key.toLowerCase() === "l") buzz(1);
+      if (e.key.toLowerCase() === "a") buzzRef.current(0);
+      if (e.key.toLowerCase() === "l") buzzRef.current(1);
     };
     window.addEventListener("keydown", h);
     return () => window.removeEventListener("keydown", h);
-  });
+  }, [readonly]);
   const side = (p: PlayerIdx) => {
     const hit = g.stage === "answering" && g.buzzer === p;
     const label = g.out[p] ? "FUORI" : hit ? "RISPONDE!" : g.winner === p ? "PRESO!" : g.locked?.[p] ? "FALSA PARTENZA" : "PREMI!";
@@ -509,16 +513,18 @@ function TestaATesta({ state, g, dispatch, start }: GameProps) {
   const color = turn === 0 ? "var(--p1)" : "var(--p2)";
   const names = namesOf(state);
   const choose = (choice: 0 | 1) => dispatch({ type: "ANSWER", payload: { choice } });
+  const chooseRef = useRef(choose);
+  chooseRef.current = choose;
   useEffect(() => {
     if (readonly || !guessing) return;
     const h = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLInputElement) return;
-      if (e.key === "ArrowUp" || e.key === "+") choose(1);
-      else if (e.key === "ArrowDown" || e.key === "-") choose(0);
+      if (e.key === "ArrowUp" || e.key === "+") chooseRef.current(1);
+      else if (e.key === "ArrowDown" || e.key === "-") chooseRef.current(0);
     };
     window.addEventListener("keydown", h);
     return () => window.removeEventListener("keydown", h);
-  });
+  }, [readonly, guessing]);
   const stamp = guessing ? undefined : lastResult?.ok ? "ok" : "ko";
   return (
     <div className="tt-arena" style={{ "--tt-active": color } as CSSProperties}>
@@ -991,7 +997,7 @@ function Incrocio({ state, g, dispatch, ctx, start }: GameProps) {
                     >
                       {b ? (
                         <>
-                          <Sprite name="ball" size={30} />
+                          <TeamAvatars members={sideMembers(state.config, b.player as 0 | 1).slice(0, 1)} size={34} side={b.player as 0 | 1} className="inc-ava" />
                           <span className="inc-name">{b.name}</span>
                         </>
                       ) : examples.length ? (
@@ -1038,7 +1044,8 @@ function Incrocio({ state, g, dispatch, ctx, start }: GameProps) {
 
 /* ------------------------------------------------------------ switch */
 
-export function GameView(props: GameProps) {
+// memo: the match shell re-renders for its own effects (flash, pops, wipe, turn banner); the board only when its props change
+export const GameView = memo(function GameView(props: GameProps) {
   switch (props.g.game) {
     case "tiro_secco":
       return <TiroSecco {...props} />;
@@ -1063,6 +1070,6 @@ export function GameView(props: GameProps) {
     default:
       return null;
   }
-}
+});
 
 export const isBuzzerGame = (g: string) => g === "mercato" || g === "giramondo" || g === "figurina";

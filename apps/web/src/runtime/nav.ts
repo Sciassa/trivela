@@ -51,14 +51,19 @@ export function popEntries(n: number): void {
 }
 
 /** A screen change with a short native-like transition, where the browser has View Transitions (SPEC §12.10). */
-export function transition(update: () => void): void {
-  const doc = document as Document & { startViewTransition?: (cb: () => void) => unknown };
+export function transition(update: () => void, dir: "push" | "back" | "fade" = "fade"): void {
+  // the direction of the move (v21): forward slides in from the right, back from the left (styles in v21.css)
+  document.documentElement.dataset.nav = dir;
+  const doc = document as Document & { startViewTransition?: (cb: () => void) => { ready?: Promise<void>; finished?: Promise<void>; updateCallbackDone?: Promise<void> } };
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (!doc.startViewTransition || reduce) {
     update();
     return;
   }
-  doc.startViewTransition(() => flushSync(update));
+  const vt = doc.startViewTransition(() => flushSync(update));
+  // a transition that is skipped or times out (a busy phone, a hidden tab) must not surface as an error: the screen
+  // has changed all the same
+  for (const p of [vt?.ready, vt?.finished, vt?.updateCallbackDone]) p?.catch(() => undefined);
 }
 
 /**

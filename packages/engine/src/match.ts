@@ -361,6 +361,7 @@ export function createMatch(config: MatchConfig, packs: Packs, _ctx?: EngineCtx)
     timerSeq: 0,
     events: [],
     coin: config.solo ? 0 : config.starter ?? (rng.int(2) as PlayerIdx),
+    tally: order.map(() => ({ right: [0, 0], wrong: [0, 0], tris: [0, 0] })),
   };
   return { ok: true, state };
 }
@@ -391,6 +392,12 @@ function makeEnv(s: MatchState, ctx: EngineCtx, events: EngineEvent[]): Env {
     },
     emit(e) {
       events.push(e);
+      // the statistics of the players (SPEC §16): a goal is a right answer in Dal Dischetto, a tris in L'Incrocio
+      const t = s.tally?.[s.gameIdx];
+      if (!t) return;
+      if (e.type === "correct") t.right[e.player] += 1;
+      else if (e.type === "wrong" || e.type === "miss") t.wrong[e.player] += 1;
+      else if (e.type === "goal") (s.order[s.gameIdx] === "incrocio" ? t.tris : t.right)[e.player] += 1;
     },
     setTimer(ms, kind) {
       // without countdowns only the short pauses of the show survive ("PRONTI…", the feedback after an answer)

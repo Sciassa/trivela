@@ -68,14 +68,30 @@ const lobby = async () => {
   const screen = await open();
   await screen.goto(ROOM);
   await screen.getByText("PREMI START").click();
-  await screen.getByText("SCHERMO + TELEFONI").click();
+  await startMode(screen, "room");
   await screen.getByText("IN LINEA").waitFor();
   const code = (await screen.locator(".code").first().textContent()).trim();
   return { screen, code };
 };
-const join = async (code, role) => {
+/** Open a mode from the start screen (v21): the list on wide screens (a second click plays), the sheet when upright. */
+const startMode = async (page, mode, tap = false) => {
+  const act = (loc) => (tap ? loc.tap() : loc.click());
+  await page.locator(".h-root").waitFor();
+  const wide = page.locator(`.h-wide .h-mode[data-mode="${mode}"]`);
+  if (await wide.isVisible()) {
+    if (!/\bon\b/.test((await wide.getAttribute("class")) ?? "")) await act(wide);
+    await page.locator(`.h-wide .h-mode.on[data-mode="${mode}"]`).waitFor();
+    await act(wide);
+  } else {
+    await act(page.locator(".h-modechip"));
+    await act(page.locator(`.h-mcard[data-mode="${mode}"]`));
+    await act(page.locator(".h-sheet .h-bigplay"));
+  }
+  await page.locator(".h-root").waitFor({ state: "detached" });
+};
+const join = async (code, role, link) => {
   const p = await open(PHONE);
-  await p.goto(`${BASE}/?relay=${encodeURIComponent(RELAY)}#/join/${code}?r=${role}`);
+  await p.goto(link ?? `${BASE}/?relay=${encodeURIComponent(RELAY)}#/join/${code}?r=${role}`);
   await p.getByText("COLLEGATO", { exact: true }).waitFor();
   return p;
 };
@@ -85,7 +101,7 @@ try {
   const p = await open();
   await p.goto(`${BASE}/?games=${GAMES}`);
   await p.getByText("PREMI START").click();
-  await p.getByText("PARTITA CLASSICA").click();
+  await startMode(p, "classic");
   await p.getByPlaceholder("Nome").first().fill("Anna");
   await p.getByPlaceholder("Nome").nth(1).fill("Bruno");
   check((await p.getByText(/argomento/i).count()) === 0, "no free-topic field in the setup");
@@ -158,7 +174,7 @@ try {
   // ending the match for good goes back to the menu
   await p.locator(".exit-btn").click();
   await p.getByRole("button", { name: "SÌ, TERMINA" }).click();
-  await p.locator(".menu-card").first().waitFor();
+  await p.locator(".h-root").waitFor();
   check(true, "confirming the exit goes back to the home menu");
   check(errors.length === 0, `no page errors in the single-screen match (${errors.join(" | ")})`);
   await p.context().close();
@@ -168,7 +184,7 @@ try {
     const q = await open();
     await q.goto(BASE);
     await q.getByText("PREMI START").click();
-    await q.locator(".menu-card", { hasText: "SFIDA RAPIDA" }).click();
+    await startMode(q, "quick");
     await q.locator(".game-pick button", { hasText: "TIRO SECCO" }).click();
     await q.getByPlaceholder("Nome").first().fill("Anna");
     await q.getByPlaceholder("Nome").nth(1).fill("Bruno");
@@ -185,7 +201,7 @@ try {
     const t = await open();
     await t.goto(BASE);
     await t.getByText("PREMI START").click();
-    await t.locator(".menu-card", { hasText: "ALLENAMENTO" }).click();
+    await startMode(t, "training");
     await t.getByText("LA DECINA").click();
     await t.getByPlaceholder(/Nome/).first().waitFor(); // screens change with a view transition, a frame later
     check((await t.getByPlaceholder("Nome").count()) === 1, "allenamento asks for one name only");
@@ -207,17 +223,17 @@ try {
     // a notch on the left, the camera on the right, the home bar below
     await m.evaluate(() => ["--sal:47px", "--sar:47px", "--sab:21px"].forEach((x) => document.documentElement.style.setProperty(...x.split(":"))));
     await m.getByText("PREMI START").tap();
-    await m.locator(".menu-settings").waitFor();
+    await m.locator(".h-root").waitFor();
     await m.waitForTimeout(600);
-    check(await m.locator(".menu-settings").isVisible(), "the tap on PREMI START does not press the menu card under the finger");
+    check(await m.locator(".h-wide .h-bigplay").isVisible(), "the tap on PREMI START does not press the menu card under the finger");
     check(await m.evaluate(() => document.fullscreenElement !== null), "on a phone's browser the first tap goes full screen (no address bar)");
     // the test browser cannot be resized while in full screen: leave it, the app keeps working the same
     await m.evaluate(() => document.exitFullscreen());
-    check((await m.locator('.set-seg button[aria-pressed="true"]').innerText()) === "ON", "the timer is on by default, in sight on the home screen");
-    const cards = await m.locator(".menu-card").evaluateAll((els) => els.map((e) => e.getBoundingClientRect()).every((b) => b.left >= 0 && b.right <= innerWidth && b.top >= 0 && b.bottom <= innerHeight));
+    check(((await m.locator(".h-wide .h-q").first().textContent()) ?? "").includes("ON"), "the timer is on by default");
+    const cards = await m.locator(".h-wide .h-mode, .h-wide .h-bigplay, .h-wide .h-rail-btn").evaluateAll((els) => els.map((e) => e.getBoundingClientRect()).every((b) => b.left >= 0 && b.right <= innerWidth && b.top >= 0 && b.bottom <= innerHeight));
     check(cards, "every card of the home fits a phone held sideways");
     await m.screenshot({ path: "test-results/home-phone.png" });
-    await m.getByText("PARTITA CLASSICA").tap();
+    await startMode(m, "classic", true);
     await m.getByText("GIOCA ▶").tap();
     await m.getByText("SI PARTE ▶").tap({ timeout: 15000 });
     await m.getByText("VIA! ▶").tap();
@@ -287,7 +303,7 @@ try {
     const tb = await open({ viewport: { width: 1024, height: 768 }, hasTouch: true, isMobile: true });
     await tb.goto(`${BASE}/?games=decina,mercato,tiro_secco,maglia,formazione`);
     await tb.getByText("PREMI START").tap();
-    await tb.getByText("PARTITA CLASSICA").tap();
+    await startMode(tb, "classic", true);
     await tb.getByText("GIOCA ▶").tap();
     await tb.getByText("SI PARTE ▶").tap({ timeout: 15000 });
     await tb.getByText("VIA! ▶").tap();
@@ -310,23 +326,22 @@ try {
     const o = await open();
     await o.goto(`${BASE}/?games=mercato,decina,tiro_secco,maglia,formazione`);
     await o.getByText("PREMI START").click();
-    await o.locator(".set-seg button", { hasText: "OFF" }).click();
-    await o.locator(".set-step button").last().click();
-    check((await o.locator(".set-value").innerText()) === "DAL 2014 IN POI", "the year filter is set on the home screen");
+    await o.locator(".h-wide .h-q", { hasText: "TIMER" }).click();
+    await o.locator('.h-wide .h-q.year button[aria-label="Anno successivo"]').click();
+    check((await o.locator(".h-wide .h-q.year span").innerText()) === "DAL 2014", "the year filter is set on the home screen");
     await o.reload();
     await o.getByText("PREMI START").click();
-    check((await o.locator('.set-seg button[aria-pressed="true"]').innerText()) === "OFF" && (await o.locator(".set-value").innerText()) === "DAL 2014 IN POI", "timer and year filter are remembered");
-    await o.locator(".set-step button").first().click();
+    check(((await o.locator(".h-wide .h-q", { hasText: "TIMER" }).innerText()) ?? "").includes("OFF") && (await o.locator(".h-wide .h-q.year span").innerText()) === "DAL 2014", "timer and year filter are remembered");
+    await o.locator('.h-wide .h-q.year button[aria-label="Anno precedente"]').click();
     // v18: the memory of the questions already played, saved and loaded as a file
-    await o.getByText("♪ IMPOSTAZIONI").click();
+    await o.locator(".h-rail-btn", { hasText: "ALTRO" }).click();
     await o.getByText("MEMORIA DELLE DOMANDE").waitFor();
     const dl = o.waitForEvent("download");
     await o.getByText("SALVA SU FILE").click();
     const memo = JSON.parse(await (await (await dl).createReadStream()).toArray().then((b) => Buffer.concat(b).toString()));
     check(memo.trivela === "memoria" && Array.isArray(memo.seen), "the settings save the memory of the questions played to a file");
     await o.goBack();
-    await o.getByText("PARTITA CLASSICA").waitFor();
-    await o.getByText("PARTITA CLASSICA").click();
+    await startMode(o, "classic");
     await o.getByText(/TIMER SPENTO/).waitFor({ timeout: 5000 }).catch(() => undefined);
     check((await o.getByText(/TIMER SPENTO/).count()) === 1, "the set-up page says that the timer is off");
     // v18: the filter warning, counted on the manifest (only Serie A from 2024: some games have few questions or none)
@@ -475,10 +490,68 @@ try {
     await p2.context().close();
   }
 
+  // ---------------- 2 contro 2 (v21, SPEC §3.10): four phones choose their teams in the lobby
+  {
+    const screen = await open();
+    await screen.goto(`${BASE}/?relay=${encodeURIComponent(RELAY)}&games=mercato,tiro_secco,maglia,decina,formazione`);
+    await screen.getByText("PREMI START").click();
+    await startMode(screen, "room");
+    await screen.getByText("IN LINEA").waitFor();
+    const code = (await screen.locator(".code").first().textContent()).trim();
+    const phones = [];
+    for (const [k, n] of ["Anna", "Bea", "Carlo", "Dino"].entries()) {
+      const ph = await open(PHONE);
+      await ph.goto(`${BASE}/?relay=${encodeURIComponent(RELAY)}#/join/${code}?r=pad`);
+      await ph.locator(".pad-team").first().waitFor({ timeout: 15000 });
+      await ph.locator(".pad-me input").fill(n);
+      await ph.locator(`.pad-team.s${k < 2 ? 0 : 1}`).click();
+      await ph.locator(`.pad-team.s${k < 2 ? 0 : 1}.on`).waitFor({ timeout: 10000 });
+      phones.push(ph);
+    }
+    await screen.locator(".lobby-slot.in").nth(3).waitFor({ timeout: 10000 });
+    check((await screen.locator(".lobby-slot.in .ava").count()) === 4, "2v2: four phones in the lobby, each with its avatar");
+    const lobbyText = await screen.locator(".lobby-teams").innerText();
+    check(["ANNA", "BEA", "CARLO", "DINO"].every((n) => lobbyText.includes(n)), "the names typed on the phones appear on the Screen");
+    const fifth = await open(PHONE);
+    await fifth.goto(`${BASE}/?relay=${encodeURIComponent(RELAY)}#/join/${code}?r=pad`);
+    await fifth.locator(".pad-team").first().waitFor({ timeout: 15000 });
+    await fifth.waitForTimeout(800);
+    check((await fifth.locator(".pad-team:disabled").count()) === 2, "a fifth phone finds both teams full (at most two per side)");
+    await fifth.context().close();
+    await screen.screenshot({ path: "test-results/room-lobby-2v2.png", fullPage: true });
+    await screen.getByText(/INIZIA LA PARTITA ▶ 2 CONTRO 2/).click();
+    await screen.locator(".hud-player.p1 .ava").nth(1).waitFor({ timeout: 15000 });
+    check((await screen.locator(".hud-player.p1 .ava").count()) === 2 && (await screen.locator(".hud-player.p2 .ava").count()) === 2, "the scoreboard shows the two avatars of each team");
+    // one press per team moves the game on (the votes are per side)
+    for (const label of ["SI PARTE ▶", "VIA! ▶"]) {
+      await phones[0].getByText(label).click({ timeout: 15000 });
+      await phones[2].getByText(label).click({ timeout: 15000 });
+    }
+    await phones[1].locator(".buzz3d:not(:disabled)").waitFor({ timeout: 15000 });
+    await screen.waitForTimeout(2600);
+    await phones[1].locator(".buzz3d").dispatchEvent("pointerdown");
+    await phones[1].locator("input.input").waitFor({ timeout: 10000 });
+    await phones[0].waitForTimeout(600);
+    check((await phones[0].locator("input.input").count()) === 0, "in a team only the teammate who buzzed gets the answer box");
+    await screen.screenshot({ path: "test-results/room-2v2-buzz.png" });
+    for (const ph of phones) check((ph.dataRequests ?? []).filter((u) => u.includes("/data/games/")).length === 0, "a team phone downloads no question data");
+    await screen.context().close();
+    for (const ph of phones) await ph.context().close();
+  }
+
   // ---------------- room with a host: Screen + Regia
   {
     const { screen, code } = await lobby();
-    const host = await join(code, "host");
+    // v21: the Regia joins only with its own QR, which carries its key; the bare code is not enough
+    const sneaky = await open(PHONE);
+    await sneaky.goto(`${BASE}/?relay=${encodeURIComponent(RELAY)}#/join/${code}?r=host`);
+    await sneaky.waitForTimeout(2500);
+    await screen.locator(".mode-pick button", { hasText: "CON CONDUTTORE" }).click();
+    check((await screen.locator('.qr-card.joined[data-role="host"]').count()) === 0, "a phone with the room code but without the Regia's key is not accepted as Regia");
+    await sneaky.context().close();
+    const link = await screen.locator('.qr-card[data-role="host"]').getAttribute("data-link");
+    check(/[?&]k=[0-9a-z]{8,}/.test(link ?? ""), "the Regia's QR carries its own key");
+    const host = await join(code, "host", link);
     await screen.locator('.qr-card.joined[data-role="host"]').waitFor();
     await screen.getByText("INIZIA LA PARTITA ▶").click();
     await host.getByText("INIZIA ▶").click({ timeout: 15000 });
@@ -724,17 +797,17 @@ try {
     const ph = await open({ ...devices["iPhone 15"] });
     await ph.goto(`${BASE}/`);
     await ph.getByText("PREMI START").click();
-    await ph.locator(".menu-card").first().waitFor();
+    await ph.locator(".h-portrait .h-bigplay").waitFor();
     check(!(await ph.locator(".rotate-overlay").isVisible()) && (await ph.locator(".stage.portrait").count()) === 1, "held upright, the menu works in a column: no rotate notice outside the matches");
-    await ph.getByText("PARTITA CLASSICA").click();
+    await startMode(ph, "classic");
     await ph.locator(".page-cta .btn").waitFor();
     const cta = await boxOf(ph.locator(".page-cta .btn"));
     const vh = ph.viewportSize().height;
     check(cta.y + cta.height <= vh && cta.y > vh - 160, `the main action sits in a bar at the bottom, in reach of the thumb (${Math.round(cta.y)} of ${vh})`);
     await ph.goBack();
-    await ph.locator(".menu-card").first().waitFor({ timeout: 5000 });
-    check((await ph.getByText("PARTITA CLASSICA").count()) === 1, "the system back goes back to the menu, it does not leave the app");
-    await ph.getByText("TORNEO TRA AMICI").click();
+    await ph.locator(".h-portrait .h-bigplay").waitFor({ timeout: 5000 });
+    check((await ph.locator(".h-root").count()) === 1, "the system back goes back to the menu, it does not leave the app");
+    await startMode(ph, "tournament");
     for (const n of ["Anna", "Bruno", "Carla", "Dario"]) {
       await ph.getByPlaceholder(/Nome del giocatore/).fill(n);
       await ph.keyboard.press("Enter");
@@ -752,8 +825,8 @@ try {
     await ph.locator(".hiscore, .t-fixtures").first().waitFor({ timeout: 5000 });
     check(true, "the system back closes the face-off and goes back to the tournament");
     await ph.goBack();
-    await ph.locator(".menu-card").first().waitFor({ timeout: 5000 });
-    check(/IN CORSO/.test(await ph.locator(".menu-card", { hasText: "TORNEO" }).innerText()), "back on the menu, the tournament card says it is under way");
+    await ph.locator(".h-portrait .h-bigplay").waitFor({ timeout: 5000 });
+    check(/IN CORSO/.test(await ph.locator('.h-wide .h-mode[data-mode="tournament"]').textContent()), "back on the menu, the tournament card says it is under way");
     await ph.context().close();
   }
   // ---------------- L'Incrocio (SPEC §4.18): a grid drawn from the universe, a corner, a name, the turn passes
@@ -763,7 +836,7 @@ try {
     q.on("pageerror", (e) => errs.push(e.message));
     await q.goto(`${BASE}/?games=incrocio,tiro_secco,maglia,decina,dischetto`);
     await q.getByText("PREMI START").click();
-    await q.getByText("PARTITA CLASSICA").click();
+    await startMode(q, "classic");
     await q.getByPlaceholder("Nome").first().fill("Anna");
     await q.getByPlaceholder("Nome").nth(1).fill("Bruno");
     await q.getByText("GIOCA ▶").click();
@@ -787,7 +860,7 @@ try {
     const q = await open();
     await q.goto(`${BASE}/`);
     await q.getByText("PREMI START").click();
-    await q.getByText("PARTITA CLASSICA").click();
+    await startMode(q, "classic");
     await q.getByPlaceholder("Nome").first().fill("Anna");
     await q.getByPlaceholder("Nome").nth(1).fill("Bruno");
     await q.getByRole("button", { name: "A SCELTA" }).click();
@@ -802,7 +875,7 @@ try {
     check((await q.locator(".coin-toss").count()) === 1, "... and the coin still says who starts");
     await q.goto(`${BASE}/`);
     await q.getByText("PREMI START").click();
-    await q.getByText("PARTITA CLASSICA").click();
+    await startMode(q, "classic");
     await q.getByPlaceholder("Nome").first().fill("Anna");
     await q.getByPlaceholder("Nome").nth(1).fill("Bruno");
     await q.getByRole("button", { name: "DRAFT" }).click();
