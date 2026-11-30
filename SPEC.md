@@ -1,7 +1,7 @@
 # TRIVELA — Specifica di prodotto e architettura
 
 > Documento di riferimento del progetto. Ogni decisione di design o architettura che cambia va aggiornata qui **prima** di essere implementata.
-> Stato: **v20 — 13 giochi (nuovo: L'Incrocio, il tris su una porta 3×3), partite anche col telefono in verticale, formazioni dei Mondiali e degli Europei dal 2006, Serie A al centro, le nazionali (Mondiali ed Europei) e i grandi premi dentro i giochi, domande che non si ripetono (con due giochi visivi, Indovina lo Stemma e Indovina la Figurina), stanze senza server, tastiera di gioco, timer a scelta, interfaccia «tramonto pixel» pensata per il telefono in orizzontale (vedi §0.6, che prevale sulle sezioni precedenti). Vincolo: tutto gratuito.**
+> Stato: **v21 — account con username e password (online, §0.11), avatar in pixel art e 3D con sei trofei, nuova Home in stile gioco per telefono, squadre 1 contro 2 e 2 contro 2 anche con quattro telefoni in sala d'attesa, chiave separata per la Regia, animazioni più fluide (§14.4–14.6). Restano valide le decisioni della v20: 13 giochi, partite anche in verticale, Serie A al centro, nazionali e premi, domande che non si ripetono, stanze senza server, tastiera di gioco, timer a scelta (vedi §0.6, che prevale sulle sezioni precedenti). Vincolo: tutto gratuito.**
 
 ---
 
@@ -294,6 +294,17 @@ Decisione del committente (novembre 2026). Questa sezione prevale su tutte le pr
 - I moduli (nuova sfida, sala d'attesa, torneo) sono pagine a scorrimento normale, a due colonne sugli schermi larghi; le schermate dei telefoni seguono §12.5.
 - Identità visiva «tramonto pixel» (§0.7) e menu principale rifatto.
 
+## 0.11 Decisione v21: account online, avatar, trofei, squadre
+
+Richiesta dell'utente: un accesso «anche banale» con username e password, perché ogni giocatore veda le sue statistiche e il suo avatar in Home; avatar da scegliere o creare; sfide 1 contro 2 e 2 contro 2 con chi entra in sala d'attesa.
+- **Account online con Firebase** (decisione dell'utente, piano gratuito Spark): è l'**unica eccezione** a «nessun server nostro» e vale solo per gli account. Le stanze restano senza server (§12). Firebase Authentication con email e password, dove l'email è fatta dallo username (`<nome>@trivela.invalid`, dominio riservato: nessuna email viene mai inviata e a Firebase non arriva nessun dato personale). Un documento Firestore per giocatore, `users/{uid}`, leggibile e scrivibile **solo dal suo proprietario** (`firebase/firestore.rules`). Il progetto è dell'utente: la configurazione pubblica sta in `apps/web/src/runtime/firebase-config.ts` (passi in `docs/firebase.md`).
+- **Senza configurazione** (o con `?backend=local`, usato dai test) la stessa interfaccia (`AccountBackend`, `runtime/account.ts`) tiene **account locali** sul dispositivo, con la password cifrata (PBKDF2). Nessuno è obbligato ad accedere: gli ospiti giocano come prima.
+- **Username** di 3–16 caratteri (lettere minuscole, numeri, trattino basso), unico; password di almeno 6 caratteri, gestita da Firebase (mai salvata da noi). Senza email una password dimenticata non si recupera da sé: lo dice la pagina di registrazione; si cambia da loggati.
+- **Cosa tiene un profilo** (`runtime/stats.ts`): avatar; record (partite finite contro qualcuno, vinte, pari, perse, serie); per ogni gioco partite giocate, risposte giuste e sbagliate, punti; sei trofei; rivalità con ogni avversario; le **domande già viste** (al più 3000), così le domande non si ripetono per la persona su ogni dispositivo: una partita esclude l'unione di quelle viste dai giocatori e dal dispositivo. Il motore conta giuste, sbagliate e tris per lato e per gioco (`MatchState.tally`).
+- **Più persone allo stesso Schermo**: ogni posto può accedere col proprio account solo per quella partita (sessione in memoria, lo Schermo non resta loggato con gli amici); a fine partita lo Schermo aggiorna il documento di ciascuno. Nelle stanze è il **telefono** a scrivere le proprie statistiche, dallo stato finale che riceve: ogni account tocca solo il proprio documento.
+- **Avatar e trofei**: §14.4. **Squadre**: §3.10. **Home**: §14.5.
+- L'SDK di Firebase si carica solo quando serve e non va nella precache (`vite.config.ts`).
+
 ## 0.10 Decisione v19: formazioni dei Mondiali e degli Europei
 
 Il dataset Transfermarkt ha le formazioni titolari delle nazionali solo per i gironi del Mondiale 2026. Per le edizioni precedenti l'utente ha deciso due fonti, versionate in `data/static/intl_lineups.json` (`uv run python -m trivela_data.intl`, commit fissati nel codice):
@@ -496,6 +507,14 @@ Nei giochi a turni (tutti tranne quelli a prenotazione, Il Mercato e Il Giramond
 - il palco ha una **cornice nel colore** del giocatore di turno, più spessa dal suo lato (a sinistra il primo, a destra il secondo, come nella barra);
 - il cartellino «◀ TOCCA A …» / «TOCCA A … ▶» è più grande e sta **dal lato** del giocatore;
 - quando il turno passa all'altro, una **fascia** «TOCCA A …» attraversa il palco dal lato del nuovo giocatore (1,1 secondi, non blocca i tocchi; spenta con `prefers-reduced-motion`).
+
+### 3.10 Squadre: 1 contro 2 e 2 contro 2 (v21)
+
+- Ogni lato della partita è una **squadra** di una o due persone: 1 contro 1, 1 contro 2, 2 contro 1, 2 contro 2. Il motore non cambia: conta i lati (`PlayerIdx` 0 e 1); `MatchConfig.teams` porta le persone di ogni lato con il loro avatar, `players` resta l'etichetta del lato («ANNA + BRUNO» o un nome di squadra).
+- Punti, turni, moneta, tempi e voti sono **del lato**. Nei giochi a turni **risponde chiunque della squadra** (vale la prima risposta che arriva). Nei giochi a prenotazione si prenota chiunque della squadra e **risponde solo chi ha prenotato** (lo Schermo ricorda quale telefono, `buzzedBy`). Decisione dell'utente.
+- **1 contro 2 senza aiuti**: regole e tempi uguali per tutti (decisione dell'utente).
+- **Schermo unico**: in Nuova Sfida ogni lato ha uno o due posti (+ AGGIUNGI UN COMPAGNO); il modo «Squadre» della Home parte da 2 contro 2. Il pulsantone di prenotazione è della squadra. Ogni posto è un ospite (nome e avatar, ricordato per nome sul dispositivo) o un account (ACCEDI).
+- **Telefoni**: §12.2. Il torneo resta 1 contro 1.
 
 ## 4. Catalogo dei giochi
 
@@ -1055,15 +1074,15 @@ La Regia mostra risposta ufficiale, varianti accettate e fonti; il conduttore va
 - **Lo Schermo è l'autorità**: `apps/web/src/runtime/roomCore.ts` esegue il motore (`packages/engine`) nel browser dello Schermo, applica i permessi per ruolo, arma i timer e produce le viste. Nessun server nostro.
 - I telefoni inviano **intenzioni** (`START`, `BEGIN_GAME`, `NEXT`, `BUZZ`, `REVEAL_CLUE`, `CHOOSE`, `ANSWER`, `VERDICT`, `BID`, `PASS`, `FINISH`) e ricevono **viste filtrate**:
   - canale `pub` (pulsantiere): la stessa vista dello Schermo, **mai le soluzioni prima della rivelazione**;
-  - canale `host` (Regia): soluzioni e copione del solo gioco in corso.
+  - canale `host` (Regia): soluzioni e copione del solo gioco in corso. **Dalla v21 la Regia ha una chiave tutta sua**: i canali `host` e `up-h` sono cifrati con una chiave derivata dal codice e da una seconda chiave casuale che viaggia solo nel QR (o nel link) della Regia (`&k=…`). Un telefono che conosce solo il codice non legge le soluzioni e non può farsi passare per Regia: lo Schermo accetta il ruolo di Regia solo dai messaggi arrivati sul suo canale.
 - Permessi: la Regia può tutto; le pulsantiere agiscono solo per il proprio giocatore; se c'è una Regia, solo lei fa avanzare il gioco; i `TIMEOUT` li genera solo lo Schermo.
 - Trasporto (`transport.ts`, `mqtt.ts`): MQTT 3.1.1 su WebSocket sicuro verso **più relay pubblici gratuiti in parallelo** (deduplica per mittente+sequenza). Payload cifrato AES-GCM con chiave derivata dal codice stanza; il topic è un hash del codice. `?relay=ws://…` usa un relay proprio, `?relay=local` collega le schede dello stesso browser (demo e test).
 - Schermo singolo: lo stesso motore gira in locale senza alcuna rete.
 
 ### 12.2 Abbinamento
 
-- Lo Schermo crea la stanza: **codice di 5 lettere** (alfabeto senza caratteri ambigui) + **QR per ruolo** (`#/join/ABCDE?r=host|p1|p2`). In alternativa: «ENTRA CON CODICE» sul telefono.
-- Sala d'attesa con scelta della modalità (senza conduttore: 2 pulsantiere; con conduttore: Regia) e stato dei dispositivi. La partita parte quando i telefoni richiesti sono collegati.
+- Lo Schermo crea la stanza: **codice di 5 lettere** (alfabeto senza caratteri ambigui) + **QR per squadra** (`#/join/ABCDE?r=p1|p2`) e, con conduttore, il QR della Regia con la sua chiave (`?r=host&k=…`). In alternativa: «ENTRA CON CODICE» sul telefono (squadra ciano, magenta o «scelgo dopo», `?r=pad`); la Regia entra solo dal suo QR.
+- **Sala d'attesa a squadre (v21)**: senza conduttore entrano **da 2 a 4 telefoni**, al massimo due per squadra. Ogni telefono manda il suo profilo (nome e avatar: l'account, o un ospite che scrive il nome) e un identificativo che sopravvive al ricaricamento (`pid`); sceglie o cambia squadra finché la partita non parte (messaggio `seat`). Lo Schermo mostra le due colonne con i QR e i posti: gli avatar «entrano» quando un telefono si siede, i posti vuoti «respirano». Il formato si riconosce da solo (1 contro 1, 1 contro 2, 2 contro 2) e il pulsante lo dice. Con conduttore: la Regia, come prima.
 - Presenza: ogni telefono manda un battito ogni 3 s; dopo 12 s di silenzio è considerato scollegato. Un telefono che si ricollega riceve subito la vista corrente.
 
 ### 12.3 Equità del pulsante tra dispositivi
@@ -1104,7 +1123,7 @@ La Regia mostra risposta ufficiale, varianti accettate e fonti; il conduttore va
 
 ### 12.8 Consenso dei due telefoni (v8)
 
-- Con **due pulsantiere e nessuna Regia**, i pulsanti che fanno avanzare il gioco sono **voti**: SI PARTE, VIA, AVANTI e **PROSSIMO INDIZIO** (timer spento, o dopo l'errore dell'avversario). Il gioco avanza solo quando hanno premuto tutti i giocatori che hanno voce:
+- Con **le pulsantiere di entrambe le squadre e nessuna Regia**, i pulsanti che fanno avanzare il gioco sono **voti** (v21: il voto è **della squadra**, basta il tocco di uno dei due compagni): SI PARTE, VIA, AVANTI e **PROSSIMO INDIZIO** (timer spento, o dopo l'errore dell'avversario). Il gioco avanza solo quando hanno premuto tutti i giocatori che hanno voce:
   - per AVANTI e simili, i due telefoni collegati;
   - per un indizio, solo chi è ancora in gioco su quel profilo (chi ha sbagliato è fuori e non blocca l'altro).
 - Il telefono che ha premuto mostra **«1/2 · IN ATTESA DELL'AVVERSARIO…»** con il pulsante disattivato; l'altro vede «PROSSIMO INDIZIO ▶ · 1/2». Lo Schermo mostra **«AVANTI DAI TELEFONI»** (o «PROSSIMO INDIZIO DAI TELEFONI») con una **spunta verde** per chi ha premuto, e in questa modalità non ha un suo pulsante AVANTI.
@@ -1143,6 +1162,12 @@ Richiesta dell'utente: il gioco deve essere comodo sul telefono in ogni verso, c
 - Controlli: `tools/shots.mjs` ha il formato `portrait` (393×852) accanto a PC, tablet e telefono in orizzontale; l'e2e gira il telefono in verticale a metà risposta e verifica che la partita continui con tastiera e testo.
 
 ---
+
+### 12.12 Telefoni a squadre (v21)
+
+- La pulsantiera mostra la squadra in cui il telefono è seduto (dalla vista dello Schermo, non dal link). Un telefono che non ha scelto la squadra, a partita iniziata, guarda lo Schermo.
+- Nei giochi a prenotazione la casella per rispondere compare solo sul telefono di chi ha prenotato; il compagno vede il pulsantone spento.
+- A fine partita il telefono con un account aggiorna le proprie statistiche (§0.11) e mostra i trofei appena sbloccati.
 
 ## 13. Audio
 
@@ -1199,6 +1224,28 @@ Effetti aggiunti senza toccare le animazioni esistenti; tutti spenti con `prefer
 - **Dati**: `data/trivela_data/gen_cards.py` calcola la figurina; `gen_figurina.py` la mette dentro le domande del gioco (`apps/web/public/data/games/figurina.json`), che si scaricano come ogni altro pacchetto: solo lo Schermo, solo se il gioco è sorteggiato.
 
 ---
+
+### 14.4 Avatar e trofei (v21)
+
+- **Avatar in pixel art 16×16 a strati** (`components/avatar.ts`, `Avatar.tsx`): pelle (6), forma del viso (3), occhi (5), capelli (12 tagli × 8 colori), barba (5), maglia (7 motivi × 2 colori su 10), numero, un accessorio per la **testa** (berretto, cuffia, fascia, occhiali, viso dipinto a tre bande) e uno per il **corpo** (fascia da capitano, guantoni, sciarpa, fischietto). Otto avatar **a tema**, figure generiche senza nessun calciatore vero (Il Bomber, Il Regista, Il Portiere, Il Mister, L'Ultrà, Il Veterano, Il Fantasista, Estate Mondiale) e un **dado**. Un avatar viaggia come codice corto (`encode`/`decode`, che corregge ogni valore); chi non sceglie ha l'avatar che gli dà il nome (`fromName`).
+- **Busto voxel**: lo stesso disegno estruso in cubetti (il naso sporge, il mantello sta dietro), con il motore di §14.2; ondeggia invece di girare. Compare nell'editor, in Home, nel profilo e sul podio del vincitore accanto alla coppa.
+- **Dove compare**: barra dei punteggi (con le **espressioni** dagli eventi: sorriso a una risposta giusta, grinta a un gol o a un tris, smorfia a un errore, sudore al tempo scaduto), moneta del sorteggio, fine di ogni gioco, podio, tessere dell'Incrocio, sala d'attesa e pulsantiere. La **cornice è sempre nel colore del lato** (ciano o magenta): due avatar con la stessa maglia restano distinguibili.
+- **Editor «Lo Spogliatoio»** (`screens/AvatarEditor.tsx`): un componente, quattro impaginazioni. Telefono in verticale: busto in alto, categorie a chip che scorrono, griglia di riquadri da 48 px, SALVA in basso; si scorre sul busto per cambiare avatar a tema. Telefono in orizzontale: busto a sinistra. Tablet e PC: busto, colonna delle categorie e griglia affiancati, con i tasti ←/→ (pezzo), ↑/↓ (categoria) e D (dado).
+- **Sei trofei** da sbloccare giocando (decisione dell'utente): Corona (vinci un torneo: il campione è l'account del dispositivo del torneo, con lo stesso nome), Fascia d'oro (vinci 10 partite), Scarpa d'oro (50 risposte giuste), Guanti d'oro (un tris all'Incrocio), Aureola (gioca tutti e 13 i giochi), Mantello (vinci una Sfida Rapida senza errori). Ognuno sblocca un accessorio d'oro; quelli bloccati si vedono col lucchetto e il traguardo. Un avviso «TROFEO SBLOCCATO» sale dall'alto. **Nessuna moneta, livello, negozio o collezione.**
+
+### 14.5 La Home (v21)
+
+- **Telefono in verticale**, impostazione da gioco mobile con lo stesso cielo pixel: in alto il chip dell'account (mini avatar, nome, trofei) e l'ingranaggio; il record; al centro il **busto su un cerchio di centrocampo**: **toccandolo fa un'animazione buffa** a caso (salto con giravolta, palleggi, capriola, inciampo, scossa, saluto) con un fumetto e una vibrazione leggera; sotto il chip della modalità (apre un foglio dal basso con le sei modalità, timer e filtro anno) e il pulsantone **GIOCA**; in basso cinque schede: PROFILO, SPOGLIATOIO, GIOCA, STANZE, ALTRO.
+- **Telefono in orizzontale, tablet e PC**: le schede diventano una barra a sinistra, l'avatar sta al centro (con le statistiche sotto su tablet e PC), le modalità a destra come schede descritte (in griglia sul telefono) con GIOCA. Niente scorrimento.
+- Le modalità: Partita classica, Squadre, Sfida rapida, Schermo + telefoni, Allenamento, Torneo (con «IN CORSO» se ce n'è uno). Le pagine nuove: Accedi (tessera con nome e password, «gioca come ospite»), Il mio profilo (record, trofei, giochi con la percentuale di risposte giuste, rivalità, definizione di ogni numero e data di aggiornamento), Impostazioni (timer, filtro anno, audio, memoria).
+
+### 14.6 Fluidità (v21)
+
+- **«Riduci movimento»** si legge sempre (anche se cambia ad app aperta): niente sipario tra le schermate (prima restava sopra la partita), coriandoli, «+N» volanti né macchina da scrivere; scanline spente.
+- Il sipario tra le schermate è di dodici colonne (prima 144 quadretti) e si toglie da solo a fine animazione.
+- Niente filtri ricalcolati a ogni fotogramma: l'ombra dei modelli voxel è disegnata nel canvas, quella della porta dell'Incrocio è statica; i canvas voxel si fermano fuori dallo schermo. Bagliori e lampi sono strati che cambiano solo l'opacità; i pulsanti AVANTI brillano senza muoversi sotto il dito.
+- Durante la partita il cielo sta fermo; la barra del tempo scorre continua (un'animazione CSS invece di dieci scatti al secondo); `Fit` misura al più una volta per fotogramma e cambia scala con una transizione.
+- Token di design in `:root` (spaziature, tipografia, bordi, superfici, curve) usati dalle schermate nuove (`v21.css`).
 
 ## 15. Stack e struttura del repository
 

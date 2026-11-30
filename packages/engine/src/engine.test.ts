@@ -286,6 +286,16 @@ describe("la decina e dal dischetto", () => {
     }
     expect(s.game!.shots).toEqual([5, 5]);
   });
+  it("keeps the tally of right and wrong answers of each side, per game (statistics, v21)", () => {
+    let s = start(first("dischetto"));
+    const p = s.game!.turn as 0 | 1;
+    s = run(s, { type: "ANSWER", payload: { text: P(9).name } });
+    s = timeout(s);
+    s = run(s, { type: "ANSWER", payload: { text: P(10).name } });
+    const t = s.tally![0]!;
+    expect([t.right[p], t.wrong[p], t.right[1 - p], t.wrong[1 - p], t.tris[0] + t.tris[1]]).toEqual([1, 0, 0, 1, 0]);
+    expect(s.tally).toHaveLength(s.order.length);
+  });
 });
 
 describe("la formazione, l'asta, le domande a 4 opzioni", () => {

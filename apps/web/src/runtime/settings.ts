@@ -32,3 +32,32 @@ export function savedYear(): number | null {
   return Number.isInteger(y) && y >= 1900 && y <= 2100 ? y : null;
 }
 export const saveYear = (y: number | null): void => write("trivela.year", y === null ? "" : String(y));
+
+/**
+ * The avatars of the players without an account, by name, on this device (v21): «Luca» finds his avatar again at
+ * the next match on the same screen. A per-viewer convenience: without storage the avatar comes from the name.
+ */
+const GUEST_AVATARS = "trivela.guestAvatars";
+
+export function guestAvatar(name: string): string | null {
+  try {
+    const m = JSON.parse(read(GUEST_AVATARS) ?? "{}") as Record<string, string>;
+    return m[name.trim().toLowerCase()] ?? null;
+  } catch {
+    return null;
+  }
+}
+
+export function saveGuestAvatar(name: string, code: string): void {
+  const key = name.trim().toLowerCase();
+  if (!key) return;
+  try {
+    const m = JSON.parse(read(GUEST_AVATARS) ?? "{}") as Record<string, string>;
+    m[key] = code;
+    const keys = Object.keys(m);
+    if (keys.length > 40) delete m[keys[0]!];
+    write(GUEST_AVATARS, JSON.stringify(m));
+  } catch {
+    /* ignore */
+  }
+}

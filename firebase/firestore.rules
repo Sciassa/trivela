@@ -1,0 +1,20 @@
+rules_version = '2';
+// TRIVELA (SPEC §16): one document per player, readable and writable only by its owner.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{uid} {
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.uid == uid
+        && request.resource.data.username is string
+        && request.resource.data.username.size() <= 16
+        && request.resource.data.avatar is string
+        && request.resource.data.avatar.size() <= 32
+        && request.resource.data.seen is list
+        && request.resource.data.seen.size() <= 3000;
+    }
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -7,6 +7,7 @@ import { audio } from "@trivela/audio";
 import { GAME_SHORT } from "../rules";
 import { GAME_COLORS, GameIcon, Sprite } from "./sprites";
 import { Backdrop } from "./scenery";
+import { moodOf, sideMembers, TeamAvatars } from "./Avatar";
 import type { Votes } from "../runtime/roomCore";
 import { HAPTIC, vibrate } from "../runtime/haptics";
 import { useReducedMotion } from "../runtime/motion";
@@ -335,9 +336,14 @@ function PlayerCard({ state, p }: { state: MatchState; p: PlayerIdx }) {
     }
   }, [score]);
   const turn = state.phase === "playing" && state.game?.turn === p;
+  // the avatars of the side (v21), with the face of the last answer: happy, sad, sweating at the timeout
+  const members = useMemo(() => sideMembers(state.config, p), [state.config, p]);
+  const mood = moodOf(state.events, p);
   return (
     <div className={`hud-player p${p + 1} ${turn ? "turn" : ""}`}>
-      <Sprite name="face" size={64} className="hud-face" />
+      <span key={mood === "neutral" ? "n" : `${mood}${state.timerSeq}`} className={`hud-face ${mood !== "neutral" ? `m-${mood}` : ""}`}>
+        <TeamAvatars members={members} size={64} side={p} mood={mood} />
+      </span>
       <div className="hud-id">
         <span className={`hud-name ${state.config.players[p].length > 10 ? "long" : ""}`}>{state.config.players[p]}</span>
         <span className="hud-tag">{state.config.solo ? "ALLENAMENTO" : turn ? "★ TOCCA A TE" : `GIOCATORE ${p + 1}`}</span>
@@ -915,9 +921,9 @@ export function Confetti({ count = 36, rain = false }: { count?: number; rain?: 
  * scrolls (back button and title), the content, and the main action (`cta`) in a bar fixed at the bottom, where the
  * thumb is, above the home indicator.
  */
-export function Page({ title, onBack, children, wide = false, cta }: { title: string; onBack?: () => void; children: ReactNode; wide?: boolean; cta?: ReactNode }) {
+export function Page({ title, onBack, children, wide = false, cta, className = "" }: { title: string; onBack?: () => void; children: ReactNode; wide?: boolean; cta?: ReactNode; className?: string }) {
   return (
-    <div className={`page ${cta ? "has-cta" : ""}`}>
+    <div className={`page ${cta ? "has-cta" : ""} ${className}`}>
       <div className="page-bg" aria-hidden />
       <div className="page-bar">
         <div className={`page-head ${wide ? "wide" : ""}`}>

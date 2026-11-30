@@ -4,6 +4,7 @@ import { isTimed, type EngineCtx, type GameStateAny, type Intent, type MatchStat
 import { AnswerBox, Copione, Fit, NextButton, NumberPad, PhoneHint, Result, StateTimer, usePlay, VoteBadge, WrongSaid } from "../components/ui";
 import { Sprite } from "../components/sprites";
 import { PlayerCard } from "../components/PlayerCard";
+import { sideMembers, TeamAvatars } from "../components/Avatar";
 import { HAPTIC, vibrate } from "../runtime/haptics";
 
 export interface GameProps {
@@ -996,7 +997,7 @@ function Incrocio({ state, g, dispatch, ctx, start }: GameProps) {
                     >
                       {b ? (
                         <>
-                          <Sprite name="ball" size={30} />
+                          <TeamAvatars members={sideMembers(state.config, b.player as 0 | 1).slice(0, 1)} size={34} side={b.player as 0 | 1} className="inc-ava" />
                           <span className="inc-name">{b.name}</span>
                         </>
                       ) : examples.length ? (

@@ -83,16 +83,19 @@ interface Cipher {
   open(data: Uint8Array): Promise<Uint8Array | null>;
 }
 
-async function cipherFor(code: string): Promise<Cipher> {
+async function cipherFor(code: string, hostKey = ""): Promise<Cipher> {
   const subtle = globalThis.crypto?.subtle;
+  // the Regia's channels (v21) use a second key, carried only by the Regia's QR code: a phone that knows the room code
+  // cannot read the solutions nor send the Regia's commands (SPEC §12.1)
+  const salt = hostKey ? `:host:${hostKey}` : "";
   if (!subtle) {
     // insecure origin (plain http on a LAN): no WebCrypto, messages travel in clear
-    return { topic: `trivela/p/${code}`, seal: async (d) => d, open: async (d) => d };
+    return { topic: `trivela/p/${code}${hostKey ? `/h${hostKey}` : ""}`, seal: async (d) => d, open: async (d) => d };
   }
   const digest = async (s: string) => new Uint8Array(await subtle.digest("SHA-256", enc.encode(s)));
-  const key = await subtle.importKey("raw", await digest(`trivela-key:${code}`), "AES-GCM", false, ["encrypt", "decrypt"]);
+  const key = await subtle.importKey("raw", await digest(`trivela-key:${code}${salt}`), "AES-GCM", false, ["encrypt", "decrypt"]);
   return {
-    topic: `trivela/v1/${hex((await digest(`trivela-topic:${code}`)).subarray(0, 12))}`,
+    topic: `trivela/v1/${hex((await digest(`trivela-topic:${code}${salt}`)).subarray(0, 12))}`,
     async seal(data) {
       const iv = crypto.getRandomValues(new Uint8Array(12));
       const body = new Uint8Array(await subtle.encrypt({ name: "AES-GCM", iv }, key, data));
@@ -119,24 +122,31 @@ export interface RoomLink {
   close(): void;
 }
 
+/** The channels of the Regia (v21): they travel with the Regia's own key. */
+export const HOST_CHANNELS = ["host", "up-h"];
+
 /**
  * Open the encrypted room channel. Sub-channels are plain suffixes ("up",
- * "pub", "host", "to/<id>"). Messages relayed twice (several brokers) are
- * delivered once.
+ * "pub", "host", "up-h", "to/<id>"). Messages relayed twice (several brokers) are
+ * delivered once. With `hostKey` (the Screen and the Regia), "host" and "up-h" use the Regia's key.
  */
-export function openRoom(code: string, onMessage: (channel: string, from: string, msg: unknown) => void, onStatus: (connected: boolean) => void): RoomLink {
+export function openRoom(code: string, onMessage: (channel: string, from: string, msg: unknown) => void, onStatus: (connected: boolean) => void, hostKey = ""): RoomLink {
   const id = Math.random().toString(36).slice(2, 10);
   let seq = 0;
   let closed = false;
   const seen = new Set<string>();
-  const cipher = cipherFor(code);
+  const base = cipherFor(code);
+  const host = hostKey ? cipherFor(code, hostKey) : null;
+  const cipherOf = (channel: string) => (host && HOST_CHANNELS.includes(channel) ? host : base);
   let inbox: Promise<void> = Promise.resolve();
   let outbox: Promise<void> = Promise.resolve();
   const bus = openBus({
     onStatus,
     onMessage(topic, payload) {
       inbox = inbox.then(async () => {
-        const c = await cipher;
+        const b = await base;
+        const h = host ? await host : null;
+        const c = h && topic.startsWith(`${h.topic}/`) ? h : b;
         if (closed || !topic.startsWith(`${c.topic}/`)) return;
         const plain = await c.open(payload);
         if (!plain) return;
@@ -158,13 +168,13 @@ export function openRoom(code: string, onMessage: (channel: string, from: string
     send(channel, msg) {
       const n = ++seq;
       outbox = outbox.then(async () => {
-        const c = await cipher;
+        const c = await cipherOf(channel);
         if (closed) return;
         bus.publish(`${c.topic}/${channel}`, await c.seal(enc.encode(JSON.stringify({ f: id, n, d: msg }))));
       });
     },
     listen(channel) {
-      void cipher.then((c) => !closed && bus.subscribe(`${c.topic}/${channel}`));
+      void cipherOf(channel).then((c) => !closed && bus.subscribe(`${c.topic}/${channel}`));
     },
     close() {
       closed = true;

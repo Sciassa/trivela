@@ -6,18 +6,36 @@
 import { reduce, usedIds, viewFor, type EngineCtx, type Intent, type MatchState } from "@trivela/engine";
 import type { PlayerIdx } from "@trivela/protocol";
 
-export type ClientRole = "host" | "p1" | "p2";
+/** "pad": a phone in the lobby that has not chosen a team yet (v21). */
+export type ClientRole = "host" | "p1" | "p2" | "pad";
 export type AnyRole = ClientRole | "screen";
+
+/** A person in the room (v21): name and avatar sent by the phone, the side chosen (null: not yet). */
+export interface Member {
+  pid: string;
+  name: string;
+  avatar: string | null;
+  side: PlayerIdx | null;
+}
 
 export interface Roster {
   host: boolean;
   p1: boolean;
   p2: boolean;
+  /** The phones of the players, seated or not (no solutions here: names and avatars only). */
+  members?: Member[];
+  /** The phone (pid) that won the last buzz: in a team only it answers (SPEC §3.10). */
+  buzzedBy?: string | null;
 }
+
+/** People per side in a room (SPEC §3.10): 1v1, 1v2, 2v2. */
+export const MAX_PER_SIDE = 2;
 
 /** Messages from a phone to the Screen. */
 export type UpMsg =
-  | { t: "hello"; role: ClientRole; rev: number }
+  | { t: "hello"; role: ClientRole; rev: number; pid?: string; name?: string; avatar?: string }
+  /** Sit on a side (or stand up, null): only in the lobby, at most MAX_PER_SIDE per side (v21). */
+  | { t: "seat"; side: PlayerIdx | null }
   | { t: "bye" }
   | { t: "ping"; c: number }
   | { t: "intent"; intent: Intent }
@@ -69,11 +87,13 @@ export class RoomCore {
   rev = 0;
   votes: Votes | null = null;
   private voteIntent: Intent | null = null;
-  private clients = new Map<string, { role: ClientRole; seen: number }>();
+  private clients = new Map<string, { role: ClientRole; seen: number; pid?: string; name?: string; avatar?: string }>();
+  /** Who won the last buzz (a phone): in a team only that member answers (SPEC §3.10). */
+  private buzzedBy: string | null = null;
   /** Questions the phones in the room have already played (v18), oldest first. */
   peerSeen = new Set<string>();
   private timer: ReturnType<typeof setTimeout> | null = null;
-  private buzzWindow: { entries: { player: PlayerIdx; at: number }[] } | null = null;
+  private buzzWindow: { entries: { player: PlayerIdx; at: number; from?: string }[] } | null = null;
   /** Local listener (the Screen UI). */
   onChange: () => void = () => undefined;
 
@@ -89,7 +109,20 @@ export class RoomCore {
   }
 
   roster(): Roster {
-    return { host: this.hasRole("host"), p1: this.hasRole("p1"), p2: this.hasRole("p2") };
+    const members: Member[] = [];
+    for (const [id, c] of this.clients) {
+      if (c.role === "host") continue;
+      members.push({ pid: c.pid ?? id, name: c.name ?? "", avatar: c.avatar ?? null, side: c.role === "p1" ? 0 : c.role === "p2" ? 1 : null });
+    }
+    const by = this.buzzedBy ? this.clients.get(this.buzzedBy) : undefined;
+    return { host: this.hasRole("host"), p1: this.hasRole("p1"), p2: this.hasRole("p2"), members, buzzedBy: by ? (by.pid ?? this.buzzedBy) : null };
+  }
+
+  /** Phones seated on a side, apart from `except`. */
+  private onSide(role: "p1" | "p2", except?: string): number {
+    let n = 0;
+    for (const [id, c] of this.clients) if (c.role === role && id !== except) n++;
+    return n;
   }
 
   /** A human host validates the answers when a Regia is connected. */
@@ -111,14 +144,36 @@ export class RoomCore {
     }
   }
 
-  onMessage(clientId: string, msg: UpMsg): void {
+  /**
+   * `trusted`: the message came on the Regia's channel, with the Regia's key (v21). Only such messages may claim or
+   * use the host role; the default keeps the transport-free tests simple.
+   */
+  onMessage(clientId: string, msg: UpMsg, trusted = true): void {
     const known = this.clients.get(clientId);
+    if (known?.role === "host" && !trusted) return;
     switch (msg.t) {
       case "hello": {
-        const changed = !known || known.role !== msg.role;
-        this.clients.set(clientId, { role: msg.role, seen: this.now() });
+        if (msg.role === "host" && !trusted) return;
+        const pid = typeof msg.pid === "string" ? msg.pid.slice(0, 32) : undefined;
+        // the same person after a reload (a new transport id): the old entry goes, the seat stays
+        if (pid) for (const [id, c] of this.clients) if (id !== clientId && c.pid === pid) this.clients.delete(id);
+        let role = msg.role === "pad" || msg.role === "host" || msg.role === "p1" || msg.role === "p2" ? msg.role : "pad";
+        if ((role === "p1" || role === "p2") && this.onSide(role, clientId) >= MAX_PER_SIDE && known?.role !== role) role = "pad";
+        const name = typeof msg.name === "string" ? msg.name.replace(/[\u0000-\u001f]/g, "").trim().slice(0, 14) : known?.name;
+        const avatar = typeof msg.avatar === "string" && /^a[0-9a-z]{16}$/.test(msg.avatar) ? msg.avatar : known?.avatar;
+        const changed = !known || known.role !== role || known.name !== name || known.avatar !== avatar;
+        this.clients.set(clientId, { role, seen: this.now(), pid, name, avatar });
         if (changed) this.broadcast();
-        else if (msg.rev !== this.rev) this.sendView(msg.role === "host" ? "host" : "pub");
+        else if (msg.rev !== this.rev) this.sendView(role === "host" ? "host" : "pub");
+        return;
+      }
+      case "seat": {
+        if (!known || known.role === "host" || this.state) return; // seats are chosen in the lobby only
+        const role = msg.side === 0 ? "p1" : msg.side === 1 ? "p2" : "pad";
+        if (role !== "pad" && this.onSide(role, clientId) >= MAX_PER_SIDE) return;
+        if (known.role === role) return;
+        known.role = role;
+        this.broadcast();
         return;
       }
       case "bye":
@@ -128,10 +183,10 @@ export class RoomCore {
         this.out({ to: clientId }, { t: "pong", c: msg.c, s: this.now(), rev: this.rev });
         return;
       case "intent":
-        if (known) this.intent(known.role, msg.intent);
+        if (known) this.intent(known.role, msg.intent, clientId);
         return;
       case "buzz":
-        if (known && known.role !== "host") this.queueBuzz(known.role === "p1" ? 0 : 1, msg.at);
+        if (known && (known.role === "p1" || known.role === "p2")) this.queueBuzz(known.role === "p1" ? 0 : 1, msg.at, clientId);
         return;
       case "timer":
         if (known?.role === "host") this.timerControl(msg.op, msg.ms ?? 0);
@@ -203,10 +258,11 @@ export class RoomCore {
     this.broadcast();
   }
 
-  /** Permission rules per role (SPEC §12.1). */
-  allowed(role: AnyRole, intent: Intent): Intent | null {
+  /** Permission rules per role (SPEC §12.1). `from`: the phone, for the teams (only who buzzed answers). */
+  allowed(role: AnyRole, intent: Intent, from?: string): Intent | null {
     if (!this.state) return null;
     if (role === "host") return intent;
+    if (role === "pad") return null;
     const flow = intent.type === "START" || intent.type === "BEGIN_GAME" || intent.type === "NEXT";
     if (role === "screen") {
       if (flow && !this.hasRole("host") && !this.consensus()) return intent;
@@ -216,11 +272,14 @@ export class RoomCore {
     const me: PlayerIdx = role === "p1" ? 0 : 1;
     const g = this.state.game;
     if (flow) return this.hasRole("host") ? null : intent;
+    // a team (SPEC §3.10): after a buzz only the teammate who pressed answers or passes
+    const notMyBuzz = !!g && g.stage === "answering" && g.buzzer === me && !!this.buzzedBy && !!from && from !== this.buzzedBy && this.clients.has(this.buzzedBy);
     switch (intent.type) {
+      case "ANSWER":
+        return notMyBuzz ? null : { ...intent, player: me };
       case "BUZZ":
       case "BID":
       case "PASS":
-      case "ANSWER":
       case "CHOOSE":
         return { ...intent, player: me };
       case "FINISH":
@@ -229,15 +288,15 @@ export class RoomCore {
         // after a wrong answer of the opponent; with no countdowns, whoever is still in may ask for the next clue
         return g && (g.free || this.state.config.timer === false) && !g.out?.[me] ? intent : null;
       case "SKIP":
-        return g && g.turn === me ? { ...intent, player: me } : null;
+        return g && g.turn === me && !notMyBuzz ? { ...intent, player: me } : null;
       default:
         return null;
     }
   }
 
-  intent(role: AnyRole, intent: Intent): void {
+  intent(role: AnyRole, intent: Intent, from?: string): void {
     if (intent.type === "TIMEOUT") return; // only the authority fires timeouts
-    const ok = this.allowed(role, intent);
+    const ok = this.allowed(role, intent, from);
     if (!ok) return;
     if ((role === "p1" || role === "p2") && this.consensus()) {
       const me: PlayerIdx = role === "p1" ? 0 : 1;
@@ -245,19 +304,19 @@ export class RoomCore {
       if (ok.type === "START" || ok.type === "BEGIN_GAME" || ok.type === "NEXT") return this.vote(me, "next", ok);
     }
     if (ok.type === "BUZZ") {
-      this.queueBuzz(ok.player, this.now());
+      this.queueBuzz(ok.player, this.now(), from);
       return;
     }
     this.apply(ok);
   }
 
   /** Collect presses for BUZZ_WINDOW_MS after the first arrival: the earliest corrected time wins. */
-  queueBuzz(player: PlayerIdx, at: number): void {
+  queueBuzz(player: PlayerIdx, at: number, from?: string): void {
     if (!this.buzzWindow) {
       this.buzzWindow = { entries: [] };
       setTimeout(() => this.flushBuzz(), BUZZ_WINDOW_MS);
     }
-    this.buzzWindow.entries.push({ player, at });
+    this.buzzWindow.entries.push({ player, at, from });
   }
 
   flushBuzz(): void {
@@ -265,7 +324,12 @@ export class RoomCore {
     this.buzzWindow = null;
     if (!w || !w.entries.length) return;
     const first = [...w.entries].sort((a, b) => a.at - b.at)[0]!;
+    const before = this.state?.game?.buzzer;
     this.apply({ type: "BUZZ", player: first.player });
+    if (this.state?.game?.buzzer === first.player && before !== first.player && first.from) {
+      this.buzzedBy = first.from;
+      this.broadcast();
+    }
   }
 
   apply(intent: Intent): void {
@@ -274,6 +338,7 @@ export class RoomCore {
     const next = reduce(this.state, intent, this.ctx);
     if (next === this.state) return;
     this.state = next;
+    if (next.game?.stage !== "answering") this.buzzedBy = null;
     if (this.votes && this.votes.key !== this.momentKey()) this.votes = null; // the game moved on by itself
     if (next.timer?.id !== prevTimer) this.armTimer();
     else {

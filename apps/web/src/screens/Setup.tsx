@@ -9,11 +9,15 @@ import { audio } from "@trivela/audio";
 import { ALL_LEAGUES, forcedGamesFromUrl, leaguesForMatch, loadCore, newSeed, prepareFreshMatch, saveLeagues, savedLeagues } from "../runtime/packs";
 import { Page } from "../components/ui";
 import { savedYear, timerOn } from "../runtime/settings";
+import type { MatchAccounts } from "../runtime/account";
+import { initialSeats, SeatsField, seatsConfig, type Seat } from "./Seats";
 
 export interface SetupResult {
   state: MatchState;
   tableMode: boolean;
   ctx: EngineCtx;
+  /** The accounts playing, per side: their statistics are updated at the end (SPEC §16). */
+  accounts: MatchAccounts;
 }
 
 /** A game that cannot be drawn with the current filters is not a bug: say what to loosen. */
@@ -125,6 +129,7 @@ export function Setup({
   leagues: presetLeagues,
   excludeIds,
   format,
+  teams = false,
 }: {
   onStart: (r: SetupResult) => void;
   onBack: () => void;
@@ -134,6 +139,8 @@ export function Setup({
   excludeIds?: string[];
   /** Sfida Rapida or Allenamento on one chosen game; absent: the classic five-game match. */
   format?: Format;
+  /** Start with two players per side (the «Squadre» mode of the start screen, SPEC §3.10). */
+  teams?: boolean;
 }) {
   const [p1, setP1] = useState(presetPlayers?.[0] ?? "");
   const [p2, setP2] = useState(presetPlayers?.[1] ?? "");
@@ -143,7 +150,10 @@ export function Setup({
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [choice, setChoice] = useState(emptyChoice);
-  const names: [string, string] = [p1.trim() || "GIOCATORE 1", p2.trim() || "GIOCATORE 2"];
+  const training = format?.kind === "training";
+  const [sides, setSides] = useState<Seat[][]>(() => initialSeats(teams && !training, training));
+  const seats = seatsConfig(training ? [sides[0]!, [{ name: "—", avatar: null, account: null }]] : sides, (side, k) => (training ? "Giocatore" : sides[side]!.length > 1 ? `G${side + 1}${String.fromCharCode(65 + k)}` : `Giocatore ${side + 1}`));
+  const names: [string, string] = presetPlayers ? [p1.trim() || "GIOCATORE 1", p2.trim() || "GIOCATORE 2"] : seats.players;
 
   const start = async () => {
     audio.play("select");
@@ -153,10 +163,10 @@ export function Setup({
       return;
     }
     setLoading(true);
-    const training = format?.kind === "training";
     const r = await prepareFreshMatch({
       judging: "auto",
-      players: [p1.trim() || (training ? "Giocatore" : "Giocatore 1"), training ? "—" : p2.trim() || "Giocatore 2"],
+      players: presetPlayers ? [p1.trim() || "Giocatore 1", p2.trim() || "Giocatore 2"] : seats.players,
+      ...(presetPlayers ? {} : { teams: training ? [seats.teams[0], []] : seats.teams }),
       yearFrom,
       leagues: leaguesForMatch(leagues),
       seed: newSeed(),
@@ -165,13 +175,13 @@ export function Setup({
       ...(format ? {} : choiceConfig(choice)),
       ...(format?.kind === "quick" ? { rounds: 3 } : {}),
       ...(training ? { solo: true } : {}),
-    });
+    }, presetPlayers ? [] : seats.accounts.flat().flatMap((a) => a.profile.seen));
     setLoading(false);
     if (!r.ok) {
       setError(friendlyReason(r.reason, yearFrom));
       return;
     }
-    onStart({ state: r.state, tableMode, ctx: r.ctx });
+    onStart({ state: r.state, tableMode, ctx: r.ctx, accounts: presetPlayers ? [[], []] : seats.accounts });
   };
 
   return (
@@ -188,16 +198,17 @@ export function Setup({
         </>
       }
     >
+      {/* who plays: across the whole page (two team columns need the room) */}
+      {presetPlayers ? (
+        <PlayersFields p1={p1} p2={p2} setP1={setP1} setP2={setP2} locked />
+      ) : (
+        <div className="field seats-wide">
+          <label>{training ? "CHI GIOCA" : "GIOCATORI E SQUADRE"}</label>
+          <SeatsField sides={sides} setSides={setSides} solo={training} />
+        </div>
+      )}
       <div className="form-cols">
       <div className="form-col">
-      {format?.kind === "training" ? (
-        <div className="field">
-          <label className="c-p1">IL TUO NOME</label>
-          <input className="input" value={p1} maxLength={14} placeholder="Nome (facoltativo)" onChange={(e) => setP1(e.target.value)} style={{ borderColor: "var(--p1)" }} />
-        </div>
-      ) : (
-        <PlayersFields p1={p1} p2={p2} setP1={setP1} setP2={setP2} locked={!!presetPlayers} />
-      )}
       <YearField year={year} setYear={setYear} locked={presetYear !== undefined} />
       {!format && !presetPlayers && <GamesChoice value={choice} onChange={setChoice} players={names} />}
       </div>

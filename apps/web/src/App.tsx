@@ -17,43 +17,40 @@ import { LocalMatch } from "./screens/LocalMatch";
 import { savedTournamentSummary, Tournament } from "./screens/Tournament";
 import { GamePicker, type Format } from "./screens/GamePicker";
 import { RoomScreen, RoomJoin, HostRoom, PadRoom } from "./screens/Rooms";
-import { CATALOG_GAMES, DRAW_LINE, GAME_NAMES } from "./rules";
+import { CATALOG_GAMES, GAME_NAMES } from "./rules";
+import { Home, type HomeTarget } from "./screens/Home";
+import { Login } from "./screens/Login";
+import { Profile } from "./screens/Profile";
+import { AvatarEditor } from "./screens/AvatarEditor";
+import { saveAccountAvatar, mainSeat, signIn, startAccounts, useAccount, wantsFirebase, type MatchAccounts } from "./runtime/account";
+import { decode, DEFAULT_AVATAR, encode, fromName } from "./components/avatar";
+import { guestAvatar, saveGuestAvatar } from "./runtime/settings";
 
 type Route =
   | { name: "start" }
   | { name: "menu" }
-  | { name: "setup"; format?: Format }
+  | { name: "setup"; format?: Format; teams?: boolean }
   | { name: "pick"; purpose: Format["kind"] }
-  | { name: "local"; state: MatchState; tableMode: boolean; ctx: EngineCtx; format?: Format }
+  | { name: "local"; state: MatchState; tableMode: boolean; ctx: EngineCtx; format?: Format; teams?: boolean; accounts: MatchAccounts }
+  | { name: "login" }
+  | { name: "profile" }
+  | { name: "avatar" }
   | { name: "tournament" }
   | { name: "room-screen" }
   | { name: "join" }
   | { name: "credits" }
   | { name: "audio" };
 
-function hashRoute(): { role: "host" | "p1" | "p2"; code: string } | null {
-  const m = location.hash.match(/^#\/join\/([A-Z]+)\?r=(host|p1|p2)/);
-  return m && isRoomCode(m[1]!) ? { code: m[1]!, role: m[2] as "host" | "p1" | "p2" } : null;
-}
-
-function MenuCard({ icon, title, text, color, onClick, primary, compact, badge, i }: { icon: ReactNode; title: string; text: string; color: string; onClick: () => void; primary?: boolean; compact?: boolean; badge?: string; i: number }) {
-  return (
-    <button className={`menu-card ${primary ? "primary" : ""} ${compact ? "compact" : ""}`} style={{ "--c": color, "--i": i } as CSSProperties} onClick={onClick}>
-      {badge && <span className="badge">{badge}</span>}
-      <span className="ico">{icon}</span>
-      <span>
-        <b>{title}</b>
-        <small>{text}</small>
-      </span>
-    </button>
-  );
+function hashRoute(): { role: "host" | "p1" | "p2" | "pad"; code: string; key: string } | null {
+  const m = location.hash.match(/^#\/join\/([A-Z]+)\?r=(host|p1|p2|pad)(?:&k=([0-9a-z]+))?/);
+  return m && isRoomCode(m[1]!) ? { code: m[1]!, role: m[2] as "host" | "p1" | "p2" | "pad", key: m[3] ?? "" } : null;
 }
 
 /**
- * The settings every match starts from, in sight on the home screen (SPEC §3.8): countdowns on or off and the
- * "from year" filter. They are remembered on the device; the set-up pages can still change the year for one match.
+ * The settings every match starts from (SPEC §3.8): countdowns on or off and the "from year" filter, remembered on the
+ * device (the start screen has the same two as quick controls), plus the data sources and the app install.
  */
-function HomeSettings({ onOptions, onCredits, total }: { onOptions: () => void; onCredits: () => void; total: number }) {
+function MatchDefaults({ onCredits }: { onCredits: () => void }) {
   const [timer, setTimer] = useState(timerOn);
   const [installable, setInstallable] = useState(canInstall);
   useEffect(() => onInstallChange(() => setInstallable(canInstall())), []);
@@ -65,53 +62,44 @@ function HomeSettings({ onOptions, onCredits, total }: { onOptions: () => void; 
     saveYear(next);
     setYear(next);
   };
-  const flip = (on: boolean) => {
-    audio.play("blip");
-    setTimerOn(on);
-    setTimer(on);
-  };
   return (
-    <section className="menu-settings" aria-label="Impostazioni">
-      <div className="set">
-        <span className="set-label">TIMER</span>
-        <div className="set-seg" role="group" aria-label="Timer">
-          <button className={timer ? "on" : ""} aria-pressed={timer} onClick={() => flip(true)}>
+    <>
+      <div className="field">
+        <label>TIMER</label>
+        <div className="seg">
+          <button className={`btn ${timer ? "" : "ghost"}`} aria-pressed={timer} onClick={() => (setTimerOn(true), setTimer(true), audio.play("blip"))}>
             ON
           </button>
-          <button className={timer ? "" : "on"} aria-pressed={!timer} onClick={() => flip(false)}>
+          <button className={`btn ${timer ? "ghost" : ""}`} aria-pressed={!timer} onClick={() => (setTimerOn(false), setTimer(false), audio.play("blip"))}>
             OFF
           </button>
         </div>
-        <span className="set-note">{timer ? "Tempo per rispondere, più 10 secondi per finire di scrivere" : "Nessun conto alla rovescia: gli indizi si scoprono a mano"}</span>
+        <span className="note">{timer ? "Tempo per rispondere, più 10 secondi per finire di scrivere." : "Nessun conto alla rovescia: gli indizi si scoprono a mano."}</span>
       </div>
-      <div className="set year">
-        <span className="set-label">FILTRO ANNO</span>
-        <div className="set-step" role="group" aria-label="Filtro anno">
-          <button aria-label="Anno precedente" onClick={() => step(-1)}>
+      <div className="field">
+        <label>FILTRO ANNO</label>
+        <div className="year-step">
+          <button className="btn ghost sq" aria-label="Anno precedente" onClick={() => step(-1)}>
             ◂
           </button>
-          <span className="set-value">{year === null ? "TUTTE LE STAGIONI" : `DAL ${year} IN POI`}</span>
-          <button aria-label="Anno successivo" onClick={() => step(1)}>
+          <span className="year-step-v">{year === null ? "TUTTE LE STAGIONI" : `DAL ${year} IN POI`}</span>
+          <button className="btn ghost sq" aria-label="Anno successivo" onClick={() => step(1)}>
             ▸
           </button>
         </div>
-        <span className="set-note">{year === null ? "Domande dal 2012/13 a oggi" : "Elenchi e classifiche usano sempre tutte le stagioni"}</span>
+        <span className="note">{year === null ? "Domande dal 2012/13 a oggi." : "Elenchi e classifiche usano sempre tutte le stagioni."}</span>
       </div>
-      <div className="set tools">
-        <button className="btn ghost small" onClick={onOptions}>
-          ♪ IMPOSTAZIONI
-        </button>
-        <button className="btn ghost small" onClick={onCredits}>
+      <div className="grid2">
+        <button className="btn ghost" onClick={onCredits}>
           FONTI DEI DATI
         </button>
         {installable && (
-          <button className="btn small install-btn" onClick={() => void install()}>
+          <button className="btn" onClick={() => void install()}>
             ▼ INSTALLA L'APP
           </button>
         )}
-        <span className="set-note">{total.toLocaleString("it-IT")} domande · {CATALOG_GAMES.length} giochi</span>
       </div>
-    </section>
+    </>
   );
 }
 
@@ -122,14 +110,16 @@ export function App() {
   const route = stack[stack.length - 1]!;
   const stackRef = useRef(stack);
   stackRef.current = stack;
+  useEffect(() => startAccounts(), []);
+  const account = useAccount();
   useEffect(() => {
     initNav(() => {
-      if (stackRef.current.length > 1) transition(() => setStack((st) => st.slice(0, -1)));
+      if (stackRef.current.length > 1) transition(() => setStack((st) => st.slice(0, -1)), "back");
     });
   }, []);
   const push = (r: Route) => {
     pushEntry();
-    transition(() => setStack((st) => [...st, r]));
+    transition(() => setStack((st) => [...st, r]), "push");
   };
   const replace = (r: Route) => transition(() => setStack((st) => [...st.slice(0, -1), r]));
   const back = () => history.back();
@@ -155,7 +145,7 @@ export function App() {
       </Stage>
     );
   }
-  if (remote) return remote.role === "host" ? <HostRoom key={remote.code} code={remote.code} /> : <PadRoom key={remote.code + remote.role} code={remote.code} role={remote.role} />;
+  if (remote) return remote.role === "host" ? <HostRoom key={remote.code} code={remote.code} hostKey={remote.key} /> : <PadRoom key={remote.code} code={remote.code} role={remote.role} />;
   if (!data) {
     return (
       <Stage variant="sunset" portrait>
@@ -174,11 +164,12 @@ export function App() {
   const menu = () => {
     audio.play("select");
     popEntries(stackRef.current.length - 1);
-    transition(() => setStack((st) => st.slice(0, 1)));
+    transition(() => setStack((st) => st.slice(0, 1)), "back");
   };
   const { packs, ctx } = data;
   const tourney = route.name === "menu" ? savedTournamentSummary() : null;
-  const total = Object.values(packs.manifest.counts).reduce((a, b) => a + (b ?? 0), 0);
+  // the questions written in the packs: L'Incrocio counts the grids its universe can draw (hundreds of millions), not questions
+  const total = Object.entries(packs.manifest.counts).reduce((a, [g, b]) => a + (g === "incrocio" ? 0 : (b ?? 0)), 0);
   switch (route.name) {
     case "start":
       return (
@@ -203,51 +194,78 @@ export function App() {
           </div>
         </Stage>
       );
-    case "menu":
+    case "menu": {
+      const target = (t: HomeTarget) => {
+        const routes: Record<HomeTarget, Route> = {
+          classic: { name: "setup" },
+          teams: { name: "setup", teams: true },
+          quick: { name: "pick", purpose: "quick" },
+          training: { name: "pick", purpose: "training" },
+          room: { name: "room-screen" },
+          join: { name: "join" },
+          tournament: { name: "tournament" },
+          profile: account.status === "in" ? { name: "profile" } : { name: "login" },
+          avatar: { name: "avatar" },
+          login: { name: "login" },
+          settings: { name: "audio" },
+          credits: { name: "credits" },
+        };
+        go(routes[t]);
+      };
       return (
         <Stage variant="sunset" portrait>
-          <div className="home">
-            <Fit center>
-              <div className="home-menu">
-                <div className="menu-hero">
-                  <Logo size={78} />
-                  <div className="tagline">IL QUIZ PER MANIACI DEL CALCIO</div>
-                </div>
-                <div className="menu-cols">
-                  <section className="menu-group">
-                    <h2>GIOCA SU QUESTO SCHERMO</h2>
-                    <MenuCard primary badge="CONSIGLIATO" color="#ffd23f" icon={<Sprite name="screen" size={72} />} title="PARTITA CLASSICA" text={`${DRAW_LINE}, due giocatori`} onClick={() => go({ name: "setup" })} i={0} />
-                    <div className="menu-pair">
-                      <MenuCard color="#5ee06a" icon={<Sprite name="clock" size={56} />} title="SFIDA RAPIDA" text="Un gioco a scelta, 3 round a testa" onClick={() => go({ name: "pick", purpose: "quick" })} i={1} />
-                      <MenuCard color="#7fd8ff" icon={<Sprite name="face" size={56} />} title="ALLENAMENTO" text="Da solo, senza avversari" onClick={() => go({ name: "pick", purpose: "training" })} i={2} />
-                    </div>
-                  </section>
-                  <section className="menu-group">
-                    <h2>CON GLI AMICI</h2>
-                    <MenuCard compact color="#4adfff" icon={<Sprite name="phone" size={48} />} title="SCHERMO + TELEFONI" text="Con conduttore o 2 pulsantiere" onClick={() => go({ name: "room-screen" })} i={3} />
-                    <MenuCard compact color="#ff7ad9" icon={<Sprite name="trophy" size={48} />} title="TORNEO TRA AMICI" text={tourney ?? "Da 4 a 12 giocatori"} badge={tourney ? "IN CORSO" : undefined} onClick={() => go({ name: "tournament" })} i={4} />
-                    <MenuCard compact color="#c9a8ff" icon={<Sprite name="maglia" size={48} />} title="ENTRA CON CODICE" text="Questo telefono è Regia o pulsantiera" onClick={() => go({ name: "join" })} i={5} />
-                  </section>
-                </div>
-                <HomeSettings onOptions={() => go({ name: "audio" })} onCredits={() => go({ name: "credits" })} total={total} />
-              </div>
-            </Fit>
-          </div>
+          <Home go={target} tourney={tourney} total={total} snapshot={packs.manifest.snapshot} />
         </Stage>
       );
+    }
+    case "login":
+      return (
+        <Login
+          online={wantsFirebase()}
+          onBack={back}
+          onGuest={back}
+          onSubmit={async (u, p, create) => {
+            await signIn(u, p, create);
+            back();
+          }}
+        />
+      );
+    case "profile":
+      return account.status === "in" && account.profile ? (
+        <Profile profile={account.profile} online={account.kind === "firebase"} onBack={back} onEditAvatar={() => go({ name: "avatar" })} />
+      ) : (
+        <Login online={wantsFirebase()} onBack={back} onSubmit={async (u, p, create) => signIn(u, p, create)} />
+      );
+    case "avatar": {
+      const me = mainSeat();
+      return (
+        <AvatarEditor
+          initial={me ? decode(me.profile.avatar, fromName(me.session.username)) : decode(guestAvatar("__me__"), DEFAULT_AVATAR)}
+          unlocked={me?.profile.trophies ?? []}
+          onBack={back}
+          onSave={(a) => {
+            if (me) void saveAccountAvatar(me, encode(a));
+            else saveGuestAvatar("__me__", encode(a));
+            audio.play("coin");
+            back();
+          }}
+        />
+      );
+    }
     case "setup":
       return (
         <Setup
-          key={route.format ? `${route.format.kind}-${route.format.game}` : "classic"}
+          key={route.format ? `${route.format.kind}-${route.format.game}` : route.teams ? "teams" : "classic"}
           format={route.format}
+          teams={route.teams}
           onBack={back}
-          onStart={(r) => push({ name: "local", state: r.state, tableMode: r.tableMode, ctx: r.ctx, format: route.format })}
+          onStart={(r) => push({ name: "local", state: r.state, tableMode: r.tableMode, ctx: r.ctx, format: route.format, teams: route.teams, accounts: r.accounts })}
         />
       );
     case "pick":
       return <GamePicker purpose={route.purpose} onBack={back} onPick={(game) => go({ name: "setup", format: { kind: route.purpose, game } })} />;
     case "local":
-      return <LocalMatch initial={route.state} ctx={route.ctx} tableMode={route.tableMode} onExit={menu} onAbort={menu} onAgain={() => replace({ name: "setup", format: route.format })} />;
+      return <LocalMatch initial={route.state} ctx={route.ctx} tableMode={route.tableMode} accounts={route.accounts} onExit={menu} onAbort={menu} onAgain={() => replace({ name: "setup", format: route.format, teams: route.teams })} />;
     case "tournament":
       return <Tournament onBack={back} />;
     case "room-screen":
@@ -255,7 +273,7 @@ export function App() {
     case "join":
       return <RoomJoin onBack={back} />;
     case "audio":
-      return <AudioSettings onBack={back} />;
+      return <AudioSettings onBack={back} onCredits={() => go({ name: "credits" })} />;
     case "credits":
       return (
         <Page title="FONTI E VERIFICA" onBack={back} wide>
@@ -384,7 +402,7 @@ function MemoryField() {
   );
 }
 
-function AudioSettings({ onBack }: { onBack: () => void }) {
+function AudioSettings({ onBack, onCredits }: { onBack: () => void; onCredits: () => void }) {
   const [p, setP] = useState(audio.prefs);
   const [speller, setSp] = useState(spellerOn);
   const [haptics, setHp] = useState(hapticsOn);
@@ -395,6 +413,7 @@ function AudioSettings({ onBack }: { onBack: () => void }) {
   };
   return (
     <Page title="IMPOSTAZIONI" onBack={onBack}>
+      <MatchDefaults onCredits={onCredits} />
       <div className="field">
         <label>MUSICA</label>
         <input type="range" min={0} max={1} step={0.1} value={p.music} onChange={(e) => upd({ music: Number(e.target.value) })} />

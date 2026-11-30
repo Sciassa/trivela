@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
 import {
   createTournament,
   lastRecorded,
@@ -24,6 +24,11 @@ import { HAPTIC, vibrate } from "../runtime/haptics";
 import { ConfirmModal, Confetti, Fit, Page, Stage } from "../components/ui";
 import { Sprite } from "../components/sprites";
 import { VoxelTrophy } from "../components/Voxel3D";
+import { Avatar as AvatarArt, avatarOf } from "../components/Avatar";
+import { guestAvatar } from "../runtime/settings";
+import { mainSeat, recordTournamentWin } from "../runtime/account";
+import { toast } from "../runtime/toast";
+import { TROPHY_INFO } from "../components/avatar";
 
 const KEY = "trivela.tournament";
 const MAX_NAME = 14;
@@ -58,10 +63,14 @@ export function savedTournamentSummary(): string | null {
 const COLORS = ["#4adfff", "#ff4fd8", "#ffd23f", "#5ee06a", "#ff8a3d", "#b58cff", "#ff5a5a", "#7bdff2", "#a3e635", "#f2f2ff", "#ffb347", "#6f8cff"];
 const colorOf = (i: number) => COLORS[i % COLORS.length]!;
 
+/** The names of the entrants, for their avatars (v21): the one chosen on this device for that name, or the name's own. */
+const NamesCtx = createContext<string[]>([]);
+
 function Avatar({ i, size = 40 }: { i: number; size?: number }) {
+  const name = useContext(NamesCtx)[i] ?? "";
   return (
     <span className="t-ava" style={{ color: colorOf(i), "--s": `${size}px` } as CSSProperties}>
-      <Sprite name="face" size={size} />
+      <AvatarArt avatar={avatarOf(guestAvatar(name), name)} size={size} frame={false} label={name} />
     </span>
   );
 }
@@ -82,6 +91,14 @@ type View =
  */
 export function Tournament({ onBack }: { onBack: () => void }) {
   const [t, setT] = useState<TournamentState | null>(load);
+  return (
+    <NamesCtx.Provider value={t?.players ?? []}>
+      <TournamentInner t={t} setT={setT} onBack={onBack} />
+    </NamesCtx.Provider>
+  );
+}
+
+function TournamentInner({ t, setT, onBack }: { t: TournamentState | null; setT: (t: TournamentState | null) => void; onBack: () => void }) {
   const [view, setView] = useState<View>({ kind: "hub" });
   useEffect(() => save(t), [t]);
   const hub = () => setView({ kind: "hub" });
@@ -749,6 +766,19 @@ function Champion({ t, onHub, onNew }: { t: TournamentState; onHub: () => void; 
   useEffect(() => {
     audio.play("fanfare");
   }, []);
+  // the champion is the account of this device (same name): the crown (SPEC §14.4), once per tournament
+  useEffect(() => {
+    const me = mainSeat();
+    if (!me || t.players[pod.champion]?.trim().toLowerCase() !== me.session.username) return;
+    const key = `trivela.crowned:${t.players.join("|")}:${final.scoreA}-${final.scoreB}`;
+    try {
+      if (localStorage.getItem(key)) return;
+      localStorage.setItem(key, "1");
+    } catch {
+      /* without storage the crown may be counted again: harmless, it is already earned */
+    }
+    void recordTournamentWin(me).then((fresh) => fresh.forEach((tr) => toast({ kind: "trophy", trophy: tr, title: `TROFEO SBLOCCATO · ${TROPHY_INFO[tr].name}`, text: TROPHY_INFO[tr].how })));
+  }, [t, pod.champion, final]);
   return (
     <Stage variant="sunset" portrait>
       <Confetti rain count={70} />
