@@ -21,6 +21,12 @@ await new Promise((res, rej) => {
   setTimeout(() => rej(new Error("preview timeout")), 20000);
 });
 const browser = await chromium.launch();
+const SAFE_AREAS = () =>
+  document.addEventListener("DOMContentLoaded", () => {
+    const st = document.createElement("style");
+    st.textContent = ":root { --sat: 59px !important; --sab: 34px !important; }";
+    document.head.append(st);
+  });
 const only = process.env.VP ? [process.env.VP] : Object.keys(VIEWPORTS);
 /** Open a mode from the start screen (v21): the list on wide screens (a second click plays), the sheet when upright. */
 const startMode = async (p, mode) => {
@@ -91,6 +97,8 @@ try {
       while (chunk.length < 5) chunk.push(ALL.find((g) => !chunk.includes(g)));
       const ctx = await browser.newContext({ viewport: VIEWPORTS[vp] });
       await ctx.addInitScript(() => localStorage.setItem("trivela.news", "v21"));
+      // upright like an iPhone with a Dynamic Island: the safe areas at the top and at the bottom (v22)
+      if (vp === "portrait") await ctx.addInitScript(SAFE_AREAS);
       const p = await ctx.newPage();
       p.on("pageerror", (e) => console.error("PAGE ERROR", e.message));
       await p.goto(`http://localhost:${PORT}/?games=${chunk.join(",")}`);
@@ -124,7 +132,7 @@ try {
           if (await p.getByText("VIA! ▶").count()) break;
           if (await p.getByText("FINE", { exact: true }).count()) break;
           const next = p.locator(".btn.next");
-          if (await p.locator(".final-score").count()) {
+          if (await p.locator(".final-score, .mo-score").count()) {
             await p.waitForTimeout(900);
             await p.screenshot({ path: `${OUT}/${vp}-end.png` });
             if (process.env.DUMP) console.log(await p.locator(".hud").evaluate((e) => e.outerHTML.replace(/<svg.*?<\/svg>/gs, "")));
@@ -159,8 +167,11 @@ try {
             await p.keyboard.press("7");
             await p.keyboard.press("Enter");
           } else if (await p.getByText("PASSO").count()) await p.getByText("PASSO").click();
-          else if (await p.getByText("MI ARRENDO").count()) await p.getByText("MI ARRENDO").click();
-          else if (await p.getByText("HO FINITO").count()) await p.getByText("HO FINITO").click();
+          else if (await p.locator(".end-turn").count()) {
+            // MI ARRENDO / HO FINITO ask first (v22)
+            await p.locator(".end-turn").first().click();
+            await p.locator(".modal .btn.ko").click();
+          }
           else if (await p.getByText("INVIA", { exact: true }).count()) {
             const inp = p.locator(".arena input.input").first();
             if (await inp.count()) await inp.fill("Tizio Qualunque");

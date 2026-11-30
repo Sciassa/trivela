@@ -10,7 +10,7 @@ import { MatchShell } from "./LocalMatch";
 import { FilterWarning, friendlyReason, LeaguesField, parseYear, PlayersFields, YearField } from "./Setup";
 import { choiceConfig, choiceReady, emptyChoice, GamesChoice } from "./GamesChoice";
 import { useBackGuard } from "../runtime/nav";
-import { AnswerBox, ConfirmModal, Page, shareLink, PlayCtx, StateTimer, TimerClockCtx, useTimeLeft, useVerdict, useWakeLock, VerdictCtx, VotesCtx } from "../components/ui";
+import { AnswerBox, CompactCtx, ConfirmModal, useLockedDocument, Page, shareLink, PlayCtx, StateTimer, TimerClockCtx, useTimeLeft, useVerdict, useWakeLock, VerdictCtx, VotesCtx } from "../components/ui";
 import { GameView, isBuzzerGame } from "../games/GameView";
 import { Buzz3D, VoxelBall } from "../components/Voxel3D";
 import { CATALOG_GAMES, GAME_NAMES, GAME_SHORT } from "../rules";
@@ -281,6 +281,7 @@ function PhoneFrame({ role, room, children, top, actions, onEnd }: { role: Clien
   const s = room.state;
   const g = s?.order[s.gameIdx];
   const [asking, setAsking] = useState(false);
+  useLockedDocument();
   // on a phone in the middle of a match the system «back» asks before ending it, instead of leaving the room (SPEC §12.10)
   useBackGuard(!!onEnd && !!s, () => setAsking((a) => !a));
   // a controller hears only about its own answers (the keyboard covers the board on a phone held sideways)
@@ -345,6 +346,17 @@ function PhoneFrame({ role, room, children, top, actions, onEnd }: { role: Clien
     </div>
     </VerdictCtx.Provider>
   );
+}
+
+/**
+ * Only the Screen plays sounds (SPEC §13): on the Regia and on the controllers the audio is off, so a phone never keeps
+ * its audio running (and never shows it in the Dynamic Island) while it is a remote control.
+ */
+function useSilent() {
+  useEffect(() => {
+    audio.silence(true);
+    return () => audio.silence(false);
+  }, []);
 }
 
 /* ------------------------------------------------------------ Regia */
@@ -446,6 +458,7 @@ function HostTimerPad({ room }: { room: RoomClient }) {
 export function HostRoom({ code, hostKey = "" }: { code: string; hostKey?: string }) {
   const room = useRoom("host", code, { hostKey });
   useWakeLock(true);
+  useSilent();
   const s = room.state;
   const d = room.dispatch;
   const [sel, setSel] = useState<string[]>([]);
@@ -658,7 +671,7 @@ export function HostRoom({ code, hostKey = "" }: { code: string; hostKey?: strin
 
 /** Draws the game controls on a narrow virtual canvas scaled to the phone width. */
 /** Virtual width of the controller canvas: narrow enough that text and buttons stay big on a phone. */
-const PAD_WIDTH = 520;
+const PAD_WIDTH = 720;
 
 function PadCanvas({ children }: { children: ReactNode }) {
   const outer = useRef<HTMLDivElement>(null);
@@ -680,7 +693,8 @@ function PadCanvas({ children }: { children: ReactNode }) {
   return (
     <div ref={outer} className="pad-scale">
       <div ref={inner} className="pad-canvas">
-        {children}
+        {/* the same narrow layout as a match on a phone held upright (SPEC §12.11): squares for the lists */}
+        <CompactCtx.Provider value={true}>{children}</CompactCtx.Provider>
       </div>
     </div>
   );
@@ -716,6 +730,7 @@ function usePadProfile() {
 
 export function PadRoom({ code, role }: { code: string; role: "p1" | "p2" | "pad" }) {
   const who = usePadProfile();
+  useSilent();
   const room = useRoom(role, code, { profile: who.profile });
   // the people index (names only, no questions) feeds the spelling helper on this phone too
   const [index, setIndex] = useState(emptyCtx.index);
@@ -1010,7 +1025,11 @@ export function PadRoom({ code, role }: { code: string; role: "p1" | "p2" | "pad
           </TimerClockCtx.Provider>
         </PlayCtx.Provider>
       ) : (
-        <div className="panel waiting">{closed || g.stage === "feedback" ? "GUARDA LO SCHERMO" : `TOCCA A ${s.config.players[(g.turn ?? g.starter ?? 0) as PlayerIdx]}`}</div>
+        <div className="panel waiting pad-idle">
+          <GameIcon game={g.game} size={72} />
+          <span>{closed || g.stage === "feedback" ? "GUARDA LO SCHERMO" : `TOCCA A ${s.config.players[(g.turn ?? g.starter ?? 0) as PlayerIdx]}`}</span>
+          {!closed && g.stage !== "feedback" && <span className="note">Quando tocca a te, il telefono vibra e qui compare la tua risposta.</span>}
+        </div>
       )}
     </PhoneFrame>
   );

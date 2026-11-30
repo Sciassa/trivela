@@ -1,7 +1,8 @@
 import { memo, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import type { BandiereItem, DischettoItem, FigurinaItem, FormazioneItem, IncrocioCriterion, IncrocioItem, MagliaItem, PlayerIdx, SetItem, SourceRef, StemmaItem, TestaItem, TiroSeccoItem } from "@trivela/protocol";
 import { isTimed, type EngineCtx, type GameStateAny, type Intent, type MatchState } from "@trivela/engine";
-import { AnswerBox, Copione, Fit, NextButton, NumberPad, PhoneHint, Result, StateTimer, usePlay, VoteBadge, WrongSaid } from "../components/ui";
+import { AnswerBox, ConfirmModal, Copione, Dots, Fit, NextButton, NumberPad, PhoneHint, Result, StateTimer, useCompact, usePlay, VoteBadge, WrongSaid } from "../components/ui";
 import { Sprite } from "../components/sprites";
 import { PlayerCard } from "../components/PlayerCard";
 import { sideMembers, TeamAvatars } from "../components/Avatar";
@@ -53,6 +54,38 @@ function RevealFooter({ g, state, dispatch, sources, solution }: { g: GameStateA
       </div>
       <Copione text={g.script} sources={sources} />
     </div>
+  );
+}
+
+/**
+ * A button that ends something for good (HO FINITO, MI ARRENDO): it asks first, and it stays up in the turn bar, far
+ * from the keyboard and from INVIA, so a slip of the thumb does not end the turn (v22).
+ */
+function ConfirmButton({ label, title, text, confirm, onConfirm }: { label: string; title: string; text: string; confirm: string; onConfirm: () => void }) {
+  const { pad } = usePlay();
+  const [asking, setAsking] = useState(false);
+  const modal = asking && (
+    <ConfirmModal
+      fixed={pad}
+      title={title}
+      text={text}
+      confirm={confirm}
+      cancel="NO, CONTINUO"
+      onConfirm={() => {
+        setAsking(false);
+        onConfirm();
+      }}
+      onCancel={() => setAsking(false)}
+    />
+  );
+  return (
+    <>
+      <button className="btn small ko end-turn" onClick={() => setAsking(true)}>
+        {label}
+      </button>
+      {/* on a controller the board is scaled: the question goes over the whole phone */}
+      {modal && (pad ? createPortal(modal, document.body) : modal)}
+    </>
   );
 }
 
@@ -382,7 +415,8 @@ export function ClueBuzzer({ state, g, dispatch, ctx, start, tableMode }: GamePr
         <span>
           {state.config.players[p]}
           <span className="big">{label}</span>
-          {readonly ? "dal telefono" : `tasto ${p === 0 ? "A" : "L"}`}
+          {/* the keys of a computer keyboard: nothing to say on a touch screen */}
+          <span className="buzz-key">{readonly ? "dal telefono" : `tasto ${p === 0 ? "A" : "L"}`}</span>
         </span>
       </button>
     );
@@ -622,6 +656,7 @@ function Members({ item, said }: { item: SetItem; said: { id: string }[] }) {
 
 function Decina({ state, g, dispatch, ctx, start }: GameProps) {
   const { readonly } = usePlay();
+  const compact = useCompact();
   const item = g.item as SetItem;
   const final = g.stage === "final";
   const said = g.said as { id: string; name: string; player: PlayerIdx }[];
@@ -639,13 +674,17 @@ function Decina({ state, g, dispatch, ctx, start }: GameProps) {
         ))}
       </TurnBar>
       <StateTimer state={state} start={start} />
-      <div className="slots">
-        {Array.from({ length: 10 }, (_, k) => (
-          <div key={k} className={`chip ${said[k] ? pc(said[k]!.player) : "empty"}`}>
-            {said[k]?.name ?? k + 1}
-          </div>
-        ))}
-      </div>
+      {compact && !final ? (
+        <Dots dots={Array.from({ length: 10 }, (_, k) => ({ label: String(k + 1), name: said[k]?.name, owner: said[k]?.player }))} hint={said.length ? `ULTIMO: ${said[said.length - 1]!.name}` : undefined} />
+      ) : (
+        <div className="slots">
+          {Array.from({ length: 10 }, (_, k) => (
+            <div key={k} className={`chip ${said[k] ? pc(said[k]!.player) : "empty"}`}>
+              {said[k]?.name ?? k + 1}
+            </div>
+          ))}
+        </div>
+      )}
       {g.stage === "ask" && (readonly ? <PhoneHint /> : <AnswerBox key={`${g.turn}-${said.length}-${g.errors.join()}`} index={ctx.index} prompt={item.title} timer={<StateTimer state={state} start={start} />} actions={<PassButton state={state} dispatch={dispatch} player={g.turn} />} onSubmit={(text) => dispatch({ type: "ANSWER", payload: { text } })} />)}
       {g.stage === "ask" && !readonly && <PassButton state={state} dispatch={dispatch} player={g.turn} />}
       {g.stage === "feedback" && <Result last={g.last} players={namesOf(state)} />}
@@ -663,6 +702,7 @@ function Decina({ state, g, dispatch, ctx, start }: GameProps) {
 
 function Asta({ state, g, dispatch, ctx, start }: GameProps) {
   const { readonly } = usePlay();
+  const compact = useCompact();
   const item = g.item as SetItem;
   const [amount, setAmount] = useState(1);
   const current = g.bid?.amount ?? 0;
@@ -708,19 +748,27 @@ function Asta({ state, g, dispatch, ctx, start }: GameProps) {
         <>
           <TurnBar state={state} p={g.turn} text="DEVE DIRNE" info={`${g.said.length}/${g.bid.amount}`}>
             {!readonly && (
-              <button className="btn small ko" onClick={() => dispatch({ type: "FINISH" })}>
-                MI ARRENDO
-              </button>
+              <ConfirmButton
+                label="MI ARRENDO"
+                title="TI ARRENDI?"
+                text={`Ne hai detti ${g.said.length} su ${g.bid.amount}: arrendendoti la puntata va all'avversario.`}
+                confirm="SÌ, MI ARRENDO"
+                onConfirm={() => dispatch({ type: "FINISH" })}
+              />
             )}
           </TurnBar>
           <StateTimer state={state} start={start} />
-          <div className="slots">
-            {Array.from({ length: g.bid.amount }, (_, k) => (
-              <div key={k} className={`chip ${g.said[k] ? pc(g.turn) : "empty"}`}>
-                {g.said[k]?.name ?? k + 1}
-              </div>
-            ))}
-          </div>
+          {compact ? (
+            <Dots dots={Array.from({ length: g.bid.amount as number }, (_, k) => ({ label: String(k + 1), name: g.said[k]?.name, owner: g.said[k] ? (g.turn as PlayerIdx) : undefined }))} hint={g.said.length ? `ULTIMO: ${g.said[g.said.length - 1].name}` : undefined} />
+          ) : (
+            <div className="slots">
+              {Array.from({ length: g.bid.amount }, (_, k) => (
+                <div key={k} className={`chip ${g.said[k] ? pc(g.turn) : "empty"}`}>
+                  {g.said[k]?.name ?? k + 1}
+                </div>
+              ))}
+            </div>
+          )}
           <WrongSaid text={g.wrong?.text} who={namesOf(state)[g.wrong?.player as PlayerIdx]} />
           {readonly ? <PhoneHint /> : <AnswerBox index={ctx.index} prompt={`${g.said.length}/${g.bid.amount} · ${item.title}`} timer={<StateTimer state={state} start={start} />} onSubmit={(text) => dispatch({ type: "ANSWER", payload: { text } })} />}
         </>
@@ -739,6 +787,7 @@ function Asta({ state, g, dispatch, ctx, start }: GameProps) {
 
 function Dischetto({ state, g, dispatch, ctx, start }: GameProps) {
   const { readonly } = usePlay();
+  const compact = useCompact();
   const item = g.item as DischettoItem;
   const final = g.stage === "final";
   const top = item.ranking.filter((r) => r.rank <= 10);
@@ -778,6 +827,9 @@ function Dischetto({ state, g, dispatch, ctx, start }: GameProps) {
         ))}
       </TurnBar>
       <StateTimer state={state} start={start} />
+      {compact && !final ? (
+        <Dots dots={rows.map((r) => ({ label: `${r.pos}°`, name: r.name, owner: r.owner, sub: r.value >= 0 && (r.label || r.owner !== undefined) ? shortValue(r.label ?? String(r.value)) : undefined }))} />
+      ) : (
       <div className="ranking" style={{ gridTemplateRows: `repeat(${Math.ceil(rows.length / 2)}, auto)` }}>
         {rows.map((r, k) => (
           <div key={k} className={`rank ${r.owner !== undefined ? pc(r.owner) : r.name ? "shown" : "mystery"}`}>
@@ -787,6 +839,7 @@ function Dischetto({ state, g, dispatch, ctx, start }: GameProps) {
           </div>
         ))}
       </div>
+      )}
       {spare.length > 0 && <div className="sub">A pari merito, valevano anche: {spare.map((r) => r.name).join(", ")}.</div>}
       {g.stage === "ask" && (readonly ? <PhoneHint /> : <AnswerBox key={g.shots.join()} index={ctx.index} prompt={item.title} timer={<StateTimer state={state} start={start} />} actions={<PassButton state={state} dispatch={dispatch} player={g.turn} label="NON TIRO" />} onSubmit={(text) => dispatch({ type: "ANSWER", payload: { text } })} submitLabel="TIRA!" />)}
       {g.stage === "ask" && !readonly && <PassButton state={state} dispatch={dispatch} player={g.turn} label="NON TIRO" />}
@@ -799,6 +852,12 @@ function Dischetto({ state, g, dispatch, ctx, start }: GameProps) {
       {final && <RevealFooter g={g} state={state} dispatch={dispatch} sources={item.sources} />}
     </>
   );
+}
+
+/** The number of a value label, for a square («44 partite» → «44»). */
+function shortValue(label: string): string {
+  const m = label.match(/[\d.,]+/);
+  return m ? m[0] : label.slice(0, 4);
 }
 
 /* ------------------------------------------------------------ La Formazione */
@@ -876,7 +935,17 @@ function Formazione({ state, g, dispatch, ctx, start }: GameProps) {
             {team.name} ({team.formation})
           </div>
         </div>
-        <TurnBar state={state} p={g.turn} info={`TROVATI ${g.found.length}/5`} />
+        <TurnBar state={state} p={g.turn} info={`TROVATI ${g.found.length}/5`}>
+          {g.stage === "play" && !readonly && (
+            <ConfirmButton
+              label="HO FINITO"
+              title="HAI FINITO?"
+              text={`Hai trovato ${g.found.length} titolari su 5. Il turno finisce qui e passa all'avversario.`}
+              confirm="SÌ, HO FINITO"
+              onConfirm={() => dispatch({ type: "FINISH" })}
+            />
+          )}
+        </TurnBar>
         <StateTimer state={state} start={start} />
         {g.stage === "play" &&
           (readonly ? (
@@ -885,9 +954,6 @@ function Formazione({ state, g, dispatch, ctx, start }: GameProps) {
             <>
               <WrongSaid text={g.wrong?.text} who={namesOf(state)[g.wrong?.player as PlayerIdx]} />
               <AnswerBox index={ctx.index} placeholder="Un titolare oscurato" prompt={`${team.name} (${team.formation}) · trovati ${g.found.length}/5 · ${item.title}`} timer={<StateTimer state={state} start={start} />} onSubmit={(text) => dispatch({ type: "ANSWER", payload: { text } })} />
-              <button className="btn ghost small" onClick={() => dispatch({ type: "FINISH" })}>
-                HO FINITO
-              </button>
             </>
           ))}
         {reveal && <RevealFooter g={g} state={state} dispatch={dispatch} sources={item.sources} />}
@@ -1014,6 +1080,8 @@ function Incrocio({ state, g, dispatch, ctx, start }: GameProps) {
         </div>
         <div className="inc-grass" aria-hidden />
       </div>
+      {/* the window of the clubs and coaches, always in sight: a spell before 2012/13 is not in the data (SPEC §4.18) */}
+      <div className="inc-window">SQUADRE E ALLENATORI: DAL 2012/13 · prima solo i trasferimenti noti a Transfermarkt</div>
       {g.stage === "ask" && readonly && <PhoneHint />}
       {canPick && cell === null && <div className="inc-pick">{state.config.players[g.turn as PlayerIdx]}, TOCCA UN ANGOLO DELLA PORTA</div>}
       {canPick && cell !== null && (
