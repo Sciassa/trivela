@@ -149,8 +149,9 @@ export function frame(model: VoxelModel, faces: ReturnType<typeof exposedFaces>,
 }
 
 /** Paint the quads; each one is also stroked in its own colour so that neighbours never show a seam. */
-export function paint(ctx: CanvasRenderingContext2D, quads: Quad[]): void {
-  ctx.lineWidth = 0.6;
+export function paint(ctx: CanvasRenderingContext2D, quads: Quad[], seam = 0.6): void {
+  // each face is also stroked in its own colour, a hair wide, so that no seam shows between neighbours
+  ctx.lineWidth = seam;
   ctx.lineJoin = "miter";
   for (const q of quads) {
     const c = `rgb(${q.fill[0]},${q.fill[1]},${q.fill[2]})`;

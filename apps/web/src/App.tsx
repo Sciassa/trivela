@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 import type { MatchState, EngineCtx } from "@trivela/engine";
 import type { Packs } from "@trivela/protocol";
 import { audio } from "@trivela/audio";
-import { exportMemory, importMemory, loadCore, seenIds } from "./runtime/packs";
+import { loadCore } from "./runtime/packs";
 import { savedYear, saveYear, setTimerOn, timerOn, YEAR_CHOICES } from "./runtime/settings";
 import { hapticsOn, setHaptics } from "./runtime/haptics";
 import { canInstall, enterFullscreenOnPhone, install, isInstalled, isIOS, onInstallChange } from "./runtime/install";
@@ -354,54 +354,6 @@ function AssetCredits() {
   );
 }
 
-/**
- * The memory of the questions already played on this device (SPEC §5.3, v18): saved to a file and loaded on another
- * phone or browser, so that a new device does not ask again what was already asked. No server, no account.
- */
-function MemoryField() {
-  const [count, setCount] = useState(() => seenIds().length);
-  const [note, setNote] = useState("");
-  const file = useRef<HTMLInputElement>(null);
-  const save = () => {
-    const url = URL.createObjectURL(new Blob([exportMemory()], { type: "application/json" }));
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "trivela-memoria.json";
-    a.click();
-    window.setTimeout(() => URL.revokeObjectURL(url), 2000);
-    setNote("Memoria salvata nel file trivela-memoria.json.");
-  };
-  const load = async (f: File | undefined) => {
-    if (!f) return;
-    try {
-      const n = importMemory(await f.text());
-      setCount(seenIds().length);
-      setNote(n ? `Caricate ${n} domande già giocate: non usciranno di nuovo per prime.` : "Nessuna domanda nuova nel file: la memoria era già aggiornata.");
-    } catch (e) {
-      setNote(e instanceof Error ? e.message : "File non valido.");
-    }
-  };
-  return (
-    <div className="field">
-      <label>MEMORIA DELLE DOMANDE</label>
-      <span className="note">
-        Questo dispositivo ricorda {count} domande già giocate e non le ripropone finché ce ne sono di nuove. Cambi telefono o browser? Salva la
-        memoria e caricala sull'altro. Nelle stanze i telefoni dei giocatori la condividono da soli con lo Schermo.
-      </span>
-      <div className="grid2">
-        <button className="btn ghost" onClick={save}>
-          SALVA SU FILE
-        </button>
-        <button className="btn ghost" onClick={() => file.current?.click()}>
-          CARICA DA FILE
-        </button>
-      </div>
-      <input ref={file} type="file" accept="application/json,.json" hidden onChange={(e) => void load(e.target.files?.[0])} />
-      {note && <span className="note">{note}</span>}
-    </div>
-  );
-}
-
 function AudioSettings({ onBack, onCredits }: { onBack: () => void; onCredits: () => void }) {
   const [p, setP] = useState(audio.prefs);
   const [speller, setSp] = useState(spellerOn);
@@ -464,7 +416,6 @@ function AudioSettings({ onBack, onCredits }: { onBack: () => void; onCredits: (
           </span>
         )}
       </div>
-      <MemoryField />
       <span className="label">PROVA GLI EFFETTI</span>
       <div className="grid3">
         {(["goal", "sad", "post", "boo", "buzz", "fanfare"] as const).map((s) => (
