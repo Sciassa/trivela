@@ -42,6 +42,7 @@ const startMode = async (p, mode) => {
 const screens = async (vp) => {
   const ctx = await browser.newContext({ viewport: VIEWPORTS[vp] });
   const p = await ctx.newPage();
+  // the what's-new card, once, then the rest
   p.on("pageerror", (e) => console.error("PAGE ERROR", e.message));
   const shot = async (n) => {
     await p.waitForTimeout(700);
@@ -49,6 +50,9 @@ const screens = async (vp) => {
   };
   await p.goto(`http://localhost:${PORT}/?backend=local`);
   await p.getByText("PREMI START").click();
+  await p.locator(".news").waitFor();
+  await shot("news");
+  await p.locator(".news-later").click();
   await shot("home-guest");
   await p.locator(".h-me:visible").first().click();
   await p.getByRole("tab", { name: "CREA ACCOUNT" }).click();
@@ -86,6 +90,7 @@ try {
       const chunk = games.slice(k, k + 5);
       while (chunk.length < 5) chunk.push(ALL.find((g) => !chunk.includes(g)));
       const ctx = await browser.newContext({ viewport: VIEWPORTS[vp] });
+      await ctx.addInitScript(() => localStorage.setItem("trivela.news", "v21"));
       const p = await ctx.newPage();
       p.on("pageerror", (e) => console.error("PAGE ERROR", e.message));
       await p.goto(`http://localhost:${PORT}/?games=${chunk.join(",")}`);
