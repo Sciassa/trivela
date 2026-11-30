@@ -17,12 +17,14 @@ const NO_CLOCK: TimerClock = { ms: null, pausedLeft: null };
 /** Green/red flash (and confetti) after every judged answer. */
 function useFx(state: MatchState) {
   const [fx, setFx] = useState<{ kind: "ok" | "ko"; id: number; party: boolean } | null>(null);
+  const seq = useRef(0);
   useEffect(() => {
     const ev = state.events;
     const scored = ev.some((e) => (e.type === "correct" && e.points > 0) || e.type === "goal");
     const kind = scored || ev.some((e) => e.type === "notice") ? "ok" : ev.some((e) => e.type === "wrong" || e.type === "miss" || e.type === "false_start") ? "ko" : null;
     if (!kind) return;
-    setFx({ kind, id: Date.now(), party: scored });
+    // a counter, never a timestamp (React keys, CLAUDE.md)
+    setFx({ kind, id: ++seq.current, party: scored });
     const t = window.setTimeout(() => setFx(null), 1100);
     return () => window.clearTimeout(t);
   }, [state.events]);
@@ -33,6 +35,8 @@ function useFx(state: MatchState) {
 function usePops(state: MatchState): Pop[] {
   const [pops, setPops] = useState<Pop[]>([]);
   const seq = useRef(0);
+  const timers = useRef<number[]>([]);
+  useEffect(() => () => timers.current.forEach((t) => window.clearTimeout(t)), []);
   useEffect(() => {
     const fresh: Pop[] = [];
     state.events.forEach((e) => {
@@ -41,7 +45,7 @@ function usePops(state: MatchState): Pop[] {
     if (!fresh.length) return;
     setPops((p) => [...p, ...fresh]);
     // not cleared when the next event arrives: every pop must go away on its own, or earlier ones would pile up
-    window.setTimeout(() => setPops((p) => p.filter((x) => !fresh.includes(x))), 1500);
+    timers.current.push(window.setTimeout(() => setPops((p) => p.filter((x) => !fresh.includes(x))), 1500));
   }, [state.events]);
   return pops;
 }

@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { createContext, memo, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { suggest, type MatchIndex } from "@trivela/matcher";
 import type { PlayerIdx, SourceRef } from "@trivela/protocol";
@@ -9,6 +9,7 @@ import { GAME_COLORS, GameIcon, Sprite } from "./sprites";
 import { Backdrop } from "./scenery";
 import type { Votes } from "../runtime/roomCore";
 import { HAPTIC, vibrate } from "../runtime/haptics";
+import { useReducedMotion } from "../runtime/motion";
 
 /* ------------------------------------------------------------ contexts */
 
@@ -245,10 +246,16 @@ export function Fit({ children, center = false, className = "" }: { children: Re
   useLayoutEffect(() => {
     const o = outer.current!;
     const i = inner.current!;
+    // measured at most once a frame, and only when something changed (each fit forces ~9 layouts); after the first fit
+    // a change of scale is animated (.smooth), so the board does not jump when the reveal makes it taller
+    let raf = 0;
+    let last = "";
     const fit = () => {
       const W = o.clientWidth;
       const H = o.clientHeight;
       if (!W || !H) return;
+      const sig = `${W}x${H}:${i.offsetWidth}x${i.offsetHeight}`;
+      if (sig === last) return;
       const measure = (k: number) => {
         i.style.width = `${W / k}px`;
         return i.offsetHeight * k;
@@ -265,10 +272,18 @@ export function Fit({ children, center = false, className = "" }: { children: Re
         k = lo;
       }
       const h = measure(k);
-      i.style.transform = `translateY(${center ? Math.max(0, (H - h) / 2) : 0}px) scale(${k})`;
+      const t = `translateY(${center ? Math.max(0, (H - h) / 2) : 0}px) scale(${k})`;
+      if (last && i.style.transform !== t) i.classList.add("smooth");
+      i.style.transform = t;
+      last = `${W}x${H}:${i.offsetWidth}x${i.offsetHeight}`;
     };
     fit();
-    const ro = new ResizeObserver(fit);
+    const ro = new ResizeObserver(() => {
+      if (!raf) raf = requestAnimationFrame(() => {
+        raf = 0;
+        fit();
+      });
+    });
     ro.observe(o);
     ro.observe(i);
     // focusing an input must never scroll the clipped area
@@ -279,6 +294,7 @@ export function Fit({ children, center = false, className = "" }: { children: Re
     o.addEventListener("scroll", unscroll);
     return () => {
       ro.disconnect();
+      cancelAnimationFrame(raf);
       o.removeEventListener("scroll", unscroll);
     };
   }, [center]);
@@ -338,7 +354,7 @@ export function turnOf(state: MatchState): PlayerIdx | null {
   return t === 0 || t === 1 ? t : null;
 }
 
-export function Scoreboard({ state }: { state: MatchState }) {
+export const Scoreboard = memo(function Scoreboard({ state }: { state: MatchState }) {
   const g = state.order[state.gameIdx];
   const solo = state.config.solo === true;
   const turn = turnOf(state);
@@ -359,7 +375,7 @@ export function Scoreboard({ state }: { state: MatchState }) {
       {solo ? <div /> : <PlayerCard state={state} p={1} />}
     </header>
   );
-}
+});
 
 /* ------------------------------------------------------------ Timer */
 
@@ -386,6 +402,13 @@ export function TimerBar({ ms, start, id, nominal, grace = false }: { ms: number
     }
   }, [sec, pausedLeft, id]);
   const total = Math.max(nominal ?? ms, 1);
+  // the bar drains with one CSS animation (smooth, on the compositor) restarted only when the countdown changes; the
+  // 100 ms tick above only moves the number (it used to move the bar too, in ten steps a second)
+  const reduced = useReducedMotion();
+  const drain = useMemo(() => {
+    const l = pausedLeft ?? Math.max(0, ms - (Date.now() - start));
+    return { from: Math.min(1, l / total), dur: Math.round(l), key: `${id}:${ms}:${start}:${pausedLeft ?? "run"}` };
+  }, [id, ms, start, pausedLeft, total]);
   return (
     <div className={`timer ${left < 5000 ? "hurry" : ""} ${pausedLeft !== null ? "paused" : ""} ${grace ? "grace" : ""}`} data-grace={grace || undefined}>
       {grace && (
@@ -394,7 +417,11 @@ export function TimerBar({ ms, start, id, nominal, grace = false }: { ms: number
         </span>
       )}
       <div className="timer-track">
-        <div className="timer-fill" style={{ transform: `scaleX(${Math.min(1, left / total)})` }} />
+        <div
+          key={drain.key}
+          className={`timer-fill ${pausedLeft === null && !reduced ? "draining" : ""}`}
+          style={reduced ? { transform: `scaleX(${Math.min(1, left / total)})` } : ({ transform: `scaleX(${drain.from})`, "--from": drain.from, "--dur": `${drain.dur}ms` } as CSSProperties)}
+        />
       </div>
       <span className="timer-num">{pausedLeft !== null ? "II" : sec}</span>
       {pausedLeft !== null && <span className="timer-pause">PAUSA · {sec}</span>}
@@ -411,13 +438,14 @@ export function StateTimer({ state, start }: { state: MatchState; start: number 
 /* ------------------------------------------------------------ Copione */
 
 export function Copione({ text, sources }: { text: string | null | undefined; sources?: SourceRef[] }) {
+  const reduced = useReducedMotion();
   const [n, setN] = useState(0);
   useEffect(() => {
-    setN(0);
-    if (!text) return;
+    setN(reduced && text ? text.length : 0);
+    if (!text || reduced) return;
     const t = window.setInterval(() => setN((x) => (x >= text.length ? x : x + 3)), 18);
     return () => window.clearInterval(t);
-  }, [text]);
+  }, [text, reduced]);
   if (!text) return null;
   return (
     <div className="copione" onClick={() => setN(text.length)}>
@@ -856,6 +884,7 @@ export function Result({ last, players }: { last: Last; players: [string, string
 const CONFETTI = ["var(--accent)", "var(--p1)", "var(--p2)", "var(--ok)", "#ffffff"];
 
 export function Confetti({ count = 36, rain = false }: { count?: number; rain?: boolean }) {
+  const reduced = useReducedMotion();
   const bits = useMemo(
     () =>
       Array.from({ length: count }, (_, k) => ({
@@ -868,6 +897,8 @@ export function Confetti({ count = 36, rain = false }: { count?: number; rain?: 
       })),
     [count, rain],
   );
+  // with reduced motion the pieces would stay frozen on the screen: none at all
+  if (reduced) return null;
   return (
     <div className={`confetti ${rain ? "rain" : "burst"}`} aria-hidden>
       {bits.map((b, k) => (
@@ -979,19 +1010,22 @@ export function ConfirmModal({ title, text, confirm, cancel = "CONTINUA", danger
 
 /* ------------------------------------------------------------ Juice */
 
-const WIPE_COLS = 16;
-const WIPE_ROWS = 9;
+const WIPE_COLS = 12;
 
-/** Checkerboard curtain: the new screen is uncovered square by square (re-keyed on every transition). */
+/**
+ * The curtain between screens: twelve pixel-edged columns that fold up one after the other (re-keyed on every
+ * transition). It removes itself when the last column is gone, and it is never drawn with reduced motion: there the
+ * columns could not move and would cover the match (the old 144-square checkerboard did, for the whole match).
+ */
 export function PixelWipe({ id }: { id: number }) {
-  if (!id) return null;
+  const reduced = useReducedMotion();
+  const [gone, setGone] = useState(0);
+  if (!id || reduced || gone === id) return null;
   return (
-    <div className="pixel-wipe" key={id} aria-hidden>
-      {Array.from({ length: WIPE_COLS * WIPE_ROWS }, (_, k) => {
-        const x = k % WIPE_COLS;
-        const y = Math.floor(k / WIPE_COLS);
-        return <i key={k} style={{ animationDelay: `${((x + y) % 2) * 60 + (x + y) * 12}ms`, background: (x + y) % 2 ? "#4b2394" : "#1b0a3f" }} />;
-      })}
+    <div className="pixel-wipe" key={id} aria-hidden onAnimationEnd={(e) => (e.target as HTMLElement).dataset.last && setGone(id)}>
+      {Array.from({ length: WIPE_COLS }, (_, k) => (
+        <i key={k} data-last={k === WIPE_COLS - 1 ? "1" : undefined} className={k % 2 ? "b" : "a"} style={{ animationDelay: `${k * 26}ms` }} />
+      ))}
     </div>
   );
 }
@@ -1004,6 +1038,8 @@ export interface Pop {
 
 /** Floating "+3" that climbs and fades, with a few sparks, above the player who scored. */
 export function PointsPops({ pops }: { pops: Pop[] }) {
+  // reduced motion: the score box already changes, a "+3" that cannot rise would only cover the board
+  if (useReducedMotion()) return null;
   return (
     <>
       {pops.map((p) => (

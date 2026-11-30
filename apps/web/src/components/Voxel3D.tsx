@@ -1,15 +1,15 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { ballModel, exposedFaces, frame, paint, radius, trophyModel, type Vec, type VoxelModel } from "./voxel";
+import { ballModel, exposedFaces, frame, paint, paintShadow, radius, trophyModel, type Vec, type VoxelModel } from "./voxel";
+import { useReducedMotion } from "../runtime/motion";
 
 const BALL = ballModel(6);
 const CUP = trophyModel();
 
-const reducedMotion = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
-
 /**
  * A voxel model turning on itself (SPEC §14.2). The canvas is small (`res` pixels) and the page enlarges it with
  * nearest-neighbour sampling: the 3D keeps the pixel-art look. 30 frames a second at most; a single still frame when
- * the player asked for reduced motion.
+ * the player asked for reduced motion. The drop shadow is painted in the canvas (a CSS drop-shadow filter on a canvas
+ * that changes 30 times a second was recomputed on every frame), and the loop stops while the canvas is off screen.
  */
 export function VoxelView({
   model,
@@ -20,6 +20,8 @@ export function VoxelView({
   movingLight = false,
   label,
   className = "",
+  shadow = 0,
+  sway = 0,
 }: {
   model: VoxelModel;
   size: number;
@@ -30,49 +32,70 @@ export function VoxelView({
   movingLight?: boolean;
   label: string;
   className?: string;
+  /** Drop shadow below and to the right, in canvas pixels (0: none). */
+  shadow?: number;
+  /** Instead of turning round, sway left and right by this angle (radians): the avatar's bust. */
+  sway?: number;
 }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const faces = useMemo(() => exposedFaces(model), [model]);
+  const reduced = useReducedMotion();
   useEffect(() => {
-    const ctx = canvas.current?.getContext("2d");
-    if (!ctx) return;
-    const scale = (res / 2 - 1) / (radius(model) * 1.08);
+    const el = canvas.current;
+    const ctx = el?.getContext("2d");
+    if (!el || !ctx) return;
+    // room for the shadow: the model a little smaller and higher
+    const scale = ((res / 2 - 1) / (radius(model) * 1.08)) * (shadow ? (res - shadow * 2) / res : 1);
+    const cy = res / 2 - shadow / 2;
     const draw = (t: number) => {
-      const spin = (t / 60000) * rpm * Math.PI * 2 + 0.6;
+      const spin = sway ? Math.sin((t / 60000) * rpm * Math.PI * 2) * sway : (t / 60000) * rpm * Math.PI * 2 + 0.6;
       const la = -spin * 0.6 + 0.9;
       const light: Vec = movingLight ? [Math.sin(la) * 0.9, 0.75, Math.cos(la) * 0.9 + 0.4] : [-0.55, 0.75, 0.65];
       ctx.clearRect(0, 0, res, res);
-      paint(ctx, frame(model, faces, spin, tilt, light, scale, res / 2, res / 2));
+      const quads = frame(model, faces, spin, tilt, light, scale, res / 2, cy);
+      if (shadow) paintShadow(ctx, quads, shadow * 0.35, shadow, "rgba(0,0,0,.38)");
+      paint(ctx, quads);
     };
-    if (reducedMotion()) {
+    if (reduced) {
       draw(0);
       return;
     }
     let raf = 0;
     let last = -1e9;
+    let visible = true;
     const loop = (t: number) => {
       if (t - last >= 33) {
         last = t;
         draw(t);
       }
-      raf = requestAnimationFrame(loop);
+      raf = visible ? requestAnimationFrame(loop) : 0;
     };
+    const io = typeof IntersectionObserver === "function"
+      ? new IntersectionObserver(([e]) => {
+          visible = !!e?.isIntersecting;
+          if (visible && !raf) raf = requestAnimationFrame(loop);
+        })
+      : null;
+    io?.observe(el);
     raf = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(raf);
-  }, [model, faces, res, rpm, tilt, movingLight]);
+    return () => {
+      io?.disconnect();
+      cancelAnimationFrame(raf);
+    };
+  }, [model, faces, res, rpm, tilt, movingLight, shadow, reduced, sway]);
   return <canvas ref={canvas} className={`voxel ${className}`} width={res} height={res} style={{ width: size, height: size }} role="img" aria-label={label} />;
 }
 
 /** The waiting and loading screens: a voxel ball turning slowly. */
 export function VoxelBall({ size = 96, className = "" }: { size?: number; className?: string }) {
-  return <VoxelView model={BALL} size={size} res={52} rpm={11} tilt={-0.25} label="Caricamento" className={`voxel-ball ${className}`} />;
+  return <VoxelView model={BALL} size={size} res={52} rpm={11} tilt={-0.25} label="Caricamento" className={`voxel-ball ${className}`} shadow={className.includes("inline") ? 0 : 5} />;
 }
 
 /** The winner's golden cup, turning under a moving light. */
 export function VoxelTrophy({ size = 200 }: { size?: number }) {
   return (
     <div className="voxel-trophy" style={{ width: size, height: size }}>
-      <VoxelView model={CUP} size={size} res={96} rpm={8} tilt={-0.18} movingLight label="Coppa del vincitore" />
+      <VoxelView model={CUP} size={size} res={96} rpm={8} tilt={-0.18} movingLight label="Coppa del vincitore" shadow={7} />
     </div>
   );
 }

@@ -60,6 +60,10 @@ export function useHostedRoom(ctx: EngineCtx) {
   }, [code, ctx]);
 
   const room = core.current;
+  // one object per change, not per render: every timer on the Screen re-rendered at each broadcast
+  const timerMs = room?.timerMs ?? null;
+  const pausedLeft = room?.pausedLeft ?? null;
+  const timer = useMemo<TimerClock>(() => ({ ms: timerMs, pausedLeft }), [timerMs, pausedLeft]);
   return {
     code,
     connected,
@@ -67,7 +71,7 @@ export function useHostedRoom(ctx: EngineCtx) {
     roster: room?.roster() ?? NOBODY,
     votes: room?.votes ?? null,
     timerStart: room?.timerStart ?? 0,
-    timer: { ms: room?.timerMs ?? null, pausedLeft: room?.pausedLeft ?? null } as TimerClock,
+    timer,
     judging: () => core.current?.judging() ?? "auto",
     dispatch: (intent: Intent) => core.current?.intent("screen", intent),
     start: (state: MatchState | null, matchCtx?: EngineCtx) => core.current?.start(state, matchCtx),

@@ -164,6 +164,14 @@ export function paint(ctx: CanvasRenderingContext2D, quads: Quad[]): void {
   }
 }
 
+/** A flat silhouette of the quads, offset by (dx, dy): the hard pixel-art drop shadow, drawn before the model. */
+export function paintShadow(ctx: CanvasRenderingContext2D, quads: Quad[], dx: number, dy: number, color: string): void {
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  for (const q of quads) q.points.forEach(([x, y], i) => (i ? ctx.lineTo(x + dx, y + dy) : ctx.moveTo(x + dx, y + dy)));
+  ctx.fill("nonzero");
+}
+
 /** Half the size of the model along its widest axis, to fit it in the canvas. */
 export function radius(model: VoxelModel): number {
   let r = 0;
