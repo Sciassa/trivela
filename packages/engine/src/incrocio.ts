@@ -12,9 +12,12 @@ import { other, type Env, type GameModule, type GameStateAny, type Intent } from
 
 /** Well-known answers each cell needs (the others are accepted all the same). */
 export const INCROCIO_MIN_KNOWN = 3;
-export const INCROCIO_POINTS = { cell: 1, tris: 3 };
+/** v23: the tris is worth more than the cells it is made of (+1 each, +5 for the line). */
+export const INCROCIO_POINTS = { cell: 1, tris: 5 };
 /** Turns in a row without a cell taken that end the game (both players stuck twice). */
 const MAX_MISSES = 4;
+/** v23: the game ends after this many turns in all (five each) even without a tris or a full goal. */
+export const INCROCIO_MAX_TURNS = 10;
 /** Lines of the board: cells are numbered row × 3 + column. */
 export const LINES = [
   [0, 1, 2], [3, 4, 5], [6, 7, 8],
@@ -156,6 +159,7 @@ export const incrocio: GameModule = {
       cell: null,
       used: [],
       misses: 0,
+      turns: 0,
       line: null,
       winner: null,
       last: null,
@@ -210,6 +214,9 @@ export const incrocio: GameModule = {
         s.last = { player: p, points: 0, ok: false, said: said ?? typed(intent) };
         if ((s.misses as number) >= MAX_MISSES) return finish(s, env);
       }
+      // every turn played counts, a cell taken or not: the game does not go on for ever (v23)
+      s.turns = ((s.turns as number | undefined) ?? 0) + 1;
+      if ((s.turns as number) >= INCROCIO_MAX_TURNS) return finish(s, env);
       s.stage = "feedback";
       env.setTimer(1_500, "feedback");
       return;

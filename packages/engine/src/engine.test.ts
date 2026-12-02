@@ -314,14 +314,14 @@ describe("la formazione, l'asta, le domande a 4 opzioni", () => {
     s = run(s, { type: "ANSWER", payload: { text: P(0).name } }, { type: "FINISH" });
     expect(s.scores[1 - a]).toBe(5);
   });
-  it("asta and formazione: every right name adds 10 seconds; a wrong one, the last one or no countdown add nothing", () => {
+  it("asta and formazione: every right name adds 10 seconds, a wrong one takes 5 away; the last one or no countdown change nothing", () => {
     const bonus = (st: MatchState) => st.events.filter((e) => e.type === "time_bonus").map((e) => (e as { ms: number }).ms);
     let s = run(start(first("formazione")), { type: "CHOOSE", value: 0 });
     const hidden = s.game!.item.teams[0].players.filter((p: { hidden: boolean }) => p.hidden);
     s = run(s, { type: "ANSWER", payload: { text: hidden[0].name } });
     expect(bonus(s)).toEqual([10_000]);
     s = run(s, { type: "ANSWER", payload: { text: "Mario Fantasma" } });
-    expect(bonus(s)).toEqual([]);
+    expect(bonus(s)).toEqual([-5_000]);
     for (const h of hidden.slice(1, 4)) s = run(s, { type: "ANSWER", payload: { text: h.name } });
     s = run(s, { type: "ANSWER", payload: { text: hidden[4].name } });
     expect(bonus(s)).toEqual([]); // five out of five: the game is over
@@ -331,8 +331,12 @@ describe("la formazione, l'asta, le domande a 4 opzioni", () => {
     const member = (a.game!.item.members as { name: string }[])[0]!;
     a = run(a, { type: "ANSWER", payload: { text: member.name } });
     expect(bonus(a)).toEqual([10_000]);
+    a = run(a, { type: "ANSWER", payload: { text: "Mario Fantasma" } });
+    expect(bonus(a)).toEqual([-5_000]);
     let off = run(start(first("formazione"), { timer: false }), { type: "CHOOSE", value: 0 });
     off = run(off, { type: "ANSWER", payload: { text: off.game!.item.teams[0].players.filter((p: { hidden: boolean }) => p.hidden)[0].name } });
+    expect(bonus(off)).toEqual([]);
+    off = run(off, { type: "ANSWER", payload: { text: "Mario Fantasma" } });
     expect(bonus(off)).toEqual([]);
   });
   it("tiro secco: every wrong option is wrong, and only the right one scores", () => {
@@ -949,8 +953,29 @@ describe("L'Incrocio (SPEC §4.18)", () => {
     s = run(s, { type: "CHOOSE", value: 2 }, { type: "ANSWER", payload: { text: name(2) } });
     expect(s.game!.stage).toBe("final");
     expect(s.game!.line).toEqual([0, 1, 2]);
-    expect(s.scores[p]).toBe(3 + 3); // three cells and the tris
+    expect(s.scores[p]).toBe(3 + 5); // three cells and the tris (v23: +5)
     expect(LINES).toContainEqual([0, 1, 2]);
+  });
+  it("ends after ten turns in all, even without a tris (v23)", () => {
+    let s = start(["incrocio", "tiro_secco", "maglia", "decina", "dischetto"]);
+    const item = s.game!.item as { cells: { id: string; name: string }[][] };
+    // the starter takes a cell every other turn, never three in a row (0, 5, 7, 1), the other one misses: the misses never
+    // reach four in a row and the goal never fills up
+    const order = [0, -1, 5, -1, 7, -1, 1];
+    const used = new Set<string>();
+    for (let t = 0; t < 9 && s.game?.game === "incrocio" && s.game.stage !== "final"; t++) {
+      const cell = order[t];
+      if (cell !== undefined && cell >= 0) {
+        const m = item.cells[cell]!.find((x) => !used.has(x.id))!;
+        used.add(m.id);
+        s = run(s, { type: "CHOOSE", value: cell }, { type: "ANSWER", payload: { text: m.name } });
+      } else s = run(s, { type: "CHOOSE", value: 8 }, { type: "ANSWER", payload: { text: "Nessuno Inventato" } });
+      if (s.game!.stage === "feedback") s = run(s, { type: "NEXT" });
+    }
+    expect(s.game!.stage).not.toBe("final");
+    s = run(s, { type: "CHOOSE", value: 8 }, { type: "ANSWER", payload: { text: "Nessuno Inventato" } });
+    expect(s.game!.turns).toBe(10);
+    expect(s.game!.stage).toBe("final");
   });
 });
 

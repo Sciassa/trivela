@@ -17,6 +17,7 @@ import { LocalMatch } from "./screens/LocalMatch";
 import { savedTournamentSummary, Tournament } from "./screens/Tournament";
 import { GamePicker, type Format } from "./screens/GamePicker";
 import { RoomScreen, RoomJoin, HostRoom, PadRoom } from "./screens/Rooms";
+import { OnlineHost } from "./screens/Online";
 import { CATALOG_GAMES, GAME_NAMES } from "./rules";
 import { Home, type HomeTarget } from "./screens/Home";
 import { Login } from "./screens/Login";
@@ -37,6 +38,7 @@ type Route =
   | { name: "avatar" }
   | { name: "tournament" }
   | { name: "room-screen" }
+  | { name: "online" }
   | { name: "join" }
   | { name: "credits" }
   | { name: "audio" };
@@ -202,6 +204,7 @@ export function App() {
           quick: { name: "pick", purpose: "quick" },
           training: { name: "pick", purpose: "training" },
           room: { name: "room-screen" },
+          online: { name: "online" },
           join: { name: "join" },
           tournament: { name: "tournament" },
           profile: account.status === "in" ? { name: "profile" } : { name: "login" },
@@ -270,6 +273,8 @@ export function App() {
       return <Tournament onBack={back} />;
     case "room-screen":
       return <RoomScreen ctx={ctx} onBack={back} />;
+    case "online":
+      return <OnlineHost ctx={ctx} onBack={back} />;
     case "join":
       return <RoomJoin onBack={back} />;
     case "audio":

@@ -26,6 +26,11 @@ export interface Roster {
   members?: Member[];
   /** The phone (pid) that won the last buzz: in a team only it answers (SPEC §3.10). */
   buzzedBy?: string | null;
+  /**
+   * A match at a distance (v23, SPEC §12.13): no Screen, every player on their own device sees the whole board. The
+   * device that created the room hosts it and plays like the others.
+   */
+  remote?: boolean;
 }
 
 /** People per side in a room (SPEC §3.10): 1v1, 1v2, 2v2. */
@@ -96,6 +101,8 @@ export class RoomCore {
   private buzzWindow: { entries: { player: PlayerIdx; at: number; from?: string }[] } | null = null;
   /** Local listener (the Screen UI). */
   onChange: () => void = () => undefined;
+  /** A match at a distance (v23): no Screen, the devices of the players show the board (SPEC §12.13). */
+  remote = false;
 
   constructor(
     private ctx: EngineCtx,
@@ -115,7 +122,7 @@ export class RoomCore {
       members.push({ pid: c.pid ?? id, name: c.name ?? "", avatar: c.avatar ?? null, side: c.role === "p1" ? 0 : c.role === "p2" ? 1 : null });
     }
     const by = this.buzzedBy ? this.clients.get(this.buzzedBy) : undefined;
-    return { host: this.hasRole("host"), p1: this.hasRole("p1"), p2: this.hasRole("p2"), members, buzzedBy: by ? (by.pid ?? this.buzzedBy) : null };
+    return { host: this.hasRole("host"), p1: this.hasRole("p1"), p2: this.hasRole("p2"), members, buzzedBy: by ? (by.pid ?? this.buzzedBy) : null, ...(this.remote ? { remote: true } : {}) };
   }
 
   /** Phones seated on a side, apart from `except`. */
@@ -192,7 +199,8 @@ export class RoomCore {
         if (known?.role === "host") this.timerControl(msg.op, msg.ms ?? 0);
         return;
       case "end":
-        if (known?.role === "host" && this.state) this.start(null);
+        // at a distance there is no Screen: any player may end the match for everybody (after a confirmation)
+        if ((known?.role === "host" || (this.remote && (known?.role === "p1" || known?.role === "p2"))) && this.state) this.start(null);
         return;
       case "seen":
         if (known && Array.isArray(msg.ids)) for (const id of msg.ids.slice(-SEEN_FROM_PHONE)) if (typeof id === "string" && this.peerSeen.size < 8000) this.peerSeen.add(id);
@@ -372,15 +380,17 @@ export class RoomCore {
     return this.pausedLeft ?? Math.max(0, this.timerStart + this.timerMs - this.now());
   }
 
+  /** A right name adds time, a wrong one takes some away (v23): between nothing left and the full countdown. */
   private extend(ms: number) {
     const t = this.state?.timer;
     const left = this.timeLeft();
-    if (!t || left === null) return;
-    if (this.pausedLeft !== null) this.pausedLeft = left + ms;
+    if (!t || left === null || t.grace) return;
+    const next = Math.max(0, Math.min(left + ms, t.ms));
+    if (this.pausedLeft !== null) this.pausedLeft = next;
     else {
       this.timerStart = this.now();
-      this.timerMs = left + ms;
-      this.schedule(t.id, left + ms);
+      this.timerMs = next;
+      this.schedule(t.id, next);
     }
   }
 

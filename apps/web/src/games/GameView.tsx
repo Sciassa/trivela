@@ -1,7 +1,7 @@
 import { memo, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import type { BandiereItem, DischettoItem, FigurinaItem, FormazioneItem, IncrocioCriterion, IncrocioItem, MagliaItem, PlayerIdx, SetItem, SourceRef, StemmaItem, TestaItem, TiroSeccoItem } from "@trivela/protocol";
-import { isTimed, type EngineCtx, type GameStateAny, type Intent, type MatchState } from "@trivela/engine";
+import { INCROCIO_MAX_TURNS, INCROCIO_POINTS, isTimed, type EngineCtx, type GameStateAny, type Intent, type MatchState } from "@trivela/engine";
 import { AnswerBox, ConfirmModal, Copione, Dots, Fit, NextButton, NumberPad, PhoneHint, Result, StateTimer, useCompact, usePlay, VoteBadge, WrongSaid } from "../components/ui";
 import { Sprite } from "../components/sprites";
 import { PlayerCard } from "../components/PlayerCard";
@@ -376,13 +376,16 @@ function ClueText({ text }: { text: string }) {
 }
 
 export function ClueBuzzer({ state, g, dispatch, ctx, start, tableMode }: GameProps) {
-  const { readonly } = usePlay();
+  const { readonly, side: me, answerer } = usePlay();
+  // a player's own device at a distance (v23): only its own button presses, only who buzzed answers
+  const remote = me !== undefined;
+  const mine = (p: PlayerIdx) => !remote || p === me;
   const item = g.items[g.i] as { clues: string[]; answer: { display: string }; sources: SourceRef[] };
   const points: number[] = g.points;
   const total = points.length;
   const canBuzz = (p: PlayerIdx) => (g.stage === "clues" || g.stage === "ready") && !g.out[p];
   const buzz = (p: PlayerIdx) => {
-    if (!readonly && canBuzz(p)) {
+    if (!readonly && mine(p) && canBuzz(p)) {
       vibrate(HAPTIC.buzz);
       dispatch({ type: "BUZZ", player: p });
     }
@@ -394,19 +397,27 @@ export function ClueBuzzer({ state, g, dispatch, ctx, start, tableMode }: GamePr
     if (readonly) return;
     const h = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLInputElement) return;
+      if (me !== undefined) {
+        // on its own device a player buzzes with any of the keys
+        if (e.key === " " || e.key.toLowerCase() === "a" || e.key.toLowerCase() === "l") {
+          e.preventDefault();
+          buzzRef.current(me);
+        }
+        return;
+      }
       if (e.key.toLowerCase() === "a") buzzRef.current(0);
       if (e.key.toLowerCase() === "l") buzzRef.current(1);
     };
     window.addEventListener("keydown", h);
     return () => window.removeEventListener("keydown", h);
-  }, [readonly]);
+  }, [readonly, me]);
   const side = (p: PlayerIdx) => {
     const hit = g.stage === "answering" && g.buzzer === p;
     const label = g.out[p] ? "FUORI" : hit ? "RISPONDE!" : g.winner === p ? "PRESO!" : g.locked?.[p] ? "FALSA PARTENZA" : "PREMI!";
     return (
       <button
-        className={`buzz-btn ${p === 0 ? "p1" : "p2"} ${hit ? "hit" : ""} ${canBuzz(p) && g.stage === "clues" ? "live" : ""} ${readonly ? "status" : ""}`}
-        disabled={!canBuzz(p) && !hit && g.winner !== p}
+        className={`buzz-btn ${p === 0 ? "p1" : "p2"} ${hit ? "hit" : ""} ${canBuzz(p) && g.stage === "clues" && mine(p) ? "live" : ""} ${readonly || !mine(p) ? "status" : ""} ${remote ? (p === me ? "mine" : "theirs") : ""}`}
+        disabled={(!canBuzz(p) && !hit && g.winner !== p) || !mine(p)}
         onPointerDown={(e) => {
           e.preventDefault();
           buzz(p);
@@ -416,7 +427,7 @@ export function ClueBuzzer({ state, g, dispatch, ctx, start, tableMode }: GamePr
           {state.config.players[p]}
           <span className="big">{label}</span>
           {/* the keys of a computer keyboard: nothing to say on a touch screen */}
-          <span className="buzz-key">{readonly ? "dal telefono" : `tasto ${p === 0 ? "A" : "L"}`}</span>
+          <span className="buzz-key">{remote ? (p === me ? "tasto SPAZIO" : "") : readonly ? "dal telefono" : `tasto ${p === 0 ? "A" : "L"}`}</span>
         </span>
       </button>
     );
@@ -467,8 +478,8 @@ export function ClueBuzzer({ state, g, dispatch, ctx, start, tableMode }: GamePr
           {g.stage === "answering" && (
             <div className="col" style={{ gap: 10 }}>
               <TurnBar state={state} p={g.buzzer} text="RISPONDE" />
-              {readonly ? <PhoneHint /> : <AnswerBox index={ctx.index} placeholder="Chi è?" prompt={`${state.config.players[g.buzzer as PlayerIdx]}, chi è? · ${item.clues[g.revealed - 1] ?? ""}`} timer={<StateTimer state={state} start={start} />} actions={<PassButton state={state} dispatch={dispatch} player={g.buzzer} label="NON LO SO" />} onSubmit={(text) => dispatch({ type: "ANSWER", player: g.buzzer, payload: { text } })} />}
-              {!readonly && <PassButton state={state} dispatch={dispatch} player={g.buzzer} label="NON LO SO" />}
+              {readonly || (remote && !(g.buzzer === me && answerer)) ? <PhoneHint /> : <AnswerBox index={ctx.index} placeholder="Chi è?" prompt={`${state.config.players[g.buzzer as PlayerIdx]}, chi è? · ${item.clues[g.revealed - 1] ?? ""}`} timer={<StateTimer state={state} start={start} />} actions={<PassButton state={state} dispatch={dispatch} player={g.buzzer} label="NON LO SO" />} onSubmit={(text) => dispatch({ type: "ANSWER", player: g.buzzer, payload: { text } })} />}
+              {!readonly && (!remote || (g.buzzer === me && answerer)) && <PassButton state={state} dispatch={dispatch} player={g.buzzer} label="NON LO SO" />}
             </div>
           )}
           {g.stage === "reveal" && (
@@ -1025,7 +1036,7 @@ function Incrocio({ state, g, dispatch, ctx, start }: GameProps) {
   const canPick = !readonly && g.stage === "ask" && !final;
   return (
     <div className={`incrocio ${pad ? "on-pad" : ""}`}>
-      <TurnBar state={state} p={final ? null : g.turn} info={`${taken}/9 · TRIS = GOL`} />
+      <TurnBar state={state} p={final ? null : g.turn} info={`TURNO ${Math.min(INCROCIO_MAX_TURNS, ((g.turns as number | undefined) ?? 0) + 1)}/${INCROCIO_MAX_TURNS} · ${taken}/9 · TRIS +${INCROCIO_POINTS.tris}`} />
       <StateTimer state={state} start={start} />
       <div className="inc-board">
         <div className="inc-cols">
@@ -1056,7 +1067,7 @@ function Incrocio({ state, g, dispatch, ctx, start }: GameProps) {
                       key={k}
                       type="button"
                       role="gridcell"
-                      className={`inc-cell ${b ? `taken ${pc(b.player)}` : ""} ${cell === k ? "sel" : ""} ${line.includes(k) ? "tris" : ""}`}
+                      className={`inc-cell ${b ? `taken p${(b.player as number) + 1}` : ""} ${cell === k ? "sel" : ""} ${line.includes(k) ? "tris" : ""}`}
                       disabled={!canPick || !!b}
                       aria-label={`${r.label} e ${col.label}${b ? `: ${b.name}` : ""}`}
                       onClick={() => dispatch({ type: "CHOOSE", value: k, player: g.turn })}

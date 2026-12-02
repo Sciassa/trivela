@@ -83,7 +83,7 @@ export const GAME_CATALOG: Record<GameId, GameInfo> = {
   incrocio: {
     name: "L'INCROCIO",
     color: "#4dd2ff",
-    rules: ["Il tris su una porta 3×3: tre criteri sulla traversa, tre sul palo.", "A turno scegli un angolo e scrivi un calciatore che li soddisfa entrambi.", "+1 per casella, tris = gol (+3). 25 secondi a turno."],
+    rules: ["Il tris su una porta 3×3: tre criteri sulla traversa, tre sul palo.", "A turno scegli un angolo e scrivi un calciatore che li soddisfa entrambi.", "+1 per casella, tris = gol (+5). 25 secondi a turno, 10 turni in tutto."],
   },
 };
 

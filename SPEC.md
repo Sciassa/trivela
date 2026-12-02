@@ -177,6 +177,10 @@ Decisione del committente (novembre 2026): semplificazione radicale. **Tutti i g
 
 ## 0.6 Decisione v5/v6/v7: 8 giochi, niente argomento, round brevi, stanze senza server
 
+> **v23** (dicembre 2026):
+> - **Sfida a distanza** (§12.13): ognuno sul proprio dispositivo e con il proprio account, 1 contro 1, 1 contro 2 o 2 contro 2, senza Schermo.
+> - Asta e Formazione: il tempo guadagnato non supera il tempo pieno, ogni errore toglie 5 s (§4.6, §4.7). L'Incrocio: tris +5, fine dopo 10 turni, nomi leggibili nelle caselle prese (§4.18).
+
 > **v22** (novembre 2026): **il telefono in verticale, da solo o come pulsantiera**, dopo una partita 1 contro 2 provata dall'utente su iPhone.
 > - La pagina non scivola più: il campo delle risposte sui touch non è un `<input>` (iPhone faceva scorrere la pagina fino a lui e la lasciava spostata in alto, con uno spazio vuoto in basso e i tocchi che prendevano il tasto sopra), e partite e pulsantiere bloccano lo scorrimento del documento (§10.4).
 > - L'audio non si presenta più a iOS come un lettore musicale (l'indicatore nella Dynamic Island): sessione «ambient», audio sospeso quando tace, e mai audio su pulsantiere e Regia (§13).
@@ -620,7 +624,7 @@ I nomi dei giochi sono **provvisori** (§19) e stanno in un solo file (`apps/web
 
 ### 4.6 `formazione` — La Formazione
 - **Una** partita con i moduli di entrambe le squadre: **6 titolari visibili, 5 oscurati** per squadra (solo giocatori noti di movimento).
-- Chi è in svantaggio **sceglie quale squadra completare**; l'avversario completa l'altra. **60 s** a testa, **+10 s per ogni nome giusto** (v16): con il conto alla rovescia acceso il motore manda l'evento `time_bonus` e lo Schermo allunga il timer in corso.
+- Chi è in svantaggio **sceglie quale squadra completare**; l'avversario completa l'altra. **60 s** a testa, **+10 s per ogni nome giusto** (v16): con il conto alla rovescia acceso il motore manda l'evento `time_bonus` e lo Schermo allunga il timer in corso. Dalla v23 il tempo guadagnato **non supera mai il tempo pieno** del turno, e **ogni nome sbagliato toglie 5 s** (sempre con l'evento `time_bonus`, negativo; niente durante i 10 secondi di grazia).
 - **I cinque da trovare** (v16) sono pescati tra i **sette titolari di movimento più noti** della squadra: un terzino sconosciuto rendeva la partita impossibile.
 - **Squadre bilanciate** (v19, richiesta dell'utente, `lineup_item` in `gen_matches.py`): chi sceglie la squadra non deve trovare la strada spianata. Il bersaglio è la notorietà media dei cinque più noti della squadra meno nota; per ogni squadra i cinque da trovare sono scelti tra i titolari noti più vicini a quel bersaglio; se le due medie restano lontane più di 10 punti (`BALANCE`) o la squadra meno nota è troppo oscura (`MIN_FIVE`), la partita non esce. Vale per tutte le formazioni, di club e di nazionali: le partite di club passano da circa 1150 a 915.
 - **Nazionali** (v19): le partite **a eliminazione diretta** dei Mondiali 2006–2022 e degli Europei 2008–2024 (formazioni da §0.10), generatori `formazione_mondiale` e `formazione_europeo`; fino al 2012 solo partite tra grandi nazionali, dal 2014 ogni partita a eliminazione diretta che supera il bilanciamento; le partite tra due grandi una seconda volta, con altri cinque. I gironi del Mondiale 2026 non ci sono più. Stato: 136 partite.
@@ -646,7 +650,7 @@ I nomi dei giochi sono **provvisori** (§19) e stanno in un solo file (`apps/web
 
 ### 4.9 `asta` — L'Asta
 - **2 categorie** (insiemi come La Decina). Per ognuna: asta a rilanci alternati, puntata da 1 a min(10, dimensione); "passo" assegna l'asta all'altro alla puntata corrente.
-- Chi vince l'asta deve dire **tanti nomi validi quanto la puntata** in 60 s, **+10 s per ogni nome giusto** (v16): con una puntata alta non si finisce più fuori tempo.
+- Chi vince l'asta deve dire **tanti nomi validi quanto la puntata** in 60 s, **+10 s per ogni nome giusto** (v16): con una puntata alta non si finisce più fuori tempo. Dalla v23 il tempo guadagnato **non supera mai il tempo pieno** del turno, e **ogni nome sbagliato toglie 5 s** (sempre con l'evento `time_bonus`, negativo; niente durante i 10 secondi di grazia).
 - Punti: successo **+puntata**; fallimento **+5 all'avversario**.
 
 ### 4.10 `maglia` — La Maglia
@@ -758,7 +762,8 @@ Richiesta dell'utente: domande sulle nazionali in tutti i giochi dove hanno sens
 Il tris del calcio, ispirato a giochi come Tiki-Taka-Toe ma con regole e grafica nostre: una **porta 3×3** in pixel art (traversa e pali bianchi, la rete disegnata), tre criteri sulla traversa e tre accanto al palo.
 
 - **A turno, 25 s**: il giocatore tocca un angolo libero della porta e scrive un calciatore che soddisfa **la riga e la colonna**. Giusto: la casella è sua (un pallone del suo colore e il nome scritto), **+1**. Sbagliato o tempo scaduto: passa il turno. Un nome si usa una volta sola nella partita; una casella presa resta di chi l'ha presa.
-- **Tris = gol**: tre caselle in fila (righe, colonne, diagonali) vincono il gioco, **+3**. Se la porta si riempie, o per quattro turni di fila nessuno prende una casella, il gioco finisce lì.
+- **Tris = gol**: tre caselle in fila (righe, colonne, diagonali) vincono il gioco, **+5** (v23, prima +3: il tris deve valere più delle caselle che lo formano). Il gioco finisce anche se la porta si riempie, se per quattro turni di fila nessuno prende una casella, o **dopo 10 turni in tutto** (5 a testa, v23: prima poteva andare avanti a lungo). La barra del turno dice a che turno si è.
+- **Grafica (v23)**: una casella presa è una tessera piena del colore del giocatore con il nome scritto scuro sopra (prima riceveva la classe sbagliata e il nome restava scuro su fondo scuro).
 - **Rivelazione**: a fine gioco, per ogni casella vuota, due risposte valide.
 - **Criteri** (tutti dal dataset, con la finestra dichiarata): **squadre** dei cinque campionati (le righe sono sempre squadre), **nazionalità**, **«allenato da …»**, traguardi (**in gol ai Mondiali 2006–2026, agli Europei 2008–2024, in Champions dal 2012/13; ha giocato un Mondiale o un Europeo; valutato almeno 50 mln €**). «Ha giocato per una squadra» = almeno una partita con lei nel dataset (2012/13–2025/26) **o** un trasferimento da o verso di lei (la tabella dei trasferimenti risale agli anni '90). «Allenato da» = almeno una partita sotto quell'allenatore. **La finestra si vede sempre sotto la porta** (v22): «squadre e allenatori: dal 2012/13, prima solo i trasferimenti noti a Transfermarkt». Un passaggio più vecchio che il dataset non conosce non vale: Luca Toni fu alla Juventus nel 2011, ma il dataset non ha né sue partite in bianconero né il trasferimento, e un'altra fonte per le carriere prima del 2012 richiederebbe una decisione dell'utente (invariante 1).
 - **Griglie infinite** (`makeGrid` in `packages/engine/src/incrocio.ts`): il pacchetto `incrocio.json` non contiene domande ma un **universo** (11.615 giocatori dei cinque campionati con i criteri che soddisfano, 295 criteri, `gen_incrocio.py`). All'inizio della partita il motore pesca con il seme tre squadre per le righe (quelle di Serie A pesano doppio) e tre criteri per le colonne (squadre circa metà delle volte, poi nazionalità, allenatori e traguardi) e tiene la griglia solo se **ogni casella ha almeno tre risposte tra i giocatori noti**. Stima: circa 332 milioni di griglie con tutti i campionati (`estimate_grids`, al posto della soglia delle 1000 domande). L'ID della griglia è l'impronta dei sei criteri: una griglia già vista sul dispositivo non torna.
@@ -1183,6 +1188,18 @@ Richiesta dell'utente: il gioco deve essere comodo sul telefono in ogni verso, c
 - La pulsantiera mostra la squadra in cui il telefono è seduto (dalla vista dello Schermo, non dal link). Un telefono che non ha scelto la squadra, a partita iniziata, guarda lo Schermo.
 - Nei giochi a prenotazione la casella per rispondere compare solo sul telefono di chi ha prenotato; il compagno vede il pulsantone spento.
 - A fine partita il telefono con un account aggiorna le proprie statistiche (§0.11) e mostra i trofei appena sbloccati.
+
+### 12.13 Sfida a distanza (v23)
+
+Richiesta dell'utente: ognuno sul proprio dispositivo (telefono, tablet o PC), ognuno con il proprio account, **1 contro 1, 1 contro 2 o 2 contro 2, senza uno Schermo in più**.
+- **Chi crea la sfida** (Home, «SFIDA A DISTANZA», o STANZE): il suo dispositivo apre la stanza come uno Schermo che nessuno guarda (`useHostedRoom(…, { remote: true })`, `Roster.remote`) e **gioca anche lui**, attraverso il relay come tutti gli altri (`useRoom`): stessa vista, stesso orologio, stesso pulsante. Nella sala d'attesa: codice, QR e **INVITA · MANDA IL LINK**, la propria squadra, le due squadre (al massimo 2 per lato), formato, giochi, anno e campionati; INIZIA LA SFIDA quando c'è almeno uno per lato.
+- **Chi entra**: dal link o da STANZE, «ENTRA CON IL CODICE»; sceglie la squadra come nella sala d'attesa dei telefoni (§12.12).
+- **In partita** ogni dispositivo mostra **tutto il tabellone** come lo Schermo (`RemotePlayer`, `MatchShell`), con i comandi solo del proprio lato (`PlayMode.side`): nei giochi a turni si risponde quando tocca alla propria squadra; nei giochi a prenotazione il proprio pulsante (anche con la barra spaziatrice) e l'altro solo come stato, e risponde solo chi ha prenotato (`PlayMode.answerer`, §3.10). «TOCCA A TE» compare solo sui dispositivi del lato di turno, gli altri leggono «DI TURNO».
+- SI PARTE, VIA e AVANTI si decidono **insieme** (consenso, §12.8): chi ha premuto vede «ASPETTO L'AVVERSARIO…». Ogni giocatore può terminare la sfida per tutti, dopo la conferma: si torna alla sala d'attesa.
+- Ogni dispositivo fa i suoni della partita (si sblocca al primo tocco), vibra quando tocca a lui e scrive le statistiche del **proprio** account a fine partita (§0.11).
+- **Soluzioni** (invariante 5): nessun dispositivo le vede prima della rivelazione, tutti ricevono la vista pubblica. I dispositivi che entrano non scaricano pacchetti (invariante 12). Il dispositivo che ha creato la sfida tiene in memoria i pacchetti come qualunque Schermo (fa da arbitro), ma la sua interfaccia mostra solo la vista pubblica.
+- Serve internet su ogni dispositivo (relay pubblici, §12): nessun server nostro.
+- Test: e2e con tre dispositivi (PC che crea la sfida, due telefoni sulla stessa squadra, 1 contro 2): tabellone ovunque, nessuna risposta giusta prima della rivelazione, nessun pacchetto sui telefoni, solo chi è di turno risponde, consenso per proseguire, fine partita da un dispositivo.
 
 ## 13. Audio
 

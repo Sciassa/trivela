@@ -497,6 +497,69 @@ try {
     await p2.context().close();
   }
 
+  // ---------------- a match at a distance (v23, SPEC §12.13): every player on their own device, no Screen
+  {
+    const host = await open();
+    await host.goto(ROOM);
+    await host.getByText("PREMI START").click();
+    await startMode(host, "online");
+    await host.getByText("IN LINEA").waitFor({ timeout: 15000 });
+    const code = (await host.locator(".code").first().textContent()).trim();
+    const link = await host.locator("[data-link]").getAttribute("data-link");
+    check(link.includes(`#/join/${code}`) && link.includes("r=pad"), `the host gets a link to send (${code})`);
+    await host.locator(".pad-team.s0").click();
+    await host.locator(".pad-team.s0.on").waitFor({ timeout: 10000 });
+    const guest = await open(PHONE);
+    await guest.goto(`${BASE}/?relay=${encodeURIComponent(RELAY)}#/join/${code}?r=pad`);
+    await guest.getByText("COLLEGATO", { exact: true }).waitFor();
+    await guest.locator(".pad-team.s1").tap();
+    await guest.locator(".pad-team.s1.on").waitFor({ timeout: 10000 });
+    await host.getByText(/INIZIA LA SFIDA ▶ 1 CONTRO 1/).waitFor({ timeout: 10000 });
+    check(true, "host on cyan, the other device on magenta: the match can start, 1 against 1");
+    // a third device joins the magenta side: 1 against 2
+    const mate = await open(PHONE);
+    await mate.goto(`${BASE}/?relay=${encodeURIComponent(RELAY)}#/join/${code}?r=pad`);
+    await mate.getByText("COLLEGATO", { exact: true }).waitFor();
+    await mate.locator(".pad-team.s1").tap();
+    await host.getByText(/INIZIA LA SFIDA ▶ 1 CONTRO 2/).waitFor({ timeout: 10000 });
+    check(true, "a third device on the same side: 1 against 2");
+    await host.getByText(/INIZIA LA SFIDA ▶/).click();
+    // both devices show the whole board (the draw), and move on together
+    await host.locator(".draw-grid").waitFor({ timeout: 20000 });
+    await guest.locator(".draw-grid").waitFor({ timeout: 20000 });
+    check((await guest.locator(".hud").count()) === 1 && (await mate.locator(".hud").count()) === 1, "every device shows the whole match, score bar included");
+    await host.getByText("SI PARTE ▶").click({ timeout: 15000 });
+    await host.locator('.btn.next.voted').waitFor({ timeout: 5000 });
+    check((await host.locator(".draw-grid").count()) === 1, "one device alone does not move the match on: it waits for the other");
+    await guest.getByText(/SI PARTE ▶/).tap();
+    await host.getByText(/VIA! ▶/).click({ timeout: 15000 });
+    await mate.getByText(/VIA! ▶/).tap({ timeout: 15000 });
+    await host.locator(".option").first().waitFor({ timeout: 15000 });
+    await guest.locator(".option").first().waitFor({ timeout: 15000 });
+    check((await host.locator(".option.right").count()) === 0 && (await guest.locator(".option.right").count()) === 0, "no right answer is shown on any device before the reveal");
+    check(guest.dataRequests.filter((u) => u.includes("/data/games/")).length === 0, "the guest device downloads no question pack (invariant 12)");
+    // the device on turn answers, the other one can only look
+    const hostTurn = (await host.locator(".hud-player.p1.turn").count()) === 1;
+    const [onTurn, waiting] = hostTurn ? [host, guest] : [mate, host];
+    check(/TOCCA A TE/.test(await onTurn.locator(".hud-player.turn .hud-tag").innerText()) && !/TOCCA A TE/.test(await waiting.locator(".hud-player.turn .hud-tag").innerText()), "«tocca a te» only on the devices of the side on turn");
+    check((await waiting.locator(".option:not([disabled])").count()) === 0, "the device not on turn cannot answer");
+    await onTurn.locator(".option").first().click();
+    await waiting.locator(".option.right").waitFor({ timeout: 10000 });
+    check(true, "an answer given on one device is shown on the other one");
+    await host.waitForTimeout(900); // the board rescales smoothly after the reveal
+    await host.screenshot({ path: "test-results/online-host.png" });
+    await guest.screenshot({ path: "test-results/online-guest.png" });
+    // any player may end the match for everybody, after a confirmation: back to the lobby
+    await guest.locator(".exit-btn").tap();
+    await guest.locator(".modal .btn.ko").tap();
+    await host.getByText(/INIZIA LA SFIDA ▶/).waitFor({ timeout: 10000 });
+    check(true, "ending the match on one device brings everybody back to the lobby");
+    check(errors.length === 0, `no page errors in a match at a distance (${errors.join(" | ")})`);
+    await host.context().close();
+    await guest.context().close();
+    await mate.context().close();
+  }
+
   // ---------------- what's new and «AGGIORNA» (v21, SPEC §12.7, §14.5)
   {
     const n = await open({ viewport: { width: 393, height: 852 }, hasTouch: true, isMobile: true }, { news: true });
