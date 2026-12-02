@@ -143,6 +143,11 @@ def slug(s: str) -> str:
     return norm(s).replace(" ", "-")
 
 
+# v25: one name per country. Transfermarkt renamed Turkey to Türkiye for part of its players only, so «Turkish players of
+# Galatasaray» came out as two lists with the same title and different answers (SPEC §0.5)
+NAT_ALIAS = {"Türkiye": "Turkey"}
+
+
 def nat_it(c: str | None) -> str:
     return COUNTRY_IT.get(c or "", c or "")
 
@@ -400,7 +405,7 @@ class TM:
         self.players = {}
         for r in self.q("""select player_id, name, first_name, last_name, date_of_birth, country_of_citizenship, sub_position, position,
                            height_in_cm, highest_market_value_in_eur, url from players"""):
-            self.players[int(r[0])] = {"name": r[1], "first": r[2], "last": r[3], "dob": r[4].date() if r[4] else None, "nat": r[5],
+            self.players[int(r[0])] = {"name": r[1], "first": r[2], "last": r[3], "dob": r[4].date() if r[4] else None, "nat": NAT_ALIAS.get(r[5], r[5]),
                                        "pos": r[6], "line": r[7], "height": r[8], "mv": float(r[9] or 0), "url": r[10]}
         self.lu_names = {int(a): b for a, b in self.q("select pid, mode(pname) from lu where pname is not null group by 1")}
         # v19: scorers of the World Cups and the Euros who stopped before 2012, named by the line-up sources (intl.py)

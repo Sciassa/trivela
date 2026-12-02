@@ -36,7 +36,7 @@ MIN_ITEMS = 1000
 # visual games (SPEC §0.8): as many questions as licensed assets allow, never padded with copies; their own floor
 MIN_ITEMS_VISUAL = {"stemma": 150, "figurina": 300}
 CAPS = {"tiro_secco": 3600, "mercato": 2400, "decina": 1400, "dischetto": 1350, "formazione": 1400,
-        "giramondo": 1400, "asta": 1500, "maglia": 1500,
+        "giramondo": 1800, "asta": 1500, "maglia": 1500,
         "testa_a_testa": 1800, "bandiere": 1500, "stemma": 2000, "figurina": 2000,
         # L'Incrocio: one universe, the engine draws the grids (SPEC §4.18)
         "incrocio": 1,
@@ -83,11 +83,28 @@ def eligibility(game: str, items: list[dict]) -> dict[str, int]:
     return dict(sorted(out.items()))
 
 
-def cap(items: list[dict], n: int) -> list[dict]:
+# v25: no kind of question may fill more than this share of the room of a pack (CAPS) (La Decina was 86% «20 appearances» and «all the
+# scorers» of one season, the only two kinds with many lists of 14-17 names). Generators with an «@» suffix count together.
+GEN_SHARE = {"decina": 0.3}
+
+
+def cap(items: list[dict], n: int, share: float | None = None) -> list[dict]:
     """Keep at most n items, round-robin across generators (most famous first) so that variety is preserved."""
     groups: dict[str, list[dict]] = {}
     for it in sorted(items, key=lambda x: (-x["fame"], x["id"])):
         groups.setdefault(it["generator"], []).append(it)
+    if share:
+        per_kind: dict[str, int] = {}
+        limit = int(n * share)
+        for g in sorted(groups):
+            kind = g.split("@")[0]
+            keep = max(0, limit - per_kind.get(kind, 0))
+            # split the room of a kind between its variants (Serie A and the other leagues) in proportion
+            variants = [h for h in groups if h.split("@")[0] == kind]
+            total = sum(len(groups[h]) for h in variants)
+            room = round(limit * len(groups[g]) / total) if total > limit else len(groups[g])
+            groups[g] = groups[g][:min(room, keep)]
+            per_kind[kind] = per_kind.get(kind, 0) + len(groups[g])
     out: list[dict] = []
     while len(out) < n and any(groups.values()):
         for g in sorted(groups):
@@ -172,7 +189,7 @@ def main(only: list[str] | None = None) -> None:
                         kept.append(it)
                 nat = kept
             packs[g] = club + cap(nat, int(CAPS[g] * NAT_SHARE))
-    packs = {g: cap(v, CAPS[g]) for g, v in packs.items()}
+    packs = {g: cap(v, CAPS[g], GEN_SHARE.get(g)) for g, v in packs.items()}
     vf = fam.pop("vf")
     # after the filters, as many true as false moves again («always VERO» must not pay)
     true, false = ([it for it in vf if it["correct"] == c] for c in (0, 1))

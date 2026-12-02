@@ -149,7 +149,10 @@ def test_formazione_only_iconic_matches():
         comp = it["competition"]
         if it["generator"] == "formazione_coppa":
             assert re.search(r"quarti|semifinale|finale", comp), comp
-            assert not re.search(r"girone|ottavi|giornata|spareggi", comp), comp
+            assert not re.search(r"girone|giornata|spareggi", comp), comp
+            # v25: the round of 16 only in the Champions League (great clubs, or 5+ goals, or 3+ apart: the generator decides)
+            if "ottavi" in comp:
+                assert comp.startswith("Champions League"), comp
             # Coppa Italia and Conference League only in the final, Europa League from the semi-finals on
             if re.match(r"(Coppa Italia|Conference League)", comp):
                 assert re.search(r"\bfinale\b", comp) and "semifinale" not in comp, comp
@@ -493,3 +496,49 @@ def test_formazione_sides_are_balanced():
         assert all(sum(1 for p in tm["players"] if p["hidden"]) == 5 for tm in it["teams"]), it["id"]
         if it["generator"] in ("formazione_mondiale", "formazione_europeo") and it["yearMin"] <= 2012:
             assert {tm["name"] for tm in it["teams"]} <= big, it["title"]
+
+
+def test_a_list_title_has_one_set_of_answers():
+    """v25 (review): two lists with the same title must have the same answers. Transfermarkt calls Turkey both «Turkey» and
+    «Türkiye», and «Turkish players of Galatasaray» came out twice with different names (tm_core.NAT_ALIAS)."""
+    for game, key in (("decina", "members"), ("asta", "members"), ("dischetto", "ranking")):
+        seen = {}
+        for it in load(game):
+            ans = frozenset(m["id"] for m in it[key])
+            assert seen.setdefault(it["title"], ans) == ans, (game, it["title"])
+
+
+def test_decina_is_not_two_kinds_of_list():
+    """v25 (review): no kind of list fills more than 30% of the room of La Decina (generate.GEN_SHARE of CAPS)."""
+    from trivela_data.generate import CAPS, GEN_SHARE
+    items = load("decina")
+    kinds = Counter(it["generator"].split("@")[0] for it in items)
+    assert max(kinds.values()) <= GEN_SHARE["decina"] * CAPS["decina"] + 1, kinds.most_common(3)
+    assert len(kinds) >= 12, kinds
+
+
+def test_three_reds_options_come_from_nearby_seasons():
+    """v25 (review): one recent season among three 2012/13 games gave the answer away."""
+    for it in load("tiro_secco"):
+        if it["generator"].split("@")[0] == "an_tre_espulsi":
+            years = [int(re.search(r"(\d{4})(?:/\d\d)?$", o).group(1)) for o in it["options"]]
+            right = years[it["correct"]]
+            assert all(abs(y - right) <= 3 for y in years), it["options"]
+
+
+def test_shootout_kickers_are_never_wrong_scorers():
+    """v25 (review): in «who scored in the 2022 World Cup final» Dybala, who scored his shoot-out kick, was a wrong option."""
+    kickers = {"Paulo Dybala", "Gonzalo Montiel", "Leandro Paredes", "Randal Kolo Muani", "Aurélien Tchouaméni", "Kingsley Coman"}
+    asked = [it for it in load("tiro_secco") if it["generator"] in ("ts_naz_gol_finale", "ts_naz_marcatore")
+             and "Mondiali 2022" in it["question"] and "Argentina-Francia" in it["question"]]
+    assert asked
+    for it in asked:
+        assert not kickers & set(it["options"]), it["options"]
+
+
+def test_defenders_of_a_record_were_defenders_on_the_day():
+    """v25 (review): «which of these defenders scored twice in one game» uses the role of that game (line-up), not today's
+    one only. The script names the role he has today and the game: both must say defender."""
+    for it in load("tiro_secco"):
+        if it["generator"].split("@")[0] in ("an_difensore_doppietta", "an_difensore_tripletta"):
+            assert "(difensore)" in it["script"], it["script"]

@@ -86,6 +86,10 @@ class Nazionali:
         self.goals = defaultdict(list)  # gid -> [(minute, club, pid, own, pen)]
         for gid, minute, club, pid, own, pen in t.q(f"select gid, minute, club, pid, own, pen from goal where gid in ({gids}) order by gid, minute"):
             self.goals[gid].append((int(minute), int(club), int(pid), bool(own), bool(pen)))
+        # shoot-out kickers (SPEC §4.17, v25): "who scored in the final" must not offer Dybala, who scored his kick in 2022
+        self.kickers = defaultdict(set)  # gid -> players who took a kick in the shoot-out
+        for gid, pid in t.q(f"select gid, pid from ev where gid in ({gids}) and type = 'Shootout' and pid is not null"):
+            self.kickers[int(gid)].add(int(pid))
         self.assists = defaultdict(int)  # (edition idx, pid) -> assists
         for gid, pid in t.q(f"select game_id, player_assist_id from game_events where type = 'Goals' and player_assist_id is not null and cast(game_id as bigint) in ({gids})"):
             self.assists[(self.eds.index(self.ed_of[int(gid)]), int(pid))] += 1
@@ -178,7 +182,7 @@ class Nazionali:
             # the scorers of the final
             for p in dict.fromkeys(self.scorers(f)):
                 pool = self.played[(k, f["home"])] | self.played[(k, f["away"])]
-                pool = {q for q in pool if q not in self.scorers(f)}
+                pool = {q for q in pool if q not in self.scorers(f)} - self.kickers[f["gid"]]
                 if not t.known(p):
                     continue
                 self.ask("ts_naz_gol_finale", (e.comp, e.year, p), e, f"Chi ha segnato nella finale {e.dei} ({self.teams(f)})?", t.pname(p),
@@ -288,7 +292,7 @@ class Nazionali:
                 sc = [p for p in dict.fromkeys(self.scorers(g)) if t.known(p)]
                 if sc:
                     p = max(sc, key=lambda x: (t.fame(x), -x))
-                    pool = (self.played[(k, g["home"])] | self.played[(k, g["away"])]) - set(self.scorers(g))
+                    pool = (self.played[(k, g["home"])] | self.played[(k, g["away"])]) - set(self.scorers(g)) - self.kickers[g["gid"]]
                     self.ask(gen("marcatore"), (e.comp, e.year, g["gid"]), e, f"Chi ha segnato in {self.teams(g)}, {rnd} {e.dei}?", t.pname(p),
                              [t.pname(q) for q in self.peers(p, pool, (g["gid"], p))], fame=t.fame(p),
                              script=f"{self.score(g)}: " + ", ".join(f"{t.pname(q)} {m}'" for m, _, q, own, _ in self.goals[g["gid"]] if not own and t.known(q)) + ".",
@@ -406,7 +410,7 @@ class Nazionali:
         for pid, c, g, nat in rows:
             pid = int(pid)
             if t.is_notable(pid) and t.fame(pid) >= 60:
-                by[nat].append(pid)
+                by[t.players[pid]["nat"] if pid in t.players else nat].append(pid)
                 caps[pid], goals[pid] = int(c), int(g or 0)
         for nat, pids in by.items():
             if len(pids) < 8:

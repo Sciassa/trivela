@@ -9,6 +9,9 @@ from .tm_core import (COMP_IT, IN_COMP, L5, OF_COMP, SNAPSHOT, SRC_DATASET, TM, 
 
 DECINA_RANGE = (14, 17)
 ASTA_RANGE = (8, 30)
+# v25: round thresholds for the lists «at least N goals / appearances with a club», tried in this order
+GOAL_STEPS = (20, 25, 30, 15, 40, 50, 10, 60, 75)
+APPS_STEPS = (150, 75, 125, 200, 50, 250)
 
 
 def scope(w: tuple[int, int]) -> str:
@@ -135,6 +138,13 @@ class Lists:
                                   self.total(self.home_goals, key, wg), w=wg, comp=comp, ents=ents, min10=3)
                     self.add_rank("dis_away", key, f"I 10 migliori marcatori {t.di(club)} in trasferta {inc} ({scope(wg)})", dfn(wg), "gol",
                                   self.total(self.away_goals, key, wg), w=wg, comp=comp, ents=ents, min10=3)
+                    # v25: «at least N goals for the club», N chosen so that the list has 14-17 names (La Decina, L'Asta)
+                    for thr in GOAL_STEPS:
+                        many = [p for p, v in goals.items() if v >= thr]
+                        if DECINA_RANGE[0] <= len(many) <= DECINA_RANGE[1]:
+                            self.add_set("set_goals_n", (comp, club, thr), f"Giocatori con almeno {thr} gol {t.con(club)} {inc} ({scope(wg)})",
+                                         f"Gol {inc}, rigori compresi, autogol esclusi.", self.pm(many), w=wg, comp=comp, ents=ents)
+                            break
                     # youngest / oldest scorers
                     young, old, ly, lo = {}, {}, {}, {}
                     complete_dob = True
@@ -186,6 +196,14 @@ class Lists:
                     cent = [p for p, v in apps.items() if v >= 100]
                     self.add_set("set_100", key, f"Giocatori con almeno 100 presenze {t.con(club)} {inc} ({scope(wp)})", "", self.pm(cent),
                                  w=wp, comp=comp, ents=ents)
+                    # v25: the same with the threshold that gives 14-17 names, when 100 does not
+                    if not DECINA_RANGE[0] <= len(cent) <= DECINA_RANGE[1]:
+                        for thr in APPS_STEPS:
+                            many = [p for p, v in apps.items() if v >= thr]
+                            if DECINA_RANGE[0] <= len(many) <= DECINA_RANGE[1]:
+                                self.add_set("set_apps_n", (comp, club, thr), f"Giocatori con almeno {thr} presenze {t.con(club)} {inc} ({scope(wp)})",
+                                             f"Presenze {inc}.", self.pm(many), w=wp, comp=comp, ents=ents)
+                                break
                 if wl:
                     self.add_rank("dis_subapps", key, f"I 10 giocatori con più ingressi dalla panchina {t.con(club)} {inc} ({scope(wl)})",
                                   dfn(wl) + " · presenze da subentrato", "ingressi", self.total(self.subapps, key, wl), w=wl, comp=comp, ents=ents, min10=8)

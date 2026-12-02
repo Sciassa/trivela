@@ -23,6 +23,10 @@ from .gen_quiz import END, Quiz
 from .tm_core import IN_COMP, L5, SRC_DATASET, base, date_it, opts4, season_label
 
 COMPS = (*L5, "CL")
+POS_LINE = {"Goalkeeper": "Goalkeeper", "Centre-Back": "Defender", "Left-Back": "Defender", "Right-Back": "Defender", "Sweeper": "Defender",
+            "Defender": "Defender", "Defensive Midfield": "Midfield", "Central Midfield": "Midfield", "Attacking Midfield": "Midfield",
+            "Left Midfield": "Midfield", "Right Midfield": "Midfield", "Midfield": "Midfield", "midfield": "Midfield",
+            "Centre-Forward": "Attack", "Second Striker": "Attack", "Left Winger": "Attack", "Right Winger": "Attack", "Attack": "Attack"}
 SING = {"Defender": "difensore", "Midfield": "centrocampista", "Attack": "attaccante", "Goalkeeper": "portiere"}
 WORD = {1: "un gol", 2: "due gol", 3: "tre gol", 4: "quattro gol"}
 # one question per rare event (SPEC §4.2, v10): six variants of the same fact with other company were six times the same
@@ -58,6 +62,9 @@ class Anomalie(Quiz):
         self.cmp = cmp
         self.line = {pid: p["line"] for pid, p in t.players.items()}
         self.subin = {(int(g), int(p)) for g, p in q("select gid, pin from sub")}
+        # the role he played on the day, from the line-up (the player's file only has his role today: Llorente, a midfielder
+        # in 2020/21, is a full-back now). Substitutes have their bench role.
+        self.gline = {(int(g), int(p)): POS_LINE.get(pos) for g, p, pos in q("select gid, pid, pos from lu where pos is not null")}
         # appearances per (pid, comp, season)
         self.apps = defaultdict(int)
         for pid, comp, season, n in q(f"select p.pid, gm.comp, gm.season, count(*) from pres p join gm using(gid) where gm.comp in ({cmp}) group by 1, 2, 3"):
@@ -167,15 +174,19 @@ class Anomalie(Quiz):
     def multi_goals(self, gen: str, line: str | None, min_goals: int, as_sub: bool, subject: str, what: str, kind: str, v: int) -> None:
         t = self.t
         best: dict[tuple[int, str], tuple] = {}
+        owners = defaultdict(set)  # comp -> players for whom the record could be read as true: never a wrong option
         for pid, lst in self.pgoals.items():
-            if not t.is_notable(pid) or (line is not None and self.line.get(pid) != line):
-                continue
             for d, comp, season, gid, club, n in sorted(lst):
-                if comp in COMPS and n >= min_goals and (not as_sub or (gid, pid) in self.subin) and (pid, comp) not in best:
+                if comp not in COMPS or n < min_goals or (as_sub and (gid, pid) not in self.subin):
+                    continue
+                day = self.gline.get((gid, pid))
+                if line is None or self.line.get(pid) == line or day == line:
+                    owners[comp].add(pid)
+                # the record holds only if he had that role both that day and today (SPEC §4.2, v25): "which of these
+                # defenders" must not hide a midfielder who has since moved back, nor a striker who once played at the back
+                if (t.is_notable(pid) and (line is None or (self.line.get(pid) == line and day == line))
+                        and (pid, comp) not in best):
                     best[(pid, comp)] = (d, season, gid, n)
-        owners = defaultdict(set)  # comp -> players for whom the record is true
-        for (pid, comp) in best:
-            owners[comp].add(pid)
         # near misses: one goal short of the record in their best game (a defender's brace, for a hat-trick)
         most = defaultdict(int)
         for pid, lst in self.pgoals.items():
@@ -328,9 +339,10 @@ class Anomalie(Quiz):
             pool = [x for x in by_comp.get(comp, []) if x != gid]
             if len(pool) < 3:
                 continue
-            # spread the distractors over the years rather than taking the first ones
-            step = max(1, len(pool) // 24)
-            ds = [label(self.G[x]) for x in pool[gid % step::step]][:24]
+            # distractors from the seasons closest to the answer (SPEC §4.2, v25): spread over the years, the one recent
+            # season among three 2012/13 games gave the answer away
+            pool.sort(key=lambda x: (abs(self.G[x]["season"] - g["season"]), (x * 2654435761 + gid) % 1000003))
+            ds = [label(self.G[x]) for x in pool[:24]]
             hit = [c for (gg, c), n in per_team.items() if gg == gid and n >= 3][0]
             q = f"In quale di queste partite {IN_COMP[comp]} una stessa squadra ha finito con almeno tre giocatori espulsi?"
             reds = per_team[(gid, hit)]

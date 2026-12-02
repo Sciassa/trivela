@@ -177,6 +177,14 @@ Decisione del committente (novembre 2026): semplificazione radicale. **Tutti i g
 
 ## 0.6 Decisione v5/v6/v7: 8 giochi, niente argomento, round brevi, stanze senza server
 
+> **v25** (dicembre 2026): **revisione delle domande** (rapporto completo pubblicato a parte; le scelte aperte sono in §19).
+> - **Nazionalità**: Transfermarkt chiama la Turchia sia «Turkey» sia «Türkiye». Ne uscivano due liste con lo stesso titolo («turchi del Galatasaray») e risposte diverse, e due criteri «Turchia» nell'Incrocio. Ora un solo nome per Paese (`tm_core.NAT_ALIAS`), e un titolo ha sempre un solo insieme di risposte (test).
+> - **Record del Tiro Secco** (§4.2): «quale di questi difensori…» vale solo se era difensore **in quella partita** (ruolo della formazione) e lo è ancora oggi. Prima contava solo il ruolo di oggi (Llorente, centrocampista nel 2020/21). «Tre espulsi»: le opzioni sbagliate vengono dalle stagioni più vicine a quella giusta, non dal 2012/13.
+> - **Nazionali** (§4.17): chi ha tirato nella serie di rigori non è mai un'opzione sbagliata di «chi ha segnato» (Dybala nella finale del 2022).
+> - **La Decina** (§4.4): nuove liste «almeno N gol» e «almeno N presenze» con una squadra, con N scelto perché i nomi siano 14–17. Nessun tipo di lista occupa più del 30% dello spazio del gioco (`GEN_SHARE`): prima «20 presenze in una stagione» e «tutti i marcatori» erano l'86%. Il gioco passa da 1400 a 1100 liste, di 19 tipi.
+> - **La Formazione** (§4.6): anche gli **ottavi di Champions League** tra due grandi club, o con almeno 5 gol, o 3 di scarto: 1152 formazioni (erano 1032) e 813 partite diverse (erano 693).
+> - **Il Giramondo**: tetto da 1400 a 1800 carriere.
+
 > **v24** (dicembre 2026): **squadre e statistiche separate** (decisioni dell'utente).
 > - **Colori e nomi** (§3.10): niente più «squadra ciano» e «squadra magenta»: ogni lato sceglie un colore e un secondo colore da una tavolozza; chi gioca in due sceglie anche il nome della squadra, chi gioca da solo usa il proprio nome. In tutte le modalità.
 > - **Statistiche personali e di squadra** (§0.11): le partite da solo contano per la persona, quelle in due per la squadra (la coppia di account); in squadra con un ospite non contano. Storico delle ultime 10 partite, profilo diviso in PERSONALE e SQUADRE. Tutto si aggiorna da solo; le statistiche sono ripartite da zero.
@@ -621,6 +629,7 @@ I nomi dei giochi sono **provvisori** (§19) e stanno in un solo file (`apps/web
 
 ### 4.4 `decina` — La Decina
 - **Una** categoria con **14–17 risposte valide**. Si devono dire **10 risposte in totale**, una a testa a turno alternato. Timer: 30 s per turno. Punti: **+2** per risposta valida.
+- **Varietà (v25)**: nessun tipo di lista supera il 30% dello spazio del gioco (`generate.GEN_SHARE`). Le liste a soglia («almeno N gol», «almeno N presenze» con una squadra) scelgono N tra valori tondi perché i nomi siano 14–17.
 - Errore o tempo scaduto: la parola passa all'altro. Ogni giocatore ha **2 errori**: al secondo esce, e l'altro continua da solo. Il gioco termina alla 10ª risposta esatta o quando entrambi sono usciti. Ripetere un nome già detto è un errore.
 
 ### 4.5 `dischetto` — Dal Dischetto
@@ -1376,3 +1385,11 @@ trivela/
 5. Licenza del progetto (privato/proprietario o open source).
 6. Telemetria anonima per la calibrazione della difficoltà: sì/no.
 7. Eventuale verifica del marchio "TRIVELA" in caso di pubblicazione sugli store.
+8. **v25, decisioni chieste all'utente dalla revisione delle domande**:
+   - **Pari merito all'ultimo posto di Dal Dischetto**: 91 classifiche hanno più di 12 nomi, fino a 28 («più maglie diverse in Serie A»: 20 giocatori a pari merito per due posti). Proposta: al massimo 6 pari merito ovunque, perdendo però «più espulsi» e «più maglie» nei campionati dove i pari merito sono tanti.
+   - **Dataset fermo**: il file Transfermarkt non cambia dal 5 settembre 2026 e arriva al 6 luglio 2026, quindi mancano la fine del Mondiale 2026 e la stagione 2026/27.
+   - **Nuove fonti** (nessuna è integrata):
+     - Wikidata P54 per le carriere prima del 2012 (CC0, già usata per date e premi);
+     - openfootball (pubblico dominio) per i risultati storici;
+     - StatsBomb open data (uso non commerciale, con attribuzione);
+     - football-data.co.uk (licenza non dichiarata: da scartare).
