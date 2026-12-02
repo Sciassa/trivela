@@ -1,3 +1,5 @@
+import { defaultStyles, sideColors, type SideStyle } from "../components/kits";
+
 /**
  * Settings of this device, chosen on the home screen and remembered (SPEC §3.8). Per-viewer conveniences: the app
  * works the same if the storage is not available.
@@ -59,5 +61,36 @@ export function saveGuestAvatar(name: string, code: string): void {
     write(GUEST_AVATARS, JSON.stringify(m));
   } catch {
     /* ignore */
+  }
+}
+
+/* ------------------------------------------------------------ colours and names of the sides (v23) */
+
+const STYLES_KEY = "trivela.sideStyles";
+
+/** The colours and team names last chosen on this device (the next match starts from them). */
+export function savedStyles(): [SideStyle, SideStyle] {
+  try {
+    const raw = JSON.parse(localStorage.getItem(STYLES_KEY) ?? "null") as unknown;
+    if (Array.isArray(raw) && raw.length === 2) {
+      const a = raw[0] as Partial<SideStyle>;
+      const b = raw[1] as Partial<SideStyle>;
+      const c0 = sideColors(a?.colors, 0);
+      return [
+        { colors: c0, name: typeof a?.name === "string" ? a.name.slice(0, 16) : "" },
+        { colors: sideColors(b?.colors, 1, c0), name: typeof b?.name === "string" ? b.name.slice(0, 16) : "" },
+      ];
+    }
+  } catch {
+    /* storage unavailable */
+  }
+  return defaultStyles();
+}
+
+export function saveStyles(s: [SideStyle, SideStyle]): void {
+  try {
+    localStorage.setItem(STYLES_KEY, JSON.stringify(s));
+  } catch {
+    /* storage unavailable */
   }
 }

@@ -10,6 +10,8 @@ import { playEvents } from "../runtime/useMatch";
 import { savedYear } from "../runtime/settings";
 import { HAPTIC, vibrate } from "../runtime/haptics";
 import { Page, shareLink, useWakeLock, VotesCtx } from "../components/ui";
+import { defaultStyles, useSideColors } from "../components/kits";
+import { sideLabel } from "./Seats";
 import { VoxelBall } from "../components/Voxel3D";
 import { Avatar, avatarOf } from "../components/Avatar";
 import { GAME_COLORS, GameIcon } from "../components/sprites";
@@ -94,15 +96,18 @@ export function OnlineHost({ ctx, onBack }: { ctx: EngineCtx; onBack: () => void
     void QRCode.toDataURL(link, { margin: 1, width: 360, color: { dark: "#0a0a20", light: "#ffffff" } }).then(setQr);
   }, [link]);
   useWakeLock(true);
+  // the colours chosen in the lobby (v23)
+  useSideColors(!hosted.state && hosted.roster.styles ? [hosted.roster.styles[0].colors, hosted.roster.styles[1].colors] : undefined);
 
   if (hosted.state && mine.state && mine.mySide !== null) return <RemotePlayer room={mine} onLeave={() => hosted.start(null)} />;
 
   const members = hosted.roster.members ?? [];
   const sideOf = (k: PlayerIdx) => members.filter((m) => m.side === k);
-  // a guest who typed no name: the colour of the side (and a number in a team of two)
-  const nameOf = (m: Member, k: PlayerIdx, i: number) => m.name || `${k === 0 ? "CIANO" : "MAGENTA"}${sideOf(k).length > 1 ? ` ${i + 1}` : ""}`;
-  const teamOf = (k: PlayerIdx): TeamMember[] => sideOf(k).map((m, i) => ({ name: nameOf(m, k, i), ...(m.avatar ? { avatar: m.avatar } : {}) }));
-  const labelOf = (k: PlayerIdx) => (sideOf(k).length ? teamOf(k).map((m) => m.name).join(" + ") : k === 0 ? "Ciano" : "Magenta");
+  // a guest who typed no name: the number of the side (and of the person in a team of two)
+  const nameOf = (m: Member, k: PlayerIdx, i: number) => m.name || `GIOCATORE ${k + 1}${sideOf(k).length > 1 ? String.fromCharCode(65 + i) : ""}`;
+  const teamOf = (k: PlayerIdx): TeamMember[] => sideOf(k).map((m, i) => ({ name: nameOf(m, k, i), ...(m.avatar ? { avatar: m.avatar } : {}), ...(m.account ? { account: m.account } : {}) }));
+  const styles = hosted.roster.styles ?? defaultStyles();
+  const labelOf = (k: PlayerIdx) => (sideOf(k).length ? sideLabel(teamOf(k).map((m) => m.name), styles[k]) : `Squadra ${k + 1}`);
   const ready = sideOf(0).length > 0 && sideOf(1).length > 0 && mine.mySide !== null;
   const format = `${Math.max(1, sideOf(0).length)} CONTRO ${Math.max(1, sideOf(1).length)}`;
   const start = async () => {
@@ -119,6 +124,7 @@ export function OnlineHost({ ctx, onBack }: { ctx: EngineCtx; onBack: () => void
         judging: "auto",
         players: [labelOf(0), labelOf(1)],
         teams: [teamOf(0), teamOf(1)],
+        colors: [styles[0].colors, styles[1].colors],
         yearFrom,
         leagues: leaguesForMatch(leagues),
         seed: newSeed(),
@@ -189,7 +195,7 @@ export function OnlineHost({ ctx, onBack }: { ctx: EngineCtx; onBack: () => void
         {([0, 1] as const).map((k) => (
           <section key={k} className={`lobby-team s${k}`}>
             <h3>
-              <span>{k === 0 ? "SQUADRA CIANO" : "SQUADRA MAGENTA"}</span>
+              <span>{labelOf(k).toUpperCase()}</span>
               <small>{sideOf(k).length}/2</small>
             </h3>
             <div className="lobby-slots">

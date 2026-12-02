@@ -8,6 +8,9 @@
   --dim: #9a9ad0;
   --p1: #00e5ff;
   --p2: #ff2bd6;
+  /* v23: the second colour of each side (stripes, borders); both pairs change with the colours chosen for a match */
+  --p1b: #eef0ff;
+  --p2b: #eef0ff;
   --accent: #ffe600;
   --ok: #39ff14;
   --ko: #ff3b3b;
@@ -160,8 +163,8 @@ a { color: var(--p1); }
 
 .panel { background: linear-gradient(var(--panel2), var(--panel)); border: 4px solid var(--line); box-shadow: inset 0 0 0 4px rgba(0,0,0,.35), 0 10px 0 rgba(0,0,0,.4); padding: 26px 30px; }
 .chip { font-family: var(--term); font-size: 30px; padding: 8px 14px; border: 4px solid var(--line); background: var(--panel); min-height: 58px; display: flex; align-items: center; gap: 10px; line-height: 1; }
-.chip.c-p1 { border-color: var(--p1); background: #06303a; animation: pop .35s cubic-bezier(.22,.8,.3,1); }
-.chip.c-p2 { border-color: var(--p2); background: #3a0630; animation: pop .35s cubic-bezier(.22,.8,.3,1); }
+.chip.c-p1 { border-color: var(--p1); background: color-mix(in srgb, var(--p1) 22%, #050510); animation: pop .35s cubic-bezier(.22,.8,.3,1); }
+.chip.c-p2 { border-color: var(--p2); background: color-mix(in srgb, var(--p2) 22%, #050510); animation: pop .35s cubic-bezier(.22,.8,.3,1); }
 .tag { font-family: var(--pixel); font-size: 18px; padding: 10px 14px; background: currentColor; display: inline-block; line-height: 1.3; }
 .tag > span { color: var(--bg); }
 
@@ -400,9 +403,9 @@ a { color: var(--p1); }
 .rank .pos { font-family: var(--pixel); font-size: 18px; background: var(--line); color: var(--ink); height: 46px; display: grid; place-items: center; }
 .rank .val { font-family: var(--pixel); font-size: 15px; color: var(--accent); white-space: nowrap; }
 .rank.mystery .name { color: var(--line); letter-spacing: 4px; }
-.rank.c-p1 { border-color: var(--p1); background: #06303a; animation: pop .35s cubic-bezier(.22,.8,.3,1); }
+.rank.c-p1 { border-color: var(--p1); background: color-mix(in srgb, var(--p1) 22%, #050510); animation: pop .35s cubic-bezier(.22,.8,.3,1); }
 .rank.c-p1 .pos { background: var(--p1); color: var(--bg); }
-.rank.c-p2 { border-color: var(--p2); background: #3a0630; animation: pop .35s cubic-bezier(.22,.8,.3,1); }
+.rank.c-p2 { border-color: var(--p2); background: color-mix(in srgb, var(--p2) 22%, #050510); animation: pop .35s cubic-bezier(.22,.8,.3,1); }
 .rank.c-p2 .pos { background: var(--p2); color: var(--bg); }
 .rank.c-p1 .name, .rank.c-p2 .name, .rank.shown .name { color: var(--ink); }
 .kicks { display: flex; gap: 8px; align-items: center; font-family: var(--pixel); font-size: 16px; }
@@ -1337,8 +1340,8 @@ canvas.voxel { display: block; image-rendering: pixelated; }
 .inc-cell:disabled { cursor: default; }
 /* a cell taken: a raised tile in the colour of the player who took it */
 .inc-cell.taken { border: 0; color: #06061a; animation: inc-pop 0.38s cubic-bezier(0.2, 0.9, 0.3, 1.35) both; }
-.inc-cell.taken.p1 { background: linear-gradient(180deg, #b8f6ff 0%, var(--p1) 38%, #00a5b8 100%); box-shadow: inset 0 6px 0 rgba(255, 255, 255, 0.55), inset 0 -10px 0 rgba(0, 0, 0, 0.28), 0 6px 0 #006874; }
-.inc-cell.taken.p2 { background: linear-gradient(180deg, #ffc2e3 0%, var(--p2) 38%, #b8176a 100%); box-shadow: inset 0 6px 0 rgba(255, 255, 255, 0.55), inset 0 -10px 0 rgba(0, 0, 0, 0.28), 0 6px 0 #7a0e47; }
+.inc-cell.taken.p1 { background: linear-gradient(180deg, color-mix(in srgb, var(--p1) 40%, #fff) 0%, var(--p1) 38%, color-mix(in srgb, var(--p1) 72%, #000) 100%); box-shadow: inset 0 6px 0 rgba(255, 255, 255, 0.55), inset 0 -10px 0 rgba(0, 0, 0, 0.28), 0 6px 0 color-mix(in srgb, var(--p1) 45%, #000); }
+.inc-cell.taken.p2 { background: linear-gradient(180deg, color-mix(in srgb, var(--p2) 40%, #fff) 0%, var(--p2) 38%, color-mix(in srgb, var(--p2) 72%, #000) 100%); box-shadow: inset 0 6px 0 rgba(255, 255, 255, 0.55), inset 0 -10px 0 rgba(0, 0, 0, 0.28), 0 6px 0 color-mix(in srgb, var(--p2) 45%, #000); }
 .inc-cell.taken .inc-name { font-weight: bold; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.5); }
 .inc-name { font-size: 17px; line-height: 1.15; text-align: center; overflow-wrap: anywhere; }
 .inc-hint { font-size: 13px; opacity: 0.75; text-align: center; }

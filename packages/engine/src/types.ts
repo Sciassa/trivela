@@ -7,6 +7,11 @@ export type Judging = "auto" | "host";
 export interface TeamMember {
   name: string;
   avatar?: string;
+  /**
+   * The account of this person (its username, lower case), when logged in (v23): the statistics of a team are kept
+   * for the pair of accounts, never for a guest.
+   */
+  account?: string;
 }
 
 export interface MatchConfig {
@@ -19,6 +24,8 @@ export interface MatchConfig {
    * reads it (it scores sides): it is for the screens. Absent: one person per side, named as the side.
    */
   teams?: [TeamMember[], TeamMember[]];
+  /** The colours of each side (v23): ids of the palette of the app (main and second colour), cyan and magenta if absent. */
+  colors?: [[string, string], [string, string]];
   /** "Domande a partire dall'anno"; null = no filter. */
   yearFrom: number | null;
   /** Domestic leagues the questions may come from (SPEC §3.4); undefined or null = all of them. */

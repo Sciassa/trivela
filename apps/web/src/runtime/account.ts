@@ -8,7 +8,9 @@
 import { useSyncExternalStore } from "react";
 import type { MatchState } from "@trivela/engine";
 import type { PlayerIdx } from "@trivela/protocol";
-import { applyMatch, applyTournamentWin, emptyProfile, sanitizeProfile, type Profile } from "./stats";
+import { applyMatch, applyTournamentWin, emptyProfile, sanitizeProfile, TEAM_TROPHY_INFO, type Profile, type TeamTrophy } from "./stats";
+import { toast } from "./toast";
+import { TROPHY_INFO } from "../components/avatar";
 import { FIREBASE_CONFIG } from "./firebase-config";
 import type { Trophy } from "../components/avatar";
 
@@ -301,14 +303,14 @@ export type MatchAccounts = [SeatAccount[], SeatAccount[]];
  * A match is over: every account in it gets its statistics, rivalries and seen questions; returns the trophies each
  * one has just earned (username → trophies) for the toast.
  */
-export async function recordMatch(s: MatchState, accounts: MatchAccounts, seenIds: string[]): Promise<{ username: string; fresh: Trophy[] }[]> {
+export async function recordMatch(s: MatchState, accounts: MatchAccounts, seenIds: string[]): Promise<{ username: string; fresh: Trophy[]; freshTeam: { team: string; trophy: TeamTrophy }[] }[]> {
   const b = await getBackend();
-  const out: { username: string; fresh: Trophy[] }[] = [];
+  const out: { username: string; fresh: Trophy[]; freshTeam: { team: string; trophy: TeamTrophy }[] }[] = [];
   for (const side of [0, 1] as PlayerIdx[]) {
-    const opponents = names(s, (1 - side) as PlayerIdx);
     for (const acc of accounts[side]) {
       const latest = state.session?.uid === acc.session.uid && state.profile ? state.profile : acc.profile;
-      const { profile, fresh } = applyMatch(latest, s, side, opponents, seenIds, Date.now());
+      // personal or team statistics: applyMatch decides from the people on the side (v23)
+      const { profile, fresh, freshTeam } = applyMatch(latest, s, side, seenIds, Date.now());
       acc.profile = profile;
       if (state.session?.uid === acc.session.uid) emit({ ...state, profile });
       try {
@@ -316,10 +318,18 @@ export async function recordMatch(s: MatchState, accounts: MatchAccounts, seenId
       } catch {
         /* offline: Firestore retries by itself; the local backend cannot fail here */
       }
-      out.push({ username: acc.session.username, fresh });
+      out.push({ username: acc.session.username, fresh, freshTeam });
     }
   }
   return out;
+}
+
+/** The trophies a finished match unlocked, as toasts (v23: the team ones too, with the name of the team). */
+export function announceTrophies(done: Awaited<ReturnType<typeof recordMatch>>, withName = true): void {
+  for (const { username, fresh, freshTeam } of done) {
+    fresh.forEach((t) => toast({ kind: "trophy", trophy: t, title: `TROFEO SBLOCCATO · ${TROPHY_INFO[t].name}`, text: `${withName ? `${username.toUpperCase()}: ` : ""}${TROPHY_INFO[t].how.toLowerCase()}` }));
+    freshTeam.forEach(({ team, trophy }) => toast({ kind: "trophy", trophy, title: `TROFEO DI SQUADRA · ${TEAM_TROPHY_INFO[trophy].name}`, text: `${team}: ${TEAM_TROPHY_INFO[trophy].how.toLowerCase()}` }));
+  }
 }
 
 /** A tournament won by an account. */
