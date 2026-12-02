@@ -97,6 +97,7 @@ export type EngineEvent =
   | { type: "match_over"; winner: PlayerIdx | null }
   | { type: "notice"; text: string }
   /** More time on the running countdown (Asta, Formazione: every right name, SPEC §4.6, §4.9); the runtime extends it. */
+  /** More (or, negative, less) time on the running countdown: the runtime never takes it beyond its full length. */
   | { type: "time_bonus"; ms: number };
 
 export type Intent =

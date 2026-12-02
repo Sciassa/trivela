@@ -57,7 +57,7 @@ export function devicePid(): string {
  * The Screen device hosts the room: it runs the engine and is the only one
  * holding questions and solutions. Phones connect through the relay.
  */
-export function useHostedRoom(ctx: EngineCtx) {
+export function useHostedRoom(ctx: EngineCtx, { remote = false }: { remote?: boolean } = {}) {
   const { code, hostKey } = useMemo(savedRoom, []);
   const [connected, setConnected] = useState(false);
   const [, setTick] = useState(0);
@@ -66,6 +66,8 @@ export function useHostedRoom(ctx: EngineCtx) {
   useEffect(() => {
     let link: RoomLink | null = null;
     const room = new RoomCore(ctx, (ch, msg) => link?.send(typeof ch === "string" ? ch : `to/${ch.to}`, msg));
+    // at a distance (v23) this device only referees: it plays through its own player view, which makes the sounds
+    room.remote = remote;
     // the Regia talks on its own channel, with its own key: only there the host role is accepted (SPEC §12.1)
     link = openRoom(code, (channel, from, msg) => (channel === "up" || channel === "up-h") && room.onMessage(from, msg as UpMsg, channel === "up-h"), setConnected, hostKey);
     link.listen("up");
@@ -73,7 +75,7 @@ export function useHostedRoom(ctx: EngineCtx) {
     core.current = room;
     let lastRev = -1;
     room.onChange = () => {
-      if (room.state && room.rev !== lastRev) playEvents(room.state.events);
+      if (!remote && room.state && room.rev !== lastRev) playEvents(room.state.events);
       lastRev = room.rev;
       setTick((t) => t + 1);
     };
@@ -84,7 +86,7 @@ export function useHostedRoom(ctx: EngineCtx) {
       link?.close();
       core.current = null;
     };
-  }, [code, ctx, hostKey]);
+  }, [code, ctx, hostKey, remote]);
 
   const room = core.current;
   // one object per change, not per render: every timer on the Screen re-rendered at each broadcast

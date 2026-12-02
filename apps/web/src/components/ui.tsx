@@ -37,6 +37,13 @@ export interface PlayMode {
   flow: boolean;
   /** Controller layout (phone of a player). */
   pad: boolean;
+  /**
+   * A player's own device in a match at a distance (v23, SPEC §12.13): the side it plays for. The board is the
+   * Screen's, the controls are only those of this side (its buzzer, its answers when it is on turn).
+   */
+  side?: PlayerIdx;
+  /** At a distance: this device may answer the buzz of its side (in a team, only who pressed). */
+  answerer?: boolean;
 }
 export const PlayCtx = createContext<PlayMode>({ readonly: false, flow: true, pad: false });
 
@@ -353,6 +360,8 @@ function useCountUp(value: number): number {
 }
 
 function PlayerCard({ state, p }: { state: MatchState; p: PlayerIdx }) {
+  // at a distance (v23) the bar is seen on the device of one side: «tocca a te» only there
+  const { side } = usePlay();
   const score = state.scores[p];
   const shown = useCountUp(score);
   const [coin, setCoin] = useState(0);
@@ -378,7 +387,7 @@ function PlayerCard({ state, p }: { state: MatchState; p: PlayerIdx }) {
       </span>
       <div className="hud-id">
         <span className={`hud-name ${state.config.players[p].length > 10 ? "long" : ""}`}>{state.config.players[p]}</span>
-        <span className="hud-tag">{state.config.solo ? "ALLENAMENTO" : turn ? "★ TOCCA A TE" : `GIOCATORE ${p + 1}`}</span>
+        <span className="hud-tag">{state.config.solo ? "ALLENAMENTO" : turn ? (side === undefined || side === p ? "★ TOCCA A TE" : "★ DI TURNO") : side === p ? "SEI TU" : `GIOCATORE ${p + 1}`}</span>
       </div>
       <span key={`score${coin}`} className={`hud-score ${shown !== score ? "rolling" : ""} ${coin ? "coin" : ""}`}>{shown}</span>
     </div>
@@ -857,6 +866,8 @@ export function AnswerBox({
 
 /** Shown on the big screen in place of the inputs when the players use their phones. */
 export function PhoneHint({ text = "Si risponde dal telefono" }: { text?: string }) {
+  // a player's own device at a distance: there is no other phone to point at, the turn bar says who is answering
+  if (usePlay().side !== undefined) return null;
   return (
     <div className="phone-hint">
       <Sprite name="phone" size={44} /> {text}
@@ -913,9 +924,18 @@ export function NextButton({ onClick, label = "AVANTI ▶", always = false }: { 
     return () => window.removeEventListener("keydown", h);
   }, [onClick, flow]);
   if (!flow) return votes ? <VoteBadge action="next" /> : <span className="px dim wait-host">LA REGIA PROSEGUE…</span>;
+  // a player's own device at a distance (v23): both sides press, this one waits for the other once it has
+  const v = !always && play.side !== undefined && votes?.votes?.action === "next" ? votes.votes : null;
+  if (v?.who[play.side!]) {
+    return (
+      <button className="btn next voted" disabled data-vote="next">
+        {v.who.filter(Boolean).length}/{v.need.filter(Boolean).length} · ASPETTO L'AVVERSARIO…
+      </button>
+    );
+  }
   return (
-    <button className="btn next" onClick={onClick}>
-      {label}
+    <button className="btn next" onClick={onClick} data-vote={play.side !== undefined ? "next" : undefined}>
+      {v ? `${label} · ${v.who.filter(Boolean).length}/${v.need.filter(Boolean).length}` : label}
     </button>
   );
 }

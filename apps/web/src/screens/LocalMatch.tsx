@@ -127,7 +127,7 @@ export function MatchShell({
           {fx?.party && <Confetti key={fx.id} />}
           {swap && turn !== null && (
             <div key={swap} className={`turn-banner p${turn + 1}`} aria-hidden>
-              <span>{turn === 0 ? "◀ " : ""}TOCCA A {state.config.players[turn]}{turn === 1 ? " ▶" : ""}</span>
+              <span>{turn === 0 ? "◀ " : ""}{mode.side === turn ? "TOCCA A TE!" : `TOCCA A ${state.config.players[turn]}`}{turn === 1 ? " ▶" : ""}</span>
             </div>
           )}
           <PointsPops pops={pops} />

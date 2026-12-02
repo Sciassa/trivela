@@ -32,8 +32,10 @@ export const TIMERS = {
   formazione: 60_000,
   asta: 60_000,
   maglia: 30_000,
-  /** L'Asta and La Formazione: every right name adds this much to the countdown. */
+  /** L'Asta and La Formazione: every right name adds this much to the countdown (never beyond its full length)... */
   bonus: 10_000,
+  /** ...and every wrong one takes this much away (v23). */
+  penalty: 5_000,
   /** Le Bandiere: the flags stay up for exactly 5 seconds, then the question has its own time. */
   memo: 5_000,
   bandiere: 20_000,
@@ -806,6 +808,7 @@ export const formazione: GameModule = {
         } else {
           s.wrong = { player: s.turn, text: intent.payload.text };
           env.emit({ type: "miss", player: s.turn });
+          if (env.timed) env.emit({ type: "time_bonus", ms: -TIMERS.penalty });
         }
         return;
       }
@@ -940,6 +943,7 @@ export const asta: GameModule = {
       } else {
         s.wrong = { player: s.turn, text: typedText(intent) ?? null };
         env.emit({ type: "miss", player: s.turn });
+        if (env.timed) env.emit({ type: "time_bonus", ms: -TIMERS.penalty });
       }
       return;
     }

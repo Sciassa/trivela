@@ -21,9 +21,14 @@ export function useLocalMatch(initial: MatchState, ctx: EngineCtx) {
         setState(next);
         playEvents(next.events);
         const bonus = next.events.reduce((n, e) => n + (e.type === "time_bonus" ? e.ms : 0), 0);
-        if (bonus && next.timer && next.timer.id === prev.timer?.id) {
-          deadline.current += bonus;
-          setTimerStart((s) => s + bonus);
+        // a right name adds time, a wrong one takes some away (v23): never more than the full countdown, never during the
+        // ten seconds of grace
+        if (bonus && next.timer && next.timer.id === prev.timer?.id && !next.timer.grace) {
+          const now = Date.now();
+          const to = Math.max(now, Math.min(deadline.current + bonus, now + next.timer.ms));
+          const delta = to - deadline.current;
+          deadline.current = to;
+          setTimerStart((s) => s + delta);
           setArm((a) => a + 1);
         }
       }

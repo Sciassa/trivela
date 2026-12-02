@@ -12,10 +12,10 @@ import { useReducedMotion } from "../runtime/motion";
 import { guestAvatar, savedYear, saveYear, setTimerOn, timerOn, YEAR_CHOICES } from "../runtime/settings";
 import { GAME_NAMES, DRAW_LINE } from "../rules";
 
-export type HomeTarget = "classic" | "teams" | "quick" | "training" | "room" | "join" | "tournament" | "profile" | "avatar" | "login" | "settings" | "credits";
+export type HomeTarget = "classic" | "teams" | "quick" | "training" | "room" | "online" | "join" | "tournament" | "profile" | "avatar" | "login" | "settings" | "credits";
 
 interface Mode {
-  id: "classic" | "teams" | "quick" | "training" | "room" | "tournament";
+  id: "classic" | "teams" | "quick" | "training" | "room" | "online" | "tournament";
   name: string;
   text: string;
   tag: string;
@@ -27,6 +27,7 @@ const MODES: Mode[] = [
   { id: "classic", name: "PARTITA CLASSICA", text: `${DRAW_LINE}, 1 contro 1`, tag: "1V1 · 5 GIOCHI", color: "#ffd23f", icon: "screen" },
   { id: "teams", name: "SQUADRE", text: "1 contro 2 o 2 contro 2, anche su questo schermo", tag: "1V2 · 2V2", color: "#ff8a3d", icon: "testa_a_testa" },
   { id: "quick", name: "SFIDA RAPIDA", text: "Un gioco a scelta, 3 round a testa", tag: "1V1 · 1 GIOCO", color: "#5ee06a", icon: "clock" },
+  { id: "online", name: "SFIDA A DISTANZA", text: "Ognuno sul suo dispositivo, anche lontani: 1v1, 1v2, 2v2", tag: "2–4 DISPOSITIVI", color: "#7cf2a8", icon: "phone" },
   { id: "room", name: "SCHERMO + TELEFONI", text: "Lo schermo grande e i telefoni come pulsantiere", tag: "FINO A 4 + REGIA", color: "#4adfff", icon: "phone" },
   { id: "training", name: "ALLENAMENTO", text: "Da solo, senza avversari", tag: "SOLO", color: "#b58cff", icon: "face" },
   { id: "tournament", name: "TORNEO", text: "Da 4 a 12 amici, girone e finale", tag: "4–12", color: "#ff5a5a", icon: "trophy" },
@@ -104,7 +105,7 @@ export function Home({ go, tourney, total, snapshot }: { go: (t: HomeTarget) => 
   };
   const play = (m: Mode["id"] = mode) => {
     setSheet(null);
-    go(m === "room" ? "room" : m);
+    go(m);
   };
   const st = profile?.stats;
   const best = st ? bestGame(st) : null;
@@ -322,12 +323,19 @@ export function Home({ go, tourney, total, snapshot }: { go: (t: HomeTarget) => 
                 <b>QUESTO È LO SCHERMO</b>
                 <small>Crea la stanza: gli altri entrano col telefono inquadrando il QR</small>
               </button>
+              <button className="h-mcard" style={{ "--c": "#7cf2a8" } as CSSProperties} onClick={() => play("online")}>
+                <span className="h-mode-ic">
+                  <Sprite name="phone" size={36} />
+                </span>
+                <b>SFIDA A DISTANZA</b>
+                <small>Ognuno sul suo dispositivo, senza Schermo: crea la sfida e manda il link</small>
+              </button>
               <button className="h-mcard" style={{ "--c": "#c9a8ff" } as CSSProperties} onClick={() => go("join")}>
                 <span className="h-mode-ic">
                   <Sprite name="phone" size={36} />
                 </span>
                 <b>ENTRA CON IL CODICE</b>
-                <small>Questo telefono è una pulsantiera o la Regia</small>
+                <small>Entra in una sfida a distanza, o fai da pulsantiera o da Regia</small>
               </button>
             </div>
           )}

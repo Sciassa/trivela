@@ -13,6 +13,7 @@ import { useBackGuard } from "../runtime/nav";
 import { AnswerBox, CompactCtx, ConfirmModal, useLockedDocument, Page, shareLink, PlayCtx, StateTimer, TimerClockCtx, useTimeLeft, useVerdict, useWakeLock, VerdictCtx, VotesCtx } from "../components/ui";
 import { GameView, isBuzzerGame } from "../games/GameView";
 import { Buzz3D, VoxelBall } from "../components/Voxel3D";
+import { RemotePlayer } from "./Online";
 import { CATALOG_GAMES, GAME_NAMES, GAME_SHORT } from "../rules";
 import { savedYear } from "../runtime/settings";
 import { HAPTIC, vibrate } from "../runtime/haptics";
@@ -254,7 +255,7 @@ export function RoomJoin({ onBack }: { onBack: () => void }) {
   return (
     <Page title="ENTRA CON CODICE" onBack={onBack}>
       <div className="field">
-        <label>CODICE DELLA STANZA (È SULLO SCHERMO PRINCIPALE)</label>
+        <label>CODICE DELLA STANZA O DELLA SFIDA A DISTANZA</label>
         <input className="input code" style={{ textAlign: "center", fontSize: 30 }} value={code} autoFocus autoCapitalize="characters" autoComplete="off" autoCorrect="off" spellCheck={false} enterKeyHint="go" inputMode="text" aria-label="Codice della stanza" onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z]/g, "").slice(0, CODE_LENGTH))} placeholder={"·".repeat(CODE_LENGTH)} />
       </div>
       <span className="label">ENTRA IN SQUADRA</span>
@@ -352,11 +353,12 @@ function PhoneFrame({ role, room, children, top, actions, onEnd }: { role: Clien
  * Only the Screen plays sounds (SPEC §13): on the Regia and on the controllers the audio is off, so a phone never keeps
  * its audio running (and never shows it in the Dynamic Island) while it is a remote control.
  */
-function useSilent() {
+function useSilent(on = true) {
   useEffect(() => {
+    if (!on) return;
     audio.silence(true);
     return () => audio.silence(false);
-  }, []);
+  }, [on]);
 }
 
 /* ------------------------------------------------------------ Regia */
@@ -700,14 +702,14 @@ function PadCanvas({ children }: { children: ReactNode }) {
   );
 }
 
-function myTurn(g: GameStateAny, me: PlayerIdx): boolean {
+export function myTurn(g: GameStateAny, me: PlayerIdx): boolean {
   if (g.game === "formazione" && g.stage === "choose") return g.starter === me;
   if (g.game === "bandiere" && g.stage === "memo") return false; // the 5 seconds of the flags: eyes on the Screen
   return g.turn === me && !["reveal", "final", "feedback", "done"].includes(g.stage);
 }
 
 /** Who holds this phone (v21): the account logged in on it, or a guest with a name typed here. */
-function usePadProfile() {
+export function usePadProfile() {
   const acc = useAccount();
   const [guestName, setGuestName] = useState(() => {
     try {
@@ -728,10 +730,69 @@ function usePadProfile() {
   return { profile, account: acc.status === "in", guestName, setName };
 }
 
+/** The account of this phone gets the match in its statistics (SPEC §16): the phone writes its own profile. */
+export function useMatchRecord(room: RoomClient) {
+  const s = room.state;
+  const seated = room.mySide;
+  const recorded = useRef<string>("");
+  useEffect(() => {
+    const acc = mainSeat();
+    if (!s || s.phase !== "match_over" || seated === null || !acc) return;
+    const key = `${s.config.seed}`;
+    if (recorded.current === key) return;
+    recorded.current = key;
+    void recordMatch(s, seated === 0 ? [[acc], []] : [[], [acc]], room.usedIds).then((done) =>
+      done.forEach(({ fresh }) => fresh.forEach((t) => toast({ kind: "trophy", trophy: t, title: `TROFEO SBLOCCATO · ${TROPHY_INFO[t].name}`, text: TROPHY_INFO[t].how }))),
+    );
+  }, [s, seated, room.usedIds]);
+}
+
+/** Who holds this phone and which team (v21): a phone without a team chooses it here. */
+export function PadLobby({ room, who }: { room: RoomClient; who: ReturnType<typeof usePadProfile> }) {
+  const seated = room.mySide;
+  const members = room.roster.members ?? [];
+  return (
+    <div className="pad-lobby">
+      <div className="pad-me">
+        <Avatar avatar={avatarOf(who.profile.avatar, who.profile.name || "ospite")} size={64} side={seated} />
+        {who.account ? (
+          <div className="pad-me-id">
+            <b>{who.profile.name}</b>
+            <span className="note">il tuo account: la partita entra nelle tue statistiche</span>
+          </div>
+        ) : (
+          <label className="pad-me-id">
+            <span className="note">IL TUO NOME</span>
+            <input className="input" value={who.guestName} maxLength={14} placeholder="Il tuo nome" onChange={(e) => who.setName(e.target.value)} />
+          </label>
+        )}
+      </div>
+      <div className="pad-teams">
+        {([0, 1] as const).map((k) => {
+          const list = members.filter((m) => m.side === k);
+          const full = list.length >= 2 && seated !== k;
+          return (
+            <button key={k} className={`pad-team s${k} ${seated === k ? "on" : ""}`} disabled={full} onClick={() => (vibrate(HAPTIC.tap), room.seat(k))}>
+              <b>{k === 0 ? "SQUADRA CIANO" : "SQUADRA MAGENTA"}</b>
+              <span className="pad-team-avas">
+                {list.map((m) => (
+                  <Avatar key={m.pid} avatar={avatarOf(m.avatar, m.name)} size={34} side={k} />
+                ))}
+              </span>
+              <small>{seated === k ? "SEI QUI ✓" : full ? "AL COMPLETO" : `${list.length}/2 · ${seated === null ? "ENTRA" : "PASSA QUI ⇄"}`}</small>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 export function PadRoom({ code, role }: { code: string; role: "p1" | "p2" | "pad" }) {
   const who = usePadProfile();
-  useSilent();
   const room = useRoom(role, code, { profile: who.profile });
+  // a controller never plays sounds; at a distance the device is the player's own screen and does (SPEC §13)
+  useSilent(!room.roster.remote);
   // the people index (names only, no questions) feeds the spelling helper on this phone too
   const [index, setIndex] = useState(emptyCtx.index);
   useEffect(() => {
@@ -747,18 +808,7 @@ export function PadRoom({ code, role }: { code: string; role: "p1" | "p2" | "pad
   const me: PlayerIdx = seated ?? 0;
   const frameRole: ClientRole = seated === 0 ? "p1" : seated === 1 ? "p2" : "pad";
   const s: MatchState | null = room.state;
-  // the account of this phone gets the match in its statistics (SPEC §16): the phone writes its own profile
-  const recorded = useRef<string>("");
-  useEffect(() => {
-    const acc = mainSeat();
-    if (!s || s.phase !== "match_over" || seated === null || !acc) return;
-    const key = `${s.config.seed}`;
-    if (recorded.current === key) return;
-    recorded.current = key;
-    void recordMatch(s, seated === 0 ? [[acc], []] : [[], [acc]], room.usedIds).then((done) =>
-      done.forEach(({ fresh }) => fresh.forEach((t) => toast({ kind: "trophy", trophy: t, title: `TROFEO SBLOCCATO · ${TROPHY_INFO[t].name}`, text: TROPHY_INFO[t].how }))),
-    );
-  }, [s, seated, room.usedIds]);
+  useMatchRecord(room);
   const g = s?.game;
   useWakeLock(true);
   const turn = !!g && s?.phase === "playing" && myTurn(g, me);
@@ -798,42 +848,9 @@ export function PadRoom({ code, role }: { code: string; role: "p1" | "p2" | "pad
     s.phase !== "match_over" &&
     voteButton("next", s.phase === "draw" ? "SI PARTE ▶" : s.phase === "intro" ? "VIA! ▶" : "AVANTI ▶", () => room.dispatch(s.phase === "draw" ? { type: "START" } : s.phase === "intro" ? { type: "BEGIN_GAME" } : { type: "NEXT" }), "next");
   // the lobby (v21): who holds this phone and which team; a phone without a team chooses it here
-  const members = room.roster.members ?? [];
-  const lobby = (
-    <div className="pad-lobby">
-      <div className="pad-me">
-        <Avatar avatar={avatarOf(who.profile.avatar, who.profile.name || "ospite")} size={64} side={seated} />
-        {who.account ? (
-          <div className="pad-me-id">
-            <b>{who.profile.name}</b>
-            <span className="note">il tuo account: la partita entra nelle tue statistiche</span>
-          </div>
-        ) : (
-          <label className="pad-me-id">
-            <span className="note">IL TUO NOME</span>
-            <input className="input" value={who.guestName} maxLength={14} placeholder="Il tuo nome" onChange={(e) => who.setName(e.target.value)} />
-          </label>
-        )}
-      </div>
-      <div className="pad-teams">
-        {([0, 1] as const).map((k) => {
-          const list = members.filter((m) => m.side === k);
-          const full = list.length >= 2 && seated !== k;
-          return (
-            <button key={k} className={`pad-team s${k} ${seated === k ? "on" : ""}`} disabled={full} onClick={() => (vibrate(HAPTIC.tap), room.seat(k))}>
-              <b>{k === 0 ? "SQUADRA CIANO" : "SQUADRA MAGENTA"}</b>
-              <span className="pad-team-avas">
-                {list.map((m) => (
-                  <Avatar key={m.pid} avatar={avatarOf(m.avatar, m.name)} size={34} side={k} />
-                ))}
-              </span>
-              <small>{seated === k ? "SEI QUI ✓" : full ? "AL COMPLETO" : `${list.length}/2 · ${seated === null ? "ENTRA" : "PASSA QUI ⇄"}`}</small>
-            </button>
-          );
-        })}
-      </div>
-    </div>
-  );
+  const lobby = <PadLobby room={room} who={who} />;
+  // a match at a distance (v23, SPEC §12.13): no Screen, this device shows the whole board and plays on it
+  if (room.roster.remote && s && seated !== null) return <RemotePlayer room={room} onLeave={() => room.endMatch()} />;
   if (!s && seated === null) {
     return (
       <PhoneFrame role={frameRole} room={room}>
@@ -848,7 +865,7 @@ export function PadRoom({ code, role }: { code: string; role: "p1" | "p2" | "pad
   if (s && seated === null) {
     return (
       <PhoneFrame role={frameRole} room={room}>
-        <div className="panel waiting">GUARDA LO SCHERMO · questo telefono non è in squadra</div>
+        <div className="panel waiting">{room.roster.remote ? "LA SFIDA È GIÀ INIZIATA · questo dispositivo non è in squadra" : "GUARDA LO SCHERMO · questo telefono non è in squadra"}</div>
       </PhoneFrame>
     );
   }
@@ -860,7 +877,7 @@ export function PadRoom({ code, role }: { code: string; role: "p1" | "p2" | "pad
             <>
               <VoxelBall size={92} />
               <span>SEI IN {ROLE_LABEL[frameRole]}</span>
-              <span className="note">In attesa che lo schermo principale avvii la partita…</span>
+              <span className="note">{room.roster.remote ? "In attesa che chi ha creato la sfida la faccia partire…" : "In attesa che lo schermo principale avvii la partita…"}</span>
             </>
           ) : s.phase === "match_over" ? (
             "PARTITA FINITA!"
