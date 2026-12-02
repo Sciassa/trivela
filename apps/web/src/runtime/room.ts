@@ -114,6 +114,8 @@ export function useHostedRoom(ctx: EngineCtx, { remote = false }: { remote?: boo
 export interface PadProfile {
   name: string;
   avatar: string;
+  /** The username of the account logged in on this phone (v23: team statistics). */
+  account?: string;
 }
 
 /**
@@ -189,7 +191,7 @@ export function useRoom(role: ClientRole, code: string, opts: { hostKey?: string
     const up = role === "host" ? "up-h" : "up";
     const hello = () => {
       const p = profileRef.current;
-      l.send(up, { t: "hello", role: roleRef.current, rev, pid, ...(p ? { name: p.name, avatar: p.avatar } : {}) } satisfies UpMsg);
+      l.send(up, { t: "hello", role: roleRef.current, rev, pid, ...(p ? { name: p.name, avatar: p.avatar, ...(p.account ? { account: p.account } : {}) } : {}) } satisfies UpMsg);
     };
     helloRef.current = hello;
     const ping = () => l.send(up, { t: "ping", c: Date.now() } satisfies UpMsg);
@@ -211,7 +213,7 @@ export function useRoom(role: ClientRole, code: string, opts: { hostKey?: string
     };
   }, [role, code, hostKey, pid]);
   // a new name or avatar: tell the Screen at once
-  const profileKey = opts.profile ? `${opts.profile.name}|${opts.profile.avatar}` : "";
+  const profileKey = opts.profile ? `${opts.profile.name}|${opts.profile.avatar}|${opts.profile.account ?? ""}` : "";
   useEffect(() => {
     helloRef.current?.();
   }, [profileKey]);
@@ -228,6 +230,8 @@ export function useRoom(role: ClientRole, code: string, opts: { hostKey?: string
     mySide,
     /** The ids of the questions of the match being played (for the account's memory). */
     usedIds,
+    /** Lobby only: the colours and the team name of this phone's side (v23). */
+    style: (st: { colors?: [string, string]; name?: string }) => send({ t: "style", ...st }),
     /** Lobby only: sit on a side (null: stand up). */
     seat: (side: PlayerIdx | null) => {
       roleRef.current = side === 0 ? "p1" : side === 1 ? "p2" : "pad";

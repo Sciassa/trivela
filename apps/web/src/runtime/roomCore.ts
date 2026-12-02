@@ -5,6 +5,7 @@
  */
 import { reduce, usedIds, viewFor, type EngineCtx, type Intent, type MatchState } from "@trivela/engine";
 import type { PlayerIdx } from "@trivela/protocol";
+import { defaultStyles, KITS, type SideStyle } from "../components/kits";
 
 /** "pad": a phone in the lobby that has not chosen a team yet (v21). */
 export type ClientRole = "host" | "p1" | "p2" | "pad";
@@ -16,6 +17,8 @@ export interface Member {
   name: string;
   avatar: string | null;
   side: PlayerIdx | null;
+  /** The account of the person on this phone (its username, lower case), when logged in (v23: team statistics). */
+  account?: string;
 }
 
 export interface Roster {
@@ -31,6 +34,8 @@ export interface Roster {
    * device that created the room hosts it and plays like the others.
    */
   remote?: boolean;
+  /** Colours and team names of the two sides, chosen from the phones in the lobby (v23). */
+  styles?: [SideStyle, SideStyle];
 }
 
 /** People per side in a room (SPEC §3.10): 1v1, 1v2, 2v2. */
@@ -38,7 +43,9 @@ export const MAX_PER_SIDE = 2;
 
 /** Messages from a phone to the Screen. */
 export type UpMsg =
-  | { t: "hello"; role: ClientRole; rev: number; pid?: string; name?: string; avatar?: string }
+  | { t: "hello"; role: ClientRole; rev: number; pid?: string; name?: string; avatar?: string; account?: string }
+  /** The colours and the team name of the side this phone sits on (lobby only, v23). */
+  | { t: "style"; colors?: [string, string]; name?: string }
   /** Sit on a side (or stand up, null): only in the lobby, at most MAX_PER_SIDE per side (v21). */
   | { t: "seat"; side: PlayerIdx | null }
   | { t: "bye" }
@@ -92,7 +99,9 @@ export class RoomCore {
   rev = 0;
   votes: Votes | null = null;
   private voteIntent: Intent | null = null;
-  private clients = new Map<string, { role: ClientRole; seen: number; pid?: string; name?: string; avatar?: string }>();
+  private clients = new Map<string, { role: ClientRole; seen: number; pid?: string; name?: string; avatar?: string; account?: string }>();
+  /** Colours and names of the sides (v23). */
+  styles: [SideStyle, SideStyle] = defaultStyles();
   /** Who won the last buzz (a phone): in a team only that member answers (SPEC §3.10). */
   private buzzedBy: string | null = null;
   /** Questions the phones in the room have already played (v18), oldest first. */
@@ -119,10 +128,10 @@ export class RoomCore {
     const members: Member[] = [];
     for (const [id, c] of this.clients) {
       if (c.role === "host") continue;
-      members.push({ pid: c.pid ?? id, name: c.name ?? "", avatar: c.avatar ?? null, side: c.role === "p1" ? 0 : c.role === "p2" ? 1 : null });
+      members.push({ pid: c.pid ?? id, name: c.name ?? "", avatar: c.avatar ?? null, side: c.role === "p1" ? 0 : c.role === "p2" ? 1 : null, ...(c.account ? { account: c.account } : {}) });
     }
     const by = this.buzzedBy ? this.clients.get(this.buzzedBy) : undefined;
-    return { host: this.hasRole("host"), p1: this.hasRole("p1"), p2: this.hasRole("p2"), members, buzzedBy: by ? (by.pid ?? this.buzzedBy) : null, ...(this.remote ? { remote: true } : {}) };
+    return { host: this.hasRole("host"), p1: this.hasRole("p1"), p2: this.hasRole("p2"), members, buzzedBy: by ? (by.pid ?? this.buzzedBy) : null, styles: this.styles, ...(this.remote ? { remote: true } : {}) };
   }
 
   /** Phones seated on a side, apart from `except`. */
@@ -168,8 +177,9 @@ export class RoomCore {
         if ((role === "p1" || role === "p2") && this.onSide(role, clientId) >= MAX_PER_SIDE && known?.role !== role) role = "pad";
         const name = typeof msg.name === "string" ? msg.name.replace(/[\u0000-\u001f]/g, "").trim().slice(0, 14) : known?.name;
         const avatar = typeof msg.avatar === "string" && /^a[0-9a-z]{16}$/.test(msg.avatar) ? msg.avatar : known?.avatar;
-        const changed = !known || known.role !== role || known.name !== name || known.avatar !== avatar;
-        this.clients.set(clientId, { role, seen: this.now(), pid, name, avatar });
+        const account = typeof msg.account === "string" && /^[a-z0-9_]{1,24}$/.test(msg.account) ? msg.account : undefined;
+        const changed = !known || known.role !== role || known.name !== name || known.avatar !== avatar || known.account !== account;
+        this.clients.set(clientId, { role, seen: this.now(), pid, name, avatar, account });
         if (changed) this.broadcast();
         else if (msg.rev !== this.rev) this.sendView(role === "host" ? "host" : "pub");
         return;
@@ -180,6 +190,18 @@ export class RoomCore {
         if (role !== "pad" && this.onSide(role, clientId) >= MAX_PER_SIDE) return;
         if (known.role === role) return;
         known.role = role;
+        this.broadcast();
+        return;
+      }
+      case "style": {
+        // colours and name of one's own side, in the lobby only; the main colour of the other side is never taken
+        if (!known || (known.role !== "p1" && known.role !== "p2") || this.state) return;
+        const side = known.role === "p1" ? 0 : 1;
+        const cur = this.styles[side];
+        const ok = (id: unknown) => typeof id === "string" && KITS.some((k) => k.id === id);
+        const colors: [string, string] = Array.isArray(msg.colors) && ok(msg.colors[0]) && ok(msg.colors[1]) && msg.colors[0] !== this.styles[1 - side]!.colors[0] ? [msg.colors[0], msg.colors[1]] : cur.colors;
+        const name = typeof msg.name === "string" ? msg.name.replace(/[\u0000-\u001f]/g, "").slice(0, 16) : cur.name;
+        this.styles = side === 0 ? [{ colors, name }, this.styles[1]] : [this.styles[0], { colors, name }];
         this.broadcast();
         return;
       }

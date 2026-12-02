@@ -1,6 +1,9 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { ballModel, exposedFaces, frame, paint, paintShadow, radius, trophyModel, type Vec, type VoxelModel } from "./voxel";
 import { useReducedMotion } from "../runtime/motion";
+import { trophyVoxel } from "./trophyModels";
+import type { Trophy } from "./avatar";
+import type { TeamTrophy } from "../runtime/stats";
 
 const BALL = ballModel(6);
 const CUP = trophyModel();
@@ -82,7 +85,8 @@ export function VoxelView({
       if (sh) paintShadow(ctx, quads, sh * 0.35, sh, "rgba(0,0,0,.38)");
       paint(ctx, quads, Math.max(0.6, k * 0.6));
     };
-    if (reduced) {
+    // reduced motion, or a model that does not move (a locked trophy): one frame
+    if (reduced || (rpm === 0 && !sway)) {
       draw(0);
       return;
     }
@@ -110,6 +114,12 @@ export function VoxelView({
     };
   }, [model, faces, res, auto, rpm, tilt, movingLight, shadow, reduced, sway]);
   return <canvas ref={canvas} className={`voxel ${className}`} width={res} height={res} style={{ width: size, height: size }} role="img" aria-label={label} />;
+}
+
+/** A trophy in 3D (v23): turning when it is won, a still grey shape when it is not yet. */
+export function TrophyVoxel({ id, size = 96, locked = false, label }: { id: Trophy | TeamTrophy; size?: number; locked?: boolean; label: string }) {
+  const model = useMemo(() => trophyVoxel(id, locked), [id, locked]);
+  return <VoxelView model={model} size={size} res="auto" rpm={locked ? 0 : 10} tilt={-0.22} movingLight={!locked} label={label} className={`trophy-voxel ${locked ? "locked" : ""}`} shadow={locked ? 0 : 5} />;
 }
 
 /** The waiting and loading screens: a voxel ball turning slowly. */

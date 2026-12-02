@@ -14,6 +14,8 @@ import { AnswerBox, CompactCtx, ConfirmModal, useLockedDocument, Page, shareLink
 import { GameView, isBuzzerGame } from "../games/GameView";
 import { Buzz3D, VoxelBall } from "../components/Voxel3D";
 import { RemotePlayer } from "./Online";
+import { SideStylePicker, sideLabel } from "./Seats";
+import { defaultStyles, useSideColors, type SideColors } from "../components/kits";
 import { CATALOG_GAMES, GAME_NAMES, GAME_SHORT } from "../rules";
 import { savedYear } from "../runtime/settings";
 import { HAPTIC, vibrate } from "../runtime/haptics";
@@ -22,12 +24,10 @@ import { Avatar, avatarOf } from "../components/Avatar";
 import { decode, encode, fromName } from "../components/avatar";
 import type { TeamMember } from "@trivela/engine";
 import { guestAvatar } from "../runtime/settings";
-import { mainSeat, recordMatch, useAccount } from "../runtime/account";
-import { toast } from "../runtime/toast";
-import { TROPHY_INFO } from "../components/avatar";
+import { announceTrophies, mainSeat, recordMatch, useAccount } from "../runtime/account";
 import type { Member } from "../runtime/roomCore";
 
-const ROLE_LABEL: Record<ClientRole, string> = { host: "REGIA", p1: "SQUADRA CIANO", p2: "SQUADRA MAGENTA", pad: "IN SALA D'ATTESA" };
+const ROLE_LABEL: Record<ClientRole, string> = { host: "REGIA", p1: "SQUADRA 1", p2: "SQUADRA 2", pad: "IN SALA D'ATTESA" };
 const ROLE_COLOR: Record<ClientRole, string> = { host: "var(--accent)", p1: "var(--p1)", p2: "var(--p2)", pad: "var(--ink)" };
 
 function QrCard({ code, role, joined, label, hostKey = "" }: { code: string; role: ClientRole; joined: boolean; label: string; hostKey?: string }) {
@@ -75,6 +75,8 @@ export function RoomScreen({ ctx, onBack }: { ctx: EngineCtx; onBack: () => void
   const [matchCtx, setMatchCtx] = useState(ctx);
   useWakeLock(true);
   const { roster } = room;
+  // the colours chosen from the phones (v23), on the lobby too
+  useSideColors(!room.state && roster.styles ? [roster.styles[0].colors, roster.styles[1].colors] : undefined);
   // a phone that joins as Regia switches the lobby to "con conduttore"
   useEffect(() => {
     if (roster.host) setMode("host");
@@ -107,9 +109,10 @@ export function RoomScreen({ ctx, onBack }: { ctx: EngineCtx; onBack: () => void
   const sideOf = (k: 0 | 1) => members.filter((m) => m.side === k);
   const waitingPads = members.filter((m) => m.side === null);
   const memberName = (m: Member, k: number) => m.name || `GIOCATORE ${k + 1}`;
-  const teamOf = (k: 0 | 1): TeamMember[] => sideOf(k).map((m) => ({ name: memberName(m, k), ...(m.avatar ? { avatar: m.avatar } : {}) }));
+  const teamOf = (k: 0 | 1): TeamMember[] => sideOf(k).map((m) => ({ name: memberName(m, k), ...(m.avatar ? { avatar: m.avatar } : {}), ...(m.account ? { account: m.account } : {}) }));
   const typed = [p1.trim(), p2.trim()];
-  const labelOf = (k: 0 | 1) => typed[k] || (mode === "pads" && sideOf(k).length ? teamOf(k).map((m) => m.name).join(" + ") : `Giocatore ${k + 1}`);
+  const styles = roster.styles ?? defaultStyles();
+  const labelOf = (k: 0 | 1) => typed[k] || (mode === "pads" && sideOf(k).length ? sideLabel(teamOf(k).map((m) => m.name), styles[k]) : `Giocatore ${k + 1}`);
   const format = `${Math.max(1, sideOf(0).length)} CONTRO ${Math.max(1, sideOf(1).length)}`;
   const start = async () => {
     audio.play("select");
@@ -124,7 +127,7 @@ export function RoomScreen({ ctx, onBack }: { ctx: EngineCtx; onBack: () => void
       judging: room.judging(),
       players: [labelOf(0), labelOf(1)],
       // the people on each side come from the phones (v21): names and avatars, 1v1, 1v2 or 2v2
-      ...(mode === "pads" && sideOf(0).length && sideOf(1).length ? { teams: [teamOf(0), teamOf(1)] as [TeamMember[], TeamMember[]] } : {}),
+      ...(mode === "pads" && sideOf(0).length && sideOf(1).length ? { teams: [teamOf(0), teamOf(1)] as [TeamMember[], TeamMember[]], colors: [styles[0].colors, styles[1].colors] as [SideColors, SideColors] } : {}),
       yearFrom,
       leagues: leaguesForMatch(leagues),
       seed: newSeed(),
@@ -175,10 +178,10 @@ export function RoomScreen({ ctx, onBack }: { ctx: EngineCtx; onBack: () => void
             {([0, 1] as const).map((k) => (
               <section key={k} className={`lobby-team s${k}`}>
                 <h3>
-                  <span>{labelOf(k).toUpperCase().startsWith("GIOCATORE") ? (k === 0 ? "SQUADRA CIANO" : "SQUADRA MAGENTA") : labelOf(k).toUpperCase()}</span>
+                  <span>{labelOf(k).toUpperCase().startsWith("GIOCATORE") ? `SQUADRA ${k + 1}` : labelOf(k).toUpperCase()}</span>
                   <small>{sideOf(k).length}/2</small>
                 </h3>
-                <QrCard code={room.code} role={k === 0 ? "p1" : "p2"} joined={sideOf(k).length > 0} label={k === 0 ? "ENTRA IN CIANO" : "ENTRA IN MAGENTA"} />
+                <QrCard code={room.code} role={k === 0 ? "p1" : "p2"} joined={sideOf(k).length > 0} label={`ENTRA NELLA SQUADRA ${k + 1}`} />
                 <div className="lobby-slots">
                   {sideOf(k).map((m) => (
                     <div key={m.pid} className="lobby-slot in">
@@ -229,16 +232,7 @@ export function RoomScreen({ ctx, onBack }: { ctx: EngineCtx; onBack: () => void
       {mode === "host" ? (
         <PlayersFields p1={p1} p2={p2} setP1={setP1} setP2={setP2} />
       ) : (
-        <div className="grid2">
-          <div className="field">
-            <label className="c-p1">NOME SQUADRA CIANO (FACOLTATIVO)</label>
-            <input className="input" value={p1} maxLength={14} placeholder="Nome" onChange={(e) => setP1(e.target.value)} style={{ borderColor: "var(--p1)" }} />
-          </div>
-          <div className="field">
-            <label className="c-p2">NOME SQUADRA MAGENTA (FACOLTATIVO)</label>
-            <input className="input" value={p2} maxLength={14} placeholder="Nome" onChange={(e) => setP2(e.target.value)} style={{ borderColor: "var(--p2)" }} />
-          </div>
-        </div>
+        <span className="note">Colori e nome di ogni squadra si scelgono dai telefoni, nella sala d'attesa.</span>
       )}
       {formatKind === "classic" && <GamesChoice value={choice} onChange={setChoice} players={[labelOf(0).toUpperCase(), labelOf(1).toUpperCase()]} />}
       <YearField year={year} setYear={setYear} />
@@ -726,7 +720,7 @@ export function usePadProfile() {
       /* ignore */
     }
   };
-  const profile = acc.status === "in" && acc.profile ? { name: acc.profile.username.toUpperCase(), avatar: acc.profile.avatar } : { name: guestName.trim().toUpperCase(), avatar: encode(decode(guestAvatar("__me__"), fromName(guestName || "ospite"))) };
+  const profile = acc.status === "in" && acc.profile ? { name: acc.profile.username.toUpperCase(), avatar: acc.profile.avatar, account: acc.profile.username.toLowerCase() } : { name: guestName.trim().toUpperCase(), avatar: encode(decode(guestAvatar("__me__"), fromName(guestName || "ospite"))) };
   return { profile, account: acc.status === "in", guestName, setName };
 }
 
@@ -741,9 +735,7 @@ export function useMatchRecord(room: RoomClient) {
     const key = `${s.config.seed}`;
     if (recorded.current === key) return;
     recorded.current = key;
-    void recordMatch(s, seated === 0 ? [[acc], []] : [[], [acc]], room.usedIds).then((done) =>
-      done.forEach(({ fresh }) => fresh.forEach((t) => toast({ kind: "trophy", trophy: t, title: `TROFEO SBLOCCATO · ${TROPHY_INFO[t].name}`, text: TROPHY_INFO[t].how }))),
-    );
+    void recordMatch(s, seated === 0 ? [[acc], []] : [[], [acc]], room.usedIds).then((done) => announceTrophies(done, false));
   }, [s, seated, room.usedIds]);
 }
 
@@ -751,6 +743,12 @@ export function useMatchRecord(room: RoomClient) {
 export function PadLobby({ room, who }: { room: RoomClient; who: ReturnType<typeof usePadProfile> }) {
   const seated = room.mySide;
   const members = room.roster.members ?? [];
+  const styles = room.roster.styles ?? defaultStyles();
+  // a side's label in the lobby: its team name, the person alone on it, or its number
+  const sideTitle = (k: 0 | 1) => {
+    const list = members.filter((m) => m.side === k);
+    return list.length > 1 ? styles[k].name.trim().toUpperCase() || `SQUADRA ${k + 1}` : list[0]?.name || `SQUADRA ${k + 1}`;
+  };
   return (
     <div className="pad-lobby">
       <div className="pad-me">
@@ -773,7 +771,7 @@ export function PadLobby({ room, who }: { room: RoomClient; who: ReturnType<type
           const full = list.length >= 2 && seated !== k;
           return (
             <button key={k} className={`pad-team s${k} ${seated === k ? "on" : ""}`} disabled={full} onClick={() => (vibrate(HAPTIC.tap), room.seat(k))}>
-              <b>{k === 0 ? "SQUADRA CIANO" : "SQUADRA MAGENTA"}</b>
+              <b>{sideTitle(k)}</b>
               <span className="pad-team-avas">
                 {list.map((m) => (
                   <Avatar key={m.pid} avatar={avatarOf(m.avatar, m.name)} size={34} side={k} />
@@ -784,6 +782,15 @@ export function PadLobby({ room, who }: { room: RoomClient; who: ReturnType<type
           );
         })}
       </div>
+      {/* the side of this phone: its colours, and its name when two play on it (v23) */}
+      {seated !== null && (
+        <SideStylePicker
+          style={styles[seated]}
+          team={members.filter((m) => m.side === seated).length > 1}
+          taken={styles[1 - seated]!.colors[0]}
+          onChange={(st) => room.style({ colors: st.colors, name: st.name })}
+        />
+      )}
     </div>
   );
 }
@@ -793,6 +800,8 @@ export function PadRoom({ code, role }: { code: string; role: "p1" | "p2" | "pad
   const room = useRoom(role, code, { profile: who.profile });
   // a controller never plays sounds; at a distance the device is the player's own screen and does (SPEC §13)
   useSilent(!room.roster.remote);
+  // the colours chosen for the sides (v23), from the lobby on
+  useSideColors(room.state?.config.colors ?? (room.roster.styles ? [room.roster.styles[0].colors, room.roster.styles[1].colors] : undefined));
   // the people index (names only, no questions) feeds the spelling helper on this phone too
   const [index, setIndex] = useState(emptyCtx.index);
   useEffect(() => {

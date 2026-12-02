@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useState, type CSSProperties, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import type { PlayerIdx } from "@trivela/protocol";
 import type { TeamMember } from "@trivela/engine";
@@ -9,6 +9,8 @@ import { mainSeat, saveAccountAvatar, signInSeat, signOutSeat, wantsFirebase, ty
 import { guestAvatar, saveGuestAvatar } from "../runtime/settings";
 import { useBackLayer } from "../runtime/nav";
 import { AvatarEditor } from "./AvatarEditor";
+import { defaultStyles, kit, KITS, sideColors, type SideColors, type SideStyle } from "../components/kits";
+import { HAPTIC, vibrate } from "../runtime/haptics";
 import { Login } from "./Login";
 
 /** A sub-screen over the current page (editor, login): full screen, its own scroll, closed by «back». */
@@ -28,15 +30,75 @@ export const seatName = (s: Seat, fallback: string) => (s.account ? s.account.se
 export const seatAvatar = (s: Seat, fallback: string): AvatarData =>
   s.account ? decode(s.account.profile.avatar, fromName(s.account.session.username)) : decode(s.avatar ?? guestAvatar(seatName(s, fallback)), fromName(seatName(s, fallback)));
 
-/** The seats as the engine wants them: a label per side and the people (with avatars) on each side. */
-export function seatsConfig(sides: Seat[][], fallback: (side: number, k: number) => string): { players: [string, string]; teams: [TeamMember[], TeamMember[]]; accounts: MatchAccounts } {
-  const teams = sides.map((seats, side) => seats.map((s, k) => ({ name: seatName(s, fallback(side, k)), avatar: encode(seatAvatar(s, fallback(side, k))) }))) as [TeamMember[], TeamMember[]];
-  const label = (t: TeamMember[]) => (t.length === 1 ? t[0]!.name : t.map((m) => m.name).join(" + "));
+export type { SideStyle };
+
+/** The label of a side: the person alone, or the team's name (the two names when it has none). */
+export const sideLabel = (members: string[], style?: SideStyle) => (members.length === 1 ? members[0]! : style?.name.trim().toUpperCase() || members.join(" + "));
+
+/** The seats as the engine wants them: a label per side, the people (with avatars and accounts), the colours. */
+export function seatsConfig(
+  sides: Seat[][],
+  fallback: (side: number, k: number) => string,
+  styles: [SideStyle, SideStyle] = defaultStyles(),
+): { players: [string, string]; teams: [TeamMember[], TeamMember[]]; colors: [SideColors, SideColors]; accounts: MatchAccounts } {
+  const teams = sides.map((seats, side) =>
+    seats.map((s, k) => ({ name: seatName(s, fallback(side, k)), avatar: encode(seatAvatar(s, fallback(side, k))), ...(s.account ? { account: s.account.session.username.toLowerCase() } : {}) })),
+  ) as [TeamMember[], TeamMember[]];
   return {
-    players: [label(teams[0]), label(teams[1] ?? [])] as [string, string],
+    players: [sideLabel(teams[0].map((m) => m.name), styles[0]), sideLabel((teams[1] ?? []).map((m) => m.name), styles[1])] as [string, string],
     teams,
+    colors: [styles[0].colors, sideColors(styles[1].colors, 1, styles[0].colors)],
     accounts: sides.map((seats) => seats.map((s) => s.account).filter((a): a is SeatAccount => !!a)) as MatchAccounts,
   };
+}
+
+/**
+ * The colours of a side and, for a team of two, its name (v23, SPEC §3.10): a row of swatches for the main colour
+ * (the other side's one is taken), one for the second colour, the name field. Used on every screen that seats
+ * people: the single screen, the controllers in a room, a match at a distance.
+ */
+export function SideStylePicker({ style, onChange, team, taken, disabled = false }: { style: SideStyle; onChange: (s: SideStyle) => void; team: boolean; taken?: string; disabled?: boolean }) {
+  const swatches = (which: 0 | 1) => (
+    <div className="kit-row" role="radiogroup" aria-label={which === 0 ? "Colore" : "Secondo colore"}>
+      {KITS.map((k) => {
+        const on = style.colors[which] === k.id;
+        const blocked = which === 0 && taken === k.id;
+        return (
+          <button
+            key={k.id}
+            type="button"
+            role="radio"
+            aria-checked={on}
+            aria-label={`${k.name}${blocked ? " (dell'avversario)" : ""}`}
+            title={k.name}
+            className={`kit ${on ? "on" : ""}`}
+            style={{ "--k": k.main } as CSSProperties}
+            disabled={disabled || blocked}
+            onClick={() => (vibrate(HAPTIC.tap), onChange({ ...style, colors: which === 0 ? [k.id, style.colors[1]] : [style.colors[0], k.id] }))}
+          />
+        );
+      })}
+    </div>
+  );
+  return (
+    <div className="side-style" style={{ "--k1": kit(style.colors[0]).main, "--k2": kit(style.colors[1]).main } as CSSProperties}>
+      {team && (
+        <input
+          className="input team-name"
+          value={style.name}
+          maxLength={16}
+          disabled={disabled}
+          placeholder="Nome della squadra"
+          aria-label="Nome della squadra"
+          onChange={(e) => onChange({ ...style, name: e.target.value })}
+        />
+      )}
+      <span className="kit-label">COLORE</span>
+      {swatches(0)}
+      <span className="kit-label">SECONDO COLORE</span>
+      {swatches(1)}
+    </div>
+  );
 }
 
 /** The first seat is the owner of the device when logged in. */
@@ -53,7 +115,21 @@ export function initialSeats(teams: boolean, solo: boolean): Seat[][] {
  * (ACCEDI: the friend logs in for this match only). Tap an avatar to change it. Sub-screens (editor, login) are back
  * layers: the system «back» closes them.
  */
-export function SeatsField({ sides, setSides, solo = false, locked = false }: { sides: Seat[][]; setSides: (s: Seat[][]) => void; solo?: boolean; locked?: boolean }) {
+export function SeatsField({
+  sides,
+  setSides,
+  styles,
+  setStyles,
+  solo = false,
+  locked = false,
+}: {
+  sides: Seat[][];
+  setSides: (s: Seat[][]) => void;
+  styles?: [SideStyle, SideStyle];
+  setStyles?: (s: [SideStyle, SideStyle]) => void;
+  solo?: boolean;
+  locked?: boolean;
+}) {
   const [editing, setEditing] = useState<{ side: number; k: number } | null>(null);
   const [logging, setLogging] = useState<{ side: number; k: number } | null>(null);
   useBackLayer(editing !== null, () => setEditing(null));
@@ -89,7 +165,7 @@ export function SeatsField({ sides, setSides, solo = false, locked = false }: { 
     return (
       <OverlayPage>
       <Login
-        title={`ACCEDI · ${side === 0 ? "CIANO" : "MAGENTA"}`}
+        title={`ACCEDI · ${sides[side]!.length > 1 ? `SQUADRA ${side + 1}` : `GIOCATORE ${side + 1}`}`}
         online={wantsFirebase()}
         onBack={() => history.back()}
         onSubmit={async (u, p, create) => {
@@ -112,9 +188,18 @@ export function SeatsField({ sides, setSides, solo = false, locked = false }: { 
         <div key={side} className={`seat-side s${side}`}>
           {!solo && (
             <div className="seat-side-head">
-              <span>{side === 0 ? "SQUADRA CIANO" : "SQUADRA MAGENTA"}</span>
+              <span>{row.length > 1 ? (styles?.[side]?.name.trim().toUpperCase() || `SQUADRA ${side + 1}`) : `GIOCATORE ${side + 1}`}</span>
               <span className="note">{row.length === 1 ? "da solo" : "in due"}</span>
             </div>
+          )}
+          {!solo && styles && setStyles && (
+            <SideStylePicker
+              style={styles[side]!}
+              team={row.length > 1}
+              taken={styles[1 - side]!.colors[0]}
+              disabled={locked}
+              onChange={(st) => setStyles(styles.map((x, i) => (i === side ? st : x)) as [SideStyle, SideStyle])}
+            />
           )}
           {row.map((seat, k) => {
             const fb = fallback(side, k);

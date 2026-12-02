@@ -6,9 +6,8 @@ import { HAPTIC, vibrate } from "../runtime/haptics";
 import { useBackGuard } from "../runtime/nav";
 import { useLocalMatch } from "../runtime/useMatch";
 import { rememberSeen } from "../runtime/packs";
-import { recordMatch, type MatchAccounts } from "../runtime/account";
-import { toast } from "../runtime/toast";
-import { TROPHY_INFO } from "../components/avatar";
+import { useSideColors } from "../components/kits";
+import { announceTrophies, recordMatch, type MatchAccounts } from "../runtime/account";
 import { AvatarBust, sideMembers, TeamAvatars } from "../components/Avatar";
 import { ConfirmModal, Confetti, ExitButton, Fit, NextButton, PixelWipe, PlayCtx, PointsPops, Scoreboard, Stage, TimerClockCtx, turnOf, useVerdict, useWakeLock, VerdictCtx, type PlayMode, type Pop, type TimerClock } from "../components/ui";
 import { GAME_COLORS, GameIcon, Sprite } from "../components/sprites";
@@ -95,6 +94,8 @@ export function MatchShell({
   onAbort?: () => void;
 }) {
   const [asking, setAsking] = useState(false);
+  // the colours chosen for the two sides (v23) on the whole page while the match is on
+  useSideColors(state.config.colors);
   const view = useMemo(() => viewFor(state, "screen"), [state]);
   // the system «back» never drops a match: it asks first, as the corner button does; at the end it goes home (SPEC §12.10)
   useBackGuard(!!onAbort, () => (state.phase === "match_over" ? onExit(state) : setAsking((a) => !a)));
@@ -452,9 +453,7 @@ export function LocalMatch({
     recorded.current = true;
     rememberSeen(usedIds(state));
     if (accounts && (accounts[0].length || accounts[1].length))
-      void recordMatch(state, accounts, usedIds(state)).then((done) =>
-        done.forEach(({ username, fresh }) => fresh.forEach((t) => toast({ kind: "trophy", trophy: t, title: `TROFEO SBLOCCATO · ${TROPHY_INFO[t].name}`, text: `${username.toUpperCase()}: ${TROPHY_INFO[t].how.toLowerCase()}` }))),
-      );
+      void recordMatch(state, accounts, usedIds(state)).then((done) => announceTrophies(done));
   }, [state.phase, state, accounts]);
   return <MatchShell state={state} dispatch={dispatch} ctx={ctx} start={timerStart} onExit={onExit} onAgain={onAgain} onAbort={onAbort} tableMode={tableMode} />;
 }

@@ -91,6 +91,11 @@ const startMode = async (page, mode, tap = false) => {
   }
   await page.locator(".h-root").waitFor({ state: "detached" });
 };
+/** A guest writes their name on the phone (v23: the names come from the phones, the Screen has no fields for them). */
+const nameOn = async (screen, phone, name) => {
+  await phone.locator(".pad-me input").fill(name);
+  await screen.locator(".lobby-slot.in b", { hasText: name.toUpperCase() }).waitFor({ timeout: 10000 });
+};
 const join = async (code, role, link) => {
   const p = await open(PHONE);
   await p.goto(link ?? `${BASE}/?relay=${encodeURIComponent(RELAY)}#/join/${code}?r=${role}`);
@@ -392,8 +397,8 @@ try {
     const cover = await painted(p1, "canvas.voxel");
     check(cover > 0.2 && cover < 0.9, `the waiting phone shows the voxel ball (${Math.round(cover * 100)}% of its canvas painted)`);
     check((await p1.locator("canvas.voxel").evaluate((c) => getComputedStyle(c).imageRendering)) === "pixelated", "the voxel canvas is enlarged with nearest-neighbour pixels");
-    await screen.getByPlaceholder("Nome").first().fill("Anna");
-    await screen.getByPlaceholder("Nome").nth(1).fill("Bruno");
+    await nameOn(screen, p1, "Anna");
+    await nameOn(screen, p2, "Bruno");
     await screen.getByText("INIZIA LA PARTITA ▶").click();
     // v18: the phones keep the ids of the questions of the match in their own history (to share it with the next Screen)
     await p1.waitForFunction(() => JSON.parse(localStorage.getItem("trivela.seen") ?? "[]").length > 0, null, { timeout: 15000 }).catch(() => undefined);
@@ -523,11 +528,19 @@ try {
     await mate.locator(".pad-team.s1").tap();
     await host.getByText(/INIZIA LA SFIDA ▶ 1 CONTRO 2/).waitFor({ timeout: 10000 });
     check(true, "a third device on the same side: 1 against 2");
+    // v23: the side picks its colours (the main colour of the other side is taken) and, being two, a team name
+    check(await guest.locator('.side-style .kit[aria-label^="CIANO"]').first().isDisabled(), "the main colour of the other side cannot be taken");
+    await guest.locator('.side-style .kit[aria-label^="VERDE"]').first().tap();
+    await mate.locator(".side-style .team-name").fill("I Falchi");
+    await host.locator(".lobby-team.s1 h3", { hasText: "I FALCHI" }).waitFor({ timeout: 10000 });
+    check(true, "colours and team name chosen on the phones reach the device that hosts the match");
     await host.getByText(/INIZIA LA SFIDA ▶/).click();
     // both devices show the whole board (the draw), and move on together
     await host.locator(".draw-grid").waitFor({ timeout: 20000 });
     await guest.locator(".draw-grid").waitFor({ timeout: 20000 });
     check((await guest.locator(".hud").count()) === 1 && (await mate.locator(".hud").count()) === 1, "every device shows the whole match, score bar included");
+    const p2Color = await host.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--p2").trim());
+    check(p2Color === "#5ee06a" && /I FALCHI/.test(await host.locator(".hud-player.p2 .hud-name").innerText()), `the match wears the chosen colours and name (${p2Color})`);
     await host.getByText("SI PARTE ▶").click({ timeout: 15000 });
     await host.locator('.btn.next.voted').waitFor({ timeout: 5000 });
     check((await host.locator(".draw-grid").count()) === 1, "one device alone does not move the match on: it waits for the other");
@@ -704,8 +717,8 @@ try {
     await screen.getByRole("button", { name: "SFIDA RAPIDA" }).click();
     check(await screen.getByRole("button", { name: "SCEGLI IL GIOCO" }).isDisabled(), "the lobby asks for a game before starting a sfida rapida");
     await screen.locator(".game-pick button", { hasText: "IL MERCATO" }).click();
-    await screen.getByPlaceholder("Nome").first().fill("Anna");
-    await screen.getByPlaceholder("Nome").nth(1).fill("Bruno");
+    await nameOn(screen, p1, "Anna");
+    await nameOn(screen, p2, "Bruno");
     await screen.evaluate(() => localStorage.setItem("trivela.timer", "off")); // set on the home screen of the Screen
     await screen.getByText("INIZIA LA PARTITA ▶").click();
     await p1.getByText("SI PARTE ▶").click({ timeout: 15000 });
@@ -740,8 +753,8 @@ try {
     await screen.locator('.qr-card.joined[data-role="p2"]').waitFor();
     await screen.getByRole("button", { name: "SFIDA RAPIDA" }).click();
     await screen.locator(".game-pick button", { hasText: "TESTA A TESTA" }).click();
-    await screen.getByPlaceholder("Nome").first().fill("Anna");
-    await screen.getByPlaceholder("Nome").nth(1).fill("Bruno");
+    await nameOn(screen, p1, "Anna");
+    await nameOn(screen, p2, "Bruno");
     await screen.getByText("INIZIA LA PARTITA ▶").click();
     await p1.getByText("SI PARTE ▶").click({ timeout: 15000 });
     await p2.getByText(/SI PARTE ▶/).click();
@@ -789,8 +802,8 @@ try {
     await screen.locator('.qr-card.joined[data-role="p2"]').waitFor();
     await screen.getByRole("button", { name: "SFIDA RAPIDA" }).click();
     await screen.locator(".game-pick button", { hasText: "LE BANDIERE" }).click();
-    await screen.getByPlaceholder("Nome").first().fill("Anna");
-    await screen.getByPlaceholder("Nome").nth(1).fill("Bruno");
+    await nameOn(screen, p1, "Anna");
+    await nameOn(screen, p2, "Bruno");
     await screen.evaluate(() => localStorage.setItem("trivela.timer", "off"));
     await screen.getByText("INIZIA LA PARTITA ▶").click();
     await p1.getByText("SI PARTE ▶").click({ timeout: 15000 });
@@ -826,8 +839,8 @@ try {
     await screen.locator('.qr-card.joined[data-role="p2"]').waitFor();
     await screen.getByRole("button", { name: "SFIDA RAPIDA" }).click();
     await screen.locator(".game-pick button", { hasText: "INDOVINA LO STEMMA" }).click();
-    await screen.getByPlaceholder("Nome").first().fill("Anna");
-    await screen.getByPlaceholder("Nome").nth(1).fill("Bruno");
+    await nameOn(screen, p1, "Anna");
+    await nameOn(screen, p2, "Bruno");
     await screen.getByText("INIZIA LA PARTITA ▶").click();
     await p1.getByText("SI PARTE ▶").click({ timeout: 15000 });
     await p2.getByText(/SI PARTE ▶/).click();
@@ -860,8 +873,8 @@ try {
     await screen.locator('.qr-card.joined[data-role="p2"]').waitFor();
     await screen.getByRole("button", { name: "SFIDA RAPIDA" }).click();
     await screen.locator(".game-pick button", { hasText: "INDOVINA LA FIGURINA" }).click();
-    await screen.getByPlaceholder("Nome").first().fill("Anna");
-    await screen.getByPlaceholder("Nome").nth(1).fill("Bruno");
+    await nameOn(screen, p1, "Anna");
+    await nameOn(screen, p2, "Bruno");
     await screen.evaluate(() => localStorage.setItem("trivela.timer", "off"));
     await screen.getByText("INIZIA LA PARTITA ▶").click();
     await p1.getByText("SI PARTE ▶").click({ timeout: 15000 });

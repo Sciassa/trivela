@@ -82,8 +82,35 @@ const screens = async (vp) => {
   await shot("avatar-editor-maglia");
   await p.locator(".page-cta .btn.big").click();
   await p.locator(".h-root").waitFor();
+  // v23: a profile with some history, solo and in a team (written in the local account, as a finished match would)
+  await p.evaluate(() => {
+    const store = JSON.parse(localStorage.getItem("trivela.accounts.v1"));
+    const pr = store.users.bomber_10.profile;
+    const games = ["tiro_secco", "decina", "incrocio", "maglia", "asta"];
+    const entry = (k, r) => ({ at: Date.now() - k * 86400000, vs: ["MARIO", "ANNA + LUCA", "JACOPO"][k % 3], us: 8 - (k % 4), them: 4 + (k % 3), r, kind: k % 4 === 3 ? "quick" : "classic", games });
+    pr.stats = { ...pr.stats, matches: 7, wins: 4, draws: 1, losses: 2, streak: 2, bestStreak: 3, right: 41, wrong: 17, tris: 1, games: { tiro_secco: { played: 5, right: 12, wrong: 4, points: 9 }, decina: { played: 4, right: 9, wrong: 5, points: 14 } } };
+    pr.history = ["w", "w", "l", "d", "w", "l", "w"].map((r, k) => entry(k, r));
+    pr.trophies = ["guanti_oro"];
+    pr.v = 23;
+    pr.rivals = { mario: { name: "MARIO", w: 3, d: 1, l: 1, last: "w", at: Date.now() } };
+    pr.teams = {
+      "bomber_10+mario": { key: "bomber_10+mario", mates: [{ username: "bomber_10", avatar: pr.avatar }, { username: "mario", avatar: "" }], name: "I LUPI", colors: ["oro", "viola"], stats: { ...pr.stats, matches: 4, wins: 3, draws: 0, losses: 1, bestStreak: 3, sweeps: 1, comebacks: 0 }, trophies: ["prima_stella", "tripletta", "cappotto"], history: ["w", "w", "w", "l"].map((r, k) => entry(k, r)), at: Date.now() },
+      "bomber_10+jacopo": { key: "bomber_10+jacopo", mates: [{ username: "bomber_10", avatar: pr.avatar }, { username: "jacopo", avatar: "" }], name: "DINAMO PANCHINA", colors: ["verde", "bianco"], stats: { ...pr.stats, matches: 1, wins: 0, draws: 0, losses: 1, bestStreak: 0 }, trophies: [], history: [entry(5, "l")], at: Date.now() - 86400000 },
+    };
+    localStorage.setItem("trivela.accounts.v1", JSON.stringify(store));
+  });
+  await p.reload();
+  await p.getByText("PREMI START").click();
+  await p.locator(".h-root").waitFor();
   await p.locator(".h-me:visible").first().click();
   await shot("profile");
+  await p.locator(".pf-trophies3d").scrollIntoViewIfNeeded();
+  await shot("profile-trophies");
+  await p.getByRole("tab", { name: /SQUADRE/ }).click();
+  await p.locator(".pf-team-head").first().click();
+  await shot("profile-teams");
+  await p.locator(".pf-team-body .pf-trophies3d").scrollIntoViewIfNeeded();
+  await shot("profile-team-trophies");
   await p.goBack();
   await startMode(p, "teams");
   await shot("setup-teams");

@@ -11,6 +11,8 @@ import { Page } from "../components/ui";
 import { savedYear, timerOn } from "../runtime/settings";
 import type { MatchAccounts } from "../runtime/account";
 import { initialSeats, SeatsField, seatsConfig, type Seat } from "./Seats";
+import { useSideColors, type SideStyle } from "../components/kits";
+import { savedStyles, saveStyles } from "../runtime/settings";
 
 export interface SetupResult {
   state: MatchState;
@@ -152,7 +154,14 @@ export function Setup({
   const [choice, setChoice] = useState(emptyChoice);
   const training = format?.kind === "training";
   const [sides, setSides] = useState<Seat[][]>(() => initialSeats(teams && !training, training));
-  const seats = seatsConfig(training ? [sides[0]!, [{ name: "—", avatar: null, account: null }]] : sides, (side, k) => (training ? "Giocatore" : sides[side]!.length > 1 ? `G${side + 1}${String.fromCharCode(65 + k)}` : `Giocatore ${side + 1}`));
+  const [styles, setStyles] = useState(savedStyles);
+  // the page shows the colours as they are chosen (v23)
+  useSideColors(training ? undefined : [styles[0].colors, styles[1].colors]);
+  const keepStyles = (s: [SideStyle, SideStyle]) => {
+    setStyles(s);
+    saveStyles(s);
+  };
+  const seats = seatsConfig(training ? [sides[0]!, [{ name: "—", avatar: null, account: null }]] : sides, (side, k) => (training ? "Giocatore" : sides[side]!.length > 1 ? `G${side + 1}${String.fromCharCode(65 + k)}` : `Giocatore ${side + 1}`), styles);
   const names: [string, string] = presetPlayers ? [p1.trim() || "GIOCATORE 1", p2.trim() || "GIOCATORE 2"] : seats.players;
 
   const start = async () => {
@@ -167,6 +176,7 @@ export function Setup({
       judging: "auto",
       players: presetPlayers ? [p1.trim() || "Giocatore 1", p2.trim() || "Giocatore 2"] : seats.players,
       ...(presetPlayers ? {} : { teams: training ? [seats.teams[0], []] : seats.teams }),
+      ...(presetPlayers || training ? {} : { colors: seats.colors }),
       yearFrom,
       leagues: leaguesForMatch(leagues),
       seed: newSeed(),
@@ -204,7 +214,7 @@ export function Setup({
       ) : (
         <div className="field seats-wide">
           <label>{training ? "CHI GIOCA" : "GIOCATORI E SQUADRE"}</label>
-          <SeatsField sides={sides} setSides={setSides} solo={training} />
+          <SeatsField sides={sides} setSides={setSides} styles={styles} setStyles={keepStyles} solo={training} />
         </div>
       )}
       <div className="form-cols">

@@ -177,6 +177,11 @@ Decisione del committente (novembre 2026): semplificazione radicale. **Tutti i g
 
 ## 0.6 Decisione v5/v6/v7: 8 giochi, niente argomento, round brevi, stanze senza server
 
+> **v24** (dicembre 2026): **squadre e statistiche separate** (decisioni dell'utente).
+> - **Colori e nomi** (§3.10): niente più «squadra ciano» e «squadra magenta»: ogni lato sceglie un colore e un secondo colore da una tavolozza; chi gioca in due sceglie anche il nome della squadra, chi gioca da solo usa il proprio nome. In tutte le modalità.
+> - **Statistiche personali e di squadra** (§0.11): le partite da solo contano per la persona, quelle in due per la squadra (la coppia di account); in squadra con un ospite non contano. Storico delle ultime 10 partite, profilo diviso in PERSONALE e SQUADRE. Tutto si aggiorna da solo; le statistiche sono ripartite da zero.
+> - **Trofei di squadra** in 3D, accanto ai sei personali, anche loro ora in 3D (§14.4).
+
 > **v23** (dicembre 2026):
 > - **Sfida a distanza** (§12.13): ognuno sul proprio dispositivo e con il proprio account, 1 contro 1, 1 contro 2 o 2 contro 2, senza Schermo.
 > - Asta e Formazione: il tempo guadagnato non supera il tempo pieno, ogni errore toglie 5 s (§4.6, §4.7). L'Incrocio: tris +5, fine dopo 10 turni, nomi leggibili nelle caselle prese (§4.18).
@@ -306,6 +311,15 @@ Decisione del committente (novembre 2026). Questa sezione prevale su tutte le pr
 - Identità visiva «tramonto pixel» (§0.7) e menu principale rifatto.
 
 ## 0.11 Decisione v21: account online, avatar, trofei, squadre
+
+> **v24, statistiche personali e di squadra** (decisioni dell'utente):
+> - Una **squadra è la coppia di account** che gioca insieme; nome e colori sono quelli usati l'ultima volta che hanno giocato insieme. Ognuno ha tante squadre quanti compagni.
+> - Le partite **da solo** (1 contro 1, da solo contro due, allenamento, torneo) contano nelle statistiche **personali**; quelle **in due con un altro account** contano **solo per la squadra**, mai per le persone. In due con un **ospite** la partita **non conta** da nessuna parte. La memoria delle domande viste resta personale in ogni caso.
+> - Ogni membro tiene una **copia** della squadra nel **proprio** documento (`Profile.teams`, chiave: i due username ordinati): ognuno scrive solo il proprio, come prima, e la stessa partita aggiorna le due copie.
+> - **Storico**: le ultime **10** partite personali e le ultime 10 di ogni squadra (avversario, punteggio, formato, giochi, data).
+> - **Tutto automatico**: le statistiche si scrivono da sole a fine partita, nessuno salva niente a mano.
+> - **Azzeramento**: un profilo salvato da una versione precedente (`Profile.v` < 23) riparte da zero alla prima lettura: statistiche, rivalità, trofei, storico e squadre; nome, avatar e domande viste restano. Si salva da solo alla partita successiva.
+> - Le pulsantiere mandano l'username dell'account con il profilo (`hello.account`), così la squadra di due telefoni è riconosciuta.
 
 Richiesta dell'utente: un accesso «anche banale» con username e password, perché ogni giocatore veda le sue statistiche e il suo avatar in Home; avatar da scegliere o creare; sfide 1 contro 2 e 2 contro 2 con chi entra in sala d'attesa.
 - **Account online con Firebase** (decisione dell'utente, piano gratuito Spark): è l'**unica eccezione** a «nessun server nostro» e vale solo per gli account. Le stanze restano senza server (§12). Firebase Authentication con email e password, dove l'email è fatta dallo username (`<nome>@trivela.invalid`, dominio riservato: nessuna email viene mai inviata e a Firebase non arriva nessun dato personale). Un documento Firestore per giocatore, `users/{uid}`, leggibile e scrivibile **solo dal suo proprietario** (`firebase/firestore.rules`). Il progetto è dell'utente (`trivela-6c07b`, piano Spark gratuito): la configurazione pubblica sta in `apps/web/src/runtime/firebase-config.ts` (passi in `docs/firebase.md`). Provato dal vivo: registrazione con l'email fatta dallo username, salvataggio e lettura del profilo, regole che rifiutano i profili altrui, i documenti fuori da `users/` e i profili troppo grandi, username doppio e password sbagliata rifiutati.
@@ -527,6 +541,7 @@ Nei giochi a turni (tutti tranne quelli a prenotazione, Il Mercato e Il Giramond
 - **1 contro 2 senza aiuti**: regole e tempi uguali per tutti (decisione dell'utente).
 - **Schermo unico**: in Nuova Sfida ogni lato ha uno o due posti (+ AGGIUNGI UN COMPAGNO); il modo «Squadre» della Home parte da 2 contro 2. Il pulsantone di prenotazione è della squadra. Ogni posto è un ospite (nome e avatar, ricordato per nome sul dispositivo) o un account (ACCEDI).
 - **Telefoni**: §12.2. Il torneo resta 1 contro 1.
+- **Colori e nomi dei lati (v24)**: ogni lato sceglie un **colore** e un **secondo colore** da una tavolozza di dieci (`components/kits.ts`), tutti leggibili sullo sfondo del gioco; il colore principale dell'altro lato non si può prendere. Chi è **in due** sceglie anche il **nome della squadra** (senza nome: i due nomi uniti); chi è **da solo** usa il proprio nome (quello dell'account). Il colore principale prende il posto del ciano/magenta ovunque (`--p1`/`--p2`, `useSideColors`): barra dei punteggi, cornici, caselle dell'Incrocio, quadratini delle liste; il secondo fa da striscia e da bordo. Sullo schermo unico si sceglie in Nuova Sfida (e il dispositivo se lo ricorda); nelle stanze e nella sfida a distanza dai telefoni, nella sala d'attesa (messaggio `style`, solo prima della partita).
 
 ## 4. Catalogo dei giochi
 
@@ -1263,7 +1278,9 @@ Effetti aggiunti senza toccare le animazioni esistenti; tutti spenti con `prefer
 - **Busto voxel**: lo stesso disegno estruso in cubetti (il naso sporge, il mantello sta dietro), con il motore di §14.2; ondeggia invece di girare. Compare nell'editor, in Home, nel profilo e sul podio del vincitore accanto alla coppa. Il busto, a differenza di pallone e coppa, si disegna alla grandezza a cui compare (`res="auto"`: misura sullo schermo × pixel del dispositivo, al massimo 720): ingrandire una tela da 88 pixel lo rendeva sfocato su PC e tablet.
 - **Dove compare**: barra dei punteggi (con le **espressioni** dagli eventi: sorriso a una risposta giusta, grinta a un gol o a un tris, smorfia a un errore, sudore al tempo scaduto), moneta del sorteggio, fine di ogni gioco, podio, tessere dell'Incrocio, sala d'attesa e pulsantiere. La **cornice è sempre nel colore del lato** (ciano o magenta): due avatar con la stessa maglia restano distinguibili.
 - **Editor «Lo Spogliatoio»** (`screens/AvatarEditor.tsx`): un componente, quattro impaginazioni. Telefono in verticale: busto in alto, categorie a chip che scorrono, griglia di riquadri da 48 px, SALVA in basso; si scorre sul busto per cambiare avatar a tema. Telefono in orizzontale: busto a sinistra. Tablet e PC: busto, colonna delle categorie e griglia affiancati, con i tasti ←/→ (pezzo), ↑/↓ (categoria) e D (dado).
-- **Sei trofei** da sbloccare giocando (decisione dell'utente): Corona (vinci un torneo: il campione è l'account del dispositivo del torneo, con lo stesso nome), Fascia d'oro (vinci 10 partite), Scarpa d'oro (50 risposte giuste), Guanti d'oro (un tris all'Incrocio), Aureola (gioca tutti e 13 i giochi), Mantello (vinci una Sfida Rapida senza errori). Ognuno sblocca un accessorio d'oro; quelli bloccati si vedono col lucchetto e il traguardo. Un avviso «TROFEO SBLOCCATO» sale dall'alto. **Nessuna moneta, livello, negozio o collezione.**
+- **Sei trofei personali** da sbloccare giocando (decisione dell'utente), dalla v24 **solo con le partite da solo**: Corona (vinci un torneo: il campione è l'account del dispositivo del torneo, con lo stesso nome), Fascia d'oro (vinci 10 partite), Scarpa d'oro (50 risposte giuste), Guanti d'oro (un tris all'Incrocio), Aureola (gioca tutti e 13 i giochi), Mantello (vinci una Sfida Rapida senza errori). Ognuno sblocca un accessorio d'oro; quelli bloccati si vedono col lucchetto e il traguardo. Un avviso «TROFEO SBLOCCATO» sale dall'alto. **Nessuna moneta, livello, negozio o collezione.**
+- **Trofei in 3D (v24)**: ogni trofeo ha un modello voxel tutto suo (`components/trophyModels.ts`), grande e ben visibile nel profilo e nell'avviso: quelli vinti girano sotto una luce che si muove, quelli da vincere sono sagome grigie con il traguardo.
+- **Trofei di squadra (v24)**, decisione dell'utente: sei, di ogni coppia di account, solo giocando in due. Prima stella (la prima vittoria insieme), Tripletta (tre vittorie di fila), Cappotto (vinci ogni gioco di una partita), Rimonta (vinci una partita in cui eravate sotto alla fine di un gioco), Porta d'oro (un tris all'Incrocio), Veterani (dieci partite insieme). Avviso «TROFEO DI SQUADRA» con il nome della squadra.
 
 ### 14.5 La Home (v21)
 
