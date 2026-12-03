@@ -7,8 +7,9 @@ least three well-known answers, and the league filter of the match decides both 
 players that count (SPEC §3.4): with only Serie A, every valid answer is a player who passed through Serie A.
 
 Facts, all from the Transfermarkt dataset (and the World Cup / Euro line-ups of intl.py), with their window declared in
-the rules: «played for a club» = at least one game for it in the dataset (2012/13–2025/26) or a transfer to or from it
-(the transfers table goes back to the 1990s); «passed through a league» = a game in that league, or a club of that
+the rules: «played for a club» = at least one game for it in the dataset (2012/13–2025/26), a transfer to or from it
+(the transfers table goes back to the 1990s) or, from v26, at least one game for it in his Wikidata career (careers.py,
+SPEC §0.13: Luca Toni at Juventus in 2011); «passed through a league» = a game in that league, or a club of that
 league in his transfers; «coached by» = at least one game under that manager in the dataset.
 """
 
@@ -16,7 +17,7 @@ from __future__ import annotations
 
 from collections import Counter, defaultdict
 
-from . import intl
+from . import careers, intl
 from .gen_bandiere import flag_of
 from .tm_core import IN_COMP, L5, SRC_DATASET, TM, nat_it
 
@@ -48,6 +49,16 @@ def generate(t: TM) -> dict[str, list[dict]]:
             if c is not None and int(c) in club_league:
                 clubs[int(pid)].add(int(c))
                 lmask[int(pid)] |= LEAGUE_BIT[club_league[int(c)]]
+    # v26: the clubs Wikidata says he played at least one game for (careers.py, SPEC §0.13), before 2012 too. Only «soft»:
+    # accepted as answers, but they never make a grid valid and are never shown as a solution (2–3% of the spells that
+    # only Wikidata knows are a reserve side counted as the first team)
+    soft_clubs = defaultdict(set)
+    if t.careers.ok:
+        for pid, spells in sorted(t.careers.by_player.items()):
+            for team, *_ in spells:
+                if team in club_league and team not in clubs[pid]:
+                    soft_clubs[pid].add(team)
+                    lmask[pid] |= LEAGUE_BIT[club_league[team]]
     coaches = defaultdict(set)
     for pid, man in t.q(f"""select p.pid, case when p.club = gm.home then gm.hman else gm.aman end from pres p join gm using(gid)
                             where gm.comp in ({leagues}, 'CL')"""):
@@ -84,6 +95,7 @@ def generate(t: TM) -> dict[str, list[dict]]:
     for c, who in sorted(by_club.items()):
         if c in club_league:
             add({"id": f"club:{c}", "kind": "club", "label": t.club(c), "league": club_league[c], "ent": t.cid(c)}, who)
+    crit_of_club = {int(c["id"][5:]): k for k, c in enumerate(crit) if c["kind"] == "club"}
     by_nat = defaultdict(set)
     for pid in pool:
         if t.players[pid]["nat"]:
@@ -110,11 +122,12 @@ def generate(t: TM) -> dict[str, list[dict]]:
     for ci, who in enumerate(members):
         for pid in who:
             of[pid].append(ci)
-    players = [[t.pid(pid), t.pname(pid), lmask[pid], 1 if pid in known else 0, sorted(of[pid])]
-               for pid in sorted(index, key=index.get) if of[pid]]
+    soft = {pid: sorted(crit_of_club[c] for c in cs if c in crit_of_club) for pid, cs in soft_clubs.items()}
+    players = [[t.pid(pid), t.pname(pid), lmask[pid], 1 if pid in known else 0, sorted(of[pid]), *([soft[pid]] if soft.get(pid) else [])]
+               for pid in sorted(index, key=index.get) if of[pid] or soft.get(pid)]
     universe = {
         "id": "incrocio-universo", "generator": "incrocio", "yearMin": 2012, "yearMax": 2026, "difficulty": 2, "fame": 80, "entities": [],
-        "sources": [SRC_DATASET, intl.SRC_WC, intl.SRC_EURO], "script": "",
+        "sources": [SRC_DATASET, intl.SRC_WC, intl.SRC_EURO, *([careers.SRC_WD] if t.careers.ok else [])], "script": "",
         "leagues": list(L5), "leagueNames": {lg: IN_COMP[lg] for lg in L5}, "criteria": crit, "players": players,
     }
     return {"incrocio": [universe]}

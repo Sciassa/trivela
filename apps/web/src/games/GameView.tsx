@@ -1035,7 +1035,7 @@ function Incrocio({ state, g, dispatch, ctx, start }: GameProps) {
                 item.cols.map((col, ci) => {
                   const k = ri * 3 + ci;
                   const b = board[k];
-                  const examples = final && !b ? (item.cells[k] ?? []).slice(0, 2).map((m) => m.name) : [];
+                  const examples = final && !b ? (item.cells[k] ?? []).filter((m) => !m.soft).slice(0, 2).map((m) => m.name) : [];
                   return (
                     <button
                       key={k}
@@ -1066,7 +1066,7 @@ function Incrocio({ state, g, dispatch, ctx, start }: GameProps) {
         <div className="inc-grass" aria-hidden />
       </div>
       {/* the window of the clubs and coaches, always in sight: a spell before 2012/13 is not in the data (SPEC §4.18) */}
-      <div className="inc-window">SQUADRE E ALLENATORI: DAL 2012/13 · prima solo i trasferimenti noti a Transfermarkt</div>
+      <div className="inc-window">ALLENATORI: DAL 2012/13 · SQUADRE: anche prima, dai trasferimenti e dalle carriere note</div>
       {g.stage === "ask" && readonly && <PhoneHint />}
       {canPick && cell === null && <div className="inc-pick">{state.config.players[g.turn as PlayerIdx]}, TOCCA UN ANGOLO DELLA PORTA</div>}
       {canPick && cell !== null && (

@@ -913,6 +913,26 @@ describe("L'Incrocio (SPEC §4.18)", () => {
       g.cells.flat().forEach((m) => expect(odd.has(m.id)).toBe(false));
     }
   });
+  it("v26: a club known only from a Wikidata career is a soft answer: accepted, listed last, never makes a grid valid", () => {
+    const g0 = makeGrid(universe, new Rng(3), null)!;
+    const row = universe.criteria.findIndex((c) => c.id === g0.rows[0]!.id);
+    const col = universe.criteria.findIndex((c) => c.id === g0.cols[0]!.id);
+    // a player in the first cell only through a soft club (not well known, so the draw stays the same)
+    const extra: (typeof universe.players)[number] = ["tm:p:999999", "Giocatore Ombra", 31, 0, [col], [row]];
+    const u = { ...universe, players: [...universe.players, extra] };
+    const g = makeGrid(u, new Rng(3), null)!;
+    const cell = g.cells[0]!;
+    const shadow = cell.find((m) => m.id === "tm:p:999999");
+    expect(shadow?.soft).toBe(true);
+    expect(cell[cell.length - 1]!.id).toBe("tm:p:999999");
+    expect(cell.filter((m) => !m.soft).length).toBeGreaterThanOrEqual(3);
+    // only soft answers never make a grid: with every club membership soft, no grid at all
+    const allSoft = { ...universe, players: universe.players.map((p) => {
+      const clubs = p[4].filter((c) => universe.criteria[c]!.kind === "club");
+      return [p[0], p[1], p[2], p[3], p[4].filter((c) => !clubs.includes(c)), clubs] as (typeof universe.players)[number];
+    }) };
+    expect(makeGrid(allSoft, new Rng(3), null)).toBeNull();
+  });
   it("gives a cell for a right name, three in a row win the game, the answers stay hidden until the reveal", () => {
     let s = start(["incrocio", "tiro_secco", "maglia", "decina", "dischetto"]);
     expect(s.game!.game).toBe("incrocio");

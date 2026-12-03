@@ -296,19 +296,24 @@ export interface IncrocioCriterion {
 
 /**
  * Every player of the five leagues with the criteria he satisfies: [entity id, name, leagues bit mask (LEAGUES order),
- * 1 if well known, criteria indices]. The engine draws the grid from it at the start of the match.
+ * 1 if well known, criteria indices, v26: «soft» criteria indices]. The engine draws the grid from it at the start of
+ * the match. Soft criteria are clubs known only from the Wikidata careers (SPEC §0.13): accepted as answers, but they
+ * never make a grid valid and are never shown as a solution.
  */
 export interface IncrocioUniverse extends InstanceMeta {
   leagues: string[];
   criteria: IncrocioCriterion[];
-  players: [string, string, number, number, number[]][];
+  players: [string, string, number, number, number[], number[]?][];
 }
 
-/** A drawn grid: three rows, three columns and, for each of the nine cells (row × 3 + column), every valid answer. */
+/**
+ * A drawn grid: three rows, three columns and, for each of the nine cells (row × 3 + column), every valid answer
+ * (`soft`: valid only through a Wikidata career, listed last and never shown at the reveal).
+ */
 export interface IncrocioItem extends InstanceMeta {
   rows: IncrocioCriterion[];
   cols: IncrocioCriterion[];
-  cells: { id: string; name: string }[][];
+  cells: { id: string; name: string; soft?: true }[][];
 }
 
 export interface PackManifest {

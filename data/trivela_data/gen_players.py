@@ -84,6 +84,20 @@ def giramondo(t: TM, limit: int = 2000) -> list[dict]:
     played = defaultdict(set)
     for pid, comp in t.q(f"select a.pid, gm.comp from apx a join gm using(gid) where gm.comp in ({','.join(repr(c) for c in L5)}) group by 1, 2"):
         played[int(pid)].add(comp)
+    # v26: a career is shown only if Wikidata knows no club he played for in the middle of it that the transfers miss
+    # (careers.py, SPEC §0.13): the clues read «where he went, in order», and a missing step would make them false
+    moved = defaultdict(set)
+    club_name: dict[int, str] = {}
+    for pid, a, an, b, bn in t.q("select player_id, from_club_id, from_club_name, to_club_id, to_club_name from transfers"):
+        for c, n in ((a, an), (b, bn)):
+            if c is not None:
+                moved[int(pid)].add(int(c))
+                club_name.setdefault(int(c), n or "")
+
+    def gap(pid: int, first: int, last: int) -> bool:
+        return any(team not in moved[pid] and first < start < last and not SKIP_CLUB.search(club_name.get(team, ""))
+                   for team, start, _end, _apps in t.careers.by_player.get(pid, ()))
+
     out = []
     for pid, steps in careers.items():
         if not t.is_notable(pid):
@@ -100,6 +114,8 @@ def giramondo(t: TM, limit: int = 2000) -> list[dict]:
                 clubs.append((d, name))
         leagues = played.get(pid, set())
         if len(clubs) < 4 or not leagues or any(clubs[i][0] > clubs[i + 1][0] for i in range(len(clubs) - 1)):
+            continue
+        if t.careers.ok and gap(pid, clubs[0][0].year, clubs[-1][0].year):
             continue
         p = t.players[pid]
         n = len(clubs)

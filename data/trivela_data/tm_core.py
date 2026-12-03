@@ -304,8 +304,8 @@ class TM:
         # v18: one thread, so that rows come back in the same order every run (queries without ORDER BY), and the same
         # dataset always gives the same packs: the device history of seen questions relies on stable ids and content
         self.db.execute("set threads = 1")
+        from . import careers, openfootball
         # v26: the knockout stage of the 2026 World Cup from openfootball, only if every check passes (openfootball.py)
-        from . import openfootball
         self.wc2026 = openfootball.WC2026(self.db)
         self.of_gids: set[int] = set()
         self.of_disputed: set[int] = set()
@@ -315,6 +315,8 @@ class TM:
             self.of_disputed = set(self.wc2026.disputed)
         self._facts()
         self._people()
+        # v26: club careers of the well-known players from Wikidata, checked against Transfermarkt (careers.py)
+        self.careers = careers.Careers(self.db, players=self.notable)
         self._clubs()
 
     def q(self, sql: str, *params):

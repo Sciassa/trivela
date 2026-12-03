@@ -8,6 +8,7 @@ Refresh with:  uv run python -m trivela_data.managers
 
 from __future__ import annotations
 
+import http.client
 import json
 import re
 import time
@@ -40,6 +41,8 @@ def sparql(q: str) -> list[dict]:
         except urllib.error.HTTPError as e:
             ra = e.headers.get("Retry-After") if e.headers else None
             time.sleep(min(int(ra) if ra and ra.isdigit() else 15, 120))
+        except (urllib.error.URLError, http.client.HTTPException, ConnectionError, TimeoutError, json.JSONDecodeError):
+            time.sleep(15)
     raise RuntimeError("Wikidata not reachable")
 
 

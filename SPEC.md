@@ -180,6 +180,7 @@ Decisione del committente (novembre 2026): semplificazione radicale. **Tutti i g
 > **v26** (dicembre 2026):
 > - **Trasferimento vero o falso tolto** dal Tiro Secco (decisione dell'utente, §4.1): sei famiglie, sempre quattro opzioni.
 > - **Mondiale 2026 completo** da openfootball, controllato su Transfermarkt (§0.12): campione, fase a eliminazione diretta, Top 10 e insiemi dei Mondiali 2006–2026. Assist e gol di testa restano al 2022; Formazione e Maglia del 2026 restano sui gironi.
+> - **Carriere da Wikidata**, controllate su Transfermarkt (§0.13): L'Incrocio accetta i passaggi che il dataset non conosce (Luca Toni alla Juventus nel 2011), solo come risposte in più; Il Giramondo scarta le carriere con un buco che Wikidata dimostra.
 
 > **v25** (dicembre 2026): **revisione delle domande** (rapporto completo pubblicato a parte; le scelte aperte sono in §19).
 > - **Nazionalità**: Transfermarkt chiama la Turchia sia «Turkey» sia «Türkiye». Ne uscivano due liste con lo stesso titolo («turchi del Galatasaray») e risposte diverse, e due criteri «Turchia» nell'Incrocio. Ora un solo nome per Paese (`tm_core.NAT_ALIAS`), e un titolo ha sempre un solo insieme di risposte (test).
@@ -321,6 +322,26 @@ Decisione del committente (novembre 2026). Questa sezione prevale su tutte le pr
 - Grafica: stadio notturno animato (stelle, riflettori, pubblico, prato), sprite pixel-art per ogni gioco, tabellone a LED con punteggi animati, sorteggio a carte, coriandoli, lampi verde/rosso, transizioni a scatti. Sempre nel rispetto di `prefers-reduced-motion`.
 - I moduli (nuova sfida, sala d'attesa, torneo) sono pagine a scorrimento normale, a due colonne sugli schermi larghi; le schermate dei telefoni seguono §12.5.
 - Identità visiva «tramonto pixel» (§0.7) e menu principale rifatto.
+
+## 0.13 Decisione v26: carriere dei giocatori da Wikidata
+
+Stessa richiesta dell'utente di §0.12 («integriamo le nuove fonti»). La tabella dei trasferimenti di Transfermarkt ha dei buchi, soprattutto prima del 2012 (Luca Toni alla Juventus nel 2011, Gerrard ai LA Galaxy): Wikidata, già usata per date e premi, li colma in parte con «membro della squadra sportiva» (P54).
+
+- **Fonte**: Wikidata (CC0), interrogata con SPARQL dal servizio pubblico, con le pause e i tentativi di `managers.sparql`. La copia usata è versionata in `data/static/wd_careers.json` (97.542 passaggi; `uv run python -m trivela_data.careers` la aggiorna), così la generazione resta offline e riproducibile. Modulo `data/trivela_data/careers.py`.
+- **Un passaggio si tiene solo se**:
+  - giocatore e squadra si abbinano per ID Transfermarkt (P2446, P7223), mai per nome;
+  - Wikidata registra almeno una partita (P1350 ≥ 1) e l'anno d'inizio (P580): un tesseramento senza partite non conta, e così le seconde squadre senza presenze (Keirrison «al Barcellona»);
+  - è una squadra di club che Transfermarkt conosce, non una nazionale, ed è iniziato entro il 2025 (Wikidata ha già i trasferimenti del 2026/27, il dataset no);
+  - il giocatore è **noto** (`TM.notable`).
+- **Controllo prima dell'uso** (`Careers.ok`): i passaggi dal 2013 nelle squadre del dataset devono essere confermati da Transfermarkt (partite o trasferimenti) almeno all'88% (`MIN_AGREE`). Sui giocatori noti: **7.708 su 8.307 (92,8%)**. Su tutti i giocatori solo il 77%: per questo valgono solo i noti (test). I non confermati sono stati controllati a mano a campione: 30 su 30 veri, e 92 su 95 prima del 2013; gli errori sono quasi sempre una seconda squadra registrata come prima squadra.
+- **Transfermarkt smentisce, Wikidata cede** (regole che tolgono e non aggiungono mai):
+  - R1: il dataset ha tutte le partite di campionato di quella squadra in quegli anni, e nessuna sua (145 passaggi tolti: Tapia «al Barcellona» 2022–2025);
+  - R2: Transfermarkt lo porta in quegli anni in un'altra squadra del dataset che Wikidata non elenca (29 tolti: Vidal «all'Universidad de Chile» 2007–2011 al posto del Leverkusen).
+- **Dove entra**:
+  - **L'Incrocio** (§4.18): «ha giocato per» accetta anche i passaggi noti solo a Wikidata, ma come **risposte morbide**. Sono giuste se le scrivi, ma non rendono mai valida una griglia, non sono mai mostrate come soluzione e sono elencate per ultime. Riguardano 1.213 appartenenze di 717 giocatori; le griglie possibili restano le stesse. Così un errore di Wikidata, se sopravvive ai controlli, può solo far accettare una risposta, mai crearne una obbligatoria.
+  - **Il Giramondo** (§4.7): una carriera si scarta se Wikidata ha una squadra, assente dai trasferimenti di Transfermarkt, iniziata **tra** il primo e l'ultimo anno mostrati: la carriera mostrata avrebbe un buco. 22 carriere su 1800 sostituite. Wikidata non aggiunge mai tappe alla carriera mostrata.
+  - Nessun altro gioco: classifiche, insiemi e catene restano solo su Transfermarkt.
+- Test: `data/tests/test_careers.py` (copia statica, controllo all'88% sui noti e non su tutti, casi Toni/Keirrison/Becão, risposte morbide di L'Incrocio) e un test del motore (una squadra nota solo da Wikidata non rende valida una griglia ed è elencata per ultima).
 
 ## 0.12 Decisione v26: openfootball per la fine del Mondiale 2026 e il controllo dei risultati
 
@@ -679,6 +700,7 @@ I nomi dei giochi sono **provvisori** (§19) e stanno in un solo file (`apps/web
 - Prenotazione col pulsante, un tentativo per giocatore per profilo (stesse regole del Mercato).
 - Punti per indizio: **12 / 9 / 6 / 3 / 1**.
 - **Filtro campionati (v16)**: una carriera porta i tag `comp:` dei campionati in cui il giocatore **ha giocato davvero** (presenze in campionato nel dataset), non di quelli in cui stanno oggi le sue squadre; le carriere senza nessuno dei cinque campionati sono tolte. Con la sola Serie A escono solo carriere passate dalla Serie A. Le squadre giovanili e le seconde squadre (U19, Primavera, Next Gen, Jong, Castilla, B, II…) non sono tappe della carriera.
+- **Niente buchi (v26)**: le tappe sono solo i trasferimenti di Transfermarkt, ma una carriera si scarta se la carriera Wikidata del giocatore (§0.13) ha una squadra, assente dai suoi trasferimenti, iniziata tra il primo e l'ultimo anno mostrati.
 
 ### 4.8 *(libero)*
 *Il Frame* è stato rimosso in v6; la numerazione dei giochi successivi resta invariata per non rompere i riferimenti.
@@ -800,8 +822,8 @@ Il tris del calcio, ispirato a giochi come Tiki-Taka-Toe ma con regole e grafica
 - **Tris = gol**: tre caselle in fila (righe, colonne, diagonali) vincono il gioco, **+5** (v23, prima +3: il tris deve valere più delle caselle che lo formano). Il gioco finisce anche se la porta si riempie, se per quattro turni di fila nessuno prende una casella, o **dopo 10 turni in tutto** (5 a testa, v23: prima poteva andare avanti a lungo). La barra del turno dice a che turno si è.
 - **Grafica (v23)**: una casella presa è una tessera piena del colore del giocatore con il nome scritto scuro sopra (prima riceveva la classe sbagliata e il nome restava scuro su fondo scuro).
 - **Rivelazione**: a fine gioco, per ogni casella vuota, due risposte valide.
-- **Criteri** (tutti dal dataset, con la finestra dichiarata): **squadre** dei cinque campionati (le righe sono sempre squadre), **nazionalità**, **«allenato da …»**, traguardi (**in gol ai Mondiali 2006–2026, agli Europei 2008–2024, in Champions dal 2012/13; ha giocato un Mondiale o un Europeo; valutato almeno 50 mln €**). «Ha giocato per una squadra» = almeno una partita con lei nel dataset (2012/13–2025/26) **o** un trasferimento da o verso di lei (la tabella dei trasferimenti risale agli anni '90). «Allenato da» = almeno una partita sotto quell'allenatore. **La finestra si vede sempre sotto la porta** (v22): «squadre e allenatori: dal 2012/13, prima solo i trasferimenti noti a Transfermarkt». Un passaggio più vecchio che il dataset non conosce non vale: Luca Toni fu alla Juventus nel 2011, ma il dataset non ha né sue partite in bianconero né il trasferimento, e un'altra fonte per le carriere prima del 2012 richiederebbe una decisione dell'utente (invariante 1).
-- **Griglie infinite** (`makeGrid` in `packages/engine/src/incrocio.ts`): il pacchetto `incrocio.json` non contiene domande ma un **universo** (11.615 giocatori dei cinque campionati con i criteri che soddisfano, 295 criteri, `gen_incrocio.py`). All'inizio della partita il motore pesca con il seme tre squadre per le righe (quelle di Serie A pesano doppio) e tre criteri per le colonne (squadre circa metà delle volte, poi nazionalità, allenatori e traguardi) e tiene la griglia solo se **ogni casella ha almeno tre risposte tra i giocatori noti**. Stima: circa 332 milioni di griglie con tutti i campionati (`estimate_grids`, al posto della soglia delle 1000 domande). L'ID della griglia è l'impronta dei sei criteri: una griglia già vista sul dispositivo non torna.
+- **Criteri** (tutti dal dataset, con la finestra dichiarata): **squadre** dei cinque campionati (le righe sono sempre squadre), **nazionalità**, **«allenato da …»**, traguardi (**in gol ai Mondiali 2006–2026, agli Europei 2008–2024, in Champions dal 2012/13; ha giocato un Mondiale o un Europeo; valutato almeno 50 mln €**). «Ha giocato per una squadra» = almeno una partita con lei nel dataset (2012/13–2025/26) **o** un trasferimento da o verso di lei (la tabella dei trasferimenti risale agli anni '90). «Allenato da» = almeno una partita sotto quell'allenatore. **La finestra si vede sempre sotto la porta** (v22, v26): «allenatori: dal 2012/13 · squadre: anche prima, dai trasferimenti e dalle carriere note». Dalla v26 vale anche una partita per quella squadra nella carriera Wikidata dei giocatori noti (§0.13), ma solo come **risposta morbida** (`players[i][5]`, `soft: true` nelle soluzioni): Luca Toni alla Juventus (2011) è accettato, ma una casella non conta su queste risposte per essere valida e la rivelazione non le mostra.
+- **Griglie infinite** (`makeGrid` in `packages/engine/src/incrocio.ts`): il pacchetto `incrocio.json` non contiene domande ma un **universo** (11.678 giocatori dei cinque campionati con i criteri che soddisfano, 296 criteri, `gen_incrocio.py`). All'inizio della partita il motore pesca con il seme tre squadre per le righe (quelle di Serie A pesano doppio) e tre criteri per le colonne (squadre circa metà delle volte, poi nazionalità, allenatori e traguardi) e tiene la griglia solo se **ogni casella ha almeno tre risposte tra i giocatori noti**. Stima: circa 332 milioni di griglie con tutti i campionati (`estimate_grids`, al posto della soglia delle 1000 domande). L'ID della griglia è l'impronta dei sei criteri: una griglia già vista sul dispositivo non torna.
 - **Filtro campionati** (§3.4): le squadre che possono uscire sono solo quelle dei campionati scelti, e le **risposte valide** sono solo i giocatori **passati da quei campionati** (una partita in quel campionato, o una squadra di quel campionato nei trasferimenti). Con la sola Serie A, la porta è tutta di Serie A e ogni risposta è un giocatore che c'è passato.
 - **Risposte**: tutte quelle vere sono accettate, anche di giocatori poco noti (il nome intero, se non sono nell'indice dei nomi); le risposte valide non arrivano mai a Schermo e pulsantiere prima della rivelazione (`redact`, invariante 5). Con la Regia, chi gioca risponde a voce e la Regia tocca l'angolo e poi il nome detto (o ✗).
 - Sfida Rapida: una griglia per round; Allenamento: una griglia da solo. Timer spento: c'è PASSO.
@@ -1365,7 +1387,7 @@ trivela/
 ## 17. Licenze e attribuzioni
 
 - openfootball (v26, §0.12): pubblico dominio (CC0); citato comunque nelle fonti delle domande che lo usano.
-- Wikidata: CC0. Wikipedia: CC BY-SA — salvare solo brevi citazioni + URL; pagina "Crediti" con attribuzioni.
+- Wikidata: CC0 (date degli allenatori, premi, carriere dei giocatori dalla v26, §0.13; citata nelle fonti di L'Incrocio). Wikipedia: CC BY-SA — salvare solo brevi citazioni + URL; pagina "Crediti" con attribuzioni.
 - Stemmi e foto (v16, §0.8): solo file di Wikimedia Commons con licenza CC0, pubblico dominio, CC BY o CC BY-SA; ogni file è elencato con autore, licenza e pagina in `apps/web/public/data/assets-manifest.json` e nella pagina «Fonti dei dati» (sezione «Autori e licenze di stemmi e foto», caricata a richiesta). L'attribuzione compare anche alla rivelazione dello stemma e della figurina. Le versioni trasformate restano sotto la licenza dell'originale.
 - StatsBomb Open Data: attribuzione secondo i loro termini.
 - Dataset di terzi e API di livello B: usare solo secondo licenza; documentare la licenza di ogni connettore in `data/ingest/<fonte>/LICENSE.md`.
@@ -1401,7 +1423,7 @@ trivela/
    - **Pari merito all'ultimo posto di Dal Dischetto**: 91 classifiche hanno più di 12 nomi, fino a 28 («più maglie diverse in Serie A»: 20 giocatori a pari merito per due posti). Proposta: al massimo 6 pari merito ovunque, perdendo però «più espulsi» e «più maglie» nei campionati dove i pari merito sono tanti.
    - **Dataset fermo**: il file Transfermarkt non cambia dal 5 settembre 2026 e arriva al 6 luglio 2026, quindi manca la stagione 2026/27 (la fine del Mondiale 2026 arriva da openfootball dalla v26, §0.12).
    - **Nuove fonti** (v26: l'utente ha deciso di integrare quelle consigliate):
-     - Wikidata P54 per le carriere prima del 2012 (CC0, già usata per date e premi);
+     - Wikidata P54 per le carriere prima del 2012 (CC0, già usata per date e premi): **integrato nella v26** (§0.13), per L'Incrocio (risposte morbide) e Il Giramondo;
      - openfootball (pubblico dominio): **integrato nella v26** (§0.12), per la fine del Mondiale 2026 e il controllo dei risultati;
      - StatsBomb open data (uso non commerciale, con attribuzione);
      - football-data.co.uk (licenza non dichiarata: da scartare).
