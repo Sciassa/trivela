@@ -532,7 +532,8 @@ class WC2026:
                                  self.tname[h], self.tname[a], f"{g['hg'] + ph}:{g['ag'] + pa}", "national_team_competition"))
             ev = []
             stats = defaultdict(lambda: [0, 0, 0, 0])  # pid -> goals, yellow, red, minutes
-            for credit, scorer_team, x in g["sg"]:
+            # in the order they were scored: «90+10'» after «90'», both 90 for Transfermarkt (the line-ups list home goals first)
+            for credit, scorer_team, x in sorted(g["sg"], key=lambda s: tuple(s[2]["min"])):
                 club = self.team[credit]
                 pid = self.who(scorer_team, x["name"])
                 descr = ", Own-goal, openfootball" if x["og"] else ", Penalty, openfootball" if x["pen"] else ", openfootball"

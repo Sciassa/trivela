@@ -112,3 +112,12 @@ def test_formazione_and_maglia_never_use_openfootball():
     for g in ("formazione", "maglia"):
         for it in _load(g):
             assert all(s["family"] != "openfootball" for s in it["sources"]), (g, it["id"])
+
+
+def test_goals_are_told_in_the_order_they_were_scored():
+    """Two goals at the 90th minute for Transfermarkt: Haaland's (90') comes before Neymar's (90+10'), although the
+    source lists the home side's goals first."""
+    scripts = [it["script"] for it in _load("tiro_secco") if "Brasile-Norvegia 1-2:" in it["script"]]
+    assert scripts
+    for s in scripts:
+        assert s.index("Neymar") > s.rindex("Erling Haaland")
