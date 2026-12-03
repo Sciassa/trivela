@@ -150,7 +150,7 @@ try {
   await p.locator(".exit-btn").waitFor();
   const exitOpacity = await p.locator(".exit-btn").evaluate((el) => Number(getComputedStyle(el).opacity));
   check(exitOpacity < 0.6, `the exit button is half transparent until hovered (${exitOpacity})`);
-  const optionsBefore = await p.locator(".option").count(); // four, or two for a true-or-false transfer
+  const optionsBefore = await p.locator(".option").count(); // four options
   await p.locator(".exit-btn").click();
   check(await p.getByText("SEI SICURO DI VOLER TERMINARE LA SFIDA?").isVisible(), "ending the match asks for a confirmation");
   await p.getByRole("button", { name: "CONTINUA" }).click();
@@ -428,7 +428,7 @@ try {
     await active.waitForTimeout(900);
     await active.screenshot({ path: "test-results/pad-turn.png" });
     const hasCorrect = await active.evaluate(() => document.body.innerHTML.includes("option right"));
-    check([2, 4].includes(await active.locator(PAD_OPT).count()), "the answers (four, or VERO / FALSO) sit in the thumb area of the controller");
+    check((await active.locator(PAD_OPT).count()) === 4, "the four answers sit in the thumb area of the controller");
     const box = await active.locator(PAD_OPT).last().boundingBox();
     check(!!box && box.y + box.height <= 780 + 1 && box.height >= 56, `... fully visible without scrolling, tall enough to tap (${Math.round(box?.height ?? 0)} px)`);
     check(!hasCorrect, "the controller receives no solution before answering");

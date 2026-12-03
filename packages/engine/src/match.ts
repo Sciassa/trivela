@@ -120,8 +120,8 @@ export const GENERATOR_WEIGHTS: Record<string, number> = {
 };
 
 /**
- * Families of questions (SPEC §4.1, v15): the Tiro Secco mixes kinds that have little in common (records, word games
- * on names, true or false, season cards, champions, comparisons, curiosities). Its questions are drawn one family at
+ * Families of questions (SPEC §4.1, v15): the Tiro Secco mixes kinds that have little in common (records, squad values,
+ * season cards, champions, comparisons, national teams, curiosities). Its questions are drawn one family at
  * a time, so the four questions of a match come from four different families; inside a family the generators take
  * turns. Games that are not listed here are drawn by generator only.
  */

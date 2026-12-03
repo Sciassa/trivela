@@ -24,7 +24,6 @@ from . import (
     gen_stemma,
     gen_testa,
     gen_valore,
-    gen_vf,
 )
 from .paths import PACKS_OUT
 from .postprocess import finalize
@@ -41,12 +40,12 @@ CAPS = {"tiro_secco": 3600, "mercato": 2400, "decina": 1400, "dischetto": 1350, 
         # L'Incrocio: one universe, the engine draws the grids (SPEC §4.18)
         "incrocio": 1,
         # Tiro Secco: the questions of v10, plus the families added later, each with a cap of its own:
-        # true-or-false transfers (v14, gen_vf) and the season questions of v15 (gen_seasons)
-        "tiro_secco_vf": 2000, "tiro_secco_scheda": 900, "tiro_secco_campioni": 1200, "tiro_secco_confronto": 600, "tiro_secco_valore": 300,
+        # the season questions of v15 (gen_seasons); the true-or-false transfers of v14 were removed in v26
+        "tiro_secco_scheda": 900, "tiro_secco_campioni": 1200, "tiro_secco_confronto": 600, "tiro_secco_valore": 300,
         # v17: World Cups, Euros, caps and the great awards (gen_nazionali), a family of its own
         "tiro_secco_nazionali": 600}
 # families of the Tiro Secco kept apart from the v10 cap (tag of the item)
-TS_FAMILIES = ("vf", "scheda", "campioni", "confronto", "valore", "nazionali")
+TS_FAMILIES = ("scheda", "campioni", "confronto", "valore", "nazionali")
 # v17: the national-team questions of every other game are a small share of its pack, never the bulk of it
 NAT_SHARE = 0.15
 NAT_COMPS = ("comp:FIWC", "comp:EURO")
@@ -163,7 +162,7 @@ def main(only: list[str] | None = None) -> None:
     written: after new photos or logos, `--only figurina,stemma` leaves the other games' questions as they are."""
     t = TM()
     packs: dict[str, list[dict]] = {g: [] for g in GAMES}
-    for mod in (gen_quiz, gen_anomalie, gen_valore, gen_matches, gen_lists, gen_players, gen_testa, gen_seasons, gen_bandiere, gen_vf, gen_stemma, gen_figurina,
+    for mod in (gen_quiz, gen_anomalie, gen_valore, gen_matches, gen_lists, gen_players, gen_testa, gen_seasons, gen_bandiere, gen_stemma, gen_figurina,
                 gen_nazionali, gen_incrocio):
         for game, items in mod.generate(t).items():
             packs[game] += items
@@ -190,12 +189,6 @@ def main(only: list[str] | None = None) -> None:
                 nat = kept
             packs[g] = club + cap(nat, int(CAPS[g] * NAT_SHARE))
     packs = {g: cap(v, CAPS[g], GEN_SHARE.get(g)) for g, v in packs.items()}
-    vf = fam.pop("vf")
-    # after the filters, as many true as false moves again («always VERO» must not pay)
-    true, false = ([it for it in vf if it["correct"] == c] for c in (0, 1))
-    n = min(len(true), len(false), CAPS["tiro_secco_vf"] // 2)
-    rank = lambda xs: sorted(xs, key=lambda x: (-x["fame"], x["id"]))[:n]  # noqa: E731
-    packs["tiro_secco"] += sorted(rank(true) + rank(false), key=lambda x: (-x["fame"], x["id"]))
     for f, items in fam.items():
         packs["tiro_secco"] += cap(items, CAPS[f"tiro_secco_{f}"])
     # L'Incrocio counts the grids its universe can give, not the items of its pack (one universe)

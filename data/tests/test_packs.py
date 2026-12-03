@@ -36,8 +36,7 @@ def test_at_least_1000_new_questions_with_sources(game):
 def test_tiro_secco_has_four_distinct_options_and_variety():
     items = load("tiro_secco")
     for it in items:
-        n = 2 if it.get("tag") == "vf" else 4
-        assert len(it["options"]) == n and len(set(it["options"])) == n and 0 <= it["correct"] < n
+        assert len(it["options"]) == 4 and len(set(it["options"])) == 4 and 0 <= it["correct"] < 4
     assert len({it["generator"].split("@")[0] for it in items}) >= 15
 
 
@@ -224,20 +223,10 @@ def test_testa_a_testa_chains():
         assert len(comps) == 1 or comps == set(NAT), comps
 
 
-def test_tiro_secco_true_or_false_transfers():
-    """SPEC §4.1, v14: real moves and moves proven false, as many of each; no loan/permanent variant (no field for it)."""
-    items = [it for it in load("tiro_secco") if it.get("tag") == "vf"]
-    assert len(items) >= 1000
-    assert sum(1 for it in items if it["correct"] == 0) == sum(1 for it in items if it["correct"] == 1)
-    for it in items:
-        assert it["options"] == ["VERO", "FALSO"] and it["generator"].split("@")[0] == "ts_vero_falso"
-        tr = it["transfer"]
-        assert tr["player"] in it["question"] and re.fullmatch(r"\d{4}/\d{2}", tr["season"])
-        assert it["script"].startswith("Vero:" if it["correct"] == 0 else "Falso:")
-        if it["correct"] == 1:
-            assert "non ha mai giocato né firmato" in it["script"]
-        assert any(e.startswith("comp:") for e in it["entities"])
-        assert "prestito" not in it["question"].lower() and "definitivo" not in it["question"].lower()
+def test_no_true_or_false_transfers():
+    """v26, decision of the user: the true-or-false transfers are gone from the game."""
+    items = load("tiro_secco")
+    assert not any(it.get("tag") == "vf" or it["generator"].startswith("ts_vero_falso") or "transfer" in it for it in items)
 
 
 def test_tiro_secco_season_families():
@@ -246,7 +235,7 @@ def test_tiro_secco_season_families():
     fam = Counter(it.get("tag") for it in items)
     assert fam["scheda"] >= 400 and fam["campioni"] >= 1000 and fam["confronto"] >= 300, fam
     # every family of questions is there, so the four questions of a match can all be of a different kind
-    assert {"record", "valore", "vf", "scheda", "campioni", "confronto", None} <= set(fam)
+    assert {"record", "valore", "scheda", "campioni", "confronto", None} <= set(fam)
     assert "nomi" not in fam  # the word games on surnames are gone (v16)
     cards = Counter()
     for it in (x for x in items if x.get("tag") == "scheda"):

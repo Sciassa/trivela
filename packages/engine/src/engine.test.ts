@@ -853,20 +853,6 @@ describe("le bandiere (SPEC §4.14)", () => {
   });
 });
 
-describe("tiro secco: trasferimento vero o falso (SPEC §4.1, v14)", () => {
-  it("two options are enough, and a third one is ignored", () => {
-    const vf = { ...meta({ generator: "ts_vero_falso" }), question: "VF", options: ["VERO", "FALSO"], correct: 1, archetype: 5, tag: "vf",
-      transfer: { player: "Mario Abete", from: "A", to: "B", season: "2018/19" } };
-    let s = start(first("tiro_secco"));
-    // force the first question to be the true-or-false one
-    s.game!.items[0] = vf;
-    const p = s.game!.turn as 0 | 1;
-    expect(run(s, { type: "ANSWER", player: p, payload: { choice: 2 } }).game!.stage).toBe("ask");
-    s = run(s, { type: "ANSWER", player: p, payload: { choice: (vf as { correct: number }).correct } });
-    expect(s.scores[p]).toBe(2);
-  });
-});
-
 describe("sorteggio v18: ripetizioni, equità, Serie A (SPEC §5.3)", () => {
   const cfg = (over: Partial<MatchConfig> = {}): MatchConfig => ({ judging: "auto", players: ["A", "B"], yearFrom: null, seed: 3, ...over });
   it("brings back the questions seen longest ago first", () => {
@@ -987,7 +973,6 @@ describe("tiro secco: famiglie di domande (SPEC §4.1, v15)", () => {
     ...tagged(undefined, 35, 40, 0),
     ...tagged("record", 28, 10, 5000),
     ...tagged("valore", 1, 170, 6000),
-    ...tagged("vf", 2, 500, 7000),
     ...tagged("scheda", 2, 200, 9000),
     ...tagged("campioni", 20, 50, 10000),
     ...tagged("confronto", 6, 60, 12000),
@@ -1003,13 +988,13 @@ describe("tiro secco: famiglie di domande (SPEC §4.1, v15)", () => {
   it("every family comes out about as often, however many generators or questions it has", () => {
     const seen = new Map<string, number>();
     for (let seed = 1; seed <= 700; seed++) for (const it of sampleVaried(items, 4, new Rng(seed), new Set(), new Set(), fam)!) seen.set(fam(it), (seen.get(fam(it)) ?? 0) + 1);
-    for (const f of ["curiosita", "record", "valore", "vf", "scheda", "campioni", "confronto", "nazionali"]) {
+    for (const f of ["curiosita", "record", "valore", "scheda", "campioni", "confronto", "nazionali"]) {
       expect(seen.get(f)! / 2800).toBeGreaterThan(0.085);
       expect(seen.get(f)! / 2800).toBeLessThan(0.17);
     }
   });
   it("with fewer families than questions, families repeat instead of failing", () => {
-    const two = [...tagged("vf", 2, 20, 0), ...tagged("scheda", 2, 20, 100)];
+    const two = [...tagged("valore", 2, 20, 0), ...tagged("scheda", 2, 20, 100)];
     expect(sampleVaried(two, 4, new Rng(5), new Set(), new Set(), fam)).toHaveLength(4);
   });
 });

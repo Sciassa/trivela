@@ -98,22 +98,20 @@ export type AnswerKey =
   | { kind: "number"; value: number; display: string };
 
 /** Families of the Tiro Secco (SPEC §4.1); `nazionali` (v17): World Cups, Euros, caps, Ballon d'Or and Golden Shoe. */
-export type TiroSeccoTag = "record" | "valore" | "vf" | "scheda" | "campioni" | "confronto" | "nazionali";
+export type TiroSeccoTag = "record" | "valore" | "scheda" | "campioni" | "confronto" | "nazionali";
 
 export interface TiroSeccoItem extends InstanceMeta {
   question: string;
-  /** Four options, or two (VERO / FALSO) for the true-or-false transfers. */
+  /** Four options. */
   options: string[];
   correct: number;
   archetype: 1 | 2 | 3 | 4 | 5 | 6;
   /**
    * Family of the question, shown as a small label; no tag = a curiosity. "record" (rare records), "valore" (which club
-   * had the most valuable squad), "vf" (true or false), "scheda" (whose season is this?), "campioni" (the champions of a season),
+   * had the most valuable squad), "scheda" (whose season is this?), "campioni" (the champions of a season),
    * "confronto" (which of four did more). The draw takes the four questions of a match from different families.
    */
   tag?: TiroSeccoTag;
-  /** True-or-false transfers: the move as shown on the card. */
-  transfer?: { player: string; from: string; to: string; season: string };
   /** «Di chi è questa stagione?»: the league season of the answer, as a card. */
   card?: {
     season: string;

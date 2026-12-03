@@ -21,7 +21,7 @@ export const GAME_CATALOG: Record<GameId, GameInfo> = {
   tiro_secco: {
     name: "TIRO SECCO",
     color: "#ff5a5a",
-    rules: ["2 domande a testa, ognuna di un tipo diverso.", "Curiosità, record, nomi, stagioni e campioni, vero o falso.", "Quattro risposte (o due), 25 secondi. +2 se esatta."],
+    rules: ["2 domande a testa, ognuna di un tipo diverso.", "Curiosità, record, stagioni, campioni e nazionali.", "Quattro risposte, 25 secondi. +2 se esatta."],
   },
   mercato: {
     name: "IL MERCATO",

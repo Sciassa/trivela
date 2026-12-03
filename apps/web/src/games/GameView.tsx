@@ -116,12 +116,12 @@ function FourOptions({ item, g, dispatch }: { item: { options: string[]; correct
     return () => window.removeEventListener("keydown", h);
   }, [reveal, readonly, dispatch]);
   return (
-    <div className={`options ${item.options.length === 2 ? "two" : ""}`}>
+    <div className="options">
       {item.options.map((o, k) => (
         <button
           key={k}
           style={{ "--i": k } as CSSProperties}
-          className={`option ${reveal && k === item.correct ? "right" : ""} ${reveal && k === picked && k !== item.correct ? "wrongpick" : ""} ${item.options.length === 2 ? (k === 0 ? "vf-true" : "vf-false") : ""}`}
+          className={`option ${reveal && k === item.correct ? "right" : ""} ${reveal && k === picked && k !== item.correct ? "wrongpick" : ""}`}
           disabled={reveal || readonly}
           onClick={() => dispatch({ type: "ANSWER", payload: { choice: k } })}
         >
@@ -139,9 +139,7 @@ function TiroSecco({ state, g, dispatch, start }: GameProps) {
     <>
       <TurnBar state={state} p={g.turn} info={`DOMANDA ${g.i + 1}/${g.items.length}`} />
       <StateTimer state={state} start={start} />
-      {item.tag === "vf" && item.transfer ? (
-        <TransferCard key={g.i} t={item.transfer} />
-      ) : item.tag === "scheda" && item.card ? (
+      {item.tag === "scheda" && item.card ? (
         <SeasonCard key={g.i} c={item.card} />
       ) : (
         <div className="q-card" key={g.i}>
@@ -196,30 +194,6 @@ function SeasonCard({ c }: { c: NonNullable<TiroSeccoItem["card"]> }) {
           </>
         )}
       </div>
-    </div>
-  );
-}
-
-/** Tiro Secco, «trasferimento vero o falso?» (SPEC §4.1, v14): the move as a transfer ticket. */
-function TransferCard({ t }: { t: NonNullable<TiroSeccoItem["transfer"]> }) {
-  return (
-    <div className="q-card vf-card">
-      <div className="q-tag vf">⇄ TRASFERIMENTO VERO O FALSO?</div>
-      <div className="vf-player">{t.player}</div>
-      <div className="vf-move">
-        <span className="vf-club">
-          <i>DA</i>
-          {t.from}
-        </span>
-        <span className="vf-arrow" aria-hidden>
-          ▶
-        </span>
-        <span className="vf-club">
-          <i>A</i>
-          {t.to}
-        </span>
-      </div>
-      <div className="vf-season">STAGIONE {t.season}</div>
     </div>
   );
 }

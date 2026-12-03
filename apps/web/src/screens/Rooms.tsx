@@ -997,7 +997,7 @@ export function PadRoom({ code, role }: { code: string; role: "p1" | "p2" | "pad
     );
   }
   if (turn && s.config.judging !== "host" && (g.game === "tiro_secco" || g.game === "stemma" || (g.game === "bandiere" && g.stage === "ask"))) {
-    // four options (two for VERO / FALSO): the question scrolls, the answers stay under the thumb
+    // four options: the question scrolls, the answers stay under the thumb
     const raw = g.items[g.i] as TiroSeccoItem & { team?: string };
     const it = {
       ...raw,
@@ -1006,9 +1006,7 @@ export function PadRoom({ code, role }: { code: string; role: "p1" | "p2" | "pad
           ? "Quale squadra era in campo? Le bandiere sono sullo schermo."
           : g.game === "stemma"
             ? "Di quale squadra è lo stemma sullo schermo?"
-          : raw.transfer
-            ? `${raw.transfer.player}: da ${raw.transfer.from} a ${raw.transfer.to}, stagione ${raw.transfer.season}. Vero o falso?`
-            : raw.card
+          : raw.card
               ? `${raw.question} ${raw.card.competition} ${raw.card.season} · ${raw.card.stats.presenze} partite, ${raw.card.stats.gol} gol, ${raw.card.stats.assist} assist · ${raw.card.role}${raw.card.nat ? ` · ${raw.card.nat}` : ""}`
               : raw.question,
     };
