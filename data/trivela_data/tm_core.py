@@ -140,6 +140,23 @@ def norm(s: str) -> str:
     return " ".join(re.sub(r"[^a-z0-9 ]", " ", s).split())
 
 
+# Particles that open a surname: «Eusebio Di Francesco», «Luis de la Fuente», «Erik ten Hag» (v27, the speller)
+SURNAME_PARTICLES = frozenset({"di", "de", "del", "della", "dei", "degli", "delle", "da", "dal", "dalla", "dall", "van", "von",
+                               "der", "den", "ten", "ter", "te", "lo", "la", "le", "mac", "dos", "das", "do", "du", "el", "al",
+                               "st", "st.", "san", "santa", "ben", "bin", "abu", "ait", "op"})
+
+
+def surname_of(name: str) -> str:
+    """The surname of a full name that comes without one (managers, referees, line-ups of other sources): from the
+    first particle on, otherwise the last word. On the players with a surname in the dataset it agrees 4 times in 5;
+    the others are double surnames («González Pírez»), where the last word is still part of the real surname."""
+    t = (name or "").split()
+    for i in range(1, len(t) - 1):
+        if t[i].lower() in SURNAME_PARTICLES:
+            return " ".join(t[i:])
+    return t[-1] if t else name
+
+
 def slug(s: str) -> str:
     return norm(s).replace(" ", "-")
 
@@ -455,7 +472,7 @@ class TM:
         p = self.players.get(int(pid))
         if p and p["last"]:
             return p["last"]
-        return self.pname(pid).split()[-1]
+        return surname_of(self.pname(pid))
 
     def fame(self, pid) -> int:
         p = self.players.get(int(pid))

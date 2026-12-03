@@ -28,7 +28,7 @@ from . import (
 )
 from .paths import PACKS_OUT
 from .postprocess import finalize
-from .tm_core import SNAPSHOT, TM, TM_DATASET, norm
+from .tm_core import SNAPSHOT, TM, TM_DATASET, norm, surname_of
 
 GAMES = ["tiro_secco", "mercato", "decina", "dischetto", "formazione", "giramondo", "asta", "maglia", "testa_a_testa", "bandiere", "stemma", "figurina",
          "incrocio"]
@@ -151,10 +151,10 @@ def build_entities(t: TM, packs: dict[str, list[dict]]) -> list[dict]:
     for eid, name in used.items():
         # v19: players of the World Cup and Euro line-ups that Transfermarkt does not have (intl.py), with the source's name
         if eid.startswith("x:p:") and eid not in ents:
-            ents[eid] = {"id": eid, "kind": "person", "name": name, "aliases": [], "fame": 50, "family": name.split()[-1]}
+            ents[eid] = {"id": eid, "kind": "person", "name": name, "aliases": [], "fame": 50, "family": surname_of(name)}
         if eid.startswith(("tm:m:", "tm:r:")) and eid not in ents:
             ents[eid] = {"id": eid, "kind": "person", "name": name, "aliases": [], "fame": 55 if eid.startswith("tm:m:") else 25,
-                         "family": name.split()[-1]}
+                         "family": surname_of(name)}
     return sorted(ents.values(), key=lambda e: e["id"])
 
 

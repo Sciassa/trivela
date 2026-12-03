@@ -180,3 +180,25 @@ describe("speller: zero information", () => {
     expect(out[0]).toBe("Marco Rossi");
   });
 });
+
+describe("surnames with a particle (v27)", () => {
+  const people = buildIndex([
+    P("m", "Eusebio Di Francesco", 55), // a manager: no surname from the dataset
+    P("f", "Federico Di Francesco", 57, "Di Francesco"),
+    P("z", "Roberto De Zerbi", 55),
+    P("h", "Erik ten Hag", 55),
+  ]);
+  it("the whole surname finds everyone who has it, with or without the space", () => {
+    expect(suggest("di francesco", people).map((s) => s.name)).toEqual(["Eusebio Di Francesco", "Federico Di Francesco"]);
+    expect(suggest("difrancesco", people).map((s) => s.name)).toEqual(["Eusebio Di Francesco", "Federico Di Francesco"]);
+    expect(suggest("de zerbi", people).map((s) => s.name)).toEqual(["Roberto De Zerbi"]);
+    expect(suggest("ten hag", people).map((s) => s.name)).toEqual(["Erik ten Hag"]);
+  });
+  it("the word after the particle alone is not the surname", () => {
+    expect(suggest("francesco", people)).toEqual([]);
+    expect(suggest("zerbi", people)).toEqual([]);
+  });
+  it("judges the surname as an answer", () => {
+    expect(resolve("de zerbi", people)).toMatchObject({ status: "ok", id: "z" });
+  });
+});

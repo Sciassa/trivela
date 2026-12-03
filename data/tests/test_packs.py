@@ -541,3 +541,13 @@ def test_defenders_of_a_record_were_defenders_on_the_day():
     for it in load("tiro_secco"):
         if it["generator"].split("@")[0] in ("an_difensore_doppietta", "an_difensore_tripletta"):
             assert "(difensore)" in it["script"], it["script"]
+
+
+def test_surnames_keep_their_particle():
+    """The speller looks people up by surname (v27): «di francesco» must find Eusebio Di Francesco, a manager whose
+    surname the dataset does not give, as well as Federico; «francesco» alone must not."""
+    from trivela_data.tm_core import surname_of
+    fam = {e["name"]: e.get("family") for e in json.loads((DATA / "entities.json").read_text(encoding="utf-8"))}
+    assert fam["Eusebio Di Francesco"] == "Di Francesco" and fam["Federico Di Francesco"] == "Di Francesco"
+    assert fam["Roberto De Zerbi"] == "De Zerbi" and fam["Erik ten Hag"] == "ten Hag"
+    assert surname_of("Luis de la Fuente") == "de la Fuente" and surname_of("Gian Piero Gasperini") == "Gasperini"
