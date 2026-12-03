@@ -180,7 +180,7 @@ class Quiz:
             dob = t.players[a]["dob"]
             self.add("ts_gemelli", (a, b), f"Quali due titolari di {t.label(g)} ({t.ctx(g)}) sono nati esattamente lo stesso giorno?",
                      f"{t.pname(a)} e {t.pname(b)}", ds, year=g["date"].year, fame=min(t.fame(a), t.fame(b)), comp=g["comp"], archetype=1,
-                     entities=[f"comp:{g['comp']}", t.pid(a), t.pid(b)], sources=[t.src_player(a), t.src_player(b)],
+                     entities=[f"comp:{g['comp']}", t.pid(a), t.pid(b)], sources=[t.src_game(g), t.src_player(a), t.src_player(b)],
                      script=f"{t.pname(a)} e {t.pname(b)} sono nati entrambi il {date_it(dob)}.")
 
     # ------------------------------------------------------------------ T4 managers and birthdays

@@ -24,6 +24,7 @@ from . import (
     gen_stemma,
     gen_testa,
     gen_valore,
+    openfootball,
 )
 from .paths import PACKS_OUT
 from .postprocess import finalize
@@ -157,6 +158,9 @@ def build_entities(t: TM, packs: dict[str, list[dict]]) -> list[dict]:
     return sorted(ents.values(), key=lambda e: e["id"])
 
 
+TM_TOTALS = {"ts_naz_gol", "ts_naz_presenze", "testa_gol_naz", "testa_presenze_naz"}  # Transfermarkt profiles, not games
+
+
 def main(only: list[str] | None = None) -> None:
     """All the packs; with `only`, the same computation but only those packs (and their counts in the manifest) are
     written: after new photos or logos, `--only figurina,stemma` leaves the other games' questions as they are."""
@@ -169,6 +173,19 @@ def main(only: list[str] | None = None) -> None:
     for game, items in packs.items():
         seen: set[str] = set()
         packs[game] = [it for it in items if it["sources"] and not (it["id"] in seen or seen.add(it["id"]))]
+    # v26: what counts the knockout stage of the 2026 World Cup also cites openfootball. Not the questions on one game,
+    # which cite their own score sheet (`src_game`: Transfermarkt for the group stage), nor the national-team totals of
+    # the Transfermarkt profiles, nor the shirts of 2026 (group stage of Transfermarkt only)
+    if t.of_gids:
+        for game, items in packs.items():
+            for it in items:
+                if game == "maglia" or it["generator"].split("@")[0] in TM_TOTALS:
+                    continue
+                if any("tabellino" in s["label"] for s in it["sources"]):
+                    continue
+                if ((game == "incrocio" or ("comp:FIWC" in it["entities"] and it["yearMax"] >= 2026))
+                        and all(s["family"] != "openfootball" for s in it["sources"])):
+                    it["sources"] = it["sources"] + [openfootball.SRC_OF]
     packs, report = finalize(packs, {t.pid(p) for p in t.notable})
     # Tiro Secco: its v10 questions keep their own cap; the later families are added on top of them
     fam = {f: [it for it in packs["tiro_secco"] if it.get("tag") == f] for f in TS_FAMILIES}
@@ -225,6 +242,8 @@ def main(only: list[str] | None = None) -> None:
             {"family": "wikidata", "label": "Wikidata (date di nascita degli allenatori; albo d'oro di Pallone d'oro e Scarpa d'oro; ID Transfermarkt per stemmi e foto)", "url": "https://www.wikidata.org", "licence": "CC0"},
             {"family": "wikimedia", "label": "Wikimedia Commons (stemmi e foto con licenza libera, vedi assets-manifest.json)", "url": "https://commons.wikimedia.org",
              "licence": "per file: CC0, pubblico dominio, CC BY, CC BY-SA"},
+            {"family": "openfootball", "label": "openfootball (fase a eliminazione diretta dei Mondiali 2026, verificata su Transfermarkt; controllo dei risultati dei campionati)",
+             "url": "https://github.com/openfootball", "licence": "CC0 1.0 (pubblico dominio)"},
             {"family": "fjelstul", "label": "Fjelstul World Cup Database (formazioni dei Mondiali 2006–2022)", "url": "https://github.com/jfjelstul/worldcup",
              "licence": "CC BY-SA 4.0, © 2023 Joshua C. Fjelstul, Ph.D. (dati modificati: abbinati a Transfermarkt); le domande che li usano sono CC BY-SA 4.0"},
             {"family": "bokamosho98", "label": "bokamosho98/EURO-1960-2024 (formazioni degli Europei 2008–2024, dati UEFA)", "url": "https://github.com/bokamosho98/EURO-1960-2024",

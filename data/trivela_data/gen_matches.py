@@ -5,7 +5,7 @@ from __future__ import annotations
 import random
 from collections import defaultdict
 
-from .tm_core import L5, POS_XY, TM, WEEKDAYS, base, date_it, season_label
+from .tm_core import GID_OF, L5, POS_XY, TM, WEEKDAYS, base, date_it, season_label
 
 
 # Historic derbies and rivalries of the five leagues, by the names the app shows (SPEC §4.6).
@@ -101,7 +101,8 @@ def famous_games(t: TM) -> list[dict]:
     where = f"""(comp = 'CL' and (round ilike '%final%' or round ilike '%last 16%' or home in ({big}) or away in ({big})))
         or (comp in ('EL','UCOL') and (round ilike '%final%' or ((home in ({it}) or away in ({it})) and round not ilike '%group%' and round not ilike '%matchday%')))
         or (comp = 'CIT' and round ilike '%final%') or comp in ('SCI','USC','FIWC','EURO') or {league}"""
-    return t.games(f"({where})")
+    # v26: the openfootball games of the 2026 World Cup have no positions on the pitch: no line-up to draw
+    return t.games(f"({where}) and gid < {GID_OF}")
 
 
 def stage(g: dict) -> str:

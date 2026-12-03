@@ -179,6 +179,7 @@ Decisione del committente (novembre 2026): semplificazione radicale. **Tutti i g
 
 > **v26** (dicembre 2026):
 > - **Trasferimento vero o falso tolto** dal Tiro Secco (decisione dell'utente, §4.1): sei famiglie, sempre quattro opzioni.
+> - **Mondiale 2026 completo** da openfootball, controllato su Transfermarkt (§0.12): campione, fase a eliminazione diretta, Top 10 e insiemi dei Mondiali 2006–2026. Assist e gol di testa restano al 2022; Formazione e Maglia del 2026 restano sui gironi.
 
 > **v25** (dicembre 2026): **revisione delle domande** (rapporto completo pubblicato a parte; le scelte aperte sono in §19).
 > - **Nazionalità**: Transfermarkt chiama la Turchia sia «Turkey» sia «Türkiye». Ne uscivano due liste con lo stesso titolo («turchi del Galatasaray») e risposte diverse, e due criteri «Turchia» nell'Incrocio. Ora un solo nome per Paese (`tm_core.NAT_ALIAS`), e un titolo ha sempre un solo insieme di risposte (test).
@@ -320,6 +321,18 @@ Decisione del committente (novembre 2026). Questa sezione prevale su tutte le pr
 - Grafica: stadio notturno animato (stelle, riflettori, pubblico, prato), sprite pixel-art per ogni gioco, tabellone a LED con punteggi animati, sorteggio a carte, coriandoli, lampi verde/rosso, transizioni a scatti. Sempre nel rispetto di `prefers-reduced-motion`.
 - I moduli (nuova sfida, sala d'attesa, torneo) sono pagine a scorrimento normale, a due colonne sugli schermi larghi; le schermate dei telefoni seguono §12.5.
 - Identità visiva «tramonto pixel» (§0.7) e menu principale rifatto.
+
+## 0.12 Decisione v26: openfootball per la fine del Mondiale 2026 e il controllo dei risultati
+
+Richiesta dell'utente: integrare le nuove fonti consigliate dalla revisione v25 (§19), «senza intaccare la sanità dei giochi» e «facendo molta attenzione che non stiamo falsando nessun dato». Il dataset Transfermarkt si ferma al 6 luglio 2026: del Mondiale 2026 ha solo i gironi.
+
+- **Fonte**: `openfootball/worldcup` e `openfootball/football.json`, **pubblico dominio (CC0)**, scaricati con `git clone` (mai dal sito di nessuno). La copia usata è versionata in `data/static/openfootball_wc2026.json` con il commit della fonte (`uv run python -m trivela_data.openfootball` la aggiorna). Modulo `data/trivela_data/openfootball.py`.
+- **Prima si controlla, poi si usa.** La fase a gironi di openfootball si confronta con Transfermarkt partita per partita; se una sola cosa essenziale non torna, la fase a eliminazione diretta **non si usa** e i pacchetti restano come prima (`WC2026.ok`). Risultato del controllo (commit `25260b1`, 21 ottobre 2026): **72 risultati su 72, 215 marcatori su 215, 10 espulsi su 10, 178 ammoniti su 178, 1584 titolari su 1584**; minuti dei gol 213 su 215 (i recuperi), sostituzioni 681 su 687. Le nazionali si abbinano a Transfermarkt dalle partite dei gironi, i giocatori dalla rosa ufficiale (data di nascita e nome; un solo convocato senza abbinamento, che non ha giocato).
+- **Fase a eliminazione diretta** (32 partite, numeri ufficiali 73–104): ogni partita deve coincidere con il secondo file della fonte (`cup_finals.txt`: data, risultato, rigori, marcatori), ogni giocatore deve essere abbinato, 11 titolari per squadra, la serie di rigori deve tornare con il risultato. Il campione (Spagna) è confermato anche da Wikidata. Una partita in cui i due file danno minuti diversi per gli stessi gol (Messico-Ecuador) resta, ma i suoi Copioni non dicono i minuti.
+- **Cosa non dice openfootball, non lo inventiamo**: niente assist, niente gol di testa o di piede, niente numeri di maglia né ruoli. Quindi classifiche e insiemi di assist e di gol di testa si fermano alle finestre senza il 2026; La Formazione e La Maglia del 2026 restano sui gironi di Transfermarkt; i minuti giocati servono solo a contare le presenze.
+- **Dove entra**: in tutti i giochi che usano i Mondiali (Tiro Secco «nazionali», Dal Dischetto, La Decina, L'Asta, Testa a Testa, L'Incrocio): campione, finale, terzo posto, percorsi, marcatori, Top 10 e insiemi 2006–2026 e 2014–2026. La notorietà dei giocatori non cambia (si calcola senza queste partite), così le altre domande restano identiche. Ogni domanda che usa questi dati cita openfootball; quelle su una sola partita citano il proprio tabellino, i totali dei profili Transfermarkt («presenze in nazionale») no.
+- **Controllo dei risultati dei campionati**: tutte le partite di Serie A, Premier League, Liga, Bundesliga e Ligue 1 di `football.json` dal 2012/13 al 2025/26 confrontate con Transfermarkt: **24.014 su 24.014 uguali** (66 non trovate per nomi di squadra non abbinati). Non cambia nessuna domanda: conferma la fonte principale.
+- Test: `data/tests/test_openfootball.py` (controllo, numeri, niente dettagli inventati, risultati dei campionati, niente assist e gol di testa del 2026, Formazione e Maglia senza openfootball) e `test_national_questions_only_on_finished_tournaments_and_known_players`.
 
 ## 0.11 Decisione v21: account online, avatar, trofei, squadre
 
@@ -640,7 +653,7 @@ I nomi dei giochi sono **provvisori** (§19) e stanno in un solo file (`apps/web
   - **più ingressi dalla panchina** di un campionato, in tutto e stagione per stagione (quelli per squadra c'erano già);
   - **più maglie diverse** in un campionato (squadre con almeno una presenza): esce dove i pari merito all'ultimo posto sono al massimo 20, cioè Serie A e Ligue 1; negli altri campionati diventa un insieme per Decina e Asta («almeno N maglie»);
   - **marcatori più anziani e più giovani** di ogni stagione (quelli di sempre c'erano già);
-  - **Mondiali ed Europei** conclusi (2006–2022, 2008–2024): migliori marcatori di sempre e di ogni edizione.
+  - **Mondiali ed Europei** conclusi (2006–2026, 2008–2024; il 2026 dalla v26, §0.12): migliori marcatori di sempre e di ogni edizione.
 - **Non fattibile: «i 10 portieri con più rigori parati»**. Il dataset non registra i rigori parati in partita; registra solo i tiri delle serie finali, senza dire chi era in porta. Ricostruendo il portiere dalle formazioni restano 29 serie tra Champions, Europa League e Supercoppa europea (Mondiali ed Europei non hanno le formazioni): due portieri a 4 parate, due a 3, più di dodici a 2. Non è una classifica giocabile né completa, quindi non viene generata. SofaScore resta esclusa (§0.5).
 - Una classifica in cui compare un giocatore che il dataset non conosce per nome viene scartata.
 
@@ -765,7 +778,7 @@ I nomi dei giochi sono **provvisori** (§19) e stanno in un solo file (`apps/web
 
 Richiesta dell'utente: domande sulle nazionali in tutti i giochi dove hanno senso, coerenti con le regole di ogni gioco, **solo Mondiali ed Europei** (niente Coppa America), più Pallone d'oro e Scarpa d'oro (§0.9). Non devono diventare la maggioranza: entrano nel totale.
 
-- **Dati** (`data/trivela_data/gen_nazionali.py`): fasi finali **concluse** del dataset, Mondiali 2006–2022 ed Europei 2008–2024 (il nome dell'edizione è quello ufficiale: «Europei 2020», giocati nel 2021). Ogni edizione ha gol, cartellini e rigori che tornano con i risultati; un risultato ai rigori conta come pareggio nel punteggio e la serie decide chi passa. Il **Mondiale 2026** è nel dataset solo fino ai gironi (28 giugno 2026): niente classifiche né campioni, solo formazioni e numeri di maglia. Il dataset non ha le formazioni delle edizioni precedenti.
+- **Dati** (`data/trivela_data/gen_nazionali.py`): fasi finali **concluse** del dataset, Mondiali 2006–2026 (v26) ed Europei 2008–2024 (il nome dell'edizione è quello ufficiale: «Europei 2020», giocati nel 2021). Ogni edizione ha gol, cartellini e rigori che tornano con i risultati; un risultato ai rigori conta come pareggio nel punteggio e la serie decide chi passa. Il **Mondiale 2026** è nel dataset solo fino ai gironi (28 giugno 2026); dalla v26 la fase a eliminazione diretta viene da openfootball, controllata su Transfermarkt (§0.12): il Mondiale 2026 è un'edizione conclusa come le altre, ma senza assist né gol di testa (classifiche e insiemi di questi si fermano al 2022), e La Formazione e La Maglia del 2026 restano sui gironi. Il dataset non ha le formazioni delle edizioni precedenti.
 - **Solo giocatori con un nome**: chi ha smesso prima del 2012 (Ronaldo il Fenomeno, Cannavaro, Henry…) non è nella tabella dei giocatori. Una domanda, una classifica o un insieme si fa solo se ogni giocatore che nomina è noto.
 - **Quota per gioco**: `NAT_SHARE` in `generate.py`, al massimo il **12%** del tetto di ogni gioco (tag `comp:FIWC`/`comp:EURO`); nel Tiro Secco sono una famiglia con il suo tetto. Le nazionali non sono un campionato del filtro (§3.4): escono sempre.
 - **Giochi**:
@@ -1351,6 +1364,7 @@ trivela/
 
 ## 17. Licenze e attribuzioni
 
+- openfootball (v26, §0.12): pubblico dominio (CC0); citato comunque nelle fonti delle domande che lo usano.
 - Wikidata: CC0. Wikipedia: CC BY-SA — salvare solo brevi citazioni + URL; pagina "Crediti" con attribuzioni.
 - Stemmi e foto (v16, §0.8): solo file di Wikimedia Commons con licenza CC0, pubblico dominio, CC BY o CC BY-SA; ogni file è elencato con autore, licenza e pagina in `apps/web/public/data/assets-manifest.json` e nella pagina «Fonti dei dati» (sezione «Autori e licenze di stemmi e foto», caricata a richiesta). L'attribuzione compare anche alla rivelazione dello stemma e della figurina. Le versioni trasformate restano sotto la licenza dell'originale.
 - StatsBomb Open Data: attribuzione secondo i loro termini.
@@ -1385,9 +1399,9 @@ trivela/
 7. Eventuale verifica del marchio "TRIVELA" in caso di pubblicazione sugli store.
 8. **v25, decisioni chieste all'utente dalla revisione delle domande**:
    - **Pari merito all'ultimo posto di Dal Dischetto**: 91 classifiche hanno più di 12 nomi, fino a 28 («più maglie diverse in Serie A»: 20 giocatori a pari merito per due posti). Proposta: al massimo 6 pari merito ovunque, perdendo però «più espulsi» e «più maglie» nei campionati dove i pari merito sono tanti.
-   - **Dataset fermo**: il file Transfermarkt non cambia dal 5 settembre 2026 e arriva al 6 luglio 2026, quindi mancano la fine del Mondiale 2026 e la stagione 2026/27.
-   - **Nuove fonti** (nessuna è integrata):
+   - **Dataset fermo**: il file Transfermarkt non cambia dal 5 settembre 2026 e arriva al 6 luglio 2026, quindi manca la stagione 2026/27 (la fine del Mondiale 2026 arriva da openfootball dalla v26, §0.12).
+   - **Nuove fonti** (v26: l'utente ha deciso di integrare quelle consigliate):
      - Wikidata P54 per le carriere prima del 2012 (CC0, già usata per date e premi);
-     - openfootball (pubblico dominio) per i risultati storici;
+     - openfootball (pubblico dominio): **integrato nella v26** (§0.12), per la fine del Mondiale 2026 e il controllo dei risultati;
      - StatsBomb open data (uso non commerciale, con attribuzione);
      - football-data.co.uk (licenza non dichiarata: da scartare).

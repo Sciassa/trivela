@@ -429,22 +429,32 @@ def test_national_teams_are_a_small_share_of_every_game():
 
 
 def test_national_questions_only_on_finished_tournaments_and_known_players():
-    """The 2026 World Cup stops at the group stage in the dataset: no ranking or champion of it, only its line-ups and
-    shirt numbers. Every player named is known to the dataset."""
+    """v26 (SPEC §0.12): the 2026 World Cup is complete, its knockout stage from openfootball checked against
+    Transfermarkt. Every question that uses it cites openfootball (or is a Transfermarkt total); nothing after 2026.
+    Every player named is known to the dataset."""
     names = {e["id"] for e in json.loads((DATA / "entities.json").read_text(encoding="utf-8"))}
+    of = lambda it: any(s["family"] == "openfootball" for s in it["sources"])
     for it in load("tiro_secco"):
         if it.get("tag") != "nazionali":
             continue
-        assert "2026" not in it["question"] or "Transfermarkt, dati al 6 luglio 2026" in it["question"], it["question"]
+        if "Mondiali 2026" in it["question"] or "Mondiale 2026" in it["question"]:
+            one_game = any("tabellino" in s["label"] for s in it["sources"])
+            assert of(it) or one_game or "Transfermarkt, dati al 6 luglio 2026" in it["question"], it["question"]
+        if it["generator"] in ("ts_naz_gol", "ts_naz_presenze"):
+            assert not of(it), it["id"]
         assert len(set(it["options"])) == 4
         assert all(e in names for e in it["entities"] if e.startswith("tm:p:")), it["id"]
-    for g in ("dischetto", "decina", "asta"):
+    for g in ("dischetto", "decina", "asta", "testa_a_testa"):
         for it in load(g):
             if any(e in NAT for e in it["entities"]):
-                assert it["yearMax"] <= 2024, (g, it["id"], it["yearMax"])
+                assert it["yearMax"] <= 2026, (g, it["id"], it["yearMax"])
+                if "comp:FIWC" in it["entities"] and it["yearMax"] == 2026 and not it["generator"].startswith("testa_presenze") \
+                        and not it["generator"].startswith("testa_gol_naz"):
+                    assert of(it), (g, it["id"])
     for it in load("maglia") + load("formazione"):
         if any(e in NAT for e in it["entities"]):
             assert 2006 <= it["yearMin"] <= 2026, it["id"]
+            assert not of(it), it["id"]
 
 
 def test_awards_only_trusted_years():
