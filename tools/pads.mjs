@@ -64,8 +64,11 @@ try {
       await p.getByText("COLLEGATO", { exact: true }).waitFor();
       phones.push(p);
     }
-    await screen.getByPlaceholder("Nome").first().fill("Anna");
-    await screen.getByPlaceholder("Nome").nth(1).fill("Bruno");
+    // v21: each phone writes its own name in the waiting room
+    for (const [p, name] of [[phones[0], "Anna"], [phones[1], "Bruno"]]) {
+      await p.locator(".pad-me input").fill(name);
+      await screen.locator(".lobby-slot.in b", { hasText: name.toUpperCase() }).waitFor({ timeout: 10000 });
+    }
     await screen.getByText("INIZIA LA PARTITA ▶").click();
     for (const label of ["SI PARTE ▶", "VIA! ▶"]) for (const p of phones) await p.getByText(label).first().click({ timeout: 20000 });
     await screen.waitForTimeout(g === "mercato" || g === "giramondo" || g === "figurina" ? 9000 : 1500);

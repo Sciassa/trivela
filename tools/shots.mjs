@@ -1,6 +1,8 @@
 // Visual check: plays a local match through every game at several viewports.
 // Usage: pnpm build && node tools/shots.mjs [game,game,...]   (screenshots in test-results/shots/)
-//   VP=pc|phone|tablet limits the viewport; LONG=1 plays with very long player names
+//   VP=pc|phone|tablet|portrait|iphone limits the viewport; LONG=1 plays with very long player names
+//   iphone (v27): an iPhone 14 Pro held upright as an installed app, with touch: the game's keyboard opens, and each game
+//   with a written answer is also shot with the keyboard up (<vp>-<game>-kb.png)
 import { spawn } from "node:child_process";
 import { mkdirSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -13,7 +15,9 @@ mkdirSync(OUT, { recursive: true });
 // every game of the catalogue: the ids are read from the shared protocol, so a new game is shot without editing this file
 const ALL = [...readFileSync(new URL("../packages/protocol/src/index.ts", import.meta.url), "utf8").match(/GAME_IDS = \[([^\]]*)\]/)[1].matchAll(/"(\w+)"/g)].map((m) => m[1]);
 const games = (process.argv[2] ?? ALL.join(",")).split(",");
-const VIEWPORTS = { pc: { width: 1366, height: 768 }, phone: { width: 844, height: 390 }, tablet: { width: 1024, height: 768 }, portrait: { width: 393, height: 852 } };
+const VIEWPORTS = { pc: { width: 1366, height: 768 }, phone: { width: 844, height: 390 }, tablet: { width: 1024, height: 768 }, portrait: { width: 393, height: 852 }, iphone: { width: 393, height: 852 } };
+const ctxOf = (vp) => (vp === "iphone" ? { viewport: VIEWPORTS[vp], hasTouch: true, isMobile: true, deviceScaleFactor: 2 } : { viewport: VIEWPORTS[vp] });
+const touch = (vp) => vp === "iphone";
 
 const server = spawn("pnpm", ["--filter", "@trivela/web", "exec", "vite", "preview", "--port", String(PORT), "--strictPort"], { stdio: "pipe", detached: true });
 await new Promise((res, rej) => {
@@ -27,7 +31,7 @@ const SAFE_AREAS = () =>
     st.textContent = ":root { --sat: 59px !important; --sab: 34px !important; }";
     document.head.append(st);
   });
-const only = process.env.VP ? [process.env.VP] : Object.keys(VIEWPORTS);
+const only = process.env.VP ? [process.env.VP] : Object.keys(VIEWPORTS).filter((v) => v !== "iphone");
 /** Open a mode from the start screen (v21): the list on wide screens (a second click plays), the sheet when upright. */
 const startMode = async (p, mode) => {
   await p.locator(".h-root").waitFor();
@@ -46,7 +50,8 @@ const startMode = async (p, mode) => {
 };
 /** The screens of v21 (accounts, avatar editor, profile, teams), with local accounts. */
 const screens = async (vp) => {
-  const ctx = await browser.newContext({ viewport: VIEWPORTS[vp] });
+  const ctx = await browser.newContext(ctxOf(vp));
+  if (touch(vp)) await ctx.addInitScript(SAFE_AREAS);
   const p = await ctx.newPage();
   // the what's-new card, once, then the rest
   p.on("pageerror", (e) => console.error("PAGE ERROR", e.message));
@@ -71,7 +76,7 @@ const screens = async (vp) => {
   await p.locator(".h-avatar:visible").click();
   await p.waitForTimeout(300);
   await p.screenshot({ path: `${OUT}/${vp}-home-tap.png` });
-  if (vp === "portrait") {
+  if (vp === "portrait" || vp === "iphone") {
     await p.locator(".h-modechip").click();
     await shot("home-sheet");
     await p.locator(".h-close").click();
@@ -122,10 +127,10 @@ try {
     for (let k = 0; k < games.length; k += 5) {
       const chunk = games.slice(k, k + 5);
       while (chunk.length < 5) chunk.push(ALL.find((g) => !chunk.includes(g)));
-      const ctx = await browser.newContext({ viewport: VIEWPORTS[vp] });
+      const ctx = await browser.newContext(ctxOf(vp));
       await ctx.addInitScript(() => localStorage.setItem("trivela.news", "v21"));
       // upright like an iPhone with a Dynamic Island: the safe areas at the top and at the bottom (v22)
-      if (vp === "portrait") await ctx.addInitScript(SAFE_AREAS);
+      if (vp === "portrait" || vp === "iphone") await ctx.addInitScript(SAFE_AREAS);
       const p = await ctx.newPage();
       p.on("pageerror", (e) => console.error("PAGE ERROR", e.message));
       await p.goto(`http://localhost:${PORT}/?games=${chunk.join(",")}`);
@@ -155,6 +160,7 @@ try {
         // rush to the end of the game: answer something / let time pass via the engine
         let shot = false;
         let endShot = false;
+        let kbShot = false;
         for (let n = 0; n < 80; n++) {
           if (await p.getByText("VIA! ▶").count()) break;
           if (await p.getByText("FINE", { exact: true }).count()) break;
@@ -198,6 +204,18 @@ try {
             // MI ARRENDO / HO FINITO ask first (v22)
             await p.locator(".end-turn").first().click();
             await p.locator(".modal .btn.ko").click();
+          }
+          else if (touch(vp) && (await p.locator(".vk-field:visible").count())) {
+            // a touch screen: the answer is written with the game's keyboard (the field opens it)
+            if (!(await p.locator(".vk-layer").count())) await p.locator(".vk-field:visible").first().dispatchEvent("pointerdown");
+            await p.locator(".vk-layer").waitFor();
+            for (const k of "MARTIN") await p.locator(`.vk-key[data-key="${k}"]`).dispatchEvent("pointerdown");
+            if (!kbShot && games.includes(g)) {
+              await p.waitForTimeout(400);
+              await p.screenshot({ path: `${OUT}/${vp}-${g}-kb.png` });
+              kbShot = true;
+            }
+            await p.locator('.vk-key[data-key="OK"]').dispatchEvent("pointerdown");
           }
           else if (await p.getByText("INVIA", { exact: true }).count()) {
             const inp = p.locator(".arena input.input").first();

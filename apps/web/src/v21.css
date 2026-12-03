@@ -511,7 +511,7 @@ html[data-nav="back"]::view-transition-new(root) { animation: vt-back-in .26s va
 :is(.stage.portrait-match, .pad-canvas) .rank { grid-template-columns: 48px 1fr auto; min-height: 0; padding: 4px 10px 4px 4px; font-size: 26px; gap: 10px; border-width: 3px; }
 :is(.stage.portrait-match, .pad-canvas) .rank .pos { height: 36px; font-size: 14px; }
 :is(.stage.portrait-match, .pad-canvas) .rank .val { font-size: 12px; }
-:is(.stage.portrait-match, .pad-canvas) .members span { font-size: 24px; }
+:is(.stage.portrait-match, .pad-canvas) .members span { font-size: 28px; }
 .inc-window { font-family: var(--term); font-size: 22px; color: var(--dim); text-align: center; line-height: 1.1; }
 .inc-window::first-line { color: #d9c8ff; }
 

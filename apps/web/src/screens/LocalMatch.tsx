@@ -126,7 +126,7 @@ export function MatchShell({
         {onAbort && state.phase === "match_over" && <ExitButton kind="home" label="TORNA ALLA HOME" onClick={() => onExit(state)} />}
         <main className={`arena ${fx ? `fx-${fx.kind}` : ""} ${turn !== null ? `turn-p${turn + 1}` : ""}`}>
           {fx?.party && <Confetti key={fx.id} />}
-          {swap && turn !== null && (
+          {swap > 0 && turn !== null && (
             <div key={swap} className={`turn-banner p${turn + 1}`} aria-hidden>
               <span>{turn === 0 ? "◀ " : ""}{mode.side === turn ? "TOCCA A TE!" : `TOCCA A ${state.config.players[turn]}`}{turn === 1 ? " ▶" : ""}</span>
             </div>

@@ -57,6 +57,12 @@ a { color: var(--p1); }
 
 /* ------------------------------------------------------------ stage */
 .stage-wrap { position: fixed; inset: 0 0 var(--vk-h) 0; overflow: hidden; background: var(--bg); }
+/* v27: installed on iPhone the window can be reported a home-indicator short of the screen (after the system keyboard, at
+   launch): the stage and the bottom bar of the pages are measured on the large viewport, so no dark band is left below */
+@media (display-mode: standalone), (display-mode: fullscreen) {
+  html, body { min-height: 100lvh; }
+  .stage-wrap { bottom: auto; height: calc(100lvh - var(--vk-h)); }
+}
 .stage { position: absolute; left: 0; top: 0; transform-origin: 0 0; overflow: hidden; font-size: 30px; }
 .stage-body { position: absolute; inset: 0; display: flex; flex-direction: column; z-index: 1; }
 .scanlines { position: absolute; inset: 0; pointer-events: none; z-index: 5; background: repeating-linear-gradient(0deg, rgba(0,0,0,.11) 0 2px, transparent 2px 4px), radial-gradient(ellipse at 50% 50%, transparent 58%, rgba(0,0,0,.42) 100%); } /* static on purpose: a full-screen layer that changes every frame is the costliest thing to composite */
@@ -248,6 +254,9 @@ a { color: var(--p1); }
 .fit { flex: 1; align-self: stretch; width: 100%; min-width: 0; min-height: 0; overflow: hidden; overflow: clip; position: relative; }
 .fit-inner { transform-origin: 0 0; }
 .fit-inner.smooth { transition: transform .18s cubic-bezier(.3,.7,.4,1); }
+/* upright (SPEC §12.11): a board that would shrink below readable scrolls instead */
+.fit.scroll { overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; scrollbar-width: none; touch-action: pan-y; }
+.fit.scroll::-webkit-scrollbar { display: none; }
 .view { display: flex; flex-direction: column; gap: 20px; padding: 6px; }
 .view.enter, .enter { animation: view-in .4s cubic-bezier(.22,.8,.3,1) both; }
 @keyframes view-in { from { transform: translateY(-14px); opacity: 0; } to { transform: none; opacity: 1; } }
@@ -488,13 +497,13 @@ a { color: var(--p1); }
 .page-body { container: page / inline-size; position: relative; z-index: 1; max-width: 620px; margin: 0 auto; padding: 8px max(14px, var(--sar)) 28px max(14px, var(--sal)); display: flex; flex-direction: column; gap: 14px; }
 .page-body.wide { max-width: 1100px; }
 /* the top bar stays while the page scrolls, over a darker veil, like a native navigation bar (SPEC §12.10) */
-.page-bar { position: sticky; top: 0; z-index: 5; padding: max(10px, var(--sat)) max(14px, var(--sar)) 10px max(14px, var(--sal)); background: linear-gradient(rgba(18,7,47,.96), rgba(18,7,47,.88)); border-bottom: 3px solid rgba(181,140,255,.25); }
+.page-bar { position: sticky; top: 0; z-index: 5; padding: max(10px, var(--sat)) max(14px, var(--sar)) 10px max(14px, var(--sal)); background: #12072f; border-bottom: 3px solid #3a2a6a; box-shadow: 0 4px 0 rgba(0,0,0,.35); }
 .page-head { display: flex; align-items: center; gap: 12px; max-width: 620px; margin: 0 auto; }
 .page-head.wide { max-width: 1100px; }
 .page-head h1 { overflow-wrap: anywhere; }
 /* the main action in a bar at the bottom, in reach of the thumb, above the home indicator */
 .page.has-cta .page-body { padding-bottom: calc(110px + var(--sab)); }
-.page-cta { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; padding: 12px max(14px, var(--sar)) max(12px, var(--sab)) max(14px, var(--sal)); background: linear-gradient(rgba(18,7,47,.75), rgba(18,7,47,.97) 40%); border-top: 3px solid rgba(181,140,255,.25); }
+.page-cta { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; padding: 12px max(14px, var(--sar)) max(12px, var(--sab)) max(14px, var(--sal)); background: #12072f; border-top: 3px solid #3a2a6a; box-shadow: 0 -4px 0 rgba(0,0,0,.35); }
 .page-cta-in { max-width: 620px; margin: 0 auto; display: flex; flex-direction: column; gap: 8px; }
 .page-cta-in.wide { max-width: 1100px; }
 .page-cta .btn { width: 100%; }
@@ -790,6 +799,12 @@ table.table tr.top td { color: var(--accent); }
 .vk-sugg { min-height: 62px; padding: 6px max(8px, var(--sar)) 8px max(8px, var(--sal)); background: #0a0620; border-top: 3px solid #1b0a3f; }
 .vk-sugg .suggest { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: 8px; }
 .vk-sugg .suggest::-webkit-scrollbar { display: none; }
+.vk-sugg { position: relative; }
+.vk-sugg > .vk-verdict { margin: 0 !important; pointer-events: none; position: absolute; inset: 6px max(8px, var(--sar)) 8px max(8px, var(--sal)); z-index: 2; }
+.vk-sugg.num { min-height: 0; padding: 0; border: 0; }
+.vk-sugg.num > .vk-verdict { inset: auto 0 100% 0; }
+/* more names than the strip holds: they slide sideways, and the last one fades out to say so */
+.vk-sugg .suggest { -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent); mask-image: linear-gradient(90deg, #000 88%, transparent); padding-right: 32px; }
 .vk-sugg .suggest button { flex: none; font-size: 22px; min-height: 48px; padding: 4px 14px; border-style: solid; border-color: var(--accent); color: #fff; background: #1d1450; }
 .suggest button.on { background: var(--accent); color: #111; border-style: solid; }
 .vk-layer.dock .vk-verdict { margin: 0 max(6px, var(--sar)) -4px max(6px, var(--sal)); }
@@ -1377,7 +1392,7 @@ canvas.voxel { display: block; image-rendering: pixelated; }
 :is(.stage.portrait-match, .pad-canvas) .duo { flex-direction: column; align-items: stretch; gap: 18px; }
 :is(.stage.portrait-match, .pad-canvas) .duo > .side { width: 100%; }
 :is(.stage.portrait-match, .pad-canvas) .pitch { width: 100%; height: 620px; }
-:is(.stage.portrait-match, .pad-canvas) .pitch .pl { width: 130px; font-size: 22px; }
+:is(.stage.portrait-match, .pad-canvas) .pitch .pl { width: 124px; font-size: 26px; }
 :is(.stage.portrait-match, .pad-canvas) .shirt-big { width: 260px; height: 290px; align-self: center; }
 /* Testa a Testa: the two cards one above the other */
 :is(.stage.portrait-match, .pad-canvas) .tt-ring { grid-template-columns: 1fr; gap: 12px; }
@@ -1386,7 +1401,7 @@ canvas.voxel { display: block; image-rendering: pixelated; }
 :is(.stage.portrait-match, .pad-canvas) .tt-title { font-size: 18px; }
 /* questions and answers: full width, the four options in one column, big enough for a thumb */
 :is(.stage.portrait-match, .pad-canvas) .q { font-size: 40px; }
-:is(.stage.portrait-match, .pad-canvas) .q.small { font-size: 32px; }
+:is(.stage.portrait-match, .pad-canvas) .q.small { font-size: 34px; }
 :is(.stage.portrait-match, .pad-canvas) .options { grid-template-columns: 1fr; }
 :is(.stage.portrait-match, .pad-canvas) .option { min-height: 88px; }
 :is(.stage.portrait-match, .pad-canvas) .options.two { grid-template-columns: 1fr 1fr; }
@@ -1403,16 +1418,28 @@ canvas.voxel { display: block; image-rendering: pixelated; }
 .stage.portrait-match .hud-player { height: 70px; align-items: center; }
 .stage.portrait-match .hud-id { justify-content: center; }
 .stage.portrait-match .hud-name, .stage.portrait-match .hud-name.long { display: block; font-size: 20px; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; -webkit-line-clamp: none; }
-.stage.portrait-match .hud-tag { white-space: nowrap; font-size: 12px; }
+.stage.portrait-match .hud-tag { white-space: nowrap; font-size: 14px; }
 @media (pointer: coarse) { .buzz-key { display: none; } }
 .stage.portrait-match .hud-score { flex: none; height: 56px; min-width: 58px; display: grid; place-items: center; padding: 0 6px; line-height: 1; align-self: center; font-size: 30px; }
 .stage.portrait-match .hud-player { gap: 6px; }
 /* the turn bar wraps: who plays on a line of its own, lives, kicks and counters under it */
+/* v27: the two cards share the row evenly (the exit button moves to the second row), the names get the room */
+.stage.portrait-match .hud { padding-right: calc(10px + var(--sar) * var(--inv)); }
+.stage.portrait-match .hud-player { justify-self: stretch; }
+.stage.portrait-match .hud-id { flex: 1 1 auto; }
+.stage.portrait-match .hud-name, .stage.portrait-match .hud-name.long { font-size: 18px; }
+.stage.portrait-match .hud-tag { font-size: 0; }
+.stage.portrait-match .hud-tag::after { content: attr(data-short); font-size: 14px; }
+.stage.portrait-match .exit-btn { top: calc(84px + var(--sat) * var(--inv)); }
+.stage.portrait-match .hud.turn-p1 .hud-player.p2, .stage.portrait-match .hud.turn-p2 .hud-player.p1 { opacity: .6; }
+/* v27: the game's card upright: the icon above the name, whole words («TIRO SECC/O» broke inside the word) */
+.stage.portrait-match .game-card { flex-direction: column; gap: 14px; padding: 22px 28px; text-align: center; }
+.stage.portrait-match .game-card h2 { font-size: 46px; overflow-wrap: normal; hyphens: none; }
 :is(.stage.portrait-match, .pad-canvas) .turnbar { flex-wrap: wrap; gap: 10px 14px; }
 :is(.stage.portrait-match, .pad-canvas) .turnbar .who { flex: 1 1 100%; font-size: 22px; padding: 12px 16px; text-align: center; }
 :is(.stage.portrait-match, .pad-canvas) .turnbar .grow { display: none; }
-:is(.stage.portrait-match, .pad-canvas) .turnbar .info { font-size: 15px; }
-:is(.stage.portrait-match, .pad-canvas) .turnbar .kicks { font-size: 14px; }
+:is(.stage.portrait-match, .pad-canvas) .turnbar .info { font-size: 18px; }
+:is(.stage.portrait-match, .pad-canvas) .turnbar .kicks { font-size: 17px; }
 /* Indovina lo Stemma upright: the crest above, the four answers below */
 :is(.stage.portrait-match, .pad-canvas) .crest-layout { grid-template-columns: 1fr; justify-items: center; }
 :is(.stage.portrait-match, .pad-canvas) .crest-side { width: 100%; }
