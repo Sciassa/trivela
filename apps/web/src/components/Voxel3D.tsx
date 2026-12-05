@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { ballModel, exposedFaces, frame, paint, paintShadow, radius, trophyModel, type Vec, type VoxelModel } from "./voxel";
+import { ballModel, exposedFaces, frame, paint, paintOutline, paintShadow, radius, trophyModel, type Vec, type VoxelModel } from "./voxel";
 import { useReducedMotion } from "../runtime/motion";
 import { trophyVoxel } from "./trophyModels";
 import type { Trophy } from "./avatar";
@@ -27,6 +27,8 @@ export function VoxelView({
   className = "",
   shadow = 0,
   sway = 0,
+  bob = 0,
+  outline = true,
 }: {
   model: VoxelModel;
   size: number;
@@ -42,6 +44,10 @@ export function VoxelView({
   shadow?: number;
   /** Instead of turning round, sway left and right by this angle (radians): the avatar's bust. */
   sway?: number;
+  /** Float up and down by this many canvas pixels (for 88): the shadow stays on the ground and shrinks (v27). */
+  bob?: number;
+  /** A dark pixel rim around the model (v27). */
+  outline?: boolean;
 }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const faces = useMemo(() => exposedFaces(model), [model]);
@@ -73,16 +79,23 @@ export function VoxelView({
     // `shadow` is given for a canvas of 88 pixels: a bigger canvas gets a proportionally bigger shadow
     const k = auto ? res / 88 : 1;
     const sh = shadow * k;
-    // room for the shadow: the model a little smaller and higher
-    const scale = ((res / 2 - 1) / (radius(model) * 1.08)) * (sh ? (res - sh * 2) / res : 1);
-    const cy = res / 2 - sh / 2;
+    const lift = bob * k;
+    const rim = outline ? Math.max(1, Math.round(k)) : 0;
+    // room for the shadow, the float and the rim: the model a little smaller and higher
+    const room = sh * 2 + lift * 2 + rim * 2;
+    const scale = ((res / 2 - 1) / (radius(model) * 1.08)) * (room ? (res - room) / res : 1);
+    const cy0 = res / 2 - sh / 2;
     const draw = (t: number) => {
+      // a slow float, eased at both ends (a sine): the cup and the trophies hover over their shadow
+      const up = lift ? (Math.sin((t / 1000) * Math.PI * 0.8) * 0.5 + 0.5) * lift : 0;
+      const cy = cy0 - up;
       const spin = sway ? Math.sin((t / 60000) * rpm * Math.PI * 2) * sway : (t / 60000) * rpm * Math.PI * 2 + 0.6;
       const la = -spin * 0.6 + 0.9;
       const light: Vec = movingLight ? [Math.sin(la) * 0.9, 0.75, Math.cos(la) * 0.9 + 0.4] : [-0.55, 0.75, 0.65];
       ctx.clearRect(0, 0, res, res);
       const quads = frame(model, faces, spin, tilt, light, scale, res / 2, cy);
-      if (sh) paintShadow(ctx, quads, sh * 0.35, sh, "rgba(0,0,0,.38)");
+      if (sh) paintShadow(ctx, quads, sh * 0.35, sh + up, `rgba(0,0,0,${(0.38 - (lift ? (up / lift) * 0.14 : 0)).toFixed(3)})`);
+      if (rim) paintOutline(ctx, quads, rim, "#0b0820");
       paint(ctx, quads, Math.max(0.6, k * 0.6));
     };
     // reduced motion, or a model that does not move (a locked trophy): one frame
@@ -112,14 +125,14 @@ export function VoxelView({
       io?.disconnect();
       cancelAnimationFrame(raf);
     };
-  }, [model, faces, res, auto, rpm, tilt, movingLight, shadow, reduced, sway]);
+  }, [model, faces, res, auto, rpm, tilt, movingLight, shadow, reduced, sway, bob, outline]);
   return <canvas ref={canvas} className={`voxel ${className}`} width={res} height={res} style={{ width: size, height: size }} role="img" aria-label={label} />;
 }
 
 /** A trophy in 3D (v23): turning when it is won, a still grey shape when it is not yet. */
 export function TrophyVoxel({ id, size = 96, locked = false, label }: { id: Trophy | TeamTrophy; size?: number; locked?: boolean; label: string }) {
   const model = useMemo(() => trophyVoxel(id, locked), [id, locked]);
-  return <VoxelView model={model} size={size} res="auto" rpm={locked ? 0 : 10} tilt={-0.22} movingLight={!locked} label={label} className={`trophy-voxel ${locked ? "locked" : ""}`} shadow={locked ? 0 : 5} />;
+  return <VoxelView model={model} size={size} res="auto" rpm={locked ? 0 : 10} tilt={-0.22} movingLight={!locked} label={label} className={`trophy-voxel ${locked ? "locked" : ""}`} shadow={locked ? 0 : 5} bob={locked ? 0 : 2.5} />;
 }
 
 /** The waiting and loading screens: a voxel ball turning slowly. */
@@ -131,7 +144,7 @@ export function VoxelBall({ size = 96, className = "" }: { size?: number; classN
 export function VoxelTrophy({ size = 200 }: { size?: number }) {
   return (
     <div className="voxel-trophy" style={{ width: size, height: size }}>
-      <VoxelView model={CUP} size={size} res={96} rpm={8} tilt={-0.18} movingLight label="Coppa del vincitore" shadow={7} />
+      <VoxelView model={CUP} size={size} res={96} rpm={8} tilt={-0.18} movingLight label="Coppa del vincitore" shadow={7} bob={4} />
     </div>
   );
 }

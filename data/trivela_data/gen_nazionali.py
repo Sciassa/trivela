@@ -11,8 +11,9 @@ Every game where it makes sense gets a share of them (SPEC §4, v17), never more
 - La Decina and L'Asta: sets of scorers of one national team in one competition;
 - Testa a Testa: chains on international caps and goals and on the goals scored in the tournaments.
 
-Only finished editions (World Cups 2006–2022, Euros 2008–2024; the 2026 World Cup is in the dataset up to the group
-stage only). Every edition has goals, cards and shoot-outs that add up with the results. A player who retired before
+Only finished editions (World Cups 2006–2026, Euros 2008–2024). The 2026 World Cup is in the Transfermarkt dataset up to
+the group stage; its knockout stage comes from openfootball (v26, `openfootball.py`), which has scorers, cards, line-ups
+and shoot-outs but no assists and no kind of goal: assists and headers stop at 2022 (`self.full`). Every edition has goals, cards and shoot-outs that add up with the results. A player who retired before
 2012 is not in the players' table of the dataset (no name): a question, a ranking or a set is made only when every
 player it names is known.
 """
@@ -28,11 +29,11 @@ from .gen_matches import lineup_item
 from .intl import SRC_EURO, SRC_WC
 from .gen_players import CLASSIC, GROUP, ROLE_IT, maglia_kind
 from .gen_testa import Testa
-from .tm_core import SNAPSHOT, SRC_DATASET, TM, age_label, base, date_it, nat_it, opts4, ranking, round_it, season_label
+from .tm_core import GID_OF, MASC_NATIONS, PLURALS, SNAPSHOT, SRC_DATASET, TM, age_label, base, date_it, nat_it, opts4, ranking, round_it, season_label
 
 NAT = ("FIWC", "EURO")
 NAME = {"FIWC": "Mondiali", "EURO": "Europei"}
-KO = ("Round of 16", "Quarter-Finals", "Semi-Finals", "Third Place Play-Off", "Final")
+KO = ("Round of 32", "Round of 16", "Quarter-Finals", "Semi-Finals", "Third Place Play-Off", "Final")
 # the national teams most followed in Italy: their coaches are a question even when they went out early
 BIG = {"Italia", "Spagna", "Francia", "Germania", "Inghilterra", "Brasile", "Argentina", "Portogallo", "Paesi Bassi", "Belgio", "Croazia"}
 SRC_WIKIDATA = {"family": "wikidata", "label": "Wikidata (albo d'oro, ID Transfermarkt)", "url": "https://www.wikidata.org"}
@@ -80,12 +81,18 @@ class Nazionali:
         # finished editions only, all goals in order (the 2026 World Cup stops at the group stage)
         self.eds = [Edition(c, s, gs) for (c, s), gs in sorted(by.items())
                     if any(g["round"] == "Final" for g in gs) and all(g["ev_ok"] for g in gs) and t.valid_seasons(c, None, "goal").get(s)]
+        # editions with every detail of Transfermarkt (assists, headers); 2026 has openfootball games without them
+        self.full = {k for k, e in enumerate(self.eds) if all(g["gid"] < GID_OF for g in e.games)}
         self.G = {g["gid"]: g for e in self.eds for g in e.games}
         self.ed_of = {g["gid"]: e for e in self.eds for g in e.games}
         gids = ",".join(str(g) for g in self.G)
         self.goals = defaultdict(list)  # gid -> [(minute, club, pid, own, pen)]
         for gid, minute, club, pid, own, pen in t.q(f"select gid, minute, club, pid, own, pen from goal where gid in ({gids}) order by gid, minute"):
             self.goals[gid].append((int(minute), int(club), int(pid), bool(own), bool(pen)))
+        # shoot-out kickers (SPEC §4.17, v25): "who scored in the final" must not offer Dybala, who scored his kick in 2022
+        self.kickers = defaultdict(set)  # gid -> players who took a kick in the shoot-out
+        for gid, pid in t.q(f"select gid, pid from ev where gid in ({gids}) and type = 'Shootout' and pid is not null"):
+            self.kickers[int(gid)].add(int(pid))
         self.assists = defaultdict(int)  # (edition idx, pid) -> assists
         for gid, pid in t.q(f"select game_id, player_assist_id from game_events where type = 'Goals' and player_assist_id is not null and cast(game_id as bigint) in ({gids})"):
             self.assists[(self.eds.index(self.ed_of[int(gid)]), int(pid))] += 1
@@ -178,7 +185,7 @@ class Nazionali:
             # the scorers of the final
             for p in dict.fromkeys(self.scorers(f)):
                 pool = self.played[(k, f["home"])] | self.played[(k, f["away"])]
-                pool = {q for q in pool if q not in self.scorers(f)}
+                pool = {q for q in pool if q not in self.scorers(f)} - self.kickers[f["gid"]]
                 if not t.known(p):
                     continue
                 self.ask("ts_naz_gol_finale", (e.comp, e.year, p), e, f"Chi ha segnato nella finale {e.dei} ({self.teams(f)})?", t.pname(p),
@@ -275,7 +282,7 @@ class Nazionali:
                 rnd = round_it(g["round"])
                 fame = 85 if italy else 74 if is_ko else 66
                 # the result (no shoot-out: the options would give it away); a knockout game is never a draw
-                if not g["pens"] and not (is_ko and g["round"] == "Round of 16" and not italy):
+                if not g["pens"] and not (is_ko and g["round"] in ("Round of 32", "Round of 16") and not italy):
                     a, b = g["fh"], g["fa"]
                     cands = [(a + 1, b), (a, b + 1), (b, a), (a + 1, b + 1), (max(a - 1, 0), b), (a, max(b - 1, 0)), (a + 2, b), (a, b + 2),
                              (max(a - 1, 0), max(b - 1, 0))]
@@ -288,10 +295,11 @@ class Nazionali:
                 sc = [p for p in dict.fromkeys(self.scorers(g)) if t.known(p)]
                 if sc:
                     p = max(sc, key=lambda x: (t.fame(x), -x))
-                    pool = (self.played[(k, g["home"])] | self.played[(k, g["away"])]) - set(self.scorers(g))
+                    pool = (self.played[(k, g["home"])] | self.played[(k, g["away"])]) - set(self.scorers(g)) - self.kickers[g["gid"]]
                     self.ask(gen("marcatore"), (e.comp, e.year, g["gid"]), e, f"Chi ha segnato in {self.teams(g)}, {rnd} {e.dei}?", t.pname(p),
                              [t.pname(q) for q in self.peers(p, pool, (g["gid"], p))], fame=t.fame(p),
-                             script=f"{self.score(g)}: " + ", ".join(f"{t.pname(q)} {m}'" for m, _, q, own, _ in self.goals[g["gid"]] if not own and t.known(q)) + ".",
+                             script=f"{self.score(g)}: " + ", ".join(t.pname(q) + ("" if g["gid"] in t.of_disputed else f" {m}'")
+                                                                  for m, _, q, own, _ in self.goals[g["gid"]] if not own and t.known(q)) + ".",
                              entities=self.ents(e, t.pid(p), t.cid(g["home"]), t.cid(g["away"])), sources=[t.src_game(g)])
 
     def journeys(self) -> None:
@@ -299,10 +307,12 @@ class Nazionali:
         t = self.t
         for k, e in enumerate(self.eds):
             teams = {x for g in e.games for x in (g["home"], g["away"])}
-            has_r16 = any(g["round"] == "Round of 16" for g in e.games)
-            stages = ["fuori ai gironi", *(["fuori agli ottavi"] if has_r16 else []), "fuori ai quarti", "fuori in semifinale", "finalista sconfitta",
-                      "campione"]
-            order = {"Round of 16": 1, "Quarter-Finals": 2, "Semi-Finals": 3, "Third Place Play-Off": 3, "Final": 4}
+            rounds = {g["round"] for g in e.games}
+            order = {"Round of 32": 1, "Round of 16": 2, "Quarter-Finals": 3, "Semi-Finals": 4, "Third Place Play-Off": 4, "Final": 5}
+            out_at = {0: "fuori ai gironi", 1: "fuori ai sedicesimi", 2: "fuori agli ottavi", 3: "fuori ai quarti", 4: "fuori in semifinale"}
+            stages = ["fuori ai gironi", *(["fuori ai sedicesimi"] if "Round of 32" in rounds else []),
+                      *(["fuori agli ottavi"] if "Round of 16" in rounds else []), "fuori ai quarti", "fuori in semifinale",
+                      "finalista sconfitta", "campione"]
             for c in teams:
                 if t.club(c) not in BIG:
                     continue
@@ -311,18 +321,14 @@ class Nazionali:
                 lvl = order.get(last["round"], 0)
                 if last["round"] == "Final":
                     reached = "campione" if self.winner(last) == c else "finalista sconfitta"
-                elif lvl == 3:
-                    reached = "fuori in semifinale"
-                elif lvl == 2:
-                    reached = "fuori ai quarti"
-                elif lvl == 1:
-                    reached = "fuori agli ottavi"
                 else:
-                    reached = "fuori ai gironi"
+                    reached = out_at[lvl]
                 i = stages.index(reached)
                 near = sorted((s for s in stages if s != reached), key=lambda s: abs(stages.index(s) - i))
                 fame = 88 if t.club(c) == "Italia" else 78
-                self.ask("ts_naz_percorso", (e.comp, e.year, c), e, f"Fin dove è arrivata {t.il(c)} {e.ai}?", reached.capitalize(),
+                name = t.club(c)
+                went = "sono arrivati" if name in PLURALS else "è arrivato" if name in MASC_NATIONS else "è arrivata"
+                self.ask("ts_naz_percorso", (e.comp, e.year, c), e, f"Fin dove {went} {t.il(c)} {e.ai}?", reached.capitalize(),
                          [s.capitalize() for s in near], fame=fame, head=3,
                          script=f"{t.club(c)} {e.ai}: " + "; ".join(f"{self.score(g)} ({round_it(g['round'])})" for g in games) + ".",
                          entities=self.ents(e, t.cid(c)))
@@ -406,7 +412,7 @@ class Nazionali:
         for pid, c, g, nat in rows:
             pid = int(pid)
             if t.is_notable(pid) and t.fame(pid) >= 60:
-                by[nat].append(pid)
+                by[t.players[pid]["nat"] if pid in t.players else nat].append(pid)
                 caps[pid], goals[pid] = int(c), int(g or 0)
         for nat, pids in by.items():
             if len(pids) < 8:
@@ -521,8 +527,9 @@ class Nazionali:
             if len(comps) == 2 or len(eds) < sum(1 for e in self.eds if e.comp == comps[0]):
                 # all the editions of one competition: already a ranking of gen_lists (dis_tournament_scorers)
                 self.add_rank("dis_naz_marcatori", (tag, w), f"I 10 migliori marcatori: {label}", dfn, "gol", dict(goals), w=w, comps=comps, min10=3)
-            self.add_rank("dis_naz_assist", (tag, w), f"I 10 giocatori con più assist: {label}", f"{label}, fasi finali · assist registrati da Transfermarkt",
-                          "assist", dict(ass), w=w, comps=comps, min10=2)
+            if all(k in self.full for k in eds):
+                self.add_rank("dis_naz_assist", (tag, w), f"I 10 giocatori con più assist: {label}", f"{label}, fasi finali · assist registrati da Transfermarkt",
+                              "assist", dict(ass), w=w, comps=comps, min10=2)
             self.add_rank("dis_naz_gialli", (tag, w), f"I 10 giocatori più ammoniti: {label}", f"{label}, fasi finali · ammonizioni (la seconda gialla che espelle esclusa)",
                           "ammonizioni", dict(yel), w=w, comps=comps, min10=2, max_ties=8)
             for club, sc in by_team.items():
@@ -556,13 +563,15 @@ class Nazionali:
             self.add_set("set_naz_rigori", (tag, w), f"Hanno segnato su rigore: {label}",
                          f"Ogni giocatore che ha segnato almeno un rigore in partita nelle fasi finali ({label}); le serie di rigori non contano.",
                          sorted(pens), w=w, comps=comps)
-            self.add_set("set_naz_testa", (tag, w), f"Hanno segnato di testa: {label}",
-                         f"Ogni giocatore che ha segnato almeno un gol di testa nelle fasi finali ({label}), secondo Transfermarkt.",
-                         sorted(heads), w=w, comps=comps)
+            if all(k in self.full for k in eds):
+                self.add_set("set_naz_testa", (tag, w), f"Hanno segnato di testa: {label}",
+                             f"Ogni giocatore che ha segnato almeno un gol di testa nelle fasi finali ({label}), secondo Transfermarkt.",
+                             sorted(heads), w=w, comps=comps)
             self.add_set("set_naz_espulsi", (tag, w), f"Espulsi: {label}",
                          f"Ogni giocatore espulso (rosso diretto o doppia ammonizione) nelle fasi finali ({label}).", sorted(reds), w=w, comps=comps)
-            self.add_rank("dis_naz_testa", (tag, w), f"I 10 giocatori con più gol di testa: {label}", f"{label}, fasi finali · gol di testa secondo Transfermarkt",
-                          "gol", dict(heads), w=w, comps=comps, min10=1, max_ties=8)
+            if all(k in self.full for k in eds):
+                self.add_rank("dis_naz_testa", (tag, w), f"I 10 giocatori con più gol di testa: {label}", f"{label}, fasi finali · gol di testa secondo Transfermarkt",
+                              "gol", dict(heads), w=w, comps=comps, min10=1, max_ties=8)
         for k, e in enumerate(self.eds):
             w = (e.real_year, e.real_year)
             ko, goals = set(), Counter()
@@ -572,23 +581,27 @@ class Nazionali:
                     if g["round"] in KO:
                         ko.add(p)
             self.add_set("set_naz_eliminazione", (e.comp, e.year), f"Marcatori della fase a eliminazione diretta {e.dei}",
-                         f"Ogni giocatore che ha segnato dagli ottavi (o dai quarti) alla finale {e.dei}; autogol e serie di rigori esclusi.",
+                         f"Ogni giocatore che ha segnato dal primo turno a eliminazione diretta alla finale {e.dei}; autogol e serie di rigori esclusi.",
                          sorted(ko), w=w, comps=(e.comp,))
             self.add_set("set_naz_doppietta", (e.comp, e.year), f"Almeno due gol {e.ai}",
                          f"Ogni giocatore che ha segnato almeno due gol {e.ai}; autogol e serie di rigori esclusi.",
                          sorted(p for p, n in goals.items() if n >= 2), w=w, comps=(e.comp,))
             ass = {p: n for (kk, p), n in self.assists.items() if kk == k}
             yel = {p: n for (kk, p), n in self.yellows.items() if kk == k}
-            self.add_rank("dis_naz_assist_edizione", (e.comp, e.year), f"I 10 giocatori con più assist {e.ai}", f"{e.name}, assist registrati da Transfermarkt",
-                          "assist", ass, w=w, comps=(e.comp,), min10=1, max_ties=8)
+            if k in self.full:
+                self.add_rank("dis_naz_assist_edizione", (e.comp, e.year), f"I 10 giocatori con più assist {e.ai}", f"{e.name}, assist registrati da Transfermarkt",
+                              "assist", ass, w=w, comps=(e.comp,), min10=1, max_ties=8)
             self.add_rank("dis_naz_gialli_edizione", (e.comp, e.year), f"I 10 giocatori più ammoniti {e.ai}", f"{e.name}, ammonizioni (la seconda gialla che espelle esclusa)",
                           "ammonizioni", yel, w=w, comps=(e.comp,), min10=1, max_ties=8)
-        # the scorers of both tournaments, 2014–2024
+        # the scorers of both tournaments, from 2014 (v26: the 2026 World Cup is complete, SPEC §0.12)
+        wc_y = max(e.real_year for e in self.eds if e.comp == "FIWC")
+        eu_y = max(e.real_year for e in self.eds if e.comp == "EURO")
         wc = {p for e in self.eds if e.comp == "FIWC" and e.real_year >= 2014 for g in e.games for p in self.scorers(g)}
         eu = {p for e in self.eds if e.comp == "EURO" and e.real_year >= 2016 for g in e.games for p in self.scorers(g)}
-        self.add_set("set_naz_entrambi", "2014-2024", "In gol sia ai Mondiali sia agli Europei (2014–2024)",
-                     "Ogni giocatore che ha segnato almeno un gol ai Mondiali 2014–2022 e almeno uno agli Europei 2016–2024; autogol esclusi.",
-                     sorted(wc & eu), w=(2014, 2024), comps=NAT)
+        top = max(wc_y, eu_y)
+        self.add_set("set_naz_entrambi", f"2014-{top}", f"In gol sia ai Mondiali sia agli Europei (2014–{top})",
+                     f"Ogni giocatore che ha segnato almeno un gol ai Mondiali 2014–{wc_y} e almeno uno agli Europei 2016–{eu_y}; autogol esclusi.",
+                     sorted(wc & eu), w=(2014, top), comps=NAT)
         del pen_set
 
     # ------------------------------------------------------------------ Testa a Testa
@@ -613,7 +626,8 @@ class Nazionali:
             ("gol_naz", "Gol in nazionale (al 6 luglio 2026)", "Gol segnati con la nazionale maggiore, secondo Transfermarkt (dati al 6 luglio 2026).",
              "gol", goals, lambda n: f"{n} gol", 60),
             ("gol_tornei", f"Gol ai Mondiali e agli Europei ({min(e.year for e in self.eds)}–{max(e.year for e in self.eds)})",
-             "Gol nelle fasi finali dei Mondiali 2006–2022 e degli Europei 2008–2024; serie di rigori e autogol esclusi.",
+             (f"Gol nelle fasi finali dei Mondiali 2006–{max(e.real_year for e in self.eds if e.comp == 'FIWC')} e degli Europei "
+              f"2008–{max(e.real_year for e in self.eds if e.comp == 'EURO')}; serie di rigori e autogol esclusi."),
              "gol", dict(tour), lambda n: f"{n} gol", 40),
         ]
         for stat, title, definition, unit, values, label, want in stats:
@@ -788,7 +802,7 @@ class Nazionali:
         La Maglia: the number of a known player at the tournament, the same in every game he played, never banal."""
         t = self.t
         lu_ok = {r[0] for r in t.q("select gid from g_lu_ok")}
-        games = [g for g in t.games("comp = 'FIWC' and season = 2025") if g["gid"] in lu_ok and g["ev_ok"]]
+        games = [g for g in t.games(f"comp = 'FIWC' and season = 2025 and gid < {GID_OF}") if g["gid"] in lu_ok and g["ev_ok"]]
         formazione = self.intl_formazione()
         # La Maglia
         ids = ",".join(str(g["gid"]) for g in games)

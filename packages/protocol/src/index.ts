@@ -98,22 +98,20 @@ export type AnswerKey =
   | { kind: "number"; value: number; display: string };
 
 /** Families of the Tiro Secco (SPEC §4.1); `nazionali` (v17): World Cups, Euros, caps, Ballon d'Or and Golden Shoe. */
-export type TiroSeccoTag = "record" | "valore" | "vf" | "scheda" | "campioni" | "confronto" | "nazionali";
+export type TiroSeccoTag = "record" | "valore" | "scheda" | "campioni" | "confronto" | "nazionali";
 
 export interface TiroSeccoItem extends InstanceMeta {
   question: string;
-  /** Four options, or two (VERO / FALSO) for the true-or-false transfers. */
+  /** Four options. */
   options: string[];
   correct: number;
   archetype: 1 | 2 | 3 | 4 | 5 | 6;
   /**
    * Family of the question, shown as a small label; no tag = a curiosity. "record" (rare records), "valore" (which club
-   * had the most valuable squad), "vf" (true or false), "scheda" (whose season is this?), "campioni" (the champions of a season),
+   * had the most valuable squad), "scheda" (whose season is this?), "campioni" (the champions of a season),
    * "confronto" (which of four did more). The draw takes the four questions of a match from different families.
    */
   tag?: TiroSeccoTag;
-  /** True-or-false transfers: the move as shown on the card. */
-  transfer?: { player: string; from: string; to: string; season: string };
   /** «Di chi è questa stagione?»: the league season of the answer, as a card. */
   card?: {
     season: string;
@@ -298,19 +296,24 @@ export interface IncrocioCriterion {
 
 /**
  * Every player of the five leagues with the criteria he satisfies: [entity id, name, leagues bit mask (LEAGUES order),
- * 1 if well known, criteria indices]. The engine draws the grid from it at the start of the match.
+ * 1 if well known, criteria indices, v26: «soft» criteria indices]. The engine draws the grid from it at the start of
+ * the match. Soft criteria are clubs known only from the Wikidata careers (SPEC §0.13): accepted as answers, but they
+ * never make a grid valid and are never shown as a solution.
  */
 export interface IncrocioUniverse extends InstanceMeta {
   leagues: string[];
   criteria: IncrocioCriterion[];
-  players: [string, string, number, number, number[]][];
+  players: [string, string, number, number, number[], number[]?][];
 }
 
-/** A drawn grid: three rows, three columns and, for each of the nine cells (row × 3 + column), every valid answer. */
+/**
+ * A drawn grid: three rows, three columns and, for each of the nine cells (row × 3 + column), every valid answer
+ * (`soft`: valid only through a Wikidata career, listed last and never shown at the reveal).
+ */
 export interface IncrocioItem extends InstanceMeta {
   rows: IncrocioCriterion[];
   cols: IncrocioCriterion[];
-  cells: { id: string; name: string }[][];
+  cells: { id: string; name: string; soft?: true }[][];
 }
 
 export interface PackManifest {

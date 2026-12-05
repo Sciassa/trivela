@@ -24,11 +24,11 @@ from . import (
     gen_stemma,
     gen_testa,
     gen_valore,
-    gen_vf,
+    openfootball,
 )
 from .paths import PACKS_OUT
 from .postprocess import finalize
-from .tm_core import SNAPSHOT, TM, TM_DATASET, norm
+from .tm_core import SNAPSHOT, TM, TM_DATASET, norm, surname_of
 
 GAMES = ["tiro_secco", "mercato", "decina", "dischetto", "formazione", "giramondo", "asta", "maglia", "testa_a_testa", "bandiere", "stemma", "figurina",
          "incrocio"]
@@ -36,17 +36,17 @@ MIN_ITEMS = 1000
 # visual games (SPEC §0.8): as many questions as licensed assets allow, never padded with copies; their own floor
 MIN_ITEMS_VISUAL = {"stemma": 150, "figurina": 300}
 CAPS = {"tiro_secco": 3600, "mercato": 2400, "decina": 1400, "dischetto": 1350, "formazione": 1400,
-        "giramondo": 1400, "asta": 1500, "maglia": 1500,
+        "giramondo": 1800, "asta": 1500, "maglia": 1500,
         "testa_a_testa": 1800, "bandiere": 1500, "stemma": 2000, "figurina": 2000,
         # L'Incrocio: one universe, the engine draws the grids (SPEC §4.18)
         "incrocio": 1,
         # Tiro Secco: the questions of v10, plus the families added later, each with a cap of its own:
-        # true-or-false transfers (v14, gen_vf) and the season questions of v15 (gen_seasons)
-        "tiro_secco_vf": 2000, "tiro_secco_scheda": 900, "tiro_secco_campioni": 1200, "tiro_secco_confronto": 600, "tiro_secco_valore": 300,
+        # the season questions of v15 (gen_seasons); the true-or-false transfers of v14 were removed in v26
+        "tiro_secco_scheda": 900, "tiro_secco_campioni": 1200, "tiro_secco_confronto": 600, "tiro_secco_valore": 300,
         # v17: World Cups, Euros, caps and the great awards (gen_nazionali), a family of its own
         "tiro_secco_nazionali": 600}
 # families of the Tiro Secco kept apart from the v10 cap (tag of the item)
-TS_FAMILIES = ("vf", "scheda", "campioni", "confronto", "valore", "nazionali")
+TS_FAMILIES = ("scheda", "campioni", "confronto", "valore", "nazionali")
 # v17: the national-team questions of every other game are a small share of its pack, never the bulk of it
 NAT_SHARE = 0.15
 NAT_COMPS = ("comp:FIWC", "comp:EURO")
@@ -83,11 +83,28 @@ def eligibility(game: str, items: list[dict]) -> dict[str, int]:
     return dict(sorted(out.items()))
 
 
-def cap(items: list[dict], n: int) -> list[dict]:
+# v25: no kind of question may fill more than this share of the room of a pack (CAPS) (La Decina was 86% «20 appearances» and «all the
+# scorers» of one season, the only two kinds with many lists of 14-17 names). Generators with an «@» suffix count together.
+GEN_SHARE = {"decina": 0.3}
+
+
+def cap(items: list[dict], n: int, share: float | None = None) -> list[dict]:
     """Keep at most n items, round-robin across generators (most famous first) so that variety is preserved."""
     groups: dict[str, list[dict]] = {}
     for it in sorted(items, key=lambda x: (-x["fame"], x["id"])):
         groups.setdefault(it["generator"], []).append(it)
+    if share:
+        per_kind: dict[str, int] = {}
+        limit = int(n * share)
+        for g in sorted(groups):
+            kind = g.split("@")[0]
+            keep = max(0, limit - per_kind.get(kind, 0))
+            # split the room of a kind between its variants (Serie A and the other leagues) in proportion
+            variants = [h for h in groups if h.split("@")[0] == kind]
+            total = sum(len(groups[h]) for h in variants)
+            room = round(limit * len(groups[g]) / total) if total > limit else len(groups[g])
+            groups[g] = groups[g][:min(room, keep)]
+            per_kind[kind] = per_kind.get(kind, 0) + len(groups[g])
     out: list[dict] = []
     while len(out) < n and any(groups.values()):
         for g in sorted(groups):
@@ -134,11 +151,14 @@ def build_entities(t: TM, packs: dict[str, list[dict]]) -> list[dict]:
     for eid, name in used.items():
         # v19: players of the World Cup and Euro line-ups that Transfermarkt does not have (intl.py), with the source's name
         if eid.startswith("x:p:") and eid not in ents:
-            ents[eid] = {"id": eid, "kind": "person", "name": name, "aliases": [], "fame": 50, "family": name.split()[-1]}
+            ents[eid] = {"id": eid, "kind": "person", "name": name, "aliases": [], "fame": 50, "family": surname_of(name)}
         if eid.startswith(("tm:m:", "tm:r:")) and eid not in ents:
             ents[eid] = {"id": eid, "kind": "person", "name": name, "aliases": [], "fame": 55 if eid.startswith("tm:m:") else 25,
-                         "family": name.split()[-1]}
+                         "family": surname_of(name)}
     return sorted(ents.values(), key=lambda e: e["id"])
+
+
+TM_TOTALS = {"ts_naz_gol", "ts_naz_presenze", "testa_gol_naz", "testa_presenze_naz"}  # Transfermarkt profiles, not games
 
 
 def main(only: list[str] | None = None) -> None:
@@ -146,13 +166,26 @@ def main(only: list[str] | None = None) -> None:
     written: after new photos or logos, `--only figurina,stemma` leaves the other games' questions as they are."""
     t = TM()
     packs: dict[str, list[dict]] = {g: [] for g in GAMES}
-    for mod in (gen_quiz, gen_anomalie, gen_valore, gen_matches, gen_lists, gen_players, gen_testa, gen_seasons, gen_bandiere, gen_vf, gen_stemma, gen_figurina,
+    for mod in (gen_quiz, gen_anomalie, gen_valore, gen_matches, gen_lists, gen_players, gen_testa, gen_seasons, gen_bandiere, gen_stemma, gen_figurina,
                 gen_nazionali, gen_incrocio):
         for game, items in mod.generate(t).items():
             packs[game] += items
     for game, items in packs.items():
         seen: set[str] = set()
         packs[game] = [it for it in items if it["sources"] and not (it["id"] in seen or seen.add(it["id"]))]
+    # v26: what counts the knockout stage of the 2026 World Cup also cites openfootball. Not the questions on one game,
+    # which cite their own score sheet (`src_game`: Transfermarkt for the group stage), nor the national-team totals of
+    # the Transfermarkt profiles, nor the shirts of 2026 (group stage of Transfermarkt only)
+    if t.of_gids:
+        for game, items in packs.items():
+            for it in items:
+                if game == "maglia" or it["generator"].split("@")[0] in TM_TOTALS:
+                    continue
+                if any("tabellino" in s["label"] for s in it["sources"]):
+                    continue
+                if ((game == "incrocio" or ("comp:FIWC" in it["entities"] and it["yearMax"] >= 2026))
+                        and all(s["family"] != "openfootball" for s in it["sources"])):
+                    it["sources"] = it["sources"] + [openfootball.SRC_OF]
     packs, report = finalize(packs, {t.pid(p) for p in t.notable})
     # Tiro Secco: its v10 questions keep their own cap; the later families are added on top of them
     fam = {f: [it for it in packs["tiro_secco"] if it.get("tag") == f] for f in TS_FAMILIES}
@@ -172,13 +205,7 @@ def main(only: list[str] | None = None) -> None:
                         kept.append(it)
                 nat = kept
             packs[g] = club + cap(nat, int(CAPS[g] * NAT_SHARE))
-    packs = {g: cap(v, CAPS[g]) for g, v in packs.items()}
-    vf = fam.pop("vf")
-    # after the filters, as many true as false moves again («always VERO» must not pay)
-    true, false = ([it for it in vf if it["correct"] == c] for c in (0, 1))
-    n = min(len(true), len(false), CAPS["tiro_secco_vf"] // 2)
-    rank = lambda xs: sorted(xs, key=lambda x: (-x["fame"], x["id"]))[:n]  # noqa: E731
-    packs["tiro_secco"] += sorted(rank(true) + rank(false), key=lambda x: (-x["fame"], x["id"]))
+    packs = {g: cap(v, CAPS[g], GEN_SHARE.get(g)) for g, v in packs.items()}
     for f, items in fam.items():
         packs["tiro_secco"] += cap(items, CAPS[f"tiro_secco_{f}"])
     # L'Incrocio counts the grids its universe can give, not the items of its pack (one universe)
@@ -215,6 +242,8 @@ def main(only: list[str] | None = None) -> None:
             {"family": "wikidata", "label": "Wikidata (date di nascita degli allenatori; albo d'oro di Pallone d'oro e Scarpa d'oro; ID Transfermarkt per stemmi e foto)", "url": "https://www.wikidata.org", "licence": "CC0"},
             {"family": "wikimedia", "label": "Wikimedia Commons (stemmi e foto con licenza libera, vedi assets-manifest.json)", "url": "https://commons.wikimedia.org",
              "licence": "per file: CC0, pubblico dominio, CC BY, CC BY-SA"},
+            {"family": "openfootball", "label": "openfootball (fase a eliminazione diretta dei Mondiali 2026, verificata su Transfermarkt; controllo dei risultati dei campionati)",
+             "url": "https://github.com/openfootball", "licence": "CC0 1.0 (pubblico dominio)"},
             {"family": "fjelstul", "label": "Fjelstul World Cup Database (formazioni dei Mondiali 2006–2022)", "url": "https://github.com/jfjelstul/worldcup",
              "licence": "CC BY-SA 4.0, © 2023 Joshua C. Fjelstul, Ph.D. (dati modificati: abbinati a Transfermarkt); le domande che li usano sono CC BY-SA 4.0"},
             {"family": "bokamosho98", "label": "bokamosho98/EURO-1960-2024 (formazioni degli Europei 2008–2024, dati UEFA)", "url": "https://github.com/bokamosho98/EURO-1960-2024",

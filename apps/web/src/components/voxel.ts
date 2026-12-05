@@ -26,13 +26,42 @@ const FACES: { n: Vec; corners: Vec[] }[] = [
   { n: [0, 0, -1], corners: [[0.5, -0.5, -0.5], [-0.5, -0.5, -0.5], [-0.5, 0.5, -0.5], [0.5, 0.5, -0.5]] },
 ];
 
+/** The two axes that lie in the plane of each face (same order as FACES). */
+const TANGENTS: [Vec, Vec][] = [
+  [[0, 1, 0], [0, 0, 1]],
+  [[0, 1, 0], [0, 0, 1]],
+  [[1, 0, 0], [0, 0, 1]],
+  [[1, 0, 0], [0, 0, 1]],
+  [[1, 0, 0], [0, 1, 0]],
+  [[1, 0, 0], [0, 1, 0]],
+];
+
+export interface Face {
+  at: Vec;
+  face: number;
+  color: number;
+  /** Ambient occlusion, 0–8: the cubes that crowd the space in front of the face (v27: corners and creases darken). */
+  ao: number;
+}
+
 /** Faces of a model that touch empty space: the only ones that can ever be seen. */
-export function exposedFaces(model: VoxelModel): { at: Vec; face: number; color: number }[] {
+export function exposedFaces(model: VoxelModel): Face[] {
   const filled = new Set(model.voxels.map(([x, y, z]) => key(x, y, z)));
-  const out: { at: Vec; face: number; color: number }[] = [];
+  const out: Face[] = [];
   for (const [x, y, z, c] of model.voxels) {
     FACES.forEach((f, i) => {
-      if (!filled.has(key(x + f.n[0], y + f.n[1], z + f.n[2]))) out.push({ at: [x, y, z], face: i, color: c });
+      const ox = x + f.n[0];
+      const oy = y + f.n[1];
+      const oz = z + f.n[2];
+      if (filled.has(key(ox, oy, oz))) return;
+      const [u, v] = TANGENTS[i]!;
+      let ao = 0;
+      for (const a of [-1, 0, 1])
+        for (const b of [-1, 0, 1]) {
+          if (!a && !b) continue;
+          if (filled.has(key(ox + u[0] * a + v[0] * b, oy + u[1] * a + v[1] * b, oz + u[2] * a + v[2] * b))) ao += 1;
+        }
+      out.push({ at: [x, y, z], face: i, color: c, ao });
     });
   }
   return out;
@@ -120,17 +149,19 @@ export interface Quad {
  * The quads to draw for one frame, back to front: model turned by `spin` around the vertical axis and tilted by
  * `tilt` towards the viewer, lit from `light` (view space). Faces turned away from the viewer are dropped.
  */
-export function frame(model: VoxelModel, faces: ReturnType<typeof exposedFaces>, spin: number, tilt: number, light: Vec, scale: number, cx: number, cy: number): Quad[] {
+export function frame(model: VoxelModel, faces: Face[], spin: number, tilt: number, light: Vec, scale: number, cx: number, cy: number): Quad[] {
   const L = norm(light);
   const out: Quad[] = [];
-  for (const { at, face, color } of faces) {
+  for (const { at, face, color, ao } of faces) {
     const f = FACES[face]!;
     const n = rotX(rotY(f.n, spin), tilt);
     if (n[2] <= 0.02) continue; // facing away: the viewer looks down the z axis
     const pts = f.corners.map((c) => rotX(rotY([at[0] + c[0], at[1] + c[1], at[2] + c[2]], spin), tilt));
     const base = model.palette[color]!;
     const diffuse = Math.max(0, dot(n, L));
-    let k = 0.55 + 0.5 * diffuse;
+    // key light, a sky that brightens the faces turned up (and leaves the undersides in shade), and the occlusion of
+    // the cubes around: the models read as solid objects, not as flat cut-outs (v27)
+    let k = (0.5 + 0.5 * diffuse + 0.1 * n[1]) * (1 - 0.05 * ao);
     let spec = 0;
     if (model.shiny?.includes(color)) {
       // Blinn highlight: the cup glints as it turns under the light
@@ -163,6 +194,11 @@ export function paint(ctx: CanvasRenderingContext2D, quads: Quad[], seam = 0.6):
     ctx.fill();
     ctx.stroke();
   }
+}
+
+/** A dark rim around the silhouette, `w` canvas pixels wide: the outline of pixel-art sprites (v27). */
+export function paintOutline(ctx: CanvasRenderingContext2D, quads: Quad[], w: number, color: string): void {
+  for (const [dx, dy] of [[w, 0], [-w, 0], [0, w], [0, -w]] as const) paintShadow(ctx, quads, dx, dy, color);
 }
 
 /** A flat silhouette of the quads, offset by (dx, dy): the hard pixel-art drop shadow, drawn before the model. */

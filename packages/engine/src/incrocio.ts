@@ -42,12 +42,20 @@ export function makeGrid(u: IncrocioUniverse, rng: Rng, leagues: string[] | null
   const allowed = u.criteria.map((c) => c.kind !== "club" || !leagues || leagues.includes(c.league ?? ""));
   const members: Map<number, Set<number>> = new Map();
   const known: Map<number, Set<number>> = new Map();
+  const soft: Map<number, Set<number>> = new Map(); // v26: accepted, never counted nor shown (SPEC §0.13)
   pool.forEach((p, i) => {
-    for (const c of p[4]) {
+    for (const c of [...p[4], ...(p[5] ?? [])]) {
       if (!allowed[c]) continue;
       if (!members.has(c)) members.set(c, new Set());
       members.get(c)!.add(i);
-      if (p[3]) {
+    }
+    for (const c of p[5] ?? []) {
+      if (!soft.has(c)) soft.set(c, new Set());
+      soft.get(c)!.add(i);
+    }
+    if (p[3]) {
+      for (const c of p[4]) {
+        if (!allowed[c]) continue;
         if (!known.has(c)) known.set(c, new Set());
         known.get(c)!.add(i);
       }
@@ -96,7 +104,11 @@ export function makeGrid(u: IncrocioUniverse, rng: Rng, leagues: string[] | null
       const cells = rows.flatMap((r) =>
         cols.map((c) => {
           const R = members.get(r)!;
-          return [...members.get(c)!].filter((x) => R.has(x)).map((x) => ({ id: pool[x]![0], name: pool[x]![1] }));
+          const isSoft = (x: number) => !!(soft.get(r)?.has(x) || soft.get(c)?.has(x));
+          const valid = [...members.get(c)!].filter((x) => R.has(x));
+          return [...valid.filter((x) => !isSoft(x)), ...valid.filter(isSoft)].map((x) =>
+            isSoft(x) ? { id: pool[x]![0], name: pool[x]![1], soft: true as const } : { id: pool[x]![0], name: pool[x]![1] },
+          );
         }),
       );
       return {

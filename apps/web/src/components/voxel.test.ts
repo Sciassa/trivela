@@ -40,3 +40,14 @@ describe("voxel models (SPEC §14.2)", () => {
     expect(a).not.toEqual(b);
   });
 });
+
+describe("ambient occlusion (v27)", () => {
+  it("a lone cube is fully lit, a face in a crease is darkened", () => {
+    const lone = exposedFaces({ voxels: [[0, 0, 0, 0]], palette: [[200, 200, 200]] });
+    expect(lone.every((f) => f.ao === 0)).toBe(true);
+    // an L: the top face of the bottom cube has a wall beside it
+    const l = exposedFaces({ voxels: [[0, 0, 0, 0], [1, 0, 0, 0], [1, 1, 0, 0]], palette: [[200, 200, 200]] });
+    const top = l.find((f) => f.at.join() === "0,0,0" && f.face === 2)!;
+    expect(top.ao).toBeGreaterThan(0);
+  });
+});

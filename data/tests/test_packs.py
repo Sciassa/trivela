@@ -36,8 +36,7 @@ def test_at_least_1000_new_questions_with_sources(game):
 def test_tiro_secco_has_four_distinct_options_and_variety():
     items = load("tiro_secco")
     for it in items:
-        n = 2 if it.get("tag") == "vf" else 4
-        assert len(it["options"]) == n and len(set(it["options"])) == n and 0 <= it["correct"] < n
+        assert len(it["options"]) == 4 and len(set(it["options"])) == 4 and 0 <= it["correct"] < 4
     assert len({it["generator"].split("@")[0] for it in items}) >= 15
 
 
@@ -149,7 +148,10 @@ def test_formazione_only_iconic_matches():
         comp = it["competition"]
         if it["generator"] == "formazione_coppa":
             assert re.search(r"quarti|semifinale|finale", comp), comp
-            assert not re.search(r"girone|ottavi|giornata|spareggi", comp), comp
+            assert not re.search(r"girone|giornata|spareggi", comp), comp
+            # v25: the round of 16 only in the Champions League (great clubs, or 5+ goals, or 3+ apart: the generator decides)
+            if "ottavi" in comp:
+                assert comp.startswith("Champions League"), comp
             # Coppa Italia and Conference League only in the final, Europa League from the semi-finals on
             if re.match(r"(Coppa Italia|Conference League)", comp):
                 assert re.search(r"\bfinale\b", comp) and "semifinale" not in comp, comp
@@ -221,20 +223,10 @@ def test_testa_a_testa_chains():
         assert len(comps) == 1 or comps == set(NAT), comps
 
 
-def test_tiro_secco_true_or_false_transfers():
-    """SPEC §4.1, v14: real moves and moves proven false, as many of each; no loan/permanent variant (no field for it)."""
-    items = [it for it in load("tiro_secco") if it.get("tag") == "vf"]
-    assert len(items) >= 1000
-    assert sum(1 for it in items if it["correct"] == 0) == sum(1 for it in items if it["correct"] == 1)
-    for it in items:
-        assert it["options"] == ["VERO", "FALSO"] and it["generator"].split("@")[0] == "ts_vero_falso"
-        tr = it["transfer"]
-        assert tr["player"] in it["question"] and re.fullmatch(r"\d{4}/\d{2}", tr["season"])
-        assert it["script"].startswith("Vero:" if it["correct"] == 0 else "Falso:")
-        if it["correct"] == 1:
-            assert "non ha mai giocato né firmato" in it["script"]
-        assert any(e.startswith("comp:") for e in it["entities"])
-        assert "prestito" not in it["question"].lower() and "definitivo" not in it["question"].lower()
+def test_no_true_or_false_transfers():
+    """v26, decision of the user: the true-or-false transfers are gone from the game."""
+    items = load("tiro_secco")
+    assert not any(it.get("tag") == "vf" or it["generator"].startswith("ts_vero_falso") or "transfer" in it for it in items)
 
 
 def test_tiro_secco_season_families():
@@ -243,7 +235,7 @@ def test_tiro_secco_season_families():
     fam = Counter(it.get("tag") for it in items)
     assert fam["scheda"] >= 400 and fam["campioni"] >= 1000 and fam["confronto"] >= 300, fam
     # every family of questions is there, so the four questions of a match can all be of a different kind
-    assert {"record", "valore", "vf", "scheda", "campioni", "confronto", None} <= set(fam)
+    assert {"record", "valore", "scheda", "campioni", "confronto", None} <= set(fam)
     assert "nomi" not in fam  # the word games on surnames are gone (v16)
     cards = Counter()
     for it in (x for x in items if x.get("tag") == "scheda"):
@@ -437,22 +429,32 @@ def test_national_teams_are_a_small_share_of_every_game():
 
 
 def test_national_questions_only_on_finished_tournaments_and_known_players():
-    """The 2026 World Cup stops at the group stage in the dataset: no ranking or champion of it, only its line-ups and
-    shirt numbers. Every player named is known to the dataset."""
+    """v26 (SPEC §0.12): the 2026 World Cup is complete, its knockout stage from openfootball checked against
+    Transfermarkt. Every question that uses it cites openfootball (or is a Transfermarkt total); nothing after 2026.
+    Every player named is known to the dataset."""
     names = {e["id"] for e in json.loads((DATA / "entities.json").read_text(encoding="utf-8"))}
+    of = lambda it: any(s["family"] == "openfootball" for s in it["sources"])
     for it in load("tiro_secco"):
         if it.get("tag") != "nazionali":
             continue
-        assert "2026" not in it["question"] or "Transfermarkt, dati al 6 luglio 2026" in it["question"], it["question"]
+        if "Mondiali 2026" in it["question"] or "Mondiale 2026" in it["question"]:
+            one_game = any("tabellino" in s["label"] for s in it["sources"])
+            assert of(it) or one_game or "Transfermarkt, dati al 6 luglio 2026" in it["question"], it["question"]
+        if it["generator"] in ("ts_naz_gol", "ts_naz_presenze"):
+            assert not of(it), it["id"]
         assert len(set(it["options"])) == 4
         assert all(e in names for e in it["entities"] if e.startswith("tm:p:")), it["id"]
-    for g in ("dischetto", "decina", "asta"):
+    for g in ("dischetto", "decina", "asta", "testa_a_testa"):
         for it in load(g):
             if any(e in NAT for e in it["entities"]):
-                assert it["yearMax"] <= 2024, (g, it["id"], it["yearMax"])
+                assert it["yearMax"] <= 2026, (g, it["id"], it["yearMax"])
+                if "comp:FIWC" in it["entities"] and it["yearMax"] == 2026 and not it["generator"].startswith("testa_presenze") \
+                        and not it["generator"].startswith("testa_gol_naz"):
+                    assert of(it), (g, it["id"])
     for it in load("maglia") + load("formazione"):
         if any(e in NAT for e in it["entities"]):
             assert 2006 <= it["yearMin"] <= 2026, it["id"]
+            assert not of(it), it["id"]
 
 
 def test_awards_only_trusted_years():
@@ -493,3 +495,59 @@ def test_formazione_sides_are_balanced():
         assert all(sum(1 for p in tm["players"] if p["hidden"]) == 5 for tm in it["teams"]), it["id"]
         if it["generator"] in ("formazione_mondiale", "formazione_europeo") and it["yearMin"] <= 2012:
             assert {tm["name"] for tm in it["teams"]} <= big, it["title"]
+
+
+def test_a_list_title_has_one_set_of_answers():
+    """v25 (review): two lists with the same title must have the same answers. Transfermarkt calls Turkey both «Turkey» and
+    «Türkiye», and «Turkish players of Galatasaray» came out twice with different names (tm_core.NAT_ALIAS)."""
+    for game, key in (("decina", "members"), ("asta", "members"), ("dischetto", "ranking")):
+        seen = {}
+        for it in load(game):
+            ans = frozenset(m["id"] for m in it[key])
+            assert seen.setdefault(it["title"], ans) == ans, (game, it["title"])
+
+
+def test_decina_is_not_two_kinds_of_list():
+    """v25 (review): no kind of list fills more than 30% of the room of La Decina (generate.GEN_SHARE of CAPS)."""
+    from trivela_data.generate import CAPS, GEN_SHARE
+    items = load("decina")
+    kinds = Counter(it["generator"].split("@")[0] for it in items)
+    assert max(kinds.values()) <= GEN_SHARE["decina"] * CAPS["decina"] + 1, kinds.most_common(3)
+    assert len(kinds) >= 12, kinds
+
+
+def test_three_reds_options_come_from_nearby_seasons():
+    """v25 (review): one recent season among three 2012/13 games gave the answer away."""
+    for it in load("tiro_secco"):
+        if it["generator"].split("@")[0] == "an_tre_espulsi":
+            years = [int(re.search(r"(\d{4})(?:/\d\d)?$", o).group(1)) for o in it["options"]]
+            right = years[it["correct"]]
+            assert all(abs(y - right) <= 3 for y in years), it["options"]
+
+
+def test_shootout_kickers_are_never_wrong_scorers():
+    """v25 (review): in «who scored in the 2022 World Cup final» Dybala, who scored his shoot-out kick, was a wrong option."""
+    kickers = {"Paulo Dybala", "Gonzalo Montiel", "Leandro Paredes", "Randal Kolo Muani", "Aurélien Tchouaméni", "Kingsley Coman"}
+    asked = [it for it in load("tiro_secco") if it["generator"] in ("ts_naz_gol_finale", "ts_naz_marcatore")
+             and "Mondiali 2022" in it["question"] and "Argentina-Francia" in it["question"]]
+    assert asked
+    for it in asked:
+        assert not kickers & set(it["options"]), it["options"]
+
+
+def test_defenders_of_a_record_were_defenders_on_the_day():
+    """v25 (review): «which of these defenders scored twice in one game» uses the role of that game (line-up), not today's
+    one only. The script names the role he has today and the game: both must say defender."""
+    for it in load("tiro_secco"):
+        if it["generator"].split("@")[0] in ("an_difensore_doppietta", "an_difensore_tripletta"):
+            assert "(difensore)" in it["script"], it["script"]
+
+
+def test_surnames_keep_their_particle():
+    """The speller looks people up by surname (v27): «di francesco» must find Eusebio Di Francesco, a manager whose
+    surname the dataset does not give, as well as Federico; «francesco» alone must not."""
+    from trivela_data.tm_core import surname_of
+    fam = {e["name"]: e.get("family") for e in json.loads((DATA / "entities.json").read_text(encoding="utf-8"))}
+    assert fam["Eusebio Di Francesco"] == "Di Francesco" and fam["Federico Di Francesco"] == "Di Francesco"
+    assert fam["Roberto De Zerbi"] == "De Zerbi" and fam["Erik ten Hag"] == "ten Hag"
+    assert surname_of("Luis de la Fuente") == "de la Fuente" and surname_of("Gian Piero Gasperini") == "Gasperini"

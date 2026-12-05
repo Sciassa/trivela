@@ -149,7 +149,8 @@ const BASE_H = 900;
  * (smaller on phones, so that text and buttons stay big) scaled to the device.
  */
 /** Width of the upright canvas: the menus are read like a page, the matches need room for a board (SPEC §12.11, v20). */
-const PORTRAIT_W = { menu: 560, match: 720 };
+// v27: a match upright is laid out on 640 units (was 720): on a 393 px iPhone the text is ~12% larger
+const PORTRAIT_W = { menu: 560, match: 640 };
 
 function stageMetrics(vw = window.innerWidth, vh = window.innerHeight, portraitOk: false | "menu" | "match" = false) {
   // held upright (SPEC §12.10, §12.11): a canvas a few hundred units wide, taller than the screen is wide
@@ -280,9 +281,13 @@ export function useWakeLock(active: boolean) {
  * Auto-fit: when the content is taller than the available area it is scaled
  * down (and given proportionally more width), so nothing is ever cut off.
  */
+/** Below this, a board held upright (SPEC §12.11) scrolls instead of shrinking: text must stay readable on a phone. */
+export const PORTRAIT_MIN_FIT = 0.9;
+
 export function Fit({ children, center = false, className = "" }: { children: ReactNode; center?: boolean; className?: string }) {
   const outer = useRef<HTMLDivElement>(null);
   const inner = useRef<HTMLDivElement>(null);
+  const compact = useCompact();
   useLayoutEffect(() => {
     const o = outer.current!;
     const i = inner.current!;
@@ -290,6 +295,7 @@ export function Fit({ children, center = false, className = "" }: { children: Re
     // a change of scale is animated (.smooth), so the board does not jump when the reveal makes it taller
     let raf = 0;
     let last = "";
+    let scrolls = false;
     const fit = () => {
       const W = o.clientWidth;
       const H = o.clientHeight;
@@ -300,19 +306,27 @@ export function Fit({ children, center = false, className = "" }: { children: Re
         i.style.width = `${W / k}px`;
         return i.offsetHeight * k;
       };
+      const floor = compact ? PORTRAIT_MIN_FIT : 0.3;
       let k = 1;
       if (measure(1) > H) {
-        let lo = 0.3;
+        let lo = floor;
         let hi = 1;
-        for (let n = 0; n < 7; n++) {
-          const mid = (lo + hi) / 2;
-          if (measure(mid) <= H) lo = mid;
-          else hi = mid;
-        }
+        if (measure(floor) > H) hi = floor;
+        else
+          for (let n = 0; n < 7; n++) {
+            const mid = (lo + hi) / 2;
+            if (measure(mid) <= H) lo = mid;
+            else hi = mid;
+          }
         k = lo;
       }
       const h = measure(k);
-      const t = `translateY(${center ? Math.max(0, (H - h) / 2) : 0}px) scale(${k})`;
+      // upright, a board taller than the screen (e.g. with the keyboard up) scrolls: the scaled-away height and width
+      // are taken back with negative margins, so the scroll ends where the board does
+      scrolls = h > H + 1;
+      o.classList.toggle("scroll", scrolls);
+      i.style.marginBottom = scrolls ? `${h - i.offsetHeight}px` : "";
+      const t = `translateY(${center && !scrolls ? Math.max(0, (H - h) / 2) : 0}px) scale(${k})`;
       if (last && i.style.transform !== t) i.classList.add("smooth");
       i.style.transform = t;
       last = `${W}x${H}:${i.offsetWidth}x${i.offsetHeight}`;
@@ -326,8 +340,9 @@ export function Fit({ children, center = false, className = "" }: { children: Re
     });
     ro.observe(o);
     ro.observe(i);
-    // focusing an input must never scroll the clipped area
+    // focusing an input must never scroll the clipped area (a board that scrolls on purpose is left alone)
     const unscroll = () => {
+      if (scrolls) return;
       o.scrollTop = 0;
       o.scrollLeft = 0;
     };
@@ -337,7 +352,7 @@ export function Fit({ children, center = false, className = "" }: { children: Re
       cancelAnimationFrame(raf);
       o.removeEventListener("scroll", unscroll);
     };
-  }, [center]);
+  }, [center, compact]);
   return (
     <div ref={outer} className={`fit ${className}`}>
       <div ref={inner} className="fit-inner">
@@ -387,7 +402,10 @@ function PlayerCard({ state, p }: { state: MatchState; p: PlayerIdx }) {
       </span>
       <div className="hud-id">
         <span className={`hud-name ${state.config.players[p].length > 10 ? "long" : ""}`}>{state.config.players[p]}</span>
-        <span className="hud-tag">{state.config.solo ? "ALLENAMENTO" : turn ? (side === undefined || side === p ? "★ TOCCA A TE" : "★ DI TURNO") : side === p ? "SEI TU" : `GIOCATORE ${p + 1}`}</span>
+        {/* upright the card is narrow: a short tag (data-short), and none for the side that waits */}
+        <span className="hud-tag" data-short={state.config.solo ? "SOLO" : turn ? "★ TOCCA" : side === p ? "SEI TU" : ""}>
+          {state.config.solo ? "ALLENAMENTO" : turn ? (side === undefined || side === p ? "★ TOCCA A TE" : "★ DI TURNO") : side === p ? "SEI TU" : `GIOCATORE ${p + 1}`}
+        </span>
       </div>
       <span key={`score${coin}`} className={`hud-score ${shown !== score ? "rolling" : ""} ${coin ? "coin" : ""}`}>{shown}</span>
     </div>
@@ -630,7 +648,7 @@ function PixelKeyboard({
       type="button"
       className={`vk-key ${cls}`}
       data-key={k}
-      aria-label={k === "DEL" ? "Cancella" : k === "OK" ? "Invia" : k === " " ? "Spazio" : k}
+      aria-label={k === "DEL" ? "Cancella" : k === "OK" ? "Invia" : k === " " ? "Spazio" : k === "HIDE" ? "Nascondi la tastiera" : k}
       onPointerDown={(e) => {
         e.preventDefault();
         press(k);
@@ -645,7 +663,6 @@ function PixelKeyboard({
   }, [verdict]);
   return (
     <div className={`vk-layer ${over ? "over" : "dock"} ${inStage ? "of-stage" : ""}`}>
-      {!over && verdict && <VerdictStrip v={verdict} />}
 
       {over && (
         <div className="vk-top">
@@ -670,7 +687,14 @@ function PixelKeyboard({
       <div ref={keys} className="vk-base">
       {/* docked: the suggestions ride on the keyboard, under the thumb, in a strip of their own that is always there (the
           page above does not jump when they come and go) */}
-      {!over && !numeric && <div className="vk-sugg">{chips || <span className="vk-sugg-empty">scrivi: qui compaiono i nomi scritti giusti</span>}</div>}
+      {/* the verdict covers the suggestions for a moment instead of the board (where it hid the answer field) */}
+      {!over && (
+        <div className={`vk-sugg ${numeric ? "num" : ""}`}>
+          {!numeric && (chips || <span className="vk-sugg-empty">scrivi: qui compaiono i nomi scritti giusti</span>)}
+          {/* once new names are suggested the last verdict has been read: they are not covered */}
+          {verdict && !chips && <VerdictStrip v={verdict} />}
+        </div>
+      )}
       <div className="vk" role="group" aria-label="Tastiera">
         {(numeric ? ["12345", "67890"] : KEY_ROWS).map((row, r, all) => (
           <div key={r} className="vk-row">
@@ -770,22 +794,30 @@ export function TextEntry({
       </div>
     );
   }
-  // on a phone controller the board scrolls: once the keyboard is up, bring the field just above it
+  // on a phone controller, or a board held upright, the board scrolls: once the keyboard is up, bring the answer just
+  // above it (again once the board has settled to its new height)
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!open || over) return;
+    const bring = () => {
+      const el = box.current;
+      const scroller = el?.closest(".phone-scroll, .fit.scroll");
+      if (!el || !scroller) return;
+      const r = el.closest(".answer")?.getBoundingClientRect() ?? el.getBoundingClientRect();
+      const s = scroller.getBoundingClientRect();
+      // the rectangles are in screen pixels, the scroll in the units of the (scaled) stage
+      const z = s.height / (scroller.clientHeight || s.height) || 1;
+      if (r.bottom > s.bottom - 8) scroller.scrollTop += (r.bottom - s.bottom + 12) / z;
+      else if (r.top < s.top) scroller.scrollTop -= (s.top - r.top + 12) / z;
+    };
     let raf = requestAnimationFrame(() => {
-      raf = requestAnimationFrame(() => {
-        const el = box.current;
-        const scroller = el?.closest(".phone-scroll");
-        if (!el || !scroller) return;
-        const r = el.closest(".answer")?.getBoundingClientRect() ?? el.getBoundingClientRect();
-        const s = scroller.getBoundingClientRect();
-        if (r.bottom > s.bottom - 8) scroller.scrollTop += r.bottom - s.bottom + 12;
-        else if (r.top < s.top) scroller.scrollTop -= s.top - r.top + 12;
-      });
+      raf = requestAnimationFrame(bring);
     });
-    return () => cancelAnimationFrame(raf);
+    const late = window.setTimeout(bring, 320);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.clearTimeout(late);
+    };
   }, [open, over]);
   return (
     <div ref={box} className={`entry ${open ? "typing" : ""}`}>

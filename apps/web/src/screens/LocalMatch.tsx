@@ -17,8 +17,24 @@ import { GAME_NAMES, GAME_RULES } from "../rules";
 const LOCAL: PlayMode = { readonly: false, flow: true, pad: false };
 const NO_CLOCK: TimerClock = { ms: null, pausedLeft: null };
 
+/**
+ * A number that changes only when the state brings events that have not been shown yet. The same view can arrive
+ * twice (a match at a distance re-sends it, a reconnection, a vote): the events it carries were already played, and
+ * a «+3» shown again a few seconds later looked like points scored twice.
+ */
+function useEventBatch(state: MatchState): number {
+  const last = useRef("");
+  const n = useRef(0);
+  const sig = state.events.length ? `${JSON.stringify(state.events)}|${state.scores.join()}|${state.timerSeq}|${state.gameIdx}|${state.phase}` : "";
+  if (sig && sig !== last.current) {
+    last.current = sig;
+    n.current += 1;
+  }
+  return n.current;
+}
+
 /** Green/red flash (and confetti) after every judged answer. */
-function useFx(state: MatchState) {
+function useFx(state: MatchState, batch: number) {
   const [fx, setFx] = useState<{ kind: "ok" | "ko"; id: number; party: boolean } | null>(null);
   const seq = useRef(0);
   useEffect(() => {
@@ -30,17 +46,22 @@ function useFx(state: MatchState) {
     setFx({ kind, id: ++seq.current, party: scored });
     const t = window.setTimeout(() => setFx(null), 1100);
     return () => window.clearTimeout(t);
-  }, [state.events]);
+  }, [batch]);
   return fx;
 }
 
 /** Floating point gains: one per scoring event, gone after a second and a half. */
-function usePops(state: MatchState): Pop[] {
+function usePops(state: MatchState, batch: number): Pop[] {
   const [pops, setPops] = useState<Pop[]>([]);
   const seq = useRef(0);
   const timers = useRef<number[]>([]);
   useEffect(() => () => timers.current.forEach((t) => window.clearTimeout(t)), []);
+  // the end of a game shows its own total: a «+3» still rising over it read as the same points given twice
   useEffect(() => {
+    if (state.phase !== "playing") setPops([]);
+  }, [state.phase, state.gameIdx]);
+  useEffect(() => {
+    if (state.phase !== "playing") return;
     const fresh: Pop[] = [];
     state.events.forEach((e) => {
       if ((e.type === "correct" || e.type === "goal") && e.points !== 0) fresh.push({ id: ++seq.current, value: e.points, player: e.player });
@@ -49,7 +70,7 @@ function usePops(state: MatchState): Pop[] {
     setPops((p) => [...p, ...fresh]);
     // not cleared when the next event arrives: every pop must go away on its own, or earlier ones would pile up
     timers.current.push(window.setTimeout(() => setPops((p) => p.filter((x) => !fresh.includes(x))), 1500));
-  }, [state.events]);
+  }, [batch]);
   return pops;
 }
 
@@ -105,9 +126,10 @@ export function MatchShell({
     if (graceId !== null) vibrate(HAPTIC.grace);
   }, [graceId]);
   const g = state.order[state.gameIdx];
-  const fx = useFx(state);
-  const verdict = useVerdict(state.events);
-  const pops = usePops(state);
+  const batch = useEventBatch(state);
+  const fx = useFx(state, batch);
+  const verdict = useVerdict(state.events, undefined, batch);
+  const pops = usePops(state, batch);
   const wipe = useWipe(state);
   const buzzer = state.phase === "playing" && !!view.game && isBuzzerGame(view.game.game);
   const turn = buzzer ? null : turnOf(state);
@@ -126,7 +148,7 @@ export function MatchShell({
         {onAbort && state.phase === "match_over" && <ExitButton kind="home" label="TORNA ALLA HOME" onClick={() => onExit(state)} />}
         <main className={`arena ${fx ? `fx-${fx.kind}` : ""} ${turn !== null ? `turn-p${turn + 1}` : ""}`}>
           {fx?.party && <Confetti key={fx.id} />}
-          {swap && turn !== null && (
+          {swap > 0 && turn !== null && (
             <div key={swap} className={`turn-banner p${turn + 1}`} aria-hidden>
               <span>{turn === 0 ? "◀ " : ""}{mode.side === turn ? "TOCCA A TE!" : `TOCCA A ${state.config.players[turn]}`}{turn === 1 ? " ▶" : ""}</span>
             </div>
@@ -183,7 +205,7 @@ export function MatchShell({
                     <div key={p} className={`col center ${p === 0 ? "c-p1" : "c-p2"}`} style={{ gap: 12 }}>
                       <TeamAvatars members={sideMembers(state.config, p)} size={110} side={p} mood={state.gamePoints[state.gameIdx]![p] > state.gamePoints[state.gameIdx]![1 - p]! ? "happy" : state.gamePoints[state.gameIdx]![p] < state.gamePoints[state.gameIdx]![1 - p]! ? "sad" : "neutral"} />
                       <span>{state.config.players[p]}</span>
-                      <span className="led big" style={{ color: "inherit" }}>
+                      <span className="led big land" style={{ color: "inherit", "--i": p } as CSSProperties}>
                         +{state.gamePoints[state.gameIdx]![p]}
                       </span>
                     </div>

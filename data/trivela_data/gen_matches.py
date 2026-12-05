@@ -5,7 +5,7 @@ from __future__ import annotations
 import random
 from collections import defaultdict
 
-from .tm_core import L5, POS_XY, TM, WEEKDAYS, base, date_it, season_label
+from .tm_core import GID_OF, L5, POS_XY, TM, WEEKDAYS, base, date_it, season_label
 
 
 # Historic derbies and rivalries of the five leagues, by the names the app shows (SPEC §4.6).
@@ -68,6 +68,9 @@ def iconic_games(t: TM) -> list[dict]:
     """Only memorable matches (SPEC §4.6): cups from the quarter-finals on, historic derbies, first against second, freak scores."""
     cups = ",".join(f"'{c}'" for c in CUPS)
     games = {g["gid"]: dict(g, why="coppa") for g in t.games(f"comp in ({cups}) and {LATE_ROUND}")}
+    # v25: the Champions League's round of 16, kept by memorable() only for the great nights (see there)
+    for g in t.games("comp = 'CL' and round ilike '%last 16%'"):
+        games.setdefault(g["gid"], dict(g, why="coppa", big=g["home"] in t.big and g["away"] in t.big))
     name_id = defaultdict(dict)
     for lg in L5:
         for (cid,) in t.q("select home from gm where comp = ? group by 1", lg):
@@ -98,14 +101,15 @@ def famous_games(t: TM) -> list[dict]:
     where = f"""(comp = 'CL' and (round ilike '%final%' or round ilike '%last 16%' or home in ({big}) or away in ({big})))
         or (comp in ('EL','UCOL') and (round ilike '%final%' or ((home in ({it}) or away in ({it})) and round not ilike '%group%' and round not ilike '%matchday%')))
         or (comp = 'CIT' and round ilike '%final%') or comp in ('SCI','USC','FIWC','EURO') or {league}"""
-    return t.games(f"({where})")
+    # v26: the openfootball games of the 2026 World Cup have no positions on the pitch: no line-up to draw
+    return t.games(f"({where}) and gid < {GID_OF}")
 
 
 def stage(g: dict) -> str:
     rnd = (g["round"] or "").lower()
     if "final" in rnd and "semi" not in rnd and "quarter" not in rnd:
         return "final"
-    return "semi" if "semi" in rnd else "quarter" if "quarter" in rnd else "other"
+    return "semi" if "semi" in rnd else "quarter" if "quarter" in rnd else "r16" if "last 16" in rnd else "other"
 
 
 def memorable(g: dict) -> bool:
@@ -115,6 +119,9 @@ def memorable(g: dict) -> bool:
     and Conference League before the final, the Super Cups' semi-finals and the ordinary derbies stay out."""
     if g["why"] == "coppa":
         s = stage(g)
+        if s == "r16":
+            # v25: a round of 16 of the Champions League between two great clubs, or one with five goals or a three-goal margin
+            return g["comp"] == "CL" and g["fh"] is not None and (g.get("big", False) or g["fh"] + g["fa"] >= 5 or abs(g["fh"] - g["fa"]) >= 3)
         return (s == "final" or (s == "semi" and g["comp"] in ("CL", "EL", "EURO", "FIWC"))
                 or (s == "quarter" and g["comp"] in ("CL", "EURO", "FIWC")) or g["comp"] == "FIWC")
     if g["why"] == "derby":

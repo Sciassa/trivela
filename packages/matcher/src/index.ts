@@ -97,6 +97,19 @@ export function similarity(a: string, b: string): number {
 
 type KeyType = "full" | "alias" | "surname" | "given";
 
+/** Particles that open a surname («Di Francesco», «de la Fuente», «ten Hag»): the same rule as `tm_core.surname_of`. */
+const SURNAME_PARTICLES = new Set([
+  "di", "de", "del", "della", "dei", "degli", "delle", "da", "dal", "dalla", "dall", "van", "von", "der", "den", "ten",
+  "ter", "te", "lo", "la", "le", "mac", "dos", "das", "do", "du", "el", "al", "st", "san", "santa", "ben", "bin", "abu",
+  "ait", "op",
+]);
+
+/** Surname of a normalised full name that comes without one: from the first particle on, otherwise the last word. */
+export function surnameOf(parts: string[]): string {
+  for (let i = 1; i < parts.length - 1; i++) if (SURNAME_PARTICLES.has(parts[i]!)) return parts.slice(i).join(" ");
+  return parts[parts.length - 1] ?? "";
+}
+
 const GIVEN_MIN_LENGTH = 5;
 const GIVEN_MAX_PEOPLE = 8;
 
@@ -141,7 +154,7 @@ export function buildIndex(entities: EntityRecord[], fameThreshold = 45): MatchI
       add(e.family, "surname");
       if (!e.family) {
         const parts = normalize(e.name).split(" ");
-        if (parts.length > 1) add(parts[parts.length - 1], "surname");
+        if (parts.length > 1) add(surnameOf(parts), "surname");
       }
     }
   });

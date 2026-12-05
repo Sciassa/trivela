@@ -853,20 +853,6 @@ describe("le bandiere (SPEC §4.14)", () => {
   });
 });
 
-describe("tiro secco: trasferimento vero o falso (SPEC §4.1, v14)", () => {
-  it("two options are enough, and a third one is ignored", () => {
-    const vf = { ...meta({ generator: "ts_vero_falso" }), question: "VF", options: ["VERO", "FALSO"], correct: 1, archetype: 5, tag: "vf",
-      transfer: { player: "Mario Abete", from: "A", to: "B", season: "2018/19" } };
-    let s = start(first("tiro_secco"));
-    // force the first question to be the true-or-false one
-    s.game!.items[0] = vf;
-    const p = s.game!.turn as 0 | 1;
-    expect(run(s, { type: "ANSWER", player: p, payload: { choice: 2 } }).game!.stage).toBe("ask");
-    s = run(s, { type: "ANSWER", player: p, payload: { choice: (vf as { correct: number }).correct } });
-    expect(s.scores[p]).toBe(2);
-  });
-});
-
 describe("sorteggio v18: ripetizioni, equità, Serie A (SPEC §5.3)", () => {
   const cfg = (over: Partial<MatchConfig> = {}): MatchConfig => ({ judging: "auto", players: ["A", "B"], yearFrom: null, seed: 3, ...over });
   it("brings back the questions seen longest ago first", () => {
@@ -926,6 +912,26 @@ describe("L'Incrocio (SPEC §4.18)", () => {
       const odd = new Set(Array.from({ length: 10 }, (_, k) => P(2 * k + 1).id));
       g.cells.flat().forEach((m) => expect(odd.has(m.id)).toBe(false));
     }
+  });
+  it("v26: a club known only from a Wikidata career is a soft answer: accepted, listed last, never makes a grid valid", () => {
+    const g0 = makeGrid(universe, new Rng(3), null)!;
+    const row = universe.criteria.findIndex((c) => c.id === g0.rows[0]!.id);
+    const col = universe.criteria.findIndex((c) => c.id === g0.cols[0]!.id);
+    // a player in the first cell only through a soft club (not well known, so the draw stays the same)
+    const extra: (typeof universe.players)[number] = ["tm:p:999999", "Giocatore Ombra", 31, 0, [col], [row]];
+    const u = { ...universe, players: [...universe.players, extra] };
+    const g = makeGrid(u, new Rng(3), null)!;
+    const cell = g.cells[0]!;
+    const shadow = cell.find((m) => m.id === "tm:p:999999");
+    expect(shadow?.soft).toBe(true);
+    expect(cell[cell.length - 1]!.id).toBe("tm:p:999999");
+    expect(cell.filter((m) => !m.soft).length).toBeGreaterThanOrEqual(3);
+    // only soft answers never make a grid: with every club membership soft, no grid at all
+    const allSoft = { ...universe, players: universe.players.map((p) => {
+      const clubs = p[4].filter((c) => universe.criteria[c]!.kind === "club");
+      return [p[0], p[1], p[2], p[3], p[4].filter((c) => !clubs.includes(c)), clubs] as (typeof universe.players)[number];
+    }) };
+    expect(makeGrid(allSoft, new Rng(3), null)).toBeNull();
   });
   it("gives a cell for a right name, three in a row win the game, the answers stay hidden until the reveal", () => {
     let s = start(["incrocio", "tiro_secco", "maglia", "decina", "dischetto"]);
@@ -987,7 +993,6 @@ describe("tiro secco: famiglie di domande (SPEC §4.1, v15)", () => {
     ...tagged(undefined, 35, 40, 0),
     ...tagged("record", 28, 10, 5000),
     ...tagged("valore", 1, 170, 6000),
-    ...tagged("vf", 2, 500, 7000),
     ...tagged("scheda", 2, 200, 9000),
     ...tagged("campioni", 20, 50, 10000),
     ...tagged("confronto", 6, 60, 12000),
@@ -1003,13 +1008,13 @@ describe("tiro secco: famiglie di domande (SPEC §4.1, v15)", () => {
   it("every family comes out about as often, however many generators or questions it has", () => {
     const seen = new Map<string, number>();
     for (let seed = 1; seed <= 700; seed++) for (const it of sampleVaried(items, 4, new Rng(seed), new Set(), new Set(), fam)!) seen.set(fam(it), (seen.get(fam(it)) ?? 0) + 1);
-    for (const f of ["curiosita", "record", "valore", "vf", "scheda", "campioni", "confronto", "nazionali"]) {
+    for (const f of ["curiosita", "record", "valore", "scheda", "campioni", "confronto", "nazionali"]) {
       expect(seen.get(f)! / 2800).toBeGreaterThan(0.085);
       expect(seen.get(f)! / 2800).toBeLessThan(0.17);
     }
   });
   it("with fewer families than questions, families repeat instead of failing", () => {
-    const two = [...tagged("vf", 2, 20, 0), ...tagged("scheda", 2, 20, 100)];
+    const two = [...tagged("valore", 2, 20, 0), ...tagged("scheda", 2, 20, 100)];
     expect(sampleVaried(two, 4, new Rng(5), new Set(), new Set(), fam)).toHaveLength(4);
   });
 });

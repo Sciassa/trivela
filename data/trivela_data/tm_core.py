@@ -34,6 +34,7 @@ TM_DB_URL = "https://pub-e682421888d945d684bcae8890b0ec20.r2.dev/data/transferma
 TM_DATASET = "https://github.com/dcaribou/transfermarkt-datasets"
 USER_AGENT = "TrivelaQuizBot/0.5 (non-commercial football quiz pipeline)"
 SNAPSHOT = "2026-07-06"
+GID_OF = 2_000_000_000  # game ids from openfootball (openfootball.GID_BASE)
 
 L5 = ("IT1", "GB1", "ES1", "L1", "FR1")
 COMPS = L5 + ("CL", "EL", "UCOL", "CIT", "SCI", "USC", "FIWC", "EURO")
@@ -139,8 +140,30 @@ def norm(s: str) -> str:
     return " ".join(re.sub(r"[^a-z0-9 ]", " ", s).split())
 
 
+# Particles that open a surname: «Eusebio Di Francesco», «Luis de la Fuente», «Erik ten Hag» (v27, the speller)
+SURNAME_PARTICLES = frozenset({"di", "de", "del", "della", "dei", "degli", "delle", "da", "dal", "dalla", "dall", "van", "von",
+                               "der", "den", "ten", "ter", "te", "lo", "la", "le", "mac", "dos", "das", "do", "du", "el", "al",
+                               "st", "st.", "san", "santa", "ben", "bin", "abu", "ait", "op"})
+
+
+def surname_of(name: str) -> str:
+    """The surname of a full name that comes without one (managers, referees, line-ups of other sources): from the
+    first particle on, otherwise the last word. On the players with a surname in the dataset it agrees 4 times in 5;
+    the others are double surnames («González Pírez»), where the last word is still part of the real surname."""
+    t = (name or "").split()
+    for i in range(1, len(t) - 1):
+        if t[i].lower() in SURNAME_PARTICLES:
+            return " ".join(t[i:])
+    return t[-1] if t else name
+
+
 def slug(s: str) -> str:
     return norm(s).replace(" ", "-")
+
+
+# v25: one name per country. Transfermarkt renamed Turkey to Türkiye for part of its players only, so «Turkish players of
+# Galatasaray» came out as two lists with the same title and different answers (SPEC §0.5)
+NAT_ALIAS = {"Türkiye": "Turkey"}
 
 
 def nat_it(c: str | None) -> str:
@@ -298,8 +321,19 @@ class TM:
         # v18: one thread, so that rows come back in the same order every run (queries without ORDER BY), and the same
         # dataset always gives the same packs: the device history of seen questions relies on stable ids and content
         self.db.execute("set threads = 1")
+        from . import careers, openfootball
+        # v26: the knockout stage of the 2026 World Cup from openfootball, only if every check passes (openfootball.py)
+        self.wc2026 = openfootball.WC2026(self.db)
+        self.of_gids: set[int] = set()
+        self.of_disputed: set[int] = set()
+        if self.wc2026.ok:
+            openfootball.inject(self.db, self.wc2026)
+            self.of_gids = {openfootball.GID_BASE + g["no"] for g in self.wc2026.ko}
+            self.of_disputed = set(self.wc2026.disputed)
         self._facts()
         self._people()
+        # v26: club careers of the well-known players from Wikidata, checked against Transfermarkt (careers.py)
+        self.careers = careers.Careers(self.db, players=self.notable)
         self._clubs()
 
     def q(self, sql: str, *params):
@@ -316,8 +350,11 @@ class TM:
             from games where competition_id in ({comps}) and home_club_goals is not null and home_club_id is not null and away_club_id is not null""")
         c.execute("""create temp table ev as select cast(game_id as bigint) gid, minute, type, club_id club, player_id pid, description descr,
             player_in_id pin from game_events where cast(game_id as bigint) in (select gid from g0)""")
-        c.execute("""create temp table goal0 as select gid, minute, club, pid, descr ilike '%own-goal%' own, descr ilike '%header%' header,
-            descr ilike '%penalty%' pen, descr ilike '%left-footed%' lf from ev where type = 'Goals'""")
+        # openfootball goals (v26) do not say header or foot: unknown (null), never «not a header»
+        c.execute("""create temp table goal0 as select gid, minute, club, pid, descr ilike '%own-goal%' own,
+            case when descr ilike '%openfootball%' then null else descr ilike '%header%' end header,
+            descr ilike '%penalty%' pen, case when descr ilike '%openfootball%' then null else descr ilike '%left-footed%' end lf
+            from ev where type = 'Goals'""")
         # score check: events vs recorded score; penalty shoot-outs are summed into the recorded score, so recompute from events
         c.execute("""create temp table gchk as
             select g.gid, count(e.gid) n_ev, count(e.gid) filter (where e.club = g.home) eh, count(e.gid) filter (where e.club = g.away) ea,
@@ -400,7 +437,7 @@ class TM:
         self.players = {}
         for r in self.q("""select player_id, name, first_name, last_name, date_of_birth, country_of_citizenship, sub_position, position,
                            height_in_cm, highest_market_value_in_eur, url from players"""):
-            self.players[int(r[0])] = {"name": r[1], "first": r[2], "last": r[3], "dob": r[4].date() if r[4] else None, "nat": r[5],
+            self.players[int(r[0])] = {"name": r[1], "first": r[2], "last": r[3], "dob": r[4].date() if r[4] else None, "nat": NAT_ALIAS.get(r[5], r[5]),
                                        "pos": r[6], "line": r[7], "height": r[8], "mv": float(r[9] or 0), "url": r[10]}
         self.lu_names = {int(a): b for a, b in self.q("select pid, mode(pname) from lu where pname is not null group by 1")}
         # v19: scorers of the World Cups and the Euros who stopped before 2012, named by the line-up sources (intl.py)
@@ -415,9 +452,10 @@ class TM:
                                               "dob": dt.date.fromisoformat(v["dob"]) if v.get("dob") else None}
                     self.intl_named.add(int(pid))
         stats = {int(a): (int(b), int(c or 0)) for a, b, c in self.q(
-            """select p.pid, count(distinct p.gid), coalesce((select sum(goals) from pg where pg.pid = p.pid and pg.gid in
-                   (select gid from gm where comp in ('IT1','GB1','ES1','L1','FR1','CL','FIWC','EURO'))), 0)
-               from pres p join gm using(gid) where gm.comp in ('IT1','GB1','ES1','L1','FR1','CL','FIWC','EURO') group by 1""")}
+            # v26: the openfootball games do not change anybody's fame (the other games stay as they were)
+            f"""select p.pid, count(distinct p.gid), coalesce((select sum(goals) from pg where pg.pid = p.pid and pg.gid in
+                   (select gid from gm where comp in ('IT1','GB1','ES1','L1','FR1','CL','FIWC','EURO') and gid < {GID_OF})), 0)
+               from pres p join gm using(gid) where gm.comp in ('IT1','GB1','ES1','L1','FR1','CL','FIWC','EURO') and gm.gid < {GID_OF} group by 1""")}
         self.apps = {k: v[0] for k, v in stats.items()}
         self.goals_total = {k: v[1] for k, v in stats.items()}
         self.notable = {pid for pid, p in self.players.items()
@@ -434,7 +472,7 @@ class TM:
         p = self.players.get(int(pid))
         if p and p["last"]:
             return p["last"]
-        return self.pname(pid).split()[-1]
+        return surname_of(self.pname(pid))
 
     def fame(self, pid) -> int:
         p = self.players.get(int(pid))
@@ -475,6 +513,9 @@ class TM:
 
     @staticmethod
     def src_game(g: dict) -> dict:
+        if (g.get("gid") or 0) >= GID_OF:
+            return {"family": "openfootball", "label": "openfootball/worldcup: tabellino della partita (pubblico dominio)",
+                    "url": "https://github.com/openfootball/worldcup"}
         return {"family": "transfermarkt", "label": "Transfermarkt: tabellino della partita", "url": g.get("url") or TM_DATASET}
 
     @staticmethod
@@ -500,6 +541,11 @@ class TM:
             by_game[int(cid)][name] += n
         self.game_names = {cid: min(c.items(), key=lambda kv: (-kv[1], kv[0]))[0] for cid, c in by_game.items()}
         self.nations = {int(a): COUNTRY_IT.get(b, b) for a, b in self.q("select national_team_id, name from national_teams")}
+        # v26: a few teams of the World Cups and Euros are missing from that table (Ivory Coast): they are nations all the
+        # same («della Costa d'Avorio», not «del»)
+        for cid, name in self.q("""select home, hname from gm where comp in ('FIWC','EURO') and hname is not null
+                                   union select away, aname from gm where comp in ('FIWC','EURO') and aname is not null order by 1, 2"""):
+            self.nations.setdefault(int(cid), COUNTRY_IT.get(name, name))
         self.club_league = {int(a): b for a, b in self.q("select club_id, domestic_competition_id from clubs")}
         fame = {int(a): int(b) for a, b in self.q("select club, count(*) from pres join gm using(gid) where comp = 'CL' group by 1")}
         self.cl_weight = fame
@@ -583,6 +629,8 @@ def round_it(rnd: str) -> str:
         return "semifinale" + leg
     if "quarter" in low:
         return "quarti di finale" + leg
+    if "round of 32" in low or "last 32" in low:
+        return "sedicesimi di finale" + leg
     if "last 16" in low or "round of 16" in low or "1/8" in low:
         return "ottavi di finale" + leg
     if "intermediate" in low or "play-off" in low or "playoff" in low or "knockout round play" in low:
