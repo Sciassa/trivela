@@ -18,6 +18,7 @@ Transfermarkt game of the same day between the same two teams.
 
 from __future__ import annotations
 
+import ast
 import csv
 import datetime as dt
 import hashlib
@@ -80,6 +81,16 @@ def person_id(name: str, dob: str) -> str:
     return "x:p:" + hashlib.sha1(f"{norm(name)}|{dob}".encode()).hexdigest()[:10]
 
 
+def parse_events(text: str) -> list[dict]:
+    """The `events` column of the Euro matches: a Python literal (with `nan`), read without evaluating code."""
+    if not text.strip():
+        return []
+    try:
+        return ast.literal_eval(re.sub(r"\bnan\b", "None", text))
+    except (ValueError, SyntaxError):
+        return []
+
+
 def load_sources() -> list[dict]:
     """Matches with the two starting elevens (and the bench where the source has it), both sources, as plain dicts."""
     out = []
@@ -97,7 +108,9 @@ def load_sources() -> list[dict]:
             p = wc_players[r["player_id"]]
             given = "" if p["given_name"] == "not applicable" else p["given_name"]
             lu[side[r["team_id"]]].append({"name": f"{given} {p['family_name']}".strip(), "dob": p["birth_date"], "num": int(r["shirt_number"] or 0) or None,
-                                           "pos": POS.get(r["position_code"], ""), "start": r["starter"] == "1"})
+                                           "pos": POS.get(r["position_code"], ""), "start": r["starter"] == "1",
+                                           # v28: the source lists only who took the field, so a non-starter came on
+                                           "on": r["starter"] != "1"})
         out.append({"src": "wc", "comp": "FIWC", "year": int(m["tournament_id"][3:]), "date": m["match_date"], "stage": m["stage_name"],
                     "home": m["home_team_name"], "away": m["away_team_name"], "lineups": lu})
     lineups = defaultdict(list)
@@ -107,6 +120,8 @@ def load_sources() -> list[dict]:
     for y in EURO_YEARS:
         for m in rows(fetch(EURO_URL + f"matches/matches/euro/{y}.csv", CACHE / "euro" / f"{y}.csv")):
             lst = lineups.get(m["id_match"], [])
+            # v28: the Euro line-ups hold the whole bench; who came on is the player entering in a substitution event
+            came_on = {e.get("secondaty_id_person") for e in parse_events(m.get("events") or "") if e.get("type") == "SUBSTITUTION"}
             lu = {"home": [], "away": []}
             for r in lst:
                 s = "home" if r["country_code"] == m["home_team_code"] else "away" if r["country_code"] == m["away_team_code"] else None
@@ -114,7 +129,8 @@ def load_sources() -> list[dict]:
                     continue
                 num = re.sub(r"\.0$", "", r["jersey_namber"] or "")
                 lu[s].append({"name": r["name"].strip(), "dob": r["birth_date"], "num": int(num) if num.isdigit() else None,
-                              "pos": POS.get(r["position_field"] or r["position_national"], ""), "start": r["start"] == "field"})
+                              "pos": POS.get(r["position_field"] or r["position_national"], ""), "start": r["start"] == "field",
+                              "on": r["start"] != "field" and r["id_player"] in came_on})
             out.append({"src": "euro", "comp": "EURO", "year": y, "date": m["date"], "stage": (m["round"] or "").lower(),
                         "home": m["home_team"], "away": m["away_team"], "lineups": lu})
     return out
@@ -166,6 +182,9 @@ def build(t: TM) -> dict:
             players = [dict(p, id=tie(p["name"], p["dob"], team)) for p in m["lineups"][side]]
             if sum(1 for p in players if p["start"]) == 11:
                 rec["lineups"][side] = players
+            else:
+                # v28: a line-up without eleven starters is not shown, but who took the field still played the tournament
+                rec.setdefault("played", {})[side] = sorted({p["id"] for p in players if p["start"] or p.get("on")})
         matches.append(rec)
     tm_names = name_scorers(t, matches)
     # a person of the line-ups who is a named scorer above is that Transfermarkt id, not a new one
@@ -175,6 +194,8 @@ def build(t: TM) -> dict:
             for pl in lu:
                 if pl["id"] in by_key:
                     pl["id"] = by_key[pl["id"]]
+        for side, ids in m.get("played", {}).items():
+            m["played"][side] = sorted({by_key.get(i, i) for i in ids})
     people = {k: v for k, v in people.items() if k not in by_key}
     return {"tm_names": tm_names, "about": {"wc": {**SRC_WC, "commit": WC_COMMIT, "licence": "CC BY-SA 4.0", "author": "© 2023 Joshua C. Fjelstul, Ph.D."},
                       "euro": {**SRC_EURO, "commit": EURO_COMMIT, "licence": "non dichiarata: usata per decisione dell'utente (SPEC §0.10)"}},

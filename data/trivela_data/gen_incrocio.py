@@ -94,8 +94,13 @@ def generate(t: TM) -> dict[str, list[dict]]:
     for m in lu["matches"]:
         for side in m["lineups"].values():
             for p in side:
-                if p["id"].startswith("tm:p:"):
+                # v28: the Euro line-ups hold the whole bench: only who started or came on has played
+                if p["id"].startswith("tm:p:") and (p["start"] or p.get("on")):
                     (wc_play if m["comp"] == "FIWC" else euro_play).add(int(p["id"].split(":")[2]))
+        for ids in m.get("played", {}).values():  # sides without eleven starters in the source: they played all the same
+            for i in ids:
+                if i.startswith("tm:p:"):
+                    (wc_play if m["comp"] == "FIWC" else euro_play).add(int(i.split(":")[2]))
     for (p,) in t.q("select distinct p.pid from pres p join gm using(gid) where gm.comp = 'FIWC'"):
         wc_play.add(int(p))
     pool = [pid for pid in lmask if t.known(pid) and t.players[pid]["name"]]

@@ -576,3 +576,13 @@ def test_nationality_from_the_national_team_when_the_dataset_has_none():
     assert crit["nat:Italy"] in quag[4] and crit["club:1038"] in quag[4]
     slo = [x for x in load("dischetto") if "nazionalità Slovenia" in x["title"] and "presenze in Serie A" in x["title"]]
     assert slo and all(x["ranking"][0]["name"] == "Samir Handanovic" for x in slo)
+
+
+def test_euro_played_means_on_the_pitch_not_on_the_bench():
+    """v28: the Euro line-ups hold the whole bench. «Ha giocato un Europeo» is who started or came on (the substitution
+    events), also in the line-ups kept out of La Formazione for missing a starter (England's, among others)."""
+    uni = load("incrocio")[0]
+    k = next(i for i, c in enumerate(uni["criteria"]) if c["id"] == "flag:euro_play")
+    played = {p[1] for p in uni["players"] if k in p[4]}
+    assert {"Fernando Torres", "Juan Mata", "Steven Gerrard", "Wayne Rooney"} <= played
+    assert not {"Víctor Valdés", "Morgan De Sanctis"} & played
