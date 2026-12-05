@@ -164,6 +164,9 @@ def slug(s: str) -> str:
 # v25: one name per country. Transfermarkt renamed Turkey to Türkiye for part of its players only, so «Turkish players of
 # Galatasaray» came out as two lists with the same title and different answers (SPEC §0.5)
 NAT_ALIAS = {"Türkiye": "Turkey"}
+# v28: national teams as the World Cup / Euro line-up sources spell them (SPEC §0.10) -> the Transfermarkt country name
+TEAM_NAT = {"Bosnia and Herzegovina": "Bosnia-Herzegovina", "Czechia": "Czech Republic", "Ivory Coast": "Cote d'Ivoire",
+            "South Korea": "Korea, South", "North Korea": "Korea, North", "Republic of Ireland": "Ireland"}
 
 
 def nat_it(c: str | None) -> str:
@@ -432,6 +435,29 @@ class TM:
             return None
         return best[0], best[-1]
 
+    def _nat_from_teams(self, intl: Path) -> None:
+        """v28 (SPEC §0.10): the dataset leaves `country_of_citizenship` empty for a few known players (Quagliarella,
+        Handanovic, Nainggolan...). When it does, the national team the player lined up for at a World Cup or a Euro (the
+        line-ups of Transfermarkt and of the registered tournament sources) is his nationality, only if it is one team.
+        A nationality the dataset gives is never changed."""
+        teams: dict[int, set[str]] = defaultdict(set)
+        for pid, name in self.q("select gl.player_id, nt.name from game_lineups gl join national_teams nt on nt.national_team_id = gl.club_id"):
+            teams[int(pid)].add(name)
+        if intl.exists():
+            for m in json.loads(intl.read_text(encoding="utf-8")).get("matches", []):
+                for side, lst in m["lineups"].items():
+                    for p in lst:
+                        if p["id"].startswith("tm:p:"):
+                            teams[int(p["id"].split(":")[2])].add(m[side])
+        known = {v["nat"] for v in self.players.values() if v["nat"]}
+        self.nat_from_team: set[int] = set()
+        for pid, names in teams.items():
+            pl = self.players.get(pid)
+            nats = {NAT_ALIAS.get(TEAM_NAT.get(n, n), TEAM_NAT.get(n, n)) for n in names}
+            if pl and not pl["nat"] and len(nats) == 1 and next(iter(nats)) in known:
+                pl["nat"] = next(iter(nats))
+                self.nat_from_team.add(pid)
+
     # ------------------------------------------------------------------ people
     def _people(self) -> None:
         self.players = {}
@@ -451,6 +477,7 @@ class TM:
                                               "line": None, "height": None, "mv": 0.0,
                                               "dob": dt.date.fromisoformat(v["dob"]) if v.get("dob") else None}
                     self.intl_named.add(int(pid))
+        self._nat_from_teams(intl)
         stats = {int(a): (int(b), int(c or 0)) for a, b, c in self.q(
             # v26: the openfootball games do not change anybody's fame (the other games stay as they were)
             f"""select p.pid, count(distinct p.gid), coalesce((select sum(goals) from pg where pg.pid = p.pid and pg.gid in

@@ -565,3 +565,14 @@ def test_incrocio_headers_have_a_short_name_and_a_caption():
             assert any(ch.isdigit() for ch in c["cap"]), c  # the window of the fact
     pairs = Counter((c["short"], c["cap"]) for c in crit)
     assert not [p for p, n in pairs.items() if n > 1]
+
+
+def test_nationality_from_the_national_team_when_the_dataset_has_none():
+    """v28: Transfermarkt leaves Quagliarella without a nationality; his Italy line-ups (World Cup 2010, Euro 2008) give
+    it, so «Italia × Sampdoria» accepts him in L'Incrocio, and Handanovic leads the Slovenians of Serie A."""
+    uni = load("incrocio")[0]
+    crit = {c["id"]: k for k, c in enumerate(uni["criteria"])}
+    quag = next(p for p in uni["players"] if p[0] == "tm:p:22328")
+    assert crit["nat:Italy"] in quag[4] and crit["club:1038"] in quag[4]
+    slo = [x for x in load("dischetto") if "nazionalità Slovenia" in x["title"] and "presenze in Serie A" in x["title"]]
+    assert slo and all(x["ranking"][0]["name"] == "Samir Handanovic" for x in slo)
