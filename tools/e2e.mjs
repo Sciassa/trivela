@@ -33,8 +33,12 @@ await new Promise((res, rej) => {
 
 const browser = await chromium.launch();
 const errors = [];
-const open = async (ctxOpts = {}, { news = false } = {}) => {
+const open = async (ctxOpts = {}, { news = false, keyboard = "pixel" } = {}) => {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 }, ...ctxOpts });
+  // v28: the phone's own keyboard is the default on touch screens; the tests of the 8-bit keyboard choose it (the
+  // option of the settings), the test of the phone's keyboard simulates it (PHONE_KB)
+  if (keyboard === "pixel") await ctx.addInitScript(() => localStorage.setItem("trivela.keyboard", "pixel"));
+  else await ctx.addInitScript(PHONE_KB);
   // the what's-new card shows once per device (v21): already seen, except where a test looks at it
   if (!news) await ctx.addInitScript(() => localStorage.setItem("trivela.news", "v21"));
   // record the vibrations asked by the app (SPEC §12.9)
@@ -61,7 +65,31 @@ const check = (cond, msg) => {
     console.error("FAIL:", msg);
   } else console.log("ok:", msg);
 };
-/** Type on the game's own keyboard (touch devices never open the keyboard of the system). */
+/**
+ * v28: the phone's keyboard, simulated (Playwright shows none): a visual viewport stands in for the real one and loses
+ * the height of an iPhone keyboard while the hidden field of the game has the focus.
+ */
+const PHONE_KB = () => {
+  let kb = 0;
+  const vv = new EventTarget();
+  for (const [k, get] of Object.entries({ height: () => innerHeight - kb, width: () => innerWidth, offsetTop: () => 0, offsetLeft: () => 0, pageTop: () => 0, pageLeft: () => 0, scale: () => 1 }))
+    Object.defineProperty(vv, k, { get });
+  Object.defineProperty(window, "visualViewport", { value: vv, configurable: true });
+  const set = (h) => {
+    kb = h;
+    vv.dispatchEvent(new Event("resize"));
+  };
+  addEventListener("resize", () => vv.dispatchEvent(new Event("resize")));
+  document.addEventListener("focusin", (e) => e.target?.classList?.contains("native-in") && set(Math.round(Math.min(innerHeight * 0.4, 340))));
+  document.addEventListener("focusout", (e) => e.target?.classList?.contains("native-in") && set(0));
+};
+/** v28: the keyboard waits for a tap on the answer field; open the 8-bit one if it is not up yet. */
+const openVK = async (page) => {
+  if (await page.locator(".vk-layer").count()) return;
+  await page.locator(".vk-field:visible").first().tap();
+  await page.locator(".vk-layer .vk-key").first().waitFor();
+};
+/** Type on the game's own keyboard (the 8-bit one, chosen in the settings). */
 const typeVK = async (page, text) => {
   for (const ch of text.toUpperCase()) await page.locator(`.vk-key[data-key="${ch}"]`).tap();
 };
@@ -85,9 +113,9 @@ const startMode = async (page, mode, tap = false) => {
     await page.locator(`.h-wide .h-mode.on[data-mode="${mode}"]`).waitFor();
     await act(wide);
   } else {
-    await act(page.locator(".h-modechip"));
-    await act(page.locator(`.h-mcard[data-mode="${mode}"]`));
-    await act(page.locator(".h-sheet .h-bigplay"));
+    await act(page.locator(`.h-pcard[data-mode="${mode}"]`));
+    await page.locator(`.h-pcard.on[data-mode="${mode}"]`).waitFor();
+    await act(page.locator(".h-portrait .h-bigplay"));
   }
   await page.locator(".h-root").waitFor({ state: "detached" });
 };
@@ -245,8 +273,12 @@ try {
     await m.getByText("SI PARTE ▶").tap({ timeout: 15000 });
     await m.getByText("VIA! ▶").tap();
     const t0 = Date.now();
+    await m.locator(".vk-field:visible").first().waitFor();
+    await m.waitForTimeout(400);
+    check((await m.locator(".vk-layer").count()) === 0, "v28: when a game starts the keyboard is closed: it waits for a tap on the field");
+    await openVK(m);
     await m.locator(".vk-layer.over .vk-key").first().waitFor();
-    check(true, "on a phone held sideways the keyboard opens by itself with its own strip");
+    check(true, "on a phone held sideways a tap on the field opens the keyboard with its own strip");
     const hud = await boxOf(m.locator(".hud-player.p1"));
     const q = await boxOf(m.locator('.vk-key[data-key="Q"]'));
     const okKey = await boxOf(m.locator('.vk-key[data-key="OK"]'));
@@ -296,12 +328,16 @@ try {
     const lostAt = Date.now() - t0;
     check(lostAt - graceAt > 8000 && lostAt - graceAt < 12500, `the answer is lost only when the ten extra seconds are over too (${((lostAt - graceAt) / 1000).toFixed(1)} s)`);
     // the keys cover the board: the keyboard itself says whether the name just sent was right
+    await openVK(m);
     await m.locator(".vk-layer.over .vk-key").first().waitFor();
     await typeVK(m, "Qwxz");
     await m.locator('.vk-key[data-key="OK"]').tap();
-    const verdict = m.locator(".vk-layer.over .vk-verdict");
-    await verdict.waitFor({ timeout: 3000 });
-    check((await verdict.getAttribute("class")).includes("ko") && (await verdict.innerText()).toUpperCase().includes("QWXZ"), `a wrong name is shown in red on the keyboard strip, with what was typed (${(await verdict.innerText()).replace(/\s+/g, " ")})`);
+    // v28: in La Decina a wrong name passes the turn: the field goes, the keyboard closes with it, and the board says
+    // it in red (the verdict on the keyboard is checked where the field stays, below)
+    await m.locator(".vk-layer").waitFor({ state: "detached", timeout: 3000 });
+    const said = m.getByText(/qwxz/i).first();
+    await said.waitFor({ timeout: 3000 });
+    check(await said.isVisible(), "a wrong name sent from the keyboard is written on the board once the turn passes and the keyboard closes");
     check((await m.evaluate(() => window.__vib)).includes("70,40,70,40,70"), "and the phone buzzes the 'wrong' pattern");
     await m.screenshot({ path: "test-results/phone-verdict.png" });
     await m.context().close();
@@ -314,6 +350,7 @@ try {
     await tb.getByText("GIOCA ▶").tap();
     await tb.getByText("SI PARTE ▶").tap({ timeout: 15000 });
     await tb.getByText("VIA! ▶").tap();
+    await openVK(tb);
     await tb.locator(".vk-layer.dock .vk-key").first().waitFor();
     await typeVK(tb, "Lewandowsky");
     await tb.locator(".vk-sugg .suggest button").first().waitFor();
@@ -327,6 +364,51 @@ try {
     await tb.screenshot({ path: "test-results/tablet-keyboard.png" });
     await tb.context().close();
     check(errors.length === 0, `no page errors with the in-game keyboard (${errors.join(" | ")})`);
+  }
+
+  // ---------------- v28: the phone's own keyboard, upright (simulated: the visual viewport shrinks while the field has the focus)
+  {
+    const n = await open({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }, { keyboard: "native" });
+    await n.goto(`${BASE}/?games=decina,mercato,tiro_secco,maglia,formazione`);
+    await n.getByText("PREMI START").tap();
+    await startMode(n, "classic", true);
+    await n.getByText("GIOCA ▶").tap();
+    await n.getByText("SI PARTE ▶").tap({ timeout: 15000 });
+    await n.getByText("VIA! ▶").tap();
+    const field = n.locator(".arena .vk-field[data-native]");
+    await field.waitFor();
+    await n.waitForTimeout(500);
+    const focused = () => n.evaluate(() => document.activeElement?.classList.contains("native-in") ?? false);
+    check(!(await focused()) && !(await n.evaluate(() => document.documentElement.classList.contains("kb-open"))) && (await n.locator(".vk-layer").count()) === 0, "with the phone's keyboard nothing opens by itself when a game starts");
+    const before = await boxOf(n.locator(".stage-wrap"));
+    await field.tap();
+    await n.waitForFunction(() => document.documentElement.classList.contains("kb-open"));
+    check(await focused(), "a tap on the answer field gives the focus to the real field: the phone opens its keyboard");
+    check((await n.locator(".native-in").evaluate((e) => [e.getAttribute("enterkeyhint"), e.getAttribute("autocorrect"), e.getAttribute("autocomplete"), parseFloat(getComputedStyle(e).fontSize)].join(","))) === "send,off,off,16", "the real field: INVIA on the keyboard, no autocorrect or autocomplete, 16 px (no zoom on iPhone)");
+    await n.waitForTimeout(400);
+    const after = await boxOf(n.locator(".stage-wrap"));
+    check(after.height < before.height - 200, `the stage shrinks above the phone's keyboard (${Math.round(before.height)} → ${Math.round(after.height)})`);
+    check((await n.evaluate(() => window.scrollY)) === 0, "the page does not scroll when the keyboard opens");
+    await n.keyboard.type("Lewandowsky");
+    check((await field.innerText()).trim() === "Lewandowsky", "what is typed on the phone's keyboard is written in the game's field");
+    const sugg = n.locator(".arena .entry .suggest button").first();
+    await sugg.waitFor({ timeout: 10000 });
+    await n.waitForTimeout(700); // the board has settled to its new size
+    const sb = await boxOf(sugg);
+    const fb = await boxOf(field);
+    check(sb.y + sb.height <= after.y + after.height + 1 && fb.y + fb.height <= after.y + after.height + 1 && (await n.locator(".dots, .slots").first().isVisible()), "field, suggestions and the board stay in sight above the keyboard");
+    await sugg.tap();
+    check(/Lewandowski/.test(await field.innerText()) && (await focused()), "a tap on a suggestion fills the field and the keyboard stays up");
+    // INVIA in the game: the press does not take the focus (in La Decina the turn then passes, and the field goes)
+    check((await n.locator(".arena .answer .btn").evaluate((b) => { const e = new PointerEvent("pointerdown", { bubbles: true, cancelable: true }); b.dispatchEvent(e); return e.defaultPrevented; })), "a press on INVIA does not take the focus from the field");
+    await n.locator(".arena .answer .btn").tap();
+    await n.screenshot({ path: "test-results/phone-native-keyboard.png" });
+    // a tap on the board (not a button) closes it: the stage is whole again
+    await n.locator(".native-in").evaluate((e) => e.blur());
+    await n.waitForFunction(() => !document.documentElement.classList.contains("kb-open"));
+    check(Math.abs((await boxOf(n.locator(".stage-wrap"))).height - before.height) <= 2, "with the keyboard down the stage is whole again");
+    await n.context().close();
+    check(errors.length === 0, `no page errors with the phone's keyboard (${errors.join(" | ")})`);
   }
 
   // ---------------- timer off: no countdown, clues by hand, "non lo so"
@@ -473,7 +555,8 @@ try {
     // the controller writes with the game's keyboard: the field is not an <input> (iPhone scrolled the page to a focused
     // field and left it shifted, with the taps a row off), so the system keyboard never opens
     const field = p2.locator(".vk-field");
-    check((await field.evaluate((e) => e.tagName)) !== "INPUT" && (await p2.locator(".phone-shell input").count()) === 0, "on a phone the answer field is not an input: the system keyboard never opens");
+    check((await field.evaluate((e) => e.tagName)) !== "INPUT" && (await p2.locator(".phone-shell input").count()) === 0, "with the 8-bit keyboard the answer field is not an input: the system keyboard never opens");
+    await openVK(p2);
     await p2.locator(".vk-layer.dock .vk-key").first().waitFor();
     await typeVK(p2, "Lewandowsky");
     check((await field.innerText()) === "Lewandowsky", `the keys of the in-game keyboard write in the field (${await field.innerText()})`);

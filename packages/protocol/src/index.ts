@@ -286,6 +286,10 @@ export interface IncrocioCriterion {
   id: string;
   kind: "club" | "nat" | "coach" | "flag";
   label: string;
+  /** v28: the name in the header of the grid, on one line («Gladbach», «Di Francesco», «IN GOL»). */
+  short?: string;
+  /** v28: the small line under it («BUNDESLIGA», «ALLENATORE», «MONDIALI 2006–26»: the window of the fact). */
+  cap?: string;
   /** Club: its league (the league filter decides whether it can be drawn). */
   league?: string;
   /** Club: its entity id. */

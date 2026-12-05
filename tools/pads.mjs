@@ -35,9 +35,26 @@ const SAFE = () =>
     st.textContent = ":root { --sat: 59px !important; --sab: 34px !important; }";
     document.head.append(st);
   });
+/** v28: the phone's own keyboard, simulated: the visual viewport loses ~40% of the height while the field has focus. */
+const PHONE_KB = () => {
+  let kb = 0;
+  const vv = new EventTarget();
+  for (const [k, get] of Object.entries({ height: () => innerHeight - kb, width: () => innerWidth, offsetTop: () => 0, offsetLeft: () => 0, pageTop: () => 0, pageLeft: () => 0, scale: () => 1 }))
+    Object.defineProperty(vv, k, { get });
+  Object.defineProperty(window, "visualViewport", { value: vv, configurable: true });
+  const set = (h) => {
+    kb = h;
+    vv.dispatchEvent(new Event("resize"));
+  };
+  addEventListener("resize", () => vv.dispatchEvent(new Event("resize")));
+  document.addEventListener("focusin", (e) => e.target?.classList?.contains("native-in") && set(Math.round(Math.min(innerHeight * 0.4, 340))));
+  document.addEventListener("focusout", (e) => e.target?.classList?.contains("native-in") && set(0));
+};
 const open = async (opts) => {
   const ctx = await browser.newContext(opts);
   await ctx.addInitScript(() => localStorage.setItem("trivela.news", "v21"));
+  if (opts.hasTouch) await ctx.addInitScript(PHONE_KB);
+  if (process.env.KB === "pixel") await ctx.addInitScript(() => localStorage.setItem("trivela.keyboard", "pixel"));
   const p = await ctx.newPage();
   p.on("pageerror", (e) => console.error("PAGE ERROR", e.message));
   return p;
@@ -90,8 +107,9 @@ try {
       }
       if (await field.count()) {
         await field.first().tap();
-        for (const ch of "ROSS") await p.locator(`.vk-key[data-key="${ch}"]`).tap();
-        await p.waitForTimeout(300);
+        if (await p.locator(".native-in").count()) await p.keyboard.type("Ross");
+        else for (const ch of "ROSS") await p.locator(`.vk-key[data-key="${ch}"]`).tap();
+        await p.waitForTimeout(700);
         await p.screenshot({ path: `${OUT}/${g}-p${k + 1}-kb.png` });
       }
     }

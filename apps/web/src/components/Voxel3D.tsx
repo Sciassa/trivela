@@ -136,8 +136,8 @@ export function TrophyVoxel({ id, size = 96, locked = false, label }: { id: Trop
 }
 
 /** The waiting and loading screens: a voxel ball turning slowly. */
-export function VoxelBall({ size = 96, className = "" }: { size?: number; className?: string }) {
-  return <VoxelView model={BALL} size={size} res={52} rpm={11} tilt={-0.25} label="Caricamento" className={`voxel-ball ${className}`} shadow={className.includes("inline") ? 0 : 5} />;
+export function VoxelBall({ size = 96, className = "", res = 52 }: { size?: number; className?: string; res?: number }) {
+  return <VoxelView model={BALL} size={size} res={res} rpm={11} tilt={-0.25} label="Caricamento" className={`voxel-ball ${className}`} shadow={className.includes("inline") ? 0 : 5} />;
 }
 
 /** The winner's golden cup, turning under a moving light. */

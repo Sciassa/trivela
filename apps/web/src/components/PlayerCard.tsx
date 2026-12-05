@@ -1,5 +1,6 @@
 import type { PlayerCardData } from "@trivela/protocol";
 import { Sprite } from "./sprites";
+import { FitLine } from "./ui";
 
 const BADGE: Record<PlayerCardData["style"], string> = { classica: "", speciale: "★ SPECIALE", leggendaria: "♛ LEGGENDARIA" };
 
@@ -23,7 +24,7 @@ export function PlayerCard({ card, wide = false }: { card: PlayerCardData; wide?
           </span>
           {BADGE[card.style] && <span className="pc-badge">{BADGE[card.style]}</span>}
         </div>
-        <div className="pc-name">{card.name}</div>
+        <FitLine className="pc-name" text={card.name} min={0.55} />
         <div className="pc-line">
           {card.flag && <img className="pc-flag" src={`./flags/${card.flag}.svg`} alt="" />}
           <span>{card.nat ?? ""}</span>

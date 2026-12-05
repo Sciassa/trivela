@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { audio } from "@trivela/audio";
-import { Page } from "../components/ui";
+import { FitLine, Page } from "../components/ui";
 import { Avatar, AvatarBust } from "../components/Avatar";
 import {
   BODY_NAMES,
@@ -217,7 +217,7 @@ export function AvatarEditor({
             {options.map((o) => (
               <button key={o.key} role="option" aria-selected={o.selected} aria-label={o.locked ? `${o.label}, bloccato: ${TROPHY_INFO[o.locked].how}` : o.label} className={`ae-opt ${o.selected ? "on" : ""} ${o.locked ? "locked" : ""}`} onClick={() => pick(o)}>
                 <Avatar avatar={o.avatar} size={56} frame={false} />
-                <span className="ae-opt-label">{o.label}</span>
+                <FitLine className="ae-opt-label" text={o.label} min={0.55} />
                 {o.locked && <span className="ae-lock">🔒</span>}
               </button>
             ))}

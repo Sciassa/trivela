@@ -551,3 +551,17 @@ def test_surnames_keep_their_particle():
     assert fam["Eusebio Di Francesco"] == "Di Francesco" and fam["Federico Di Francesco"] == "Di Francesco"
     assert fam["Roberto De Zerbi"] == "De Zerbi" and fam["Erik ten Hag"] == "ten Hag"
     assert surname_of("Luis de la Fuente") == "de la Fuente" and surname_of("Gian Piero Gasperini") == "Gasperini"
+
+
+def test_incrocio_headers_have_a_short_name_and_a_caption():
+    """v28 (SPEC §4.18): the headers of the grid never wrap: every criterion has a short name of at most 14 characters
+    and a caption, no two criteria look the same in a header, and the window of an achievement stays visible."""
+    crit = load("incrocio")[0]["criteria"]
+    for c in crit:
+        assert c.get("short") and c.get("cap"), c["id"]
+        assert len(c["short"]) <= 14, c
+        assert len(c["cap"]) <= 20, c
+        if c["kind"] == "flag" and c["id"] != "flag:mv50":
+            assert any(ch.isdigit() for ch in c["cap"]), c  # the window of the fact
+    pairs = Counter((c["short"], c["cap"]) for c in crit)
+    assert not [p for p, n in pairs.items() if n > 1]

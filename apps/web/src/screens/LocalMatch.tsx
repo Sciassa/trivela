@@ -9,10 +9,10 @@ import { rememberSeen } from "../runtime/packs";
 import { useSideColors } from "../components/kits";
 import { announceTrophies, recordMatch, type MatchAccounts } from "../runtime/account";
 import { AvatarBust, sideMembers, TeamAvatars } from "../components/Avatar";
-import { ConfirmModal, Confetti, ExitButton, Fit, NextButton, PixelWipe, PlayCtx, PointsPops, Scoreboard, Stage, TimerClockCtx, turnOf, useVerdict, useWakeLock, VerdictCtx, type PlayMode, type Pop, type TimerClock } from "../components/ui";
+import { ConfirmModal, Confetti, ExitButton, Fit, FitLine, NextButton, PixelWipe, PlayCtx, PointsPops, Scoreboard, Stage, TimerClockCtx, turnOf, useVerdict, useWakeLock, VerdictCtx, type PlayMode, type Pop, type TimerClock } from "../components/ui";
 import { GAME_COLORS, GameIcon, Sprite } from "../components/sprites";
 import { ClueBuzzer, GameView, isBuzzerGame } from "../games/GameView";
-import { GAME_NAMES, GAME_RULES } from "../rules";
+import { GAME_NAMES, GAME_RULES, GAME_SHORT } from "../rules";
 
 const LOCAL: PlayMode = { readonly: false, flow: true, pad: false };
 const NO_CLOCK: TimerClock = { ms: null, pausedLeft: null };
@@ -167,7 +167,9 @@ export function MatchShell({
                 </div>
                 <div className="game-card">
                   <GameIcon game={g} size={150} />
-                  <h2>{GAME_NAMES[g]}</h2>
+                  <h2>
+                    <FitLine text={GAME_NAMES[g]} short={GAME_SHORT[g]} min={0.7} />
+                  </h2>
                 </div>
                 <div className="rules">
                   {GAME_RULES[g].map((r, k) => (
