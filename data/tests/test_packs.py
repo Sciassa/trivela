@@ -586,3 +586,30 @@ def test_euro_played_means_on_the_pitch_not_on_the_bench():
     played = {p[1] for p in uni["players"] if k in p[4]}
     assert {"Fernando Torres", "Juan Mata", "Steven Gerrard", "Wayne Rooney"} <= played
     assert not {"Víctor Valdés", "Morgan De Sanctis"} & played
+
+
+def test_every_nationality_a_player_holds_and_only_confirmed_ones_are_certain():
+    """v28 (SPEC §0.14): nationalities = Transfermarkt + national team + Wikidata citizenships. A Wikidata citizenship is
+    certain only when a second source confirms it (nationality, country of birth, national team); otherwise it is a soft
+    answer of L'Incrocio, never in a list (Albert Riera is not Slovenian, Aubameyang is Spanish only for Wikidata)."""
+    uni = load("incrocio")[0]
+    crit = uni["criteria"]
+
+    def nats(name):
+        p = next(p for p in uni["players"] if p[1] == name)
+        hard = {crit[c]["label"] for c in p[4] if crit[c]["kind"] == "nat"}
+        soft = {crit[c]["label"] for c in (p[5] if len(p) > 5 else []) if crit[c]["kind"] == "nat"}
+        return hard, soft
+
+    assert nats("Emiliano Viviano")[0] == {"Italia"}  # no nationality in the dataset: Wikidata's only one
+    assert {"Italia", "Brasile"} <= nats("Jorginho")[0]
+    assert {"Germania", "Serbia"} <= nats("Neven Subotic")[0]  # Transfermarkt: Germany; he played for Serbia
+    hard, soft = nats("Pierre-Emerick Aubameyang")
+    assert "Spagna" not in hard and "Spagna" in soft
+    lists = [x for g in ("decina", "asta", "dischetto") for x in load(g)]
+    for x in lists:
+        names = {m["name"] for m in x.get("members", []) + x.get("ranking", [])}
+        if "nazionalità Slovenia" in x["title"]:
+            assert "Albert Riera" not in names
+        if "nazionalità Spagna" in x["title"]:
+            assert "Pierre-Emerick Aubameyang" not in names

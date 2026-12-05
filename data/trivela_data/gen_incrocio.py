@@ -19,7 +19,7 @@ import json
 from collections import Counter, defaultdict
 from pathlib import Path
 
-from . import careers, intl
+from . import careers, citizenship, intl
 from .gen_bandiere import flag_of
 from .tm_core import IN_COMP, L5, SRC_DATASET, TM, nat_it, surname_of
 
@@ -125,8 +125,8 @@ def generate(t: TM) -> dict[str, list[dict]]:
     crit_of_club = {int(c["id"][5:]): k for k, c in enumerate(crit) if c["kind"] == "club"}
     by_nat = defaultdict(set)
     for pid in pool:
-        if t.players[pid]["nat"]:
-            by_nat[t.players[pid]["nat"]].add(pid)
+        for n in t.nats(pid):  # v28: every nationality he holds (SPEC §0.14)
+            by_nat[n].add(pid)
     for nat, who in sorted(by_nat.items()):
         if flag_of(nat):
             add({"id": f"nat:{nat}", "kind": "nat", "label": nat_it(nat), "short": nat_it(nat), "cap": "NAZIONALITÀ", "flag": flag_of(nat)}, who)
@@ -151,11 +151,18 @@ def generate(t: TM) -> dict[str, list[dict]]:
         for pid in who:
             of[pid].append(ci)
     soft = {pid: sorted(crit_of_club[c] for c in cs if c in crit_of_club) for pid, cs in soft_clubs.items()}
+    # v28: Wikidata's citizenships no second source confirms are soft answers too (SPEC §0.14)
+    crit_of_nat = {c["id"][4:]: k for k, c in enumerate(crit) if c["kind"] == "nat"}
+    for pid in pool:
+        extra = [crit_of_nat[n] for n in t.nats_soft(pid) if n in crit_of_nat]
+        if extra:
+            soft[pid] = sorted(set(soft.get(pid, [])) | set(extra))
     players = [[t.pid(pid), t.pname(pid), lmask[pid], 1 if pid in known else 0, sorted(of[pid]), *([soft[pid]] if soft.get(pid) else [])]
                for pid in sorted(index, key=index.get) if of[pid] or soft.get(pid)]
     universe = {
         "id": "incrocio-universo", "generator": "incrocio", "yearMin": 2012, "yearMax": 2026, "difficulty": 2, "fame": 80, "entities": [],
-        "sources": [SRC_DATASET, intl.SRC_WC, intl.SRC_EURO, *([careers.SRC_WD] if t.careers.ok else [])], "script": "",
+        "sources": [SRC_DATASET, intl.SRC_WC, intl.SRC_EURO, *([careers.SRC_WD] if t.careers.ok else []),
+                    *([citizenship.SRC_WD] if t.cit.ok else [])], "script": "",
         "leagues": list(L5), "leagueNames": {lg: IN_COMP[lg] for lg in L5}, "criteria": crit, "players": players,
     }
     return {"incrocio": [universe]}

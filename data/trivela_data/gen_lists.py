@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from collections import defaultdict
 
+from . import citizenship, intl
+
 from .tm_core import (COMP_IT, IN_COMP, L5, OF_COMP, SNAPSHOT, SRC_DATASET, TM, age_label, base, nat_it, ranking,
                       season_label)
 
@@ -21,6 +23,20 @@ def scope(w: tuple[int, int]) -> str:
 def gen_id(name: str, comp: str) -> str:
     return name if comp in ("IT1", "CL") else f"{name}@estero"
 
+
+
+
+def tm_ids(ids) -> list[int]:
+    """The Transfermarkt player ids among instance ids («tm:p:123»)."""
+    return [int(x[5:]) for x in ids if x.startswith("tm:p:") and x[5:].isdigit()]
+
+def out_of_reach(vals: dict, unknown: int) -> bool:
+    """v28: a top ten by nationality is certain only if nobody of unknown nationality could be in it: his value (the
+    highest of them, `unknown`) must stay under the tenth of the ranking (a tie would let him in)."""
+    if not unknown:
+        return True
+    top = sorted(vals.values(), reverse=True)
+    return len(top) >= 10 and top[9] > unknown
 
 class Lists:
     def __init__(self, t: TM):
@@ -82,8 +98,16 @@ class Lists:
         return out
 
     # ------------------------------------------------------------------ helpers
+    def nat_srcs(self, nat: str | None, pids) -> list[dict]:
+        """v28 (SPEC §0.14): Transfermarkt, plus the line-ups or Wikidata when a member is of `nat` thanks to them."""
+        if not nat:
+            return [SRC_DATASET]
+        fam = set().union(*(self.t.nat_sources(p, nat) for p in pids)) if pids else set()
+        extra = {"fjelstul": intl.SRC_WC, "bokamosho98": intl.SRC_EURO, "wikidata": citizenship.SRC_WD}
+        return [SRC_DATASET] + [extra[f] for f in ("fjelstul", "bokamosho98", "wikidata") if f in fam]
+
     def add_rank(self, gen, key, title, definition, unit, values: dict[int, float], *, w, comp, ents, min10=2, labels=None,
-                 reverse=True, max_ties=5, hint=None) -> None:
+                 reverse=True, max_ties=5, hint=None, nat=None) -> None:
         t = self.t
         rows = [(t.pid(p), t.pname(p), v, (labels or {}).get(p)) for p, v in values.items()]
         rk = ranking(rows, reverse=reverse, max_ties=max_ties)
@@ -99,17 +123,18 @@ class Lists:
             else:
                 hint = f"Il 1° ha {int(first['value'])} {unit}, il 10° ne ha {int(last['value'])}."
         top3 = ", ".join(f"{r['name']} ({r.get('label') or int(r['value'])})" for r in rk[:3])
-        it = base(gen_id(gen, comp), key, year=w[0], year_max=w[1], fame=70, entities=ents + [r["id"] for r in rk], sources=[SRC_DATASET],
-                  script=f"{title}: sul podio {top3}.")
+        it = base(gen_id(gen, comp), key, year=w[0], year_max=w[1], fame=70, entities=ents + [r["id"] for r in rk],
+                  sources=self.nat_srcs(nat, tm_ids(r["id"] for r in rk)), script=f"{title}: sul podio {top3}.")
         it.update({"title": title, "definition": definition, "unit": unit, "hint": hint, "ranking": rk, "snapshot": SNAPSHOT})
         self.dischetto.append(it)
 
-    def add_set(self, gen, key, title, description, members: list[tuple[str, str]], *, w, comp, ents) -> None:
+    def add_set(self, gen, key, title, description, members: list[tuple[str, str]], *, w, comp, ents, nat=None) -> None:
         n = len(members)
         if not ASTA_RANGE[0] <= n <= ASTA_RANGE[1]:
             return
         mem = sorted(({"id": i, "name": nm} for i, nm in dict(members).items()), key=lambda x: x["name"])
-        it = base(gen_id(gen, comp), key, year=w[0], year_max=w[1], fame=70, entities=ents + [m["id"] for m in mem], sources=[SRC_DATASET],
+        it = base(gen_id(gen, comp), key, year=w[0], year_max=w[1], fame=70, entities=ents + [m["id"] for m in mem],
+                  sources=self.nat_srcs(nat, tm_ids(m["id"] for m in mem)),
                   script=f"{n} risposte valide: {', '.join(m['name'] for m in mem)}.")
         it.update({"title": title, "description": description, "members": mem})
         self.sets.append(it)
@@ -181,15 +206,18 @@ class Lists:
                                       dfn(wp) + " · altezza registrata da Transfermarkt", "cm", heights, w=wp, comp=comp, ents=ents, min10=150, max_ties=3)
                     # sets on presences
                     by_nat = defaultdict(list)
-                    if all(t.known(p) for p in apps):
+                    # v28: every nationality a player holds (SPEC §0.14), and only when everybody's is known
+                    if all(t.known(p) and t.nats(p) for p in apps):
                         for p in apps:
-                            by_nat[t.players[p]["nat"]].append(p)
+                            for n in t.nats(p):
+                                by_nat[n].append(p)
                         home_nat = {"IT1": "Italy", "GB1": "England", "ES1": "Spain", "L1": "Germany", "FR1": "France"}.get(comp)
                         for nat, ps in by_nat.items():
                             if nat and nat != home_nat:
                                 self.add_set("set_nat_club", (comp, club, nat),
                                              f"Giocatori di nazionalità {nat_it(nat)} scesi in campo {t.con(club)} {inc} ({scope(wp)})",
-                                             f"Almeno una presenza. Nazionalità sportiva secondo Transfermarkt.", self.pm(ps), w=wp, comp=comp, ents=ents)
+                                             f"Almeno una presenza. Tutte le nazionalità del giocatore (Transfermarkt, nazionale, Wikidata).", self.pm(ps), w=wp, comp=comp,
+                                             ents=ents, nat=nat)
                         gks = [p for p in apps if t.players[p]["line"] == "Goalkeeper"]
                         self.add_set("set_gk", key, f"Portieri scesi in campo {t.con(club)} {inc} ({scope(wp)})", "Almeno una presenza.",
                                      self.pm(gks), w=wp, comp=comp, ents=ents)
@@ -356,15 +384,17 @@ class Lists:
                               f"{lg} {season_label(s)} · autogol esclusi", "gol", dict(season_goals[s]), w=(s, s), comp=comp, ents=ents, min10=5)
                 if comp != "CL":
                     by_nat = defaultdict(list)
-                    if all(t.known(p) for p in season_goals[s]):
+                    if all(t.known(p) and t.nats(p) for p in season_goals[s]):
                         for p in season_goals[s]:
-                            by_nat[t.players[p]["nat"]].append(p)
+                            for n in t.nats(p):
+                                by_nat[n].append(p)
                         home_nat = {"IT1": "Italy", "GB1": "England", "ES1": "Spain", "L1": "Germany", "FR1": "France"}[comp]
                         for nat, ps in by_nat.items():
                             if nat and nat != home_nat:
                                 self.add_set("set_season_nat_scorers", (comp, s, nat),
-                                             f"Marcatori di nazionalità {nat_it(nat)} nella {lg} {season_label(s)}", "Autogol esclusi.",
-                                             self.pm(ps), w=(s, s), comp=comp, ents=ents)
+                                             f"Marcatori di nazionalità {nat_it(nat)} nella {lg} {season_label(s)}",
+                                             "Autogol esclusi. Tutte le nazionalità del giocatore (Transfermarkt, nazionale, Wikidata).",
+                                             self.pm(ps), w=(s, s), comp=comp, ents=ents, nat=nat)
             if wg:
                 tot = defaultdict(int)
                 for s in range(wg[0], wg[1] + 1):
@@ -373,12 +403,16 @@ class Lists:
                 if all(t.known(p) for p in tot):
                     by_nat = defaultdict(dict)
                     for p, n in tot.items():
-                        by_nat[t.players[p]["nat"]][p] = n
+                        for nat in t.nats(p):
+                            by_nat[nat][p] = n
+                    # v28: a player of unknown nationality could be in any of these top tens: a ranking is kept only
+                    # when he could not reach it (his value under the tenth)
+                    unk = max((n for p, n in tot.items() if not t.nats(p)), default=0)
                     home_nat = {"IT1": "Italy", "GB1": "England", "ES1": "Spain", "L1": "Germany", "FR1": "France"}.get(comp)
                     for nat, vals in by_nat.items():
-                        if nat and nat != home_nat:
+                        if nat and nat != home_nat and out_of_reach(vals, unk):
                             self.add_rank("dis_nat_scorers", (comp, nat), f"I 10 migliori marcatori di nazionalità {nat_it(nat)} {inc} ({scope(wg)})",
-                                          f"{lg}, {scope(wg)} · nazionalità sportiva secondo Transfermarkt", "gol", vals, w=wg, comp=comp, ents=ents, min10=3)
+                                          f"{lg}, {scope(wg)} · tutte le nazionalità del giocatore (Transfermarkt, nazionale, Wikidata)", "gol", vals, w=wg, comp=comp, ents=ents, min10=3, nat=nat)
             if wp and wg:
                 w = (max(wp[0], wg[0]), min(wp[1], wg[1]))
                 if w[0] <= w[1]:
@@ -431,12 +465,14 @@ class Lists:
                 if all(t.known(p) for p, v in tot_apps.items() if v):
                     for p, v in tot_apps.items():
                         if v:
-                            apps_nat[t.players[p]["nat"]][p] = v
+                            for nat in t.nats(p):
+                                apps_nat[nat][p] = v
+                    unk = max((v for p, v in tot_apps.items() if v and not t.nats(p)), default=0)
                     home_nat = {"IT1": "Italy", "GB1": "England", "ES1": "Spain", "L1": "Germany", "FR1": "France"}.get(comp)
                     for nat, vals in apps_nat.items():
-                        if nat and nat != home_nat:
+                        if nat and nat != home_nat and out_of_reach(vals, unk):
                             self.add_rank("dis_nat_apps", (comp, nat), f"I 10 giocatori di nazionalità {nat_it(nat)} con più presenze {inc} ({scope(wp)})",
-                                          f"{lg}, {scope(wp)} · nazionalità sportiva secondo Transfermarkt", "presenze", vals, w=wp, comp=comp, ents=ents, min10=20)
+                                          f"{lg}, {scope(wp)} · tutte le nazionalità del giocatore (Transfermarkt, nazionale, Wikidata)", "presenze", vals, w=wp, comp=comp, ents=ents, min10=20, nat=nat)
             if we:
                 for table, gen, what in ((self.subgoals, "dis_league_subgoals", "gol da subentrati"), (self.headers, "dis_league_headers", "gol di testa"),
                                          (self.pens, "dis_league_pens", "rigori segnati"), (self.late, "dis_league_late", "gol segnati dall'80° minuto in poi"),

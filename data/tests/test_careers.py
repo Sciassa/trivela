@@ -74,4 +74,4 @@ def test_incrocio_counts_wikidata_careers_as_soft_answers():
     assert len(soft) > 300
     for p in soft:
         assert not set(p[4]) & set(p[5])
-        assert all(u["criteria"][c]["kind"] == "club" for c in p[5])
+        assert all(u["criteria"][c]["kind"] in ("club", "nat") for c in p[5])  # v28: unconfirmed citizenships too (SPEC §0.14)

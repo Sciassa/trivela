@@ -336,6 +336,25 @@ Decisione del committente (novembre 2026). Questa sezione prevale su tutte le pr
 - I moduli (nuova sfida, sala d'attesa, torneo) sono pagine a scorrimento normale, a due colonne sugli schermi larghi; le schermate dei telefoni seguono §12.5.
 - Identità visiva «tramonto pixel» (§0.7) e menu principale rifatto.
 
+## 0.14 Decisione v28: tutte le nazionalità dei giocatori (Wikidata)
+
+Richiesta dell'utente dopo il caso Quagliarella: «dobbiamo avere tutti i dati giusti al 100%… non possiamo permetterci che risposte giuste vengano segnate come sbagliate». Il dataset Transfermarkt ha **una sola** nazionalità per giocatore, e per alcuni nessuna (Quagliarella, Viviano, Albrighton): così «Italia × Sampdoria» rifiutava Quagliarella, e chi ha due cittadinanze (Jorginho italiano e brasiliano, Subotic tedesco e serbo) era sbagliato con la seconda.
+
+- **Fonte**: Wikidata (CC0), «cittadinanza» (P27) per ID Transfermarkt (P2446), mai per nome. Per «Regno Unito» si prende la nazione di «Paese per lo sport» (P1532: Inghilterra, Scozia, Galles, Irlanda del Nord, come Transfermarkt). Si tengono solo i Paesi che Transfermarkt usa (nomi allineati con `WD_NAME`): gli Stati scomparsi (Jugoslavia, URSS, Serbia e Montenegro) restano fuori. La copia è versionata in `data/static/wd_citizenship.json` (`uv run python -m trivela_data.citizenship` la aggiorna), modulo `data/trivela_data/citizenship.py`.
+- **Controllo prima dell'uso** (`Citizenship.ok`): la nazionalità di Transfermarkt dev'essere tra quelle di Wikidata almeno nel 95% dei giocatori che hanno entrambe. Oggi **37.068 su 38.430 (96,5%)**; il resto sono quasi tutte seconde cittadinanze vere (Marocco e Paesi Bassi, Martinica e Francia).
+- **Nazionalità certe** (`TM.nats`), usate da liste, classifiche, griglie e soluzioni:
+  - quella di Transfermarkt;
+  - le nazionali con cui il giocatore è sceso in campo (§0.10);
+  - le cittadinanze di Wikidata **confermate da una seconda fonte**: la nazionalità o il Paese di nascita di Transfermarkt, o una nazionale.
+  - Esempi: Higuaín e Koulibaly francesi (nati in Francia), Jorginho brasiliano e italiano, Hakimi spagnolo.
+- **Nazionalità morbide** (`TM.nats_soft`): le altre cittadinanze di Wikidata, come Aubameyang «Spagna» e Messi «Italia». Valgono solo in **L'Incrocio**, come le carriere di §0.13: accettate se le scrivi, mai contate per la validità di una griglia, mai mostrate come soluzione, mai nelle liste. Così un errore di Wikidata, come Albert Riera «sloveno», può solo far accettare una risposta.
+- **Chi non ha nazionalità**: quella di Wikidata, se è una sola (184 giocatori: Viviano, Albrighton, Burak Yilmaz…). Dei 4.807 giocatori noti ne resta uno, Almamy Touré (Francia e Mali per Wikidata, nessuna conferma): vale come risposta morbida.
+- **Nessuna lista incompleta**:
+  - gli insiemi «di nazionalità X» si generano solo se **tutti** i giocatori della finestra hanno una nazionalità certa;
+  - le Top 10 per nazionalità si generano solo se nessun giocatore di nazionalità ignota può entrarci (`out_of_reach`: il suo valore resta sotto il decimo).
+- **Cosa resta sulla nazionalità principale** (`nat`, quella di Transfermarkt): figurine, indizi del Mercato e del Giramondo, Le Bandiere. Lì la nazionalità si mostra, non si indovina.
+- **Test**: `data/tests/test_packs.py` controlla i casi Viviano, Jorginho, Subotic, Aubameyang e Riera; `test_careers.py` le risposte morbide.
+
 ## 0.13 Decisione v26: carriere dei giocatori da Wikidata
 
 Stessa richiesta dell'utente di §0.12 («integriamo le nuove fonti»). La tabella dei trasferimenti di Transfermarkt ha dei buchi, soprattutto prima del 2012 (Luca Toni alla Juventus nel 2011, Gerrard ai LA Galaxy): Wikidata, già usata per date e premi, li colma in parte con «membro della squadra sportiva» (P54).

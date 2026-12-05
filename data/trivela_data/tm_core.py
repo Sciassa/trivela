@@ -440,31 +440,80 @@ class TM:
         Handanovic, Nainggolan...). When it does, the national team the player lined up for at a World Cup or a Euro (the
         line-ups of Transfermarkt and of the registered tournament sources) is his nationality, only if it is one team.
         A nationality the dataset gives is never changed."""
-        teams: dict[int, set[str]] = defaultdict(set)
+        teams: dict[int, dict[str, set[str]]] = defaultdict(lambda: defaultdict(set))  # pid -> team -> source families
         for pid, name in self.q("select gl.player_id, nt.name from game_lineups gl join national_teams nt on nt.national_team_id = gl.club_id"):
-            teams[int(pid)].add(name)
+            teams[int(pid)][name].add("transfermarkt")
         if intl.exists():
             for m in json.loads(intl.read_text(encoding="utf-8")).get("matches", []):
+                fam = "fjelstul" if m["comp"] == "FIWC" else "bokamosho98"
                 for side, lst in m["lineups"].items():
                     for p in lst:
                         if p["id"].startswith("tm:p:"):
-                            teams[int(p["id"].split(":")[2])].add(m[side])
+                            teams[int(p["id"].split(":")[2])][m[side]].add(fam)
         known = {v["nat"] for v in self.players.values() if v["nat"]}
         self.nat_from_team: set[int] = set()
+        self.team_nats: dict[int, set[str]] = {}
+        self.team_src: dict[tuple[int, str], set[str]] = defaultdict(set)  # (pid, nationality) -> line-up sources
         for pid, names in teams.items():
             pl = self.players.get(pid)
-            nats = {NAT_ALIAS.get(TEAM_NAT.get(n, n), TEAM_NAT.get(n, n)) for n in names}
-            if pl and not pl["nat"] and len(nats) == 1 and next(iter(nats)) in known:
+            for n, fams in names.items():
+                self.team_src[(pid, NAT_ALIAS.get(TEAM_NAT.get(n, n), TEAM_NAT.get(n, n)))] |= fams
+            nats = {NAT_ALIAS.get(TEAM_NAT.get(n, n), TEAM_NAT.get(n, n)) for n in names} & known
+            if pl and nats:
+                self.team_nats[pid] = nats
+            if pl and not pl["nat"] and len(nats) == 1:
                 pl["nat"] = next(iter(nats))
                 self.nat_from_team.add(pid)
+
+    def _citizenships(self) -> None:
+        """v28 (SPEC §0.14): every nationality a player holds. `nats` (certain: lists, grids, solutions) = the dataset's +
+        the national teams he played for + Wikidata's citizenships that a second source confirms (his nationality or his
+        country of birth in the dataset, or a national team). `nats_soft` = Wikidata's other citizenships: accepted in
+        L'Incrocio, never counted nor shown (a mistake of Wikidata, Albert Riera «Slovenia», can only accept an answer).
+        A player still without a nationality gets Wikidata's when it is exactly one country (Viviano, Albrighton).
+        Wikidata counts only while it agrees with the dataset (`Citizenship.ok`). `nat`, shown on cards and clues, is
+        never changed when the dataset gives it."""
+        from .citizenship import Citizenship
+
+        self.cit = Citizenship({p: v["nat"] for p, v in self.players.items() if p not in self.nat_from_team})
+        self.nat_from_wd: set[int] = set()
+        for pid, pl in self.players.items():
+            wd = self.cit.of(pid)
+            if not pl["nat"] and len(wd) == 1:
+                pl["nat"] = next(iter(wd))
+                self.nat_from_wd.add(pid)
+            sure = ({pl["nat"]} if pl["nat"] else set()) | self.team_nats.get(pid, set())
+            pl["nats"] = sure | (wd & ({pl.get("birth")} | sure))
+            pl["nats_soft"] = wd - pl["nats"]
+
+    def nats(self, pid: int) -> list[str]:
+        """Every certain nationality of a player (sorted, for deterministic output); empty when none is known."""
+        p = self.players.get(pid)
+        return sorted(p["nats"]) if p else []
+
+    def nat_sources(self, pid: int, nat: str) -> set[str]:
+        """The source families behind «pid is of nationality nat» (for the sources of an instance): Transfermarkt alone
+        when it is the dataset's own nationality, else the line-ups of a national team, else Wikidata."""
+        p = self.players.get(pid) or {}
+        if nat == p.get("nat_tm"):
+            return {"transfermarkt"}
+        if nat in self.team_nats.get(pid, ()):
+            return set(self.team_src.get((pid, nat), {"transfermarkt"}))
+        return {"wikidata"}
+
+    def nats_soft(self, pid: int) -> list[str]:
+        """Wikidata's citizenships no second source confirms: accepted answers only (L'Incrocio)."""
+        p = self.players.get(pid)
+        return sorted(p.get("nats_soft", ())) if p else []
 
     # ------------------------------------------------------------------ people
     def _people(self) -> None:
         self.players = {}
         for r in self.q("""select player_id, name, first_name, last_name, date_of_birth, country_of_citizenship, sub_position, position,
-                           height_in_cm, highest_market_value_in_eur, url from players"""):
+                           height_in_cm, highest_market_value_in_eur, url, country_of_birth from players"""):
             self.players[int(r[0])] = {"name": r[1], "first": r[2], "last": r[3], "dob": r[4].date() if r[4] else None, "nat": NAT_ALIAS.get(r[5], r[5]),
-                                       "pos": r[6], "line": r[7], "height": r[8], "mv": float(r[9] or 0), "url": r[10]}
+                                       "pos": r[6], "line": r[7], "height": r[8], "mv": float(r[9] or 0), "url": r[10],
+                                       "birth": NAT_ALIAS.get(r[11], r[11]), "nat_tm": NAT_ALIAS.get(r[5], r[5])}
         self.lu_names = {int(a): b for a, b in self.q("select pid, mode(pname) from lu where pname is not null group by 1")}
         # v19: scorers of the World Cups and the Euros who stopped before 2012, named by the line-up sources (intl.py)
         self.intl_named: set[int] = set()
@@ -478,6 +527,7 @@ class TM:
                                               "dob": dt.date.fromisoformat(v["dob"]) if v.get("dob") else None}
                     self.intl_named.add(int(pid))
         self._nat_from_teams(intl)
+        self._citizenships()
         stats = {int(a): (int(b), int(c or 0)) for a, b, c in self.q(
             # v26: the openfootball games do not change anybody's fame (the other games stay as they were)
             f"""select p.pid, count(distinct p.gid), coalesce((select sum(goals) from pg where pg.pid = p.pid and pg.gid in
