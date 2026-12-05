@@ -2,11 +2,13 @@ import { memo, useEffect, useRef, useState, type CSSProperties, type ReactNode }
 import { createPortal } from "react-dom";
 import type { BandiereItem, DischettoItem, FigurinaItem, FormazioneItem, IncrocioCriterion, IncrocioItem, MagliaItem, PlayerIdx, SetItem, SourceRef, StemmaItem, TestaItem, TiroSeccoItem } from "@trivela/protocol";
 import { INCROCIO_MAX_TURNS, INCROCIO_POINTS, isTimed, type EngineCtx, type GameStateAny, type Intent, type MatchState } from "@trivela/engine";
-import { AnswerBox, ConfirmModal, Copione, Dots, Fit, NextButton, NumberPad, PhoneHint, Result, StateTimer, useCompact, usePlay, VoteBadge, WrongSaid } from "../components/ui";
+import { AnswerBox, ConfirmModal, Copione, Dots, Fit, FitLine, NextButton, NumberPad, PhoneHint, Result, StateTimer, useCompact, usePlay, VoteBadge, WrongSaid } from "../components/ui";
 import { Sprite } from "../components/sprites";
 import { PlayerCard } from "../components/PlayerCard";
 import { sideMembers, TeamAvatars } from "../components/Avatar";
 import { HAPTIC, vibrate } from "../runtime/haptics";
+import { useBackLayer } from "../runtime/nav";
+import { surnameOf } from "@trivela/matcher";
 
 export interface GameProps {
   state: MatchState;
@@ -319,7 +321,7 @@ function MysteryCard({ item, shown, total, points, current }: { item: FigurinaIt
                   <span className="fig-label">{label}</span>
                   <span className="fig-value">
                     {k === 1 && item.flag && <img className="pc-flag" src={`./flags/${item.flag}.svg`} alt="" />}
-                    {value}
+                    <FitLine text={value} min={0.55} />
                   </span>
                 </span>
               ) : (
@@ -964,7 +966,7 @@ function Maglia({ state, g, dispatch, start }: GameProps) {
             <path fill="#f2f2ff" d="M18 0h7v3h-7z" />
           </svg>
           <div className="back">
-            <span className="surname">{surname.toUpperCase()}</span>
+            <FitLine className="surname" text={surname.toUpperCase()} min={0.5} />
             <span className={`num ${reveal ? "pop" : "q"}`}>{reveal ? item.answer.display : "?"}</span>
           </div>
         </div>
@@ -986,21 +988,44 @@ function Maglia({ state, g, dispatch, start }: GameProps) {
 
 type IncrocioCell = { player: PlayerIdx; id: string; name: string } | null;
 
-function CritLabel({ c }: { c: IncrocioCriterion }) {
-  return (
-    <span className={`inc-crit ${c.kind}`}>
-      {c.flag && <img className="inc-flag" src={`./flags/${c.flag}.svg`} alt="" />}
-      <span>{c.label}</span>
-    </span>
-  );
+/** The icon of a criterion: a shirt for a club, the flag of a country, a whistle for a coach, a ball or a coin for a fact. */
+function CritIcon({ c }: { c: IncrocioCriterion }) {
+  if (c.flag) return <img className="inc-flag" src={`./flags/${c.flag}.svg`} alt="" />;
+  const fact = c.id.split(":").pop() ?? "";
+  const name = c.kind === "club" ? "maglia" : c.kind === "coach" ? "whistle" : fact.startsWith("mv") ? "mercato" : fact.endsWith("_play") ? "formazione" : "ball";
+  return <Sprite name={name} size={30} className="inc-ico" />;
 }
 
 /**
- * L'Incrocio (SPEC §4.18): a 3×3 goal in pixel art. The criteria stand on the crossbar and by the post; a cell taken
- * shows a ball in the colour of its player and the name he wrote; three in a row light up as a goal.
+ * A header of the grid (v28, SPEC §4.18): the icon, the short name and the caption, each on one line, shrinking to fit
+ * and never wrapping. The full label stays for screen readers, the prompt of the answer and the reveal.
+ */
+function CritHead({ c, dir }: { c: IncrocioCriterion; dir: "row" | "col" }) {
+  return (
+    <div className={`inc-plaque ${dir} ${c.kind}`} aria-label={c.label} title={c.label}>
+      <CritIcon c={c} />
+      <FitLine className="inc-short" text={c.short ?? c.label} min={0.55} />
+      {c.cap && <FitLine className="inc-cap" text={c.cap} min={0.55} />}
+    </div>
+  );
+}
+
+/** The surname of a full name as it is written («Eusebio Di Francesco» → «Di Francesco»), the matcher's own rule. */
+function surnameOfName(name: string): string {
+  const parts = name.trim().split(/\s+/);
+  const n = surnameOf(parts.map((x) => x.toLowerCase())).split(" ").length;
+  return parts.slice(-n).join(" ");
+}
+
+/**
+ * L'Incrocio (SPEC §4.18, v28): a square 4×4 grid in pixel art. The corner holds the state of the game, the top row and
+ * the left column the criteria, and the nine cells stand in the goal; a cell taken shows the player's colour, the
+ * avatar and the surname he wrote; three in a row light up as a goal. No text ever wraps (`FitLine`).
  */
 function Incrocio({ state, g, dispatch, ctx, start }: GameProps) {
   const { readonly, pad } = usePlay();
+  const [info, setInfo] = useState(false);
+  useBackLayer(info, () => setInfo(false));
   const item = g.item as IncrocioItem;
   const board = g.board as IncrocioCell[];
   const final = g.stage === "final";
@@ -1008,67 +1033,88 @@ function Incrocio({ state, g, dispatch, ctx, start }: GameProps) {
   const line = (g.line as number[] | null) ?? [];
   const taken = board.filter(Boolean).length;
   const canPick = !readonly && g.stage === "ask" && !final;
+  const turnNo = Math.min(INCROCIO_MAX_TURNS, ((g.turns as number | undefined) ?? 0) + 1);
+  const infoModal = info && (
+    <div className={`modal-back ${pad ? "fixed" : ""}`} role="dialog" aria-modal="true" aria-label="Le finestre dei dati" onPointerDown={(e) => e.target === e.currentTarget && setInfo(false)}>
+      <div className="modal">
+        <div className="modal-title">LE FINESTRE DEI DATI</div>
+        <div className="modal-text">
+          ALLENATORI: dalla stagione 2012/13. SQUADRE: anche prima, dai trasferimenti e dalle carriere note. NAZIONALI E TORNEI: la finestra è scritta sotto il nome.
+        </div>
+        <div className="modal-actions">
+          <button className="btn" autoFocus onClick={() => setInfo(false)}>
+            HO CAPITO
+          </button>
+        </div>
+      </div>
+    </div>
+  );
   return (
     <div className={`incrocio ${pad ? "on-pad" : ""}`}>
-      <TurnBar state={state} p={final ? null : g.turn} info={`TURNO ${Math.min(INCROCIO_MAX_TURNS, ((g.turns as number | undefined) ?? 0) + 1)}/${INCROCIO_MAX_TURNS} · ${taken}/9 · TRIS +${INCROCIO_POINTS.tris}`} />
+      <TurnBar state={state} p={final ? null : g.turn} />
       <StateTimer state={state} start={start} />
       <div className="inc-board">
+        <div className="inc-corner" aria-label={`Turno ${turnNo} di ${INCROCIO_MAX_TURNS}, ${taken} caselle su 9`}>
+          <FitLine className="inc-corner-turn" text={`TURNO ${turnNo}/${INCROCIO_MAX_TURNS}`} />
+          <FitLine className="inc-corner-n" text={`${taken}/9`} />
+          <FitLine className="inc-corner-tris" text={`TRIS +${INCROCIO_POINTS.tris}`} />
+        </div>
         <div className="inc-cols">
-          <span className="inc-spacer" aria-hidden />
           {item.cols.map((c) => (
-            <div key={c.id} className="inc-plaque col">
-              <CritLabel c={c} />
-            </div>
+            <CritHead key={c.id} c={c} dir="col" />
           ))}
         </div>
-        <div className="inc-body">
-          <div className="inc-rows">
-            {item.rows.map((r) => (
-              <div key={r.id} className="inc-plaque row">
-                <CritLabel c={r} />
-              </div>
-            ))}
-          </div>
-          <div className="inc-goal3d">
-            <div className="inc-net" role="grid" aria-label="La porta: tre righe per tre colonne">
-              {item.rows.flatMap((r, ri) =>
-                item.cols.map((col, ci) => {
-                  const k = ri * 3 + ci;
-                  const b = board[k];
-                  const examples = final && !b ? (item.cells[k] ?? []).filter((m) => !m.soft).slice(0, 2).map((m) => m.name) : [];
-                  return (
-                    <button
-                      key={k}
-                      type="button"
-                      role="gridcell"
-                      className={`inc-cell ${b ? `taken p${(b.player as number) + 1}` : ""} ${cell === k ? "sel" : ""} ${line.includes(k) ? "tris" : ""}`}
-                      disabled={!canPick || !!b}
-                      aria-label={`${r.label} e ${col.label}${b ? `: ${b.name}` : ""}`}
-                      onClick={() => dispatch({ type: "CHOOSE", value: k, player: g.turn })}
-                    >
-                      {b ? (
-                        <>
-                          <TeamAvatars members={sideMembers(state.config, b.player as 0 | 1).slice(0, 1)} size={34} side={b.player as 0 | 1} className="inc-ava" />
-                          <span className="inc-name">{b.name}</span>
-                        </>
-                      ) : examples.length ? (
-                        <span className="inc-hint">{examples.join(" · ")}</span>
-                      ) : cell === k ? (
-                        <span className="inc-aim">◎</span>
-                      ) : null}
-                    </button>
-                  );
-                }),
-              )}
-            </div>
+        <div className="inc-rows">
+          {item.rows.map((r) => (
+            <CritHead key={r.id} c={r} dir="row" />
+          ))}
+        </div>
+        <div className="inc-goal3d">
+          <div className="inc-net" role="grid" aria-label="La porta: tre righe per tre colonne">
+            {item.rows.flatMap((r, ri) =>
+              item.cols.map((col, ci) => {
+                const k = ri * 3 + ci;
+                const b = board[k];
+                // at the end, one known answer per empty cell (never a soft one, SPEC §4.18)
+                const example = final && !b ? (item.cells[k] ?? []).find((m) => !m.soft)?.name : undefined;
+                return (
+                  <button
+                    key={k}
+                    type="button"
+                    role="gridcell"
+                    className={`inc-cell ${b ? `taken p${(b.player as number) + 1}` : ""} ${cell === k ? "sel" : ""} ${line.includes(k) ? "tris" : ""}`}
+                    disabled={!canPick || !!b}
+                    aria-label={`${r.label} e ${col.label}${b ? `: ${b.name}` : example ? `: per esempio ${example}` : ""}`}
+                    onClick={() => dispatch({ type: "CHOOSE", value: k, player: g.turn })}
+                  >
+                    {b ? (
+                      <>
+                        <TeamAvatars members={sideMembers(state.config, b.player as 0 | 1).slice(0, 1)} size={34} side={b.player as 0 | 1} className="inc-ava" />
+                        <FitLine className="inc-name" text={surnameOfName(b.name)} min={0.55} />
+                      </>
+                    ) : example ? (
+                      <FitLine className="inc-hint" text={surnameOfName(example)} min={0.55} />
+                    ) : cell === k ? (
+                      <span className="inc-aim">◎</span>
+                    ) : null}
+                  </button>
+                );
+              }),
+            )}
           </div>
         </div>
         <div className="inc-grass" aria-hidden />
       </div>
-      {/* the window of the clubs and coaches, always in sight: a spell before 2012/13 is not in the data (SPEC §4.18) */}
-      <div className="inc-window">ALLENATORI: DAL 2012/13 · SQUADRE: anche prima, dai trasferimenti e dalle carriere note</div>
+      {/* the window of the clubs and coaches, always in sight on one line; the whole text in a dialog (SPEC §4.18) */}
+      <div className="inc-window">
+        <FitLine text="ALLENATORI DAL 2012/13 · SQUADRE ANCHE PRIMA" short="ALLENATORI DAL 2012/13" min={0.6} />
+        <button type="button" className="inc-info" aria-label="Le finestre dei dati" onClick={() => setInfo(true)}>
+          i
+        </button>
+      </div>
+      {infoModal && (pad ? createPortal(infoModal, document.body) : infoModal)}
       {g.stage === "ask" && readonly && <PhoneHint />}
-      {canPick && cell === null && <div className="inc-pick">{state.config.players[g.turn as PlayerIdx]}, TOCCA UN ANGOLO DELLA PORTA</div>}
+      {canPick && cell === null && <FitLine className="inc-pick" text={`${state.config.players[g.turn as PlayerIdx]}, TOCCA UNA CASELLA DELLA PORTA`} short="TOCCA UNA CASELLA" />}
       {canPick && cell !== null && (
         <AnswerBox
           key={`${g.turn}-${cell}-${taken}-${g.misses}`}

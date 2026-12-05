@@ -15,11 +15,13 @@ league in his transfers; «coached by» = at least one game under that manager i
 
 from __future__ import annotations
 
+import json
 from collections import Counter, defaultdict
+from pathlib import Path
 
 from . import careers, intl
 from .gen_bandiere import flag_of
-from .tm_core import IN_COMP, L5, SRC_DATASET, TM, nat_it
+from .tm_core import IN_COMP, L5, SRC_DATASET, TM, nat_it, surname_of
 
 LEAGUE_BIT = {lg: 1 << i for i, lg in enumerate(L5)}  # the order of protocol LEAGUES: IT1, GB1, ES1, L1, FR1
 MIN_CLUB = 40     # well-known players a club needs to be a criterion
@@ -27,6 +29,25 @@ MIN_NAT = 30
 MIN_COACH = 45
 # the famous ones: a cell needs at least three of them (the engine checks), the others are accepted all the same
 FAME_KNOWN = 60
+# v28: the headers of the grid never wrap. Each criterion has a `short` name (one line) and a `cap`tion (one small line,
+# with the window of the fact where there is one); the full `label` stays for the answer prompt and the reveal
+CLUB_SHORT = {int(k): v for k, v in json.loads((Path(__file__).parent.parent / "static" / "club_short.json").read_text(encoding="utf-8")).items() if not k.startswith("_")}
+LEAGUE_CAP = {"IT1": "SERIE A", "GB1": "PREMIER", "ES1": "LIGA", "L1": "BUNDESLIGA", "FR1": "LIGUE 1"}
+FLAG_TEXT = {  # key -> (short, caption)
+    "wc_goal": ("IN GOL", "MONDIALI 2006–26"),
+    "euro_goal": ("IN GOL", "EUROPEI 2008–24"),
+    "cl_goal": ("IN GOL", "CHAMPIONS DAL 12/13"),
+    "wc_play": ("IN CAMPO", "MONDIALI 2006–26"),
+    "euro_play": ("IN CAMPO", "EUROPEI 2008–24"),
+    "mv50": ("≥ 50 MLN €", "VALORE IN CARRIERA"),
+}
+
+
+def coach_shorts(names: list[str]) -> dict[str, str]:
+    """The surname of each coach (from the particle on: «Di Francesco», «ten Hag»); «S. Inzaghi» when two share it."""
+    sur = {n: surname_of(n) for n in names}
+    seen = Counter(sur.values())
+    return {n: (f"{n.split()[0][0]}. {s}" if seen[s] > 1 and len(n.split()) > 1 else s) for n, s in sur.items()}
 
 
 def generate(t: TM) -> dict[str, list[dict]]:
@@ -94,7 +115,8 @@ def generate(t: TM) -> dict[str, list[dict]]:
             by_club[c].add(pid)
     for c, who in sorted(by_club.items()):
         if c in club_league:
-            add({"id": f"club:{c}", "kind": "club", "label": t.club(c), "league": club_league[c], "ent": t.cid(c)}, who)
+            add({"id": f"club:{c}", "kind": "club", "label": t.club(c), "short": CLUB_SHORT.get(c, t.club(c)), "cap": LEAGUE_CAP[club_league[c]],
+                 "league": club_league[c], "ent": t.cid(c)}, who)
     crit_of_club = {int(c["id"][5:]): k for k, c in enumerate(crit) if c["kind"] == "club"}
     by_nat = defaultdict(set)
     for pid in pool:
@@ -102,13 +124,14 @@ def generate(t: TM) -> dict[str, list[dict]]:
             by_nat[t.players[pid]["nat"]].add(pid)
     for nat, who in sorted(by_nat.items()):
         if flag_of(nat):
-            add({"id": f"nat:{nat}", "kind": "nat", "label": nat_it(nat), "flag": flag_of(nat)}, who)
+            add({"id": f"nat:{nat}", "kind": "nat", "label": nat_it(nat), "short": nat_it(nat), "cap": "NAZIONALITÀ", "flag": flag_of(nat)}, who)
     by_coach = defaultdict(set)
     for pid in pool:
         for man in coaches[pid]:
             by_coach[man].add(pid)
+    shorts = coach_shorts(sorted(by_coach))
     for man, who in sorted(by_coach.items()):
-        add({"id": f"coach:{man}", "kind": "coach", "label": f"Allenato da {man}"}, who)
+        add({"id": f"coach:{man}", "kind": "coach", "label": f"Allenato da {man}", "short": shorts[man], "cap": "ALLENATORE"}, who)
     pool_set = set(pool)
     for key, label, who in (
         ("wc_goal", "In gol ai Mondiali (2006–2026)", wc_goal), ("euro_goal", "In gol agli Europei (2008–2024)", euro_goal),
@@ -116,7 +139,7 @@ def generate(t: TM) -> dict[str, list[dict]]:
         ("euro_play", "Ha giocato un Europeo (2008–2024)", euro_play),
         ("mv50", "Valutato almeno 50 mln € in carriera", {p for p in pool if t.players[p]["mv"] >= 50_000_000}),
     ):
-        add({"id": f"flag:{key}", "kind": "flag", "label": label}, who & pool_set)
+        add({"id": f"flag:{key}", "kind": "flag", "label": label, "short": FLAG_TEXT[key][0], "cap": FLAG_TEXT[key][1]}, who & pool_set)
     index = {pid: k for k, pid in enumerate(sorted(pool, key=lambda p: (-t.fame(p), p)))}
     of = defaultdict(list)
     for ci, who in enumerate(members):

@@ -1,4 +1,4 @@
-import { createContext, memo, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { createContext, memo, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { suggest, type MatchIndex } from "@trivela/matcher";
 import type { PlayerIdx, SourceRef } from "@trivela/protocol";
@@ -11,6 +11,7 @@ import { moodOf, sideMembers, TeamAvatars } from "./Avatar";
 import type { Votes } from "../runtime/roomCore";
 import { HAPTIC, vibrate } from "../runtime/haptics";
 import { useReducedMotion } from "../runtime/motion";
+import { fitPlan } from "./fitline";
 
 /* ------------------------------------------------------------ contexts */
 
@@ -94,6 +95,9 @@ export function useVerdict(events: MatchEvents | undefined, player?: PlayerIdx, 
     if (ok === null) return;
     const said = lastSent && Date.now() - lastSent.at < 15_000 ? lastSent.text : null;
     lastSent = null;
+    // the phone buzzes right or wrong for an answer typed on it (v28: here, not in the keyboard, which may already be
+    // closed when the verdict comes, the turn having passed)
+    if (said !== null && isCoarse()) vibrate(ok ? HAPTIC.right : HAPTIC.wrong);
     setV({ ok, id: ++verdictSeq, said });
     const t = window.setTimeout(() => setV(null), 1600);
     return () => window.clearTimeout(t);
@@ -288,6 +292,7 @@ export function Fit({ children, center = false, className = "" }: { children: Re
   const outer = useRef<HTMLDivElement>(null);
   const inner = useRef<HTMLDivElement>(null);
   const compact = useCompact();
+  const kb = useKbOpen();
   useLayoutEffect(() => {
     const o = outer.current!;
     const i = inner.current!;
@@ -302,11 +307,16 @@ export function Fit({ children, center = false, className = "" }: { children: Re
       if (!W || !H) return;
       const sig = `${W}x${H}:${i.offsetWidth}x${i.offsetHeight}`;
       if (sig === last) return;
+      // with a keyboard up the board keeps its width and only shrinks (square cells, pitches: a wider board would be
+      // taller too), centred in the room left
+      const narrow = compact && kb;
       const measure = (k: number) => {
-        i.style.width = `${W / k}px`;
+        i.style.width = `${narrow ? W : W / k}px`;
         return i.offsetHeight * k;
       };
-      const floor = compact ? PORTRAIT_MIN_FIT : 0.3;
+      // while a keyboard is up (v28) the board shrinks to stay whole above it: each game hides what is not needed to
+      // type (SPEC §10.4), and nothing scrolls
+      const floor = compact && !kb ? PORTRAIT_MIN_FIT : 0.3;
       let k = 1;
       if (measure(1) > H) {
         let lo = floor;
@@ -321,12 +331,14 @@ export function Fit({ children, center = false, className = "" }: { children: Re
         k = lo;
       }
       const h = measure(k);
+      // the room the board may grow into, in its own units (a game can stretch its main element instead of leaving a gap)
+      i.style.setProperty("--fit-h", `${Math.floor(H)}px`);
       // upright, a board taller than the screen (e.g. with the keyboard up) scrolls: the scaled-away height and width
       // are taken back with negative margins, so the scroll ends where the board does
       scrolls = h > H + 1;
       o.classList.toggle("scroll", scrolls);
       i.style.marginBottom = scrolls ? `${h - i.offsetHeight}px` : "";
-      const t = `translateY(${center && !scrolls ? Math.max(0, (H - h) / 2) : 0}px) scale(${k})`;
+      const t = `translate(${narrow ? (W - W * k) / 2 : 0}px, ${center && !scrolls ? Math.max(0, (H - h) / 2) : 0}px) scale(${k})`;
       if (last && i.style.transform !== t) i.classList.add("smooth");
       i.style.transform = t;
       last = `${W}x${H}:${i.offsetWidth}x${i.offsetHeight}`;
@@ -352,13 +364,73 @@ export function Fit({ children, center = false, className = "" }: { children: Re
       cancelAnimationFrame(raf);
       o.removeEventListener("scroll", unscroll);
     };
-  }, [center, compact]);
+  }, [center, compact, kb]);
   return (
     <div ref={outer} className={`fit ${className}`}>
       <div ref={inner} className="fit-inner">
         {children}
       </div>
     </div>
+  );
+}
+
+/* ------------------------------------------------------------ FitLine */
+
+/**
+ * A text that never wraps (v28, SPEC §12.11): it shrinks down to `min` of its size to stay on one line, then switches
+ * to `short`, and only as a last resort ends with an ellipsis. Labels, headers and buttons use it instead of letting
+ * a word break in two.
+ */
+export function FitLine({ text, short, min = 0.6, className = "", title }: { text: string; short?: string; min?: number; className?: string; title?: string }) {
+  const outer = useRef<HTMLSpanElement>(null);
+  const inner = useRef<HTMLSpanElement>(null);
+  useLayoutEffect(() => {
+    const o = outer.current!;
+    const i = inner.current!;
+    let raf = 0;
+    let lastW = -1;
+    const fit = (force = false) => {
+      const avail = o.clientWidth;
+      if (!force && avail === lastW) return;
+      lastW = avail;
+      i.style.fontSize = "";
+      i.textContent = text;
+      const full = i.scrollWidth;
+      let sw: number | null = null;
+      if (short && short !== text && full > avail) {
+        i.textContent = short;
+        sw = i.scrollWidth;
+      }
+      const plan = fitPlan(full, sw, avail, min);
+      i.textContent = plan.useShort && short ? short : text;
+      let k = plan.k;
+      if (k < 1) i.style.fontSize = `${k}em`;
+      // the spacing between letters does not scale with the font: shave a little more until it really fits
+      for (let n = 0; n < 6 && k > min && i.scrollWidth > avail; n++) {
+        k = Math.max(min, k * 0.97);
+        i.style.fontSize = `${k}em`;
+      }
+      const cut = i.scrollWidth > avail;
+      o.dataset.fit = cut ? "cut" : plan.useShort ? "short" : k < 1 ? "scaled" : "ok";
+    };
+    fit(true);
+    const ro = new ResizeObserver(() => {
+      if (!raf) raf = requestAnimationFrame(() => {
+        raf = 0;
+        fit();
+      });
+    });
+    ro.observe(o);
+    void document.fonts?.ready.then(() => fit(true));
+    return () => {
+      ro.disconnect();
+      cancelAnimationFrame(raf);
+    };
+  }, [text, short, min]);
+  return (
+    <span ref={outer} className={`one-line ${className}`} title={title ?? (short && short !== text ? text : undefined)}>
+      <span ref={inner} className="one-line-in" />
+    </span>
   );
 }
 
@@ -561,6 +633,46 @@ export function setSpeller(on: boolean): void {
   }
 }
 
+/** v28 (SPEC §10.4): on a touch screen the answers are written with the phone's own keyboard, or the game's 8-bit one. */
+export type KeyboardKind = "native" | "pixel";
+export function keyboardKind(): KeyboardKind {
+  try {
+    return localStorage.getItem("trivela.keyboard") === "pixel" ? "pixel" : "native";
+  } catch {
+    return "native";
+  }
+}
+export function setKeyboardKind(k: KeyboardKind): void {
+  try {
+    localStorage.setItem("trivela.keyboard", k);
+  } catch {
+    /* ignore */
+  }
+}
+
+/**
+ * Whether a keyboard covers the lower part of a phone held upright (v28): the boards then shrink below the readable
+ * floor of `Fit` to stay whole above it, and each game hides what is not needed to type (`html.kb-open`).
+ */
+let kbOpen = false;
+const kbSubs = new Set<() => void>();
+function setKbOpen(v: boolean) {
+  if (kbOpen === v) return;
+  kbOpen = v;
+  document.documentElement.classList.toggle("kb-open", v);
+  kbSubs.forEach((f) => f());
+}
+export function useKbOpen(): boolean {
+  return useSyncExternalStore(
+    (f) => {
+      kbSubs.add(f);
+      return () => kbSubs.delete(f);
+    },
+    () => kbOpen,
+    () => false,
+  );
+}
+
 const KEY_ROWS = ["QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM'-"];
 
 /** What a key adds: the first letter of every word is a capital, like in a name. */
@@ -635,11 +747,13 @@ function PixelKeyboard({
     const el = keys.current!;
     const set = () => root.style.setProperty("--vk-h", `${el.offsetHeight}px`);
     set();
+    setKbOpen(true);
     const ro = new ResizeObserver(set);
     ro.observe(el);
     return () => {
       ro.disconnect();
       root.style.removeProperty("--vk-h");
+      setKbOpen(false);
     };
   }, [over]);
   const key = (k: string, label: ReactNode = k, cls = "") => (
@@ -658,9 +772,6 @@ function PixelKeyboard({
     </button>
   );
   const verdict = useContext(VerdictCtx);
-  useEffect(() => {
-    if (verdict) vibrate(verdict.ok ? HAPTIC.right : HAPTIC.wrong);
-  }, [verdict]);
   return (
     <div className={`vk-layer ${over ? "over" : "dock"} ${inStage ? "of-stage" : ""}`}>
 
@@ -715,7 +826,8 @@ function PixelKeyboard({
 
 /**
  * Text field. With `index` it shows the zero-information spelling helper, which only sees the typed text and the
- * global index (never the question). On touch devices it is written with the game's own keyboard.
+ * global index (never the question). On touch devices nothing opens by itself (v28): a tap on the field opens the
+ * phone's own keyboard (or the game's 8-bit one, from the options), and the board shrinks to stay whole above it.
  */
 export function TextEntry({
   value,
@@ -735,6 +847,7 @@ export function TextEntry({
   onEnter?: () => void;
   index?: MatchIndex;
   placeholder?: string;
+  /** On a computer only: the field takes the focus at once. On a touch screen the keyboard waits for a tap. */
   autoFocus?: boolean;
   numeric?: boolean;
   color?: string;
@@ -747,9 +860,12 @@ export function TextEntry({
 }) {
   const inStage = useContext(StageCtx);
   const touch = useMemo(isCoarse, []);
-  const [open, setOpen] = useState(autoFocus);
+  const native = useMemo(() => touch && keyboardKind() === "native", [touch]);
+  const [open, setOpen] = useState(false);
   const helper = useMemo(spellerOn, []);
   const sugg = useMemo(() => (index && helper ? suggest(value, index) : []), [value, index, helper]);
+  const verdict = useContext(VerdictCtx);
+  const field = useRef<HTMLInputElement>(null);
   // a phone held sideways has no room for the board above the keys: the keyboard brings its own strip
   const [over, setOver] = useState(() => inStage && window.innerHeight < 560);
   useEffect(() => {
@@ -758,6 +874,42 @@ export function TextEntry({
     window.addEventListener("resize", h);
     return () => window.removeEventListener("resize", h);
   }, [touch, inStage]);
+
+  // the phone's keyboard (v28): its height comes from the visual viewport; the stage (or the controller page) shrinks
+  // by as much, through the same --vk-h the 8-bit keyboard sets. Sideways, the strip fills what is left above it.
+  useLayoutEffect(() => {
+    if (!native || !open) return;
+    const root = document.documentElement;
+    const vv = window.visualViewport;
+    const set = () => {
+      const h = vv ? vv.height : window.innerHeight;
+      const kb = vv ? Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop)) : 0;
+      root.style.setProperty("--vv-h", `${Math.round(h)}px`);
+      if (!over) root.style.setProperty("--vk-h", `${kb}px`);
+    };
+    set();
+    if (!over) setKbOpen(true);
+    vv?.addEventListener("resize", set);
+    vv?.addEventListener("scroll", set);
+    return () => {
+      vv?.removeEventListener("resize", set);
+      vv?.removeEventListener("scroll", set);
+      root.style.removeProperty("--vk-h");
+      root.style.removeProperty("--vv-h");
+      setKbOpen(false);
+    };
+  }, [native, open, over]);
+  // while the phone's keyboard is up, a press on a button does not take the focus away: the keyboard would close and the
+  // board grow back under the finger before the tap ends, and the tap would be lost. A tap elsewhere closes it.
+  useEffect(() => {
+    if (!native || !open) return;
+    const keep = (e: PointerEvent) => {
+      const t = e.target as Element | null;
+      if (t?.closest?.("button, [role=button], .vk-field")) e.preventDefault();
+    };
+    document.addEventListener("pointerdown", keep, true);
+    return () => document.removeEventListener("pointerdown", keep, true);
+  }, [native, open]);
 
   // a tap writes the name in the field (it does not send it: a slip of the thumb must not cost an answer)
   const chips = index && sugg.length > 0 && (
@@ -794,11 +946,11 @@ export function TextEntry({
       </div>
     );
   }
-  // on a phone controller, or a board held upright, the board scrolls: once the keyboard is up, bring the answer just
-  // above it (again once the board has settled to its new height)
+  // on a phone controller, or a board held upright, the board scrolls: once the 8-bit keyboard is up, bring the answer
+  // just above it (again once the board has settled to its new height)
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (!open || over) return;
+    if (!open || over || native) return;
     const bring = () => {
       const el = box.current;
       const scroller = el?.closest(".phone-scroll, .fit.scroll");
@@ -818,32 +970,92 @@ export function TextEntry({
       cancelAnimationFrame(raf);
       window.clearTimeout(late);
     };
-  }, [open, over]);
+  }, [open, over, native]);
+  const close = () => (native ? field.current?.blur() : setOpen(false));
   return (
-    <div ref={box} className={`entry ${open ? "typing" : ""}`}>
-      {/* not an <input>: a field that can take the focus makes iPhone scroll the page to it (even read-only), and the page
-          then stays shifted up, with the taps landing on the key above the one touched. The game's keyboard writes here. */}
+    <div ref={box} className={`entry ${open ? "typing" : ""} ${native ? "native" : ""}`}>
+      {/* what is shown is never the field itself: a field inside the scaled stage made iPhone scroll the page to it, and
+          the page then stayed shifted up. With the phone's keyboard the real field is out of sight at the top of the
+          window (`.native-in`, where iPhone never needs to scroll), and this box mirrors it. */}
       <div
         className={`input vk-field ${open ? "on" : ""} ${value ? "" : "empty"}`}
         style={{ borderColor: color }}
         role="textbox"
         aria-label={placeholder}
-        aria-readonly
+        aria-readonly={!native}
+        data-native={native ? "1" : undefined}
         onPointerDown={(e) => {
           e.preventDefault();
-          setOpen(true);
+          if (!native) setOpen(true);
         }}
+        // the phone opens its keyboard only for a focus given inside the tap itself
+        onClick={() => native && field.current?.focus()}
       >
         {value || placeholder}
+        {open && native && <i className="vk-caret" />}
       </div>
-      {!open && chips}
-      {open &&
+      {/* with the phone's keyboard up the strip under the field is always there (suggestions, or the verdict, or empty):
+          the board above does not jump when they come and go */}
+      {native ? (open && !over ? (chips || (verdict ? <VerdictStrip v={verdict} /> : <div className="suggest" aria-hidden />)) : !(open && over) && chips) : !open && chips}
+      {native &&
+        createPortal(
+          <input
+            ref={field}
+            className="native-in"
+            aria-label={placeholder}
+            inputMode={numeric ? "numeric" : "text"}
+            enterKeyHint="send"
+            autoComplete="off"
+            autoCorrect="off"
+            autoCapitalize={numeric ? "off" : "words"}
+            spellCheck={false}
+            value={value}
+            onFocus={() => setOpen(true)}
+            onBlur={() => setOpen(false)}
+            onKeyDown={(e) => {
+              if (e.key !== "Enter") return;
+              e.preventDefault();
+              onEnter?.();
+            }}
+            onChange={(e) => onChange(numeric ? e.target.value.replace(/\D/g, "").slice(0, 4) : e.target.value.replace(/^\s+/, "").replace(/\s{2,}/g, " ").slice(0, 40))}
+          />,
+          document.body,
+        )}
+      {/* sideways the phone's keyboard leaves a strip: the prompt, the time, what is typed and the suggestions */}
+      {native &&
+        open &&
+        over &&
+        createPortal(
+          <div className="vk-layer over native">
+            <div className="vk-top">
+              {verdict && <VerdictStrip v={verdict} />}
+              <div className="vk-ctx">
+                <span className="vk-prompt">{prompt}</span>
+                {timer}
+              </div>
+              <div className="vk-line">
+                <div className={`vk-mirror ${value ? "" : "empty"}`}>
+                  {value || placeholder}
+                  <i className="vk-caret" />
+                </div>
+                {actions}
+                <button type="button" className="vk-hide" onPointerDown={(e) => (e.preventDefault(), close())}>
+                  ▲ TABELLONE
+                </button>
+              </div>
+              {chips}
+            </div>
+          </div>,
+          document.body,
+        )}
+      {!native &&
+        open &&
         createPortal(
           <PixelKeyboard
             value={value}
             onChange={onChange}
             onEnter={onEnter}
-            onClose={() => setOpen(false)}
+            onClose={close}
             over={over}
             inStage={inStage}
             prompt={prompt}
@@ -889,7 +1101,8 @@ export function AnswerBox({
   return (
     <div className="answer">
       <TextEntry value={text} onChange={setText} onEnter={submit} index={index} placeholder={placeholder} autoFocus={autoFocus} prompt={prompt} timer={timer} actions={actions} />
-      <button className="btn" onClick={submit}>
+      {/* the press does not take the focus: the phone's keyboard stays up for the next name */}
+      <button className="btn" onPointerDown={(e) => e.preventDefault()} onClick={submit}>
         {submitLabel}
       </button>
     </div>
@@ -1204,7 +1417,8 @@ export function Dots({ dots, hint = "tieni premuto un quadrato per vedere il nom
   const off = () => setHeld(null);
   return (
     <div className="dots-wrap">
-      <div className="dots" style={{ gridTemplateColumns: `repeat(${Math.min(5, dots.length)}, 1fr)` }}>
+      {/* always five columns: one or two squares stay the size of a square, not the width of the board */}
+      <div className="dots" style={{ gridTemplateColumns: dots.length >= 5 ? "repeat(5, minmax(0, 1fr))" : `repeat(${dots.length}, calc((100% - 40px) / 5))`, justifyContent: "center" }}>
         {dots.map((d, k) => (
           <button
             key={k}

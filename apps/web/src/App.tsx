@@ -8,7 +8,7 @@ import { hapticsOn, setHaptics } from "./runtime/haptics";
 import { canInstall, enterFullscreenOnPhone, install, isInstalled, isIOS, onInstallChange } from "./runtime/install";
 import { isRoomCode } from "./runtime/roomCore";
 import { initNav, popEntries, pushEntry, transition } from "./runtime/nav";
-import { Fit, Page, setSpeller, spellerOn, Stage } from "./components/ui";
+import { Fit, FitLine, keyboardKind, Page, setKeyboardKind, setSpeller, spellerOn, Stage } from "./components/ui";
 import { Sprite } from "./components/sprites";
 import { Logo } from "./components/scenery";
 import { VoxelBall, VoxelTrophy } from "./components/Voxel3D";
@@ -177,7 +177,7 @@ export function App() {
       return (
         <Stage variant="sunset" portrait>
           <div
-            className="home"
+            className="home start"
             // a click, not a pointerdown: on touch screens the same tap would also press the menu card that appears under the finger
             onClick={async () => {
               enterFullscreenOnPhone();
@@ -187,11 +187,26 @@ export function App() {
               replace({ name: "menu" });
             }}
           >
-            <Logo size={150} />
-            <div className="tagline">IL QUIZ PER MANIACI DEL CALCIO</div>
-            <div className="start-cta blink">PREMI START</div>
-            <div className="stat">
-              {total.toLocaleString("it-IT")} domande verificate · dati aggiornati al {packs.manifest.snapshot || "—"}
+            {/* v28: three bands when upright (logo, ball, START); one centred column when wide, as before */}
+            <div className="start-top">
+              <Logo size={150} fit drop />
+              <div className="tagline">
+                <FitLine text="IL QUIZ PER MANIACI DEL CALCIO" />
+              </div>
+            </div>
+            <div className="start-mid" aria-hidden>
+              <VoxelBall size={150} res={88} className="start-ball" />
+              <span className="start-shadow" />
+            </div>
+            <div className="start-bot">
+              <div className="start-cta">
+                <span className="blink">PREMI START</span>
+              </div>
+              <div className="stat">
+                <span>{total.toLocaleString("it-IT")} domande verificate</span>
+                <span className="stat-sep"> · </span>
+                <span>dati aggiornati al {packs.manifest.snapshot || "—"}</span>
+              </div>
             </div>
           </div>
         </Stage>
@@ -362,6 +377,7 @@ function AssetCredits() {
 function AudioSettings({ onBack, onCredits }: { onBack: () => void; onCredits: () => void }) {
   const [p, setP] = useState(audio.prefs);
   const [speller, setSp] = useState(spellerOn);
+  const [keys, setKeys] = useState(keyboardKind);
   const [haptics, setHp] = useState(hapticsOn);
   const upd = (x: Partial<typeof p>) => {
     audio.setPrefs(x);
@@ -394,6 +410,31 @@ function AudioSettings({ onBack, onCredits }: { onBack: () => void; onCredits: (
           {speller ? "ACCESO" : "SPENTO"}
         </button>
         <span className="note">Corregge solo l'ortografia di un nome già scritto quasi per intero: non completa e non suggerisce risposte.</span>
+      </div>
+      <div className="field">
+        <label>TASTIERA SUL TELEFONO</label>
+        <div className="set-seg" role="radiogroup" aria-label="Tastiera sul telefono">
+          {(
+            [
+              ["native", "DEL TELEFONO"],
+              ["pixel", "DI GIOCO 8-BIT"],
+            ] as const
+          ).map(([k, label]) => (
+            <button
+              key={k}
+              role="radio"
+              aria-checked={keys === k}
+              className={keys === k ? "on" : ""}
+              onClick={() => {
+                setKeyboardKind(k);
+                setKeys(k);
+              }}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        <span className="note">Si apre quando tocchi il campo della risposta. Con la tastiera del telefono il gioco si rimpicciolisce e resta tutto in vista sopra i tasti; quella di gioco è sempre uguale su ogni telefono.</span>
       </div>
       <div className="field">
         <label>VIBRAZIONE DEL TELEFONO</label>

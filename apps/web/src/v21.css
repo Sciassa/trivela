@@ -308,7 +308,7 @@ canvas.ava-bust { image-rendering: auto; }
 .h-mode-ic { flex: none; width: 66px; height: 66px; display: grid; place-items: center; background: var(--c); border: 4px solid #1b0a3f; }
 .h-mode-txt { min-width: 0; flex: 1; }
 .h-mode-txt b { display: block; font-family: var(--pixel); font-size: 16px; font-weight: normal; line-height: 1.5; }
-.h-mode-txt small { display: block; font-size: 22px; color: #d9c8ff; line-height: 1.05; }
+.h-mode-txt small, .h-mode-txt .h-mode-sub { display: block; font-size: 22px; color: #d9c8ff; line-height: 1.05; }
 .h-mode-go { flex: none; font-family: var(--pixel); font-size: 20px; color: var(--c); }
 .h-mode.on .h-mode-go { color: var(--accent); }
 .h-modes .h-bigplay { min-height: 104px; font-size: 32px; }
@@ -350,7 +350,7 @@ canvas.ava-bust { image-rendering: auto; }
 .stage.short .h-mode-ic { width: 52px; height: 52px; border-width: 3px; }
 .stage.short .h-mode-ic .sprite { width: 32px; height: 32px; }
 .stage.short .h-mode-txt b { font-size: 13px; }
-.stage.short .h-mode-txt small { font-size: 19px; }
+.stage.short .h-mode-txt :is(small, .h-mode-sub) { font-size: 19px; }
 .stage.short .h-mode-go { font-size: 16px; }
 .stage.short .h-modes .h-bigplay { min-height: 76px; font-size: 24px; }
 .stage.short .h-modes .h-bigplay small { margin-top: 4px; }
@@ -512,8 +512,6 @@ html[data-nav="back"]::view-transition-new(root) { animation: vt-back-in .26s va
 :is(.stage.portrait-match, .pad-canvas) .rank .pos { height: 36px; font-size: 14px; }
 :is(.stage.portrait-match, .pad-canvas) .rank .val { font-size: 12px; }
 :is(.stage.portrait-match, .pad-canvas) .members span { font-size: 28px; }
-.inc-window { font-family: var(--term); font-size: 22px; color: var(--dim); text-align: center; line-height: 1.1; }
-.inc-window::first-line { color: #d9c8ff; }
 
 /* ------------------------------------------------------------ the board on a phone controller (v22)
    The controller is a page (.page), whose compact sizes are made for pages in real pixels; the board inside is a canvas
@@ -528,10 +526,8 @@ html[data-nav="back"]::view-transition-new(root) { animation: vt-back-in .26s va
 .phone-shell .pad-canvas .chip { font-size: 30px; min-height: 64px; }
 .phone-shell .pad-canvas .led.big { font-size: 54px; padding: 12px 18px; }
 .phone-shell .pad-canvas .panel { font-size: 30px; }
-:is(.stage.portrait-match, .pad-canvas) .inc-plaque { font-size: 15px; line-height: 1.4; min-height: 96px; padding: 8px 8px; overflow-wrap: anywhere; min-width: 0; }
 .phone-shell .pad-canvas .numpad-keys .btn { min-height: 110px; font-size: 34px; }
 .phone-shell .pad-canvas .btn.sq { min-width: 88px; font-size: 30px; }
-:is(.stage.portrait-match, .pad-canvas) .inc-window { font-size: 24px; }
 .pad-idle { gap: var(--sp-4); }
 .pad-idle .note { max-width: 260px; text-align: center; }
 .mo-title { gap: 14px; }
@@ -599,7 +595,7 @@ canvas.trophy-voxel.locked { opacity: .7; }
 .pf-team-avas .ava + .ava { margin-left: -12px; }
 .pf-team-id { min-width: 0; display: flex; flex-direction: column; }
 .pf-team-id b { font-family: var(--pixel); font-size: 14px; font-weight: normal; color: var(--k1); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.pf-team-id small { font-size: 18px; color: var(--dim); }
+.pf-team-id small, .pf-team-sub { font-size: 18px; color: var(--dim); }
 .pf-team-rec { display: flex; flex-direction: column; align-items: flex-end; font-family: var(--pixel); font-size: 14px; color: #fff; }
 .pf-team-rec small { font-family: var(--term); font-size: 18px; color: var(--accent); }
 .pf-team-arrow { font-family: var(--pixel); font-size: 12px; color: var(--dim); }
@@ -609,3 +605,145 @@ canvas.trophy-voxel.locked { opacity: .7; }
 .pf-team { min-width: 0; overflow: hidden; }
 .pf-team-rec { white-space: nowrap; }
 .profile-page { overflow-x: hidden; }
+
+/* v28: the start screen upright fills every phone. The arena takes the free height and the avatar is sized on it
+   (big on tall phones, smaller on an iPhone SE); the record hangs under the name; the modes are always in sight. */
+.h-arena-record { display: none; }
+.stage.portrait .h-portrait > .h-record { display: none; }
+.stage.portrait .h-arena { container-type: size; --av: clamp(150px, min(calc(100cqh - 170px), 70cqw), 400px); }
+.stage.portrait .h-avatar canvas { width: var(--av) !important; height: var(--av) !important; }
+.stage.portrait .h-pitch { width: calc(var(--av) * 1.12); height: calc(var(--av) * .28); margin-top: calc(var(--av) * -.26); }
+.stage.portrait .h-pitch::after { width: calc(var(--av) * .29); height: calc(var(--av) * .095); }
+.stage.portrait .h-arena-record { display: block; position: relative; z-index: 3; margin-top: 12px; }
+.stage.portrait .h-arena-record .h-record { flex-wrap: nowrap; gap: 6px; }
+.stage.portrait .h-arena-record .h-record span { font-size: 11px; padding: 7px 8px; white-space: nowrap; }
+.stage.portrait .h-hint { font-size: 20px; margin-top: 6px; }
+.h-rec-trophies { color: var(--accent); }
+.stage.portrait .h-play { gap: 12px; padding: 4px 0 14px; }
+.stage.portrait .h-play > .h-quick { justify-content: center; flex-wrap: nowrap; padding: 0 18px; }
+.stage.portrait .h-play > .h-bigplay { width: calc(100% - 44px); min-height: 100px; }
+.stage.portrait .h-bigplay small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.h-strip { display: flex; gap: 10px; width: 100%; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; padding: 6px 22px 10px; scroll-padding: 0 22px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.h-strip::-webkit-scrollbar { display: none; }
+.h-pcard { flex: none; width: 204px; scroll-snap-align: center; display: grid; grid-template-rows: auto auto auto; justify-items: center; gap: 6px; padding: 12px 10px 10px; font-family: var(--pixel); color: #fff; text-align: center; background: rgba(18, 10, 51, .9); border: 3px solid #1b0a3f; box-shadow: inset 0 0 0 2px var(--surface-line), 0 5px 0 rgba(0, 0, 0, .4); cursor: pointer; transition: transform .14s var(--ease-press); }
+.h-pcard.on { box-shadow: inset 0 0 0 3px var(--c), 0 0 0 3px color-mix(in srgb, var(--c) 35%, transparent), 0 5px 0 rgba(0, 0, 0, .4); transform: translateY(-4px); }
+.h-pcard:active { transform: translateY(2px); }
+.h-pcard-ic { display: grid; place-items: center; width: 52px; height: 52px; background: color-mix(in srgb, var(--c) 22%, #120a33); border: 3px solid #1b0a3f; }
+.h-pcard-name { width: 100%; font-size: 13px; line-height: 1.3; }
+.h-pcard-tag { width: 100%; font-size: 10px; color: var(--c); }
+.h-pcard.on .h-pcard-name { color: var(--c); }
+/* short phones (an iPhone SE is about 1000 units tall): smaller cards and button */
+@container hroot (max-height: 1080px) {
+  .h-pcard { width: 186px; padding: 8px 8px 8px; gap: 4px; }
+  .h-pcard-ic { width: 40px; height: 40px; }
+  .h-play > .h-bigplay { min-height: 84px !important; font-size: 30px; }
+  .stage.portrait .h-hint { display: none; }
+}
+.stage.portrait .h-portrait { container: hroot / size; }
+@media (prefers-reduced-motion: reduce) { .h-pcard, .h-pcard.on { transition: none; } }
+
+/* ------------------------------------------------------------ L'Incrocio v28 (SPEC §4.18): a 4×4 grid, no text wraps
+   The corner holds the state, the top row and the left column the criteria (icon, short name, caption, each one line
+   with FitLine), the nine cells stand in the goal. Upright, the cells are square, like the grids of the genre. */
+.incrocio { display: grid; gap: 12px; width: 1400px; max-width: 100%; }
+.inc-board {
+  --hw: 230px; --post: 18px; --netpad: 6px; --gap: 4px;
+  display: grid; grid-template-columns: var(--hw) minmax(0, 1fr); grid-template-rows: auto auto auto; column-gap: 10px; row-gap: 8px;
+}
+.inc-corner { grid-column: 1; grid-row: 1; }
+.inc-cols { grid-column: 2; grid-row: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap); padding: 0 calc(var(--post) + var(--netpad)); }
+.inc-rows { grid-column: 1; grid-row: 2; display: grid; grid-template-rows: repeat(3, minmax(0, 1fr)); gap: var(--gap); padding: calc(var(--post) + var(--netpad)) 0 var(--netpad); }
+.inc-goal3d { grid-column: 2; grid-row: 2; }
+.inc-grass { grid-column: 1 / -1; grid-row: 3; }
+.inc-plaque, .inc-corner {
+  min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 8px 8px; text-align: center;
+  color: var(--ink); background: linear-gradient(#26265e, #15153a); border: 3px solid #4a4a9a;
+  box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.15), 0 6px 0 rgba(0, 0, 0, 0.45);
+}
+.inc-plaque { min-height: 96px; }
+.inc-plaque > .one-line, .inc-corner > .one-line { width: 100%; text-align: center; }
+.inc-short { font-family: var(--term); font-size: 30px; line-height: 1; }
+.inc-cap { font-family: var(--term); font-size: 18px; line-height: 1; color: var(--dim); letter-spacing: 0.04em; }
+.inc-plaque.coach .inc-short, .inc-plaque.flag .inc-short { color: var(--accent); }
+.inc-plaque.flag .inc-cap { color: #d9c8ff; }
+.inc-ico { flex: none; width: 30px; height: 30px; color: #8fb8ff; }
+.inc-plaque .inc-flag { flex: none; }
+.inc-corner { background: linear-gradient(#1c1240, #100a2a); border-color: #6b4ab8; }
+.inc-corner-turn { font-family: var(--pixel); font-size: 12px; color: var(--dim); }
+.inc-corner-n { font-family: var(--pixel); font-size: 26px; color: var(--accent); }
+.inc-corner-tris { font-family: var(--pixel); font-size: 11px; color: #d9c8ff; }
+.inc-cell > .one-line { width: 100%; text-align: center; }
+.inc-name { font-family: var(--term); font-size: 26px; line-height: 1; }
+.inc-hint { font-family: var(--term); font-size: 22px; line-height: 1; opacity: 0.75; }
+.inc-window { display: flex; align-items: center; justify-content: center; gap: 10px; font-family: var(--term); font-size: 22px; color: #d9c8ff; min-width: 0; }
+.inc-window > .one-line { flex: 0 1 auto; }
+.inc-info {
+  flex: none; width: 36px; height: 36px; display: grid; place-items: center; padding: 0; font-family: var(--pixel); font-size: 14px;
+  color: var(--ink); background: #2a1068; border: 3px solid #b58cff; border-radius: 50%; cursor: pointer;
+}
+.inc-pick { font-family: var(--pixel); font-size: 14px; text-align: center; color: var(--accent); }
+.stage.short .inc-plaque { min-height: 72px; padding: 6px 8px; }
+.stage.short .inc-short { font-size: 26px; }
+
+/* upright and on the controllers: square cells, headers as wide as a cell */
+:is(.stage.portrait-match, .pad-canvas) .incrocio { width: 100%; }
+:is(.stage.portrait-match, .pad-canvas) .inc-board { --hw: calc((100% - 10px - 2 * var(--post) - 2 * var(--netpad) - 2 * var(--gap)) / 4); --post: 12px; --netpad: 4px; --gap: 3px; column-gap: 6px; row-gap: 6px; }
+:is(.stage.portrait-match, .pad-canvas) .inc-goal3d { padding: var(--post) var(--post) 0; background-size: var(--post) 100%, var(--post) 100%, 100% var(--post); }
+:is(.stage.portrait-match, .pad-canvas) .inc-net { padding: var(--netpad); gap: var(--gap); }
+:is(.stage.portrait-match, .pad-canvas) .inc-cell { min-height: 0; aspect-ratio: 1; padding: 6px 4px; gap: 4px; }
+:is(.stage.portrait-match, .pad-canvas) .inc-plaque { min-height: 0; padding: 6px 4px; gap: 3px; }
+:is(.stage.portrait-match, .pad-canvas) .inc-cols .inc-plaque { aspect-ratio: 1 / 0.82; }
+:is(.stage.portrait-match, .pad-canvas) .inc-corner { padding: 6px 4px; gap: 6px; }
+:is(.stage.portrait-match, .pad-canvas) .inc-short { font-size: 30px; }
+:is(.stage.portrait-match, .pad-canvas) .inc-cap { font-size: 18px; }
+:is(.stage.portrait-match, .pad-canvas) .inc-ico { width: 28px; height: 28px; }
+:is(.stage.portrait-match, .pad-canvas) .inc-flag { width: 30px; height: 22px; }
+:is(.stage.portrait-match, .pad-canvas) .inc-name { font-size: 28px; }
+:is(.stage.portrait-match, .pad-canvas) .inc-hint { font-size: 24px; }
+:is(.stage.portrait-match, .pad-canvas) .inc-window { font-size: 24px; }
+:is(.stage.portrait-match, .pad-canvas) .inc-corner-turn { font-size: 11px; }
+:is(.stage.portrait-match, .pad-canvas) .inc-corner-n { font-size: 24px; }
+:is(.stage.portrait-match, .pad-canvas) .inc-corner-tris { font-size: 10px; }
+
+/* v28: the end screen upright: the two buttons one above the other, each on one line */
+.stage.portrait .splash .row:has(> .btn.next) { flex-direction: column-reverse; align-items: stretch; width: min(520px, 100%); }
+.stage.portrait .splash .row:has(> .btn.next) .btn { white-space: nowrap; }
+.news-cta .h-bigplay > .one-line { width: 100%; text-align: center; }
+
+/* ------------------------------------------------------------ v28: the phone's own keyboard (SPEC §10.4)
+   The real field sits out of sight at the top of the window, where iPhone never scrolls to it; 16 px so that it does
+   not zoom. The box in the game mirrors it. Sideways, the strip fills what the keyboard leaves (--vv-h). */
+.native-in { position: fixed; top: 0; left: 0; width: 1px; height: 1px; padding: 0; border: 0; margin: 0; opacity: 0; font-size: 16px; pointer-events: none; background: transparent; color: transparent; caret-color: transparent; }
+.vk-layer.over.native { bottom: auto; height: var(--vv-h, 100%); }
+.entry.native .vk-field { display: flex; align-items: center; }
+.entry.native .vk-field .vk-caret { flex: none; }
+.entry.native .vk-field.empty .vk-caret { order: -1; margin: 0 6px 0 0; }
+.entry.native > .vk-verdict { margin-top: 6px; }
+/* while typing, the suggestions are one strip that scrolls sideways: the board above does not jump */
+html.kb-open .entry .suggest { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+html.kb-open .entry .suggest::-webkit-scrollbar { display: none; }
+html.kb-open .entry .suggest button { flex: none; white-space: nowrap; }
+
+/* v28: while typing upright, each game keeps only what helps to write (SPEC §10.4): the board shrinks above the keyboard */
+html.kb-open .stage.portrait-match .hud-mid { display: none; }
+html.kb-open :is(.stage.portrait-match, .pad-canvas) .duo:has(> .pitch) > .side > .q-card { display: none; }
+html.kb-open .stage.portrait-match .buzz-layout > .buzz-btn { display: none; }
+html.kb-open :is(.stage.portrait-match, .pad-canvas) :is(.inc-window, .inc-pick) { display: none; }
+/* with the phone's keyboard the suggestions sit under the field, just above the keys and under the thumb, in the flow
+   of the board (floating above, they covered it) */
+html.kb-open .stage .entry.native > .suggest { position: static; margin-top: 8px; animation: none; -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent); mask-image: linear-gradient(90deg, #000 88%, transparent); padding-right: 32px; gap: 8px; }
+html.kb-open .stage .entry.native > .suggest button { box-shadow: none; border-style: solid; color: #fff; background: #1d1450; }
+html.kb-open .stage .entry.native > .suggest button.on { background: var(--accent); color: #111; }
+/* the strip never widens the board: it takes no room in the sizing, then fills the width it is given */
+html.kb-open .stage .entry.native > .suggest { width: 0; min-width: 100%; box-sizing: border-box; }
+html.kb-open .stage .entry.native > :is(.suggest, .vk-verdict) { min-height: max(60px, calc(48px * var(--inv))); margin-top: 8px; }
+
+/* v28: Indovina la Figurina upright: a smaller photo leaves the clues room for one line each */
+:is(.stage.portrait-match, .pad-canvas) .fig-card { gap: 14px; padding: 12px; }
+:is(.stage.portrait-match, .pad-canvas) .fig-photo { width: 210px; height: 280px; }
+:is(.stage.portrait-match, .pad-canvas) .fig-line { grid-template-columns: 70px 1fr; gap: 10px; padding: 6px 10px; }
+:is(.stage.portrait-match, .pad-canvas) .fig-line .pts { font-size: 13px; padding: 8px 2px; }
+/* v28: section headers of the profile stay on one line on the narrowest phones */
+.pf-sec h3 { gap: 12px; white-space: nowrap; }
+.pf-sec h3 > .pf-h3-sub { flex: 0 1 auto; font-family: var(--term); font-size: 18px; color: var(--dim); letter-spacing: 0; text-align: right; }
+.game-card h2 { min-width: 0; max-width: 100%; }

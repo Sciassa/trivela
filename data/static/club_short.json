@@ -1,0 +1,23 @@
+{
+  "_doc": "L'Incrocio (SPEC §4.18, v28): the short name of a club in the header of the grid, by Transfermarkt club id. Only the clubs whose Italian name does not fit a header; the others keep their name. Checked by hand.",
+  "13": "Atlético",
+  "15": "Leverkusen",
+  "16": "Dortmund",
+  "18": "Gladbach",
+  "24": "Eintracht",
+  "27": "Bayern",
+  "44": "Hertha",
+  "86": "Werder",
+  "89": "Union",
+  "281": "Man City",
+  "367": "Rayo",
+  "618": "St-Étienne",
+  "621": "Athletic",
+  "641": "Boro",
+  "681": "Real Sociedad",
+  "703": "Forest",
+  "873": "Palace",
+  "984": "West Brom",
+  "985": "Man United",
+  "543": "Wolves"
+}

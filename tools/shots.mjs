@@ -16,8 +16,63 @@ mkdirSync(OUT, { recursive: true });
 const ALL = [...readFileSync(new URL("../packages/protocol/src/index.ts", import.meta.url), "utf8").match(/GAME_IDS = \[([^\]]*)\]/)[1].matchAll(/"(\w+)"/g)].map((m) => m[1]);
 const games = (process.argv[2] ?? ALL.join(",")).split(",");
 const VIEWPORTS = { pc: { width: 1366, height: 768 }, phone: { width: 844, height: 390 }, tablet: { width: 1024, height: 768 }, portrait: { width: 393, height: 852 }, iphone: { width: 393, height: 852 } };
-const ctxOf = (vp) => (vp === "iphone" ? { viewport: VIEWPORTS[vp], hasTouch: true, isMobile: true, deviceScaleFactor: 2 } : { viewport: VIEWPORTS[vp] });
-const touch = (vp) => vp === "iphone";
+// v28: the phones held upright, from the smallest to the largest (VP=phones shoots them all); the iPhones have safe areas
+const PHONES = { "ip-se": { width: 375, height: 667, notch: false }, "ip-14pro": { width: 393, height: 852, notch: true }, "ip-max": { width: 430, height: 932, notch: true }, "and-s": { width: 360, height: 740, notch: false }, "and-l": { width: 412, height: 915, notch: false } };
+Object.assign(VIEWPORTS, Object.fromEntries(Object.entries(PHONES).map(([k, v]) => [k, { width: v.width, height: v.height }])));
+const touch = (vp) => vp === "iphone" || vp in PHONES;
+const upright = (vp) => vp === "portrait" || touch(vp);
+const notched = (vp) => vp === "portrait" || vp === "iphone" || PHONES[vp]?.notch;
+const ctxOf = (vp) => (touch(vp) ? { viewport: VIEWPORTS[vp], hasTouch: true, isMobile: true, deviceScaleFactor: 2 } : { viewport: VIEWPORTS[vp] });
+/**
+ * v28: no text may wrap where it should not. On every shot, list (1) the FitLine labels that had to be cut, (2) words
+ * broken across two lines anywhere, (3) labels, headers and buttons that take more than one line. Written to audit.txt.
+ */
+const AUDIT = [];
+const audit = async (p, name) => {
+  const found = await p.evaluate(() => {
+    const out = [];
+    const visible = (el) => {
+      const r = el.getBoundingClientRect();
+      return r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < innerHeight && getComputedStyle(el).visibility !== "hidden";
+    };
+    const label = (el) => (el.textContent || "").trim().replace(/\s+/g, " ").slice(0, 60);
+    for (const el of document.querySelectorAll(".one-line[data-fit=cut]")) if (visible(el)) out.push(`cut: ${label(el)}`);
+    // lines of a text node: the tops of its characters. A word split between two lines is always wrong; a label, header
+    // or button whose text runs on two lines is wrong too (paragraphs, questions and notes may wrap between words)
+    const LABELS = "button, .btn, h1, h2, h3, .hud-name, .hud-tag, .inc-plaque, .tag, .chip, .turn-name, .badge";
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    const range = document.createRange();
+    for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+      const t = n.textContent || "";
+      const el = n.parentElement;
+      if (t.trim().length < 2 || !el || !visible(el) || el.closest("[aria-hidden=true], .scanlines, script, style, .vk, .one-line")) continue;
+      let prevTop = null;
+      let lines = 1;
+      let broken = false;
+      for (let i = 0; i < t.length; i++) {
+        range.setStart(n, i);
+        range.setEnd(n, i + 1);
+        const r = range.getClientRects()[0];
+        if (!r || r.width === 0) continue;
+        if (prevTop !== null && r.top > prevTop + r.height * 0.6) {
+          lines += 1;
+          // a break right after a hyphen («Bassi-Argentina») is a break between words, not a split word
+          if (/[^\s-]/.test(t[i - 1] || " ") && /\S/.test(t[i])) broken = true;
+        }
+        prevTop = r.top;
+      }
+      const where = `${el.tagName.toLowerCase()}.${String(el.className).split(" ")[0]}`;
+      if (broken) out.push(`broken word: «${t.trim().slice(0, 50)}» (${where})`);
+      else if (lines > 1 && el.closest(LABELS)) out.push(`wrapped: «${t.trim().slice(0, 50)}» (${where})`);
+    }
+    return [...new Set(out)];
+  });
+  if (found.length) AUDIT.push(`${name}\n  ${found.join("\n  ")}`);
+};
+const snap = async (p, name, opts = {}) => {
+  await p.screenshot({ path: `${OUT}/${name}.png`, ...opts });
+  await audit(p, name);
+};
 
 const server = spawn("pnpm", ["--filter", "@trivela/web", "exec", "vite", "preview", "--port", String(PORT), "--strictPort"], { stdio: "pipe", detached: true });
 await new Promise((res, rej) => {
@@ -31,7 +86,27 @@ const SAFE_AREAS = () =>
     st.textContent = ":root { --sat: 59px !important; --sab: 34px !important; }";
     document.head.append(st);
   });
-const only = process.env.VP ? [process.env.VP] : Object.keys(VIEWPORTS).filter((v) => v !== "iphone");
+/**
+ * v28: the phone's keyboard, simulated. Playwright shows no keyboard: a visual viewport stands in for the real one and
+ * loses the height of an iPhone keyboard (with its bar) while the hidden field of the game has the focus.
+ */
+const PHONE_KB = () => {
+  const real = window.visualViewport;
+  let kb = 0;
+  const vv = new EventTarget();
+  for (const [k, get] of Object.entries({ height: () => innerHeight - kb, width: () => innerWidth, offsetTop: () => 0, offsetLeft: () => 0, pageTop: () => 0, pageLeft: () => 0, scale: () => 1 }))
+    Object.defineProperty(vv, k, { get });
+  Object.defineProperty(window, "visualViewport", { value: vv, configurable: true });
+  const set = (h) => {
+    kb = h;
+    vv.dispatchEvent(new Event("resize"));
+  };
+  addEventListener("resize", () => vv.dispatchEvent(new Event("resize")));
+  document.addEventListener("focusin", (e) => e.target?.classList?.contains("native-in") && set(Math.round(Math.min(innerHeight * 0.4, 340))));
+  document.addEventListener("focusout", (e) => e.target?.classList?.contains("native-in") && set(0));
+  void real;
+};
+const only = process.env.VP === "phones" ? Object.keys(PHONES) : process.env.VP ? process.env.VP.split(",") : ["pc", "phone", "tablet", "portrait"];
 /** Open a mode from the start screen (v21): the list on wide screens (a second click plays), the sheet when upright. */
 const startMode = async (p, mode) => {
   await p.locator(".h-root").waitFor();
@@ -42,24 +117,27 @@ const startMode = async (p, mode) => {
     await p.locator(`.h-wide .h-mode.on[data-mode="${mode}"]`).waitFor();
     await wide.click();
   } else {
-    await p.locator(".h-modechip").click();
-    await p.locator(`.h-mcard[data-mode="${mode}"]`).click();
-    await p.locator(".h-sheet .h-bigplay").click();
+    await p.locator(`.h-pcard[data-mode="${mode}"]`).click();
+    await p.locator(`.h-pcard.on[data-mode="${mode}"]`).waitFor();
+    await p.locator(".h-portrait .h-bigplay").click();
   }
   await p.locator(".h-root").waitFor({ state: "detached" });
 };
 /** The screens of v21 (accounts, avatar editor, profile, teams), with local accounts. */
 const screens = async (vp) => {
   const ctx = await browser.newContext(ctxOf(vp));
-  if (touch(vp)) await ctx.addInitScript(SAFE_AREAS);
+  if (notched(vp)) await ctx.addInitScript(SAFE_AREAS);
   const p = await ctx.newPage();
   // the what's-new card, once, then the rest
   p.on("pageerror", (e) => console.error("PAGE ERROR", e.message));
   const shot = async (n) => {
     await p.waitForTimeout(700);
-    await p.screenshot({ path: `${OUT}/${vp}-${n}.png` });
+    await snap(p, `${vp}-${n}`);
   };
   await p.goto(`http://localhost:${PORT}/?backend=local`);
+  await p.getByText("PREMI START").waitFor();
+  await p.waitForTimeout(1600); // the letters of the logo have landed
+  await snap(p, `${vp}-start`);
   await p.getByText("PREMI START").click();
   await p.locator(".news").waitFor();
   await shot("news");
@@ -75,12 +153,7 @@ const screens = async (vp) => {
   await shot("home");
   await p.locator(".h-avatar:visible").click();
   await p.waitForTimeout(300);
-  await p.screenshot({ path: `${OUT}/${vp}-home-tap.png` });
-  if (vp === "portrait" || vp === "iphone") {
-    await p.locator(".h-modechip").click();
-    await shot("home-sheet");
-    await p.locator(".h-close").click();
-  }
+  await snap(p, `${vp}-home-tap`);
   await p.locator(".h-tab:visible, .h-rail-btn:visible").filter({ hasText: "SPOGLIATOIO" }).click();
   await shot("avatar-editor");
   await p.getByRole("tab", { name: "MAGLIA" }).click();
@@ -130,33 +203,35 @@ try {
       const ctx = await browser.newContext(ctxOf(vp));
       await ctx.addInitScript(() => localStorage.setItem("trivela.news", "v21"));
       // upright like an iPhone with a Dynamic Island: the safe areas at the top and at the bottom (v22)
-      if (vp === "portrait" || vp === "iphone") await ctx.addInitScript(SAFE_AREAS);
+      if (notched(vp)) await ctx.addInitScript(SAFE_AREAS);
+      if (touch(vp)) await ctx.addInitScript(PHONE_KB);
+      if (process.env.KB === "pixel") await ctx.addInitScript(() => localStorage.setItem("trivela.keyboard", "pixel"));
       const p = await ctx.newPage();
       p.on("pageerror", (e) => console.error("PAGE ERROR", e.message));
       await p.goto(`http://localhost:${PORT}/?games=${chunk.join(",")}`);
       await p.getByText("PREMI START").click();
       await p.waitForTimeout(900);
-      if (k === 0) await p.screenshot({ path: `${OUT}/${vp}-menu.png` });
+      if (k === 0) await snap(p, `${vp}-menu`);
       await startMode(p, "classic");
       await p.getByPlaceholder("Nome").first().fill(process.env.LONG ? "Massimiliano Bellavista-Castelnuovo" : "Annalisa");
       await p.getByPlaceholder("Nome").nth(1).fill(process.env.LONG ? "Bartolomeo Castelnuovo di Sotto" : "Bruno");
       await p.waitForTimeout(600); // let the view transition between screens finish
-      if (k === 0) await p.screenshot({ path: `${OUT}/${vp}-setup.png` });
+      if (k === 0) await snap(p, `${vp}-setup`);
       await p.getByText("GIOCA ▶").click();
       await p.getByText("SI PARTE ▶").waitFor({ timeout: 15000 });
-      if (k === 0) await p.screenshot({ path: `${OUT}/${vp}-draw.png` });
+      if (k === 0) await snap(p, `${vp}-draw`);
       await p.getByText("SI PARTE ▶").click();
       for (const g of chunk) {
         await p.getByText("VIA! ▶").waitFor();
         await p.waitForTimeout(1300);
-        if (g === games[0]) await p.screenshot({ path: `${OUT}/${vp}-intro.png` });
+        if (g === games[0]) await snap(p, `${vp}-intro`);
         await p.getByText("VIA! ▶").click();
         await p.waitForTimeout(g === "mercato" || g === "giramondo" || g === "figurina" ? 12500 : 900);
         if (g === "formazione") {
           await p.locator(".btn.p1").click();
           await p.waitForTimeout(600);
         }
-        if (games.includes(g)) await p.screenshot({ path: `${OUT}/${vp}-${g}.png` });
+        if (games.includes(g)) await snap(p, `${vp}-${g}`);
         // rush to the end of the game: answer something / let time pass via the engine
         let shot = false;
         let endShot = false;
@@ -167,7 +242,7 @@ try {
           const next = p.locator(".btn.next");
           if (await p.locator(".final-score, .mo-score").count()) {
             await p.waitForTimeout(900);
-            await p.screenshot({ path: `${OUT}/${vp}-end.png` });
+            await snap(p, `${vp}-end`);
             if (process.env.DUMP) console.log(await p.locator(".hud").evaluate((e) => e.outerHTML.replace(/<svg.*?<\/svg>/gs, "")));
             endShot = true;
             break;
@@ -175,7 +250,7 @@ try {
           if (await next.count()) {
             if (!shot && games.includes(g) && (await p.locator(".copione").count())) {
               await p.waitForTimeout(700);
-              await p.screenshot({ path: `${OUT}/${vp}-${g}-reveal.png` });
+              await snap(p, `${vp}-${g}-reveal`);
               shot = true;
             }
             await next.first().click();
@@ -185,13 +260,24 @@ try {
           if (await p.locator(".inc-cell:not(:disabled)").count() && !(await p.locator(".inc-cell.sel").count())) {
             // L'Incrocio: pick a corner (the answer box then opens; INVIA below writes a wrong name)
             await p.locator(".inc-cell:not(:disabled)").first().click();
+          } else if (!kbShot && games.includes(g) && touch(vp) && (await p.locator(".vk-field[data-native]:visible").count())) {
+            // v28: once per game, before the turn is closed: the board with the phone's keyboard down, then up while typing
+            await snap(p, `${vp}-${g}-closed`);
+            await p.locator(".vk-field:visible").first().tap();
+            await p.locator(".native-in").evaluate((el) => el === document.activeElement || el.focus());
+            await p.keyboard.type("Martin");
+            await p.waitForTimeout(500);
+            await snap(p, `${vp}-${g}-kb`);
+            if (process.env.DUMPBOX) console.log(await p.evaluate((sel) => sel.split(",").map((q) => [q, ...[...document.querySelectorAll(q)].slice(0, 3).map((e) => { const r = e.getBoundingClientRect(); return `${Math.round(r.top)}-${Math.round(r.bottom)} h${e.offsetHeight} w${e.offsetWidth}`; })]), process.env.DUMPBOX));
+            kbShot = true;
+            await p.keyboard.press("Enter");
           } else if (await p.locator(".option:not(:disabled)").count()) await p.locator(".option").first().click();
           else if (await p.locator(".tt-buttons .btn").count()) {
             // Testa a Testa: MORE every time; a shot of the first «right» pause, if any
             await p.locator(".tt-buttons .btn").first().click();
             await p.waitForTimeout(500);
             if (games.includes(g) && (await p.locator(".tt-banner.ok").count()) && !(await p.locator(".shot-ok").count())) {
-              await p.screenshot({ path: `${OUT}/${vp}-${g}-right.png` });
+              await snap(p, `${vp}-${g}-right`);
               await p.evaluate(() => document.body.classList.add("shot-ok"));
             }
           }
@@ -205,14 +291,21 @@ try {
             await p.locator(".end-turn").first().click();
             await p.locator(".modal .btn.ko").click();
           }
+          else if (touch(vp) && (await p.locator(".vk-field[data-native]:visible").count())) {
+            // v28: the phone's keyboard opens with a tap on the field (simulated: the visual viewport shrinks)
+            await p.locator(".vk-field:visible").first().tap();
+            await p.locator(".native-in").evaluate((el) => el === document.activeElement || el.focus());
+            await p.keyboard.type("Martin");
+            await p.keyboard.press("Enter");
+          }
           else if (touch(vp) && (await p.locator(".vk-field:visible").count())) {
-            // a touch screen: the answer is written with the game's keyboard (the field opens it)
+            // a touch screen with the 8-bit keyboard (KB=pixel): the field opens it
             if (!(await p.locator(".vk-layer").count())) await p.locator(".vk-field:visible").first().dispatchEvent("pointerdown");
             await p.locator(".vk-layer").waitFor();
             for (const k of "MARTIN") await p.locator(`.vk-key[data-key="${k}"]`).dispatchEvent("pointerdown");
             if (!kbShot && games.includes(g)) {
               await p.waitForTimeout(400);
-              await p.screenshot({ path: `${OUT}/${vp}-${g}-kb.png` });
+              await snap(p, `${vp}-${g}-kb`);
               kbShot = true;
             }
             await p.locator('.vk-key[data-key="OK"]').dispatchEvent("pointerdown");
@@ -240,6 +333,9 @@ try {
     }
   }
 } finally {
+  const { writeFileSync } = await import("node:fs");
+  writeFileSync(`${OUT}/audit.txt`, AUDIT.join("\n") + "\n");
+  console.log(AUDIT.length ? `audit: ${AUDIT.length} shots with text problems (see ${OUT}/audit.txt)` : "audit: no text problems");
   await browser.close();
   try {
     process.kill(-server.pid, "SIGTERM");

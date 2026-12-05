@@ -1,6 +1,6 @@
 import { useState, type CSSProperties } from "react";
 import { GAME_IDS } from "@trivela/protocol";
-import { Page } from "../components/ui";
+import { FitLine, Page } from "../components/ui";
 import { Avatar, AvatarBust } from "../components/Avatar";
 import { decode, fromName, TROPHIES, TROPHY_INFO, type Trophy } from "../components/avatar";
 import { GameIcon, GAME_COLORS } from "../components/sprites";
@@ -145,7 +145,7 @@ function TeamCard({ t, me }: { t: TeamRecord; me: string }) {
         </span>
         <span className="pf-team-id">
           <b>{t.name || t.mates.map((m) => m.username.toUpperCase()).join(" + ")}</b>
-          <small>con {mate?.username.toUpperCase() ?? "—"} · ultima {short(t.at)}</small>
+          <FitLine className="pf-team-sub" text={`con ${mate?.username.toUpperCase() ?? "—"} · ultima ${short(t.at)}`} short={`ultima ${short(t.at)}`} />
         </span>
         <span className="pf-team-rec">
           {t.stats.wins}·{t.stats.draws}·{t.stats.losses}
@@ -212,7 +212,7 @@ export function Profile({ profile, online, onBack, onEditAvatar }: { profile: Pr
         <>
           <section className="surface pf-sec">
             <h3>
-              DA SOLO <small>1 contro 1, da solo contro due</small>
+              DA SOLO <FitLine className="pf-h3-sub" text="1 contro 1, da solo contro due" short="1v1 e 1v2" />
             </h3>
             <RecordTiles st={st} />
           </section>

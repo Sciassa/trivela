@@ -1,4 +1,4 @@
-import { memo, type CSSProperties } from "react";
+import { memo, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { Sprite } from "./sprites";
 
 /** Pixel scenery drawn from character maps: clouds, sparkles, moon and the logo. */
@@ -66,16 +66,36 @@ export function PixelMoon({ size = 150 }: { size?: number }) {
   return <Grid rows={MOON} size={size} className="moon" />;
 }
 
-/** The game's logo: chunky lavender pixel letters with a dark outline and a stepped extrusion (two stacked layers). */
-export function Logo({ size = 110, bob = true }: { size?: number; bob?: boolean }) {
+/** The name of the game, in one place (the logo and the start screen read it). */
+export const GAME_TITLE = "TRIVELA";
+
+/**
+ * The game's logo: chunky lavender pixel letters with a dark outline and a stepped extrusion (two stacked layers).
+ * v28: each letter is its own block, so the letters can drop in one after the other (`drop`), and with `fit` the size
+ * follows the width of the parent: the name never runs off the screen, whatever its length.
+ */
+export function Logo({ size = 110, bob = true, drop = false, fit = false, text = GAME_TITLE }: { size?: number; bob?: boolean; drop?: boolean; fit?: boolean; text?: string }) {
+  const ref = useRef<HTMLHeadingElement>(null);
+  const [px, setPx] = useState(size);
+  useLayoutEffect(() => {
+    if (!fit) return setPx(size);
+    const el = ref.current?.parentElement;
+    if (!el) return;
+    // a glyph of the pixel font is 1em wide; the outline and the spacing take about 0.08em more per letter
+    const set = () => setPx(Math.max(24, Math.min(size, Math.floor((el.clientWidth * 0.94) / (text.length * 1.08 + 0.2)))));
+    set();
+    const ro = new ResizeObserver(set);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [fit, size, text]);
   return (
-    <h1 className={`logo ${bob ? "bob" : ""}`} style={{ fontSize: size }} aria-label="TRIVELA">
-      <span className="logo-back" aria-hidden>
-        TRIVELA
-      </span>
-      <span className="logo-fill" aria-hidden>
-        TRIVELA
-      </span>
+    <h1 ref={ref} className={`logo ${bob ? "bob" : ""} ${drop ? "drop" : ""}`} style={{ fontSize: px }} aria-label={text}>
+      {[...text].map((ch, i) => (
+        <span key={i} className="logo-ch" style={{ "--i": i } as CSSProperties} aria-hidden>
+          <span className="logo-back">{ch}</span>
+          <span className="logo-fill">{ch}</span>
+        </span>
+      ))}
     </h1>
   );
 }

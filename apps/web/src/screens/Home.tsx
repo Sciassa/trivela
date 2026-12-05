@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { audio } from "@trivela/audio";
-import { Fit } from "../components/ui";
+import { Fit, FitLine } from "../components/ui";
 import { Sprite, type SpriteName } from "../components/sprites";
 import { Avatar, AvatarBust } from "../components/Avatar";
 import { decode, DEFAULT_AVATAR, fromName, TROPHIES, type Mood } from "../components/avatar";
@@ -18,6 +18,8 @@ interface Mode {
   id: "classic" | "teams" | "quick" | "training" | "room" | "online" | "tournament";
   name: string;
   text: string;
+  /** A shorter line for narrow cards (v28: never two lines). */
+  short?: string;
   tag: string;
   color: string;
   icon: SpriteName;
@@ -25,10 +27,10 @@ interface Mode {
 
 const MODES: Mode[] = [
   { id: "classic", name: "PARTITA CLASSICA", text: `${DRAW_LINE}, 1 contro 1`, tag: "1V1 · 5 GIOCHI", color: "#ffd23f", icon: "screen" },
-  { id: "teams", name: "SQUADRE", text: "1 contro 2 o 2 contro 2, anche su questo schermo", tag: "1V2 · 2V2", color: "#ff8a3d", icon: "testa_a_testa" },
+  { id: "teams", name: "SQUADRE", text: "1 contro 2 o 2 contro 2, anche su questo schermo", short: "1 contro 2 o 2 contro 2", tag: "1V2 · 2V2", color: "#ff8a3d", icon: "testa_a_testa" },
   { id: "quick", name: "SFIDA RAPIDA", text: "Un gioco a scelta, 3 round a testa", tag: "1V1 · 1 GIOCO", color: "#5ee06a", icon: "clock" },
-  { id: "online", name: "SFIDA A DISTANZA", text: "Ognuno sul suo dispositivo, anche lontani: 1v1, 1v2, 2v2", tag: "2–4 DISPOSITIVI", color: "#7cf2a8", icon: "phone" },
-  { id: "room", name: "SCHERMO + TELEFONI", text: "Lo schermo grande e i telefoni come pulsantiere", tag: "FINO A 4 + REGIA", color: "#4adfff", icon: "phone" },
+  { id: "online", name: "SFIDA A DISTANZA", text: "Ognuno sul suo dispositivo, anche lontani: 1v1, 1v2, 2v2", short: "Ognuno sul suo dispositivo, anche lontani", tag: "2–4 DISPOSITIVI", color: "#7cf2a8", icon: "phone" },
+  { id: "room", name: "SCHERMO + TELEFONI", text: "Lo schermo grande e i telefoni come pulsantiere", short: "I telefoni come pulsantiere", tag: "FINO A 4 + REGIA", color: "#4adfff", icon: "phone" },
   { id: "training", name: "ALLENAMENTO", text: "Da solo, senza avversari", tag: "SOLO", color: "#b58cff", icon: "face" },
   { id: "tournament", name: "TORNEO", text: "Da 4 a 12 amici, girone e finale", tag: "4–12", color: "#ff5a5a", icon: "trophy" },
 ];
@@ -70,7 +72,7 @@ export function Home({ go, tourney, total, snapshot }: { go: (t: HomeTarget) => 
   const code = profile ? profile.avatar : guestAvatar("__me__");
   const avatar = useMemo(() => decode(code, profile ? fromName(profile.username) : DEFAULT_AVATAR), [code, profile]);
   const [mode, setMode] = useState<Mode["id"]>(savedMode);
-  const [sheet, setSheet] = useState<"modes" | "rooms" | null>(null);
+  const [sheet, setSheet] = useState<"rooms" | null>(null);
   useBackLayer(sheet !== null, () => setSheet(null));
   // what's new (v21): once, at the first visit of the new start screen
   const [news, setNews] = useState(() => !newsSeen());
@@ -121,27 +123,6 @@ export function Home({ go, tourney, total, snapshot }: { go: (t: HomeTarget) => 
     </button>
   );
 
-  const stage = (
-    <div className="h-arena">
-      {a && (
-        <div key={`b${anim!.k}`} className="h-bubble">
-          {a.say}
-        </div>
-      )}
-      <button className={`h-avatar ${a && !reduced ? a.cls : ""}`} key={anim ? `a${anim.k}` : "a0"} onClick={poke} aria-label="Tocca il tuo avatar">
-        <AvatarBust avatar={avatar} size={260} mood={a?.mood ?? "neutral"} sway={0.42} label={profile ? `Avatar di ${profile.username}` : "Avatar"} />
-        {a?.cls === "a-juggle" && !reduced && (
-          <span className="h-ball" aria-hidden>
-            <Sprite name="ball" size={34} />
-          </span>
-        )}
-      </button>
-      <div className="h-pitch" aria-hidden />
-      <div className="h-plate">{profile ? profile.username.toUpperCase() : "OSPITE"}</div>
-      <div className="h-hint">{profile ? "toccami!" : "accedi per salvare avatar e statistiche"}</div>
-    </div>
-  );
-
   const record = st ? (
     <div className="h-record">
       <span>
@@ -161,11 +142,37 @@ export function Home({ go, tourney, total, snapshot }: { go: (t: HomeTarget) => 
           SERIE <b>{st.streak}</b>
         </span>
       )}
+      <span className="h-rec-trophies" aria-label={`Trofei: ${profile!.trophies.length} di ${TROPHIES.length}`}>
+        🏆 <b>{profile!.trophies.length}</b>/{TROPHIES.length}
+      </span>
     </div>
   ) : (
     <div className="h-record guest">
       <span>{total.toLocaleString("it-IT")} DOMANDE</span>
       <span>DATI AL {snapshot || "—"}</span>
+    </div>
+  );
+
+  const stage = (
+    <div className="h-arena">
+      {a && (
+        <div key={`b${anim!.k}`} className="h-bubble">
+          {a.say}
+        </div>
+      )}
+      <button className={`h-avatar ${a && !reduced ? a.cls : ""}`} key={anim ? `a${anim.k}` : "a0"} onClick={poke} aria-label="Tocca il tuo avatar">
+        <AvatarBust avatar={avatar} size={260} mood={a?.mood ?? "neutral"} sway={0.42} label={profile ? `Avatar di ${profile.username}` : "Avatar"} />
+        {a?.cls === "a-juggle" && !reduced && (
+          <span className="h-ball" aria-hidden>
+            <Sprite name="ball" size={34} />
+          </span>
+        )}
+      </button>
+      <div className="h-pitch" aria-hidden />
+      <div className="h-plate">{profile ? profile.username.toUpperCase() : "OSPITE"}</div>
+      {/* upright (v28) the record sits under the name, next to the avatar it belongs to */}
+      <div className="h-arena-record">{record}</div>
+      <div className="h-hint">{profile ? "toccami!" : "accedi per salvare avatar e statistiche"}</div>
     </div>
   );
 
@@ -187,15 +194,13 @@ export function Home({ go, tourney, total, snapshot }: { go: (t: HomeTarget) => 
             ⚙
           </button>
         </header>
-        {record}
         {stage}
         <div className="h-play">
-          <button className="h-modechip" onClick={() => setSheet("modes")} style={{ "--c": current.color } as CSSProperties}>
-            <i aria-hidden />
-            {current.name} ▾
-          </button>
+          <QuickSettings />
+          {/* v28: every mode in sight, in a strip that scrolls sideways (it was a chip opening a sheet) */}
+          <ModeStrip mode={mode} tourney={tourney} onPick={choose} />
           <button className="h-bigplay" onClick={() => play()}>
-            GIOCA ▶<small>{current.tag}</small>
+            GIOCA ▶<small>{current.name} · {current.tag}</small>
           </button>
         </div>
         <nav className="h-tabs" aria-label="Sezioni">
@@ -270,7 +275,7 @@ export function Home({ go, tourney, total, snapshot }: { go: (t: HomeTarget) => 
                   </span>
                   <span className="h-mode-txt">
                     <b>{m.name}</b>
-                    <small>{m.id === "tournament" && tourney ? `IN CORSO · ${tourney}` : m.text}</small>
+                    <FitLine className="h-mode-sub" text={m.id === "tournament" && tourney ? `IN CORSO · ${tourney}` : m.text} short={m.short} min={0.75} />
                   </span>
                   <span className="h-mode-go" aria-hidden>{m.id === mode ? "▶" : "›"}</span>
                 </button>
@@ -294,27 +299,7 @@ export function Home({ go, tourney, total, snapshot }: { go: (t: HomeTarget) => 
         />
       )}
       {sheet && (
-        <Sheet onClose={() => setSheet(null)} title={sheet === "modes" ? "SCEGLI LA MODALITÀ" : "STANZE"}>
-          {sheet === "modes" ? (
-            <>
-              <div className="h-sheet-modes">
-                {MODES.map((m) => (
-                  <button key={m.id} data-mode={m.id} className={`h-mcard ${m.id === mode ? "on" : ""}`} style={{ "--c": m.color } as CSSProperties} onClick={() => choose(m.id)}>
-                    <span className="h-mode-ic">
-                      <Sprite name={m.icon} size={36} />
-                    </span>
-                    <b>{m.name}</b>
-                    <small>{m.id === "tournament" && tourney ? `IN CORSO · ${tourney}` : m.text}</small>
-                    <em>{m.tag}</em>
-                  </button>
-                ))}
-              </div>
-              <QuickSettings />
-              <button className="h-bigplay" onClick={() => play()}>
-                GIOCA ▶<small>{current.name}</small>
-              </button>
-            </>
-          ) : (
+        <Sheet onClose={() => setSheet(null)} title="STANZE">
             <div className="h-sheet-rooms">
               <button className="h-mcard" style={{ "--c": "#4adfff" } as CSSProperties} onClick={() => play("room")}>
                 <span className="h-mode-ic">
@@ -338,7 +323,6 @@ export function Home({ go, tourney, total, snapshot }: { go: (t: HomeTarget) => 
                 <small>Entra in una sfida a distanza, o fai da pulsantiera o da Regia</small>
               </button>
             </div>
-          )}
         </Sheet>
       )}
     </div>
@@ -399,12 +383,12 @@ function News({ loggedIn, onAccount, onClose }: { loggedIn: boolean; onAccount: 
         <div className="news-cta">
           {loggedIn ? (
             <button className="h-bigplay" onClick={onClose}>
-              CAPITO, SI GIOCA ▶
+              <FitLine text="CAPITO, SI GIOCA ▶" />
             </button>
           ) : (
             <>
               <button className="h-bigplay" onClick={onAccount}>
-                CREA IL TUO ACCOUNT ▶
+                <FitLine text="CREA IL TUO ACCOUNT ▶" short="CREA L'ACCOUNT ▶" />
               </button>
               <button className="news-later" onClick={onClose}>
                 DOPO · GIOCA DA OSPITE
@@ -431,6 +415,32 @@ function Sheet({ title, children, onClose }: { title: string; children: ReactNod
         </div>
         {children}
       </div>
+    </div>
+  );
+}
+
+/** The modes upright (v28): cards side by side, the chosen one lit and brought into view. */
+function ModeStrip({ mode, tourney, onPick }: { mode: Mode["id"]; tourney: string | null; onPick: (m: Mode["id"]) => void }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = ref.current?.querySelector<HTMLElement>(".h-pcard.on");
+    const box = ref.current;
+    if (!el || !box) return;
+    // centred in the strip, without moving the page (scrollIntoView would also scroll the locked document)
+    const left = el.offsetLeft - (box.clientWidth - el.offsetWidth) / 2;
+    box.scrollTo({ left: Math.max(0, left), behavior: "smooth" });
+  }, [mode]);
+  return (
+    <div ref={ref} className="h-strip" role="listbox" aria-label="Modalità">
+      {MODES.map((m) => (
+        <button key={m.id} role="option" aria-selected={m.id === mode} data-mode={m.id} className={`h-pcard ${m.id === mode ? "on" : ""}`} style={{ "--c": m.color } as CSSProperties} onClick={() => onPick(m.id)}>
+          <span className="h-pcard-ic">
+            <Sprite name={m.icon} size={34} />
+          </span>
+          <FitLine className="h-pcard-name" text={m.name} />
+          <FitLine className="h-pcard-tag" text={m.id === "tournament" && tourney ? `IN CORSO · ${tourney}` : m.tag} />
+        </button>
+      ))}
     </div>
   );
 }

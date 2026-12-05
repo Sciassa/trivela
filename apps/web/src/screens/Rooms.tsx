@@ -10,7 +10,7 @@ import { MatchShell } from "./LocalMatch";
 import { FilterWarning, friendlyReason, LeaguesField, parseYear, PlayersFields, YearField } from "./Setup";
 import { choiceConfig, choiceReady, emptyChoice, GamesChoice } from "./GamesChoice";
 import { useBackGuard } from "../runtime/nav";
-import { AnswerBox, CompactCtx, ConfirmModal, useLockedDocument, Page, shareLink, PlayCtx, StateTimer, TimerClockCtx, useTimeLeft, useVerdict, useWakeLock, VerdictCtx, VotesCtx } from "../components/ui";
+import { AnswerBox, CompactCtx, ConfirmModal, useKbOpen, useLockedDocument, Page, shareLink, PlayCtx, StateTimer, TimerClockCtx, useTimeLeft, useVerdict, useWakeLock, VerdictCtx, VotesCtx } from "../components/ui";
 import { GameView, isBuzzerGame } from "../games/GameView";
 import { Buzz3D, VoxelBall } from "../components/Voxel3D";
 import { RemotePlayer } from "./Online";
@@ -672,20 +672,32 @@ const PAD_WIDTH = 720;
 function PadCanvas({ children }: { children: ReactNode }) {
   const outer = useRef<HTMLDivElement>(null);
   const inner = useRef<HTMLDivElement>(null);
+  // v28: while the phone's keyboard is open the controls also fit the height left above it (the field stays in sight)
+  const kb = useKbOpen();
   useLayoutEffect(() => {
     const o = outer.current!;
     const i = inner.current!;
     const fit = () => {
-      const k = o.clientWidth / PAD_WIDTH;
-      i.style.transform = `scale(${k})`;
+      let k = o.clientWidth / PAD_WIDTH;
+      if (kb) {
+        const vv = window.visualViewport;
+        const avail = (vv ? vv.height + vv.offsetTop : window.innerHeight) - o.getBoundingClientRect().top - 8;
+        if (avail > 120 && i.offsetHeight * k > avail) k = Math.max(0.3, avail / i.offsetHeight);
+      }
+      const dx = Math.max(0, (o.clientWidth - PAD_WIDTH * k) / 2);
+      i.style.transform = `translate(${dx}px, 0) scale(${k})`;
       o.style.height = `${i.offsetHeight * k}px`;
     };
     fit();
     const ro = new ResizeObserver(fit);
     ro.observe(o);
     ro.observe(i);
-    return () => ro.disconnect();
-  }, []);
+    window.visualViewport?.addEventListener("resize", fit);
+    return () => {
+      ro.disconnect();
+      window.visualViewport?.removeEventListener("resize", fit);
+    };
+  }, [kb]);
   return (
     <div ref={outer} className="pad-scale">
       <div ref={inner} className="pad-canvas">
