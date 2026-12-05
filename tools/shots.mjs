@@ -222,7 +222,9 @@ try {
             if (await inp.count()) await inp.fill("Tizio Qualunque");
             await p.getByText("INVIA", { exact: true }).click();
           } else if (await p.getByText("TIRA!").count()) {
-            await p.locator(".arena input.input").first().fill("Tizio Qualunque");
+            // on touch screens the field is the game's own (no <input>): between two turns there is only the button
+            const inp = p.locator(".arena input.input").first();
+            if (await inp.count()) await inp.fill("Tizio Qualunque");
             await p.getByText("TIRA!").click();
           } else if (await p.locator(".buzz-btn.p1:not(:disabled)").count()) {
             await p.keyboard.press("a");

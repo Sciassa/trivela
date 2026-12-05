@@ -1252,6 +1252,10 @@ Richiesta dell'utente: il gioco deve essere comodo sul telefono in ogni verso, c
   - **Barra dei punteggi**: le due carte si dividono la riga a metà e il pulsante di uscita scende nella seconda riga, così i nomi si leggono interi. L'etichetta è corta (`data-short`: «★ TOCCA», «SEI TU», niente per chi aspetta) e il lato che aspetta è meno spento (60%).
   - Testi secondari più grandi: barra del turno, tiri, nomi sul campo di Formazione, scheda della partita.
   - Controllo: `tools/shots.mjs` ha il formato `iphone` (393×852 a densità 2, touch): scrive le risposte con la tastiera di gioco e fotografa ogni gioco anche con la tastiera aperta (`iphone-<gioco>-kb.png`). Non è nel giro predefinito: `VP=iphone node tools/shots.mjs`.
+- **v27, rifinitura prima del rilascio**:
+  - **Punti volanti una volta sola**: il «+3» verde compariva qualche secondo dopo la fine di un gioco, sopra la schermata del risultato che mostra già i punti, e sembrava che li desse due volte. Ora i punti volanti (e scosse, esito sulla tastiera) partono una sola volta per gruppo di eventi (`useEventBatch` in `LocalMatch.tsx`: una vista ripetuta dal relay o dalla stanza non li fa ripartire) e solo mentre il gioco è in corso: quando il gioco finisce spariscono subito. Alla schermata finale i punti «atterrano» con un'animazione breve (`score-land`, spenta con «riduci movimento»).
+  - **Modelli voxel più solidi** (§14.2): occlusione ambientale per faccia (gli angoli interni sono più scuri), luce dal cielo, un contorno scuro sottile intorno alla sagoma e un leggero galleggiamento con l'ombra che si stringe quando il modello sale (coppe e trofei; fermo con «riduci movimento»). Restano canvas piccolo `pixelated` a 30 fps al massimo.
+  - In verticale i pulsanti affiancati vanno a capo tra le parole, mai dentro una parola («RIVIN-CITA»).
 
 ---
 

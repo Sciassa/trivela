@@ -1443,3 +1443,11 @@ canvas.voxel { display: block; image-rendering: pixelated; }
 /* Indovina lo Stemma upright: the crest above, the four answers below */
 :is(.stage.portrait-match, .pad-canvas) .crest-layout { grid-template-columns: 1fr; justify-items: center; }
 :is(.stage.portrait-match, .pad-canvas) .crest-side { width: 100%; }
+
+/* v27: the points of a game land once, on the game-over card (the «+N» of the last answer is not shown over it) */
+.led.land { display: inline-block; animation: score-land .5s cubic-bezier(.2,1.4,.4,1) both; animation-delay: calc(.3s + var(--i, 0) * .12s); }
+@keyframes score-land { from { opacity: 0; transform: translateY(-18px) scale(1.6); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .led.land { animation: none; } }
+/* v27: buttons in a row upright break between words, never inside one («RIVIN-CITA») */
+.stage.portrait-match .btn { hyphens: manual; overflow-wrap: normal; }
+.stage.portrait-match .row > .btn { flex: 1 1 0; min-width: 0; font-size: 20px; padding-left: 14px; padding-right: 14px; }
