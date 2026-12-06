@@ -588,28 +588,28 @@ def test_euro_played_means_on_the_pitch_not_on_the_bench():
     assert not {"Víctor Valdés", "Morgan De Sanctis"} & played
 
 
-def test_every_nationality_a_player_holds_and_only_confirmed_ones_are_certain():
-    """v28 (SPEC §0.14): nationalities = Transfermarkt + national team + Wikidata citizenships. A Wikidata citizenship is
-    certain only when a second source confirms it (nationality, country of birth, national team); otherwise it is a soft
-    answer of L'Incrocio, never in a list (Albert Riera is not Slovenian, Aubameyang is Spanish only for Wikidata)."""
+def test_one_sporting_nationality_per_player():
+    """v28 (SPEC §0.14, decision of the user): a player has ONE nationality, his sporting one. Jorginho is Italian, not
+    Brazilian; Subotic is Serbian (he played for Serbia, the dataset says Germany); Viviano and Albrighton, without one in
+    the dataset, get Wikidata's only citizenship; Aubameyang is only Gabonese. Wikidata never adds a second one."""
     uni = load("incrocio")[0]
     crit = uni["criteria"]
 
     def nats(name):
-        p = next(p for p in uni["players"] if p[1] == name)
-        hard = {crit[c]["label"] for c in p[4] if crit[c]["kind"] == "nat"}
-        soft = {crit[c]["label"] for c in (p[5] if len(p) > 5 else []) if crit[c]["kind"] == "nat"}
-        return hard, soft
+        out = []
+        for p in uni["players"]:
+            if p[1] == name:
+                out.append({crit[c]["label"] for c in p[4] + (p[5] if len(p) > 5 else []) if crit[c]["kind"] == "nat"})
+        return out
 
-    assert nats("Emiliano Viviano")[0] == {"Italia"}  # no nationality in the dataset: Wikidata's only one
-    assert {"Italia", "Brasile"} <= nats("Jorginho")[0]
-    assert {"Germania", "Serbia"} <= nats("Neven Subotic")[0]  # Transfermarkt: Germany; he played for Serbia
-    hard, soft = nats("Pierre-Emerick Aubameyang")
-    assert "Spagna" not in hard and "Spagna" in soft
-    lists = [x for g in ("decina", "asta", "dischetto") for x in load(g)]
-    for x in lists:
+    assert nats("Jorginho")[0] == {"Italia"}
+    assert nats("Neven Subotic")[0] == {"Serbia"}
+    assert nats("Emiliano Viviano")[0] == {"Italia"}
+    assert all(len(x) <= 1 for p in uni["players"] for x in [nats(p[1])[0]] if x)
+    assert not any(crit[c]["kind"] == "nat" for p in uni["players"] if len(p) > 5 for c in p[5])
+    for x in (x for g in ("decina", "asta", "dischetto") for x in load(g)):
         names = {m["name"] for m in x.get("members", []) + x.get("ranking", [])}
-        if "nazionalità Slovenia" in x["title"]:
-            assert "Albert Riera" not in names
+        if "nazionalità Brasile" in x["title"]:
+            assert "Jorginho" not in names
         if "nazionalità Spagna" in x["title"]:
             assert "Pierre-Emerick Aubameyang" not in names

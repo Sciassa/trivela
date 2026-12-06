@@ -206,7 +206,7 @@ class Lists:
                                       dfn(wp) + " · altezza registrata da Transfermarkt", "cm", heights, w=wp, comp=comp, ents=ents, min10=150, max_ties=3)
                     # sets on presences
                     by_nat = defaultdict(list)
-                    # v28: every nationality a player holds (SPEC §0.14), and only when everybody's is known
+                    # v28: the sporting nationality (SPEC §0.14), and only when everybody's is known
                     if all(t.known(p) and t.nats(p) for p in apps):
                         for p in apps:
                             for n in t.nats(p):
@@ -216,7 +216,7 @@ class Lists:
                             if nat and nat != home_nat:
                                 self.add_set("set_nat_club", (comp, club, nat),
                                              f"Giocatori di nazionalità {nat_it(nat)} scesi in campo {t.con(club)} {inc} ({scope(wp)})",
-                                             f"Almeno una presenza. Tutte le nazionalità del giocatore (Transfermarkt, nazionale, Wikidata).", self.pm(ps), w=wp, comp=comp,
+                                             f"Almeno una presenza. Nazionalità sportiva (Transfermarkt, nazionale maggiore).", self.pm(ps), w=wp, comp=comp,
                                              ents=ents, nat=nat)
                         gks = [p for p in apps if t.players[p]["line"] == "Goalkeeper"]
                         self.add_set("set_gk", key, f"Portieri scesi in campo {t.con(club)} {inc} ({scope(wp)})", "Almeno una presenza.",
@@ -393,7 +393,7 @@ class Lists:
                             if nat and nat != home_nat:
                                 self.add_set("set_season_nat_scorers", (comp, s, nat),
                                              f"Marcatori di nazionalità {nat_it(nat)} nella {lg} {season_label(s)}",
-                                             "Autogol esclusi. Tutte le nazionalità del giocatore (Transfermarkt, nazionale, Wikidata).",
+                                             "Autogol esclusi. Nazionalità sportiva (Transfermarkt, nazionale maggiore).",
                                              self.pm(ps), w=(s, s), comp=comp, ents=ents, nat=nat)
             if wg:
                 tot = defaultdict(int)
@@ -412,7 +412,7 @@ class Lists:
                     for nat, vals in by_nat.items():
                         if nat and nat != home_nat and out_of_reach(vals, unk):
                             self.add_rank("dis_nat_scorers", (comp, nat), f"I 10 migliori marcatori di nazionalità {nat_it(nat)} {inc} ({scope(wg)})",
-                                          f"{lg}, {scope(wg)} · tutte le nazionalità del giocatore (Transfermarkt, nazionale, Wikidata)", "gol", vals, w=wg, comp=comp, ents=ents, min10=3, nat=nat)
+                                          f"{lg}, {scope(wg)} · nazionalità sportiva (Transfermarkt, nazionale maggiore)", "gol", vals, w=wg, comp=comp, ents=ents, min10=3, nat=nat)
             if wp and wg:
                 w = (max(wp[0], wg[0]), min(wp[1], wg[1]))
                 if w[0] <= w[1]:
@@ -472,7 +472,7 @@ class Lists:
                     for nat, vals in apps_nat.items():
                         if nat and nat != home_nat and out_of_reach(vals, unk):
                             self.add_rank("dis_nat_apps", (comp, nat), f"I 10 giocatori di nazionalità {nat_it(nat)} con più presenze {inc} ({scope(wp)})",
-                                          f"{lg}, {scope(wp)} · tutte le nazionalità del giocatore (Transfermarkt, nazionale, Wikidata)", "presenze", vals, w=wp, comp=comp, ents=ents, min10=20, nat=nat)
+                                          f"{lg}, {scope(wp)} · nazionalità sportiva (Transfermarkt, nazionale maggiore)", "presenze", vals, w=wp, comp=comp, ents=ents, min10=20, nat=nat)
             if we:
                 for table, gen, what in ((self.subgoals, "dis_league_subgoals", "gol da subentrati"), (self.headers, "dis_league_headers", "gol di testa"),
                                          (self.pens, "dis_league_pens", "rigori segnati"), (self.late, "dis_league_late", "gol segnati dall'80° minuto in poi"),

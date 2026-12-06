@@ -125,7 +125,7 @@ def generate(t: TM) -> dict[str, list[dict]]:
     crit_of_club = {int(c["id"][5:]): k for k, c in enumerate(crit) if c["kind"] == "club"}
     by_nat = defaultdict(set)
     for pid in pool:
-        for n in t.nats(pid):  # v28: every nationality he holds (SPEC §0.14)
+        for n in t.nats(pid):  # v28: his one sporting nationality (SPEC §0.14)
             by_nat[n].add(pid)
     for nat, who in sorted(by_nat.items()):
         if flag_of(nat):
@@ -151,12 +151,7 @@ def generate(t: TM) -> dict[str, list[dict]]:
         for pid in who:
             of[pid].append(ci)
     soft = {pid: sorted(crit_of_club[c] for c in cs if c in crit_of_club) for pid, cs in soft_clubs.items()}
-    # v28: Wikidata's citizenships no second source confirms are soft answers too (SPEC §0.14)
-    crit_of_nat = {c["id"][4:]: k for k, c in enumerate(crit) if c["kind"] == "nat"}
-    for pid in pool:
-        extra = [crit_of_nat[n] for n in t.nats_soft(pid) if n in crit_of_nat]
-        if extra:
-            soft[pid] = sorted(set(soft.get(pid, [])) | set(extra))
+
     players = [[t.pid(pid), t.pname(pid), lmask[pid], 1 if pid in known else 0, sorted(of[pid]), *([soft[pid]] if soft.get(pid) else [])]
                for pid in sorted(index, key=index.get) if of[pid] or soft.get(pid)]
     universe = {

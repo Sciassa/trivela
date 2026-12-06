@@ -436,75 +436,71 @@ class TM:
         return best[0], best[-1]
 
     def _nat_from_teams(self, intl: Path) -> None:
-        """v28 (SPEC §0.10): the dataset leaves `country_of_citizenship` empty for a few known players (Quagliarella,
-        Handanovic, Nainggolan...). When it does, the national team the player lined up for at a World Cup or a Euro (the
-        line-ups of Transfermarkt and of the registered tournament sources) is his nationality, only if it is one team.
-        A nationality the dataset gives is never changed."""
-        teams: dict[int, dict[str, set[str]]] = defaultdict(lambda: defaultdict(set))  # pid -> team -> source families
-        for pid, name in self.q("select gl.player_id, nt.name from game_lineups gl join national_teams nt on nt.national_team_id = gl.club_id"):
-            teams[int(pid)][name].add("transfermarkt")
+        """v28 (SPEC §0.14): a player's nationality is ONE, his sporting nationality. The dataset's
+        `country_of_citizenship` is it (Transfermarkt lists the football nationality first: Jorginho Italy, Hakimi
+        Morocco), except when the player took the field for another senior national team at a World Cup or a Euro
+        (line-ups of Transfermarkt and of the registered tournament sources, starters and substitutes who came on):
+        then that team is his nationality, the latest one if he played for two (Subotic: Serbia, not Germany). A player
+        without a nationality in the dataset gets it the same way (Quagliarella)."""
+        played: dict[int, dict[str, tuple[str, set[str]]]] = defaultdict(dict)  # pid -> nationality -> (latest date, sources)
+
+        def seen(pid: int, team: str, date: str, fam: str) -> None:
+            nat = NAT_ALIAS.get(TEAM_NAT.get(team, team), TEAM_NAT.get(team, team))
+            d, fams = played[pid].get(nat, ("", set()))
+            played[pid][nat] = (max(d, date), fams | {fam})
+
+        for pid, name, d in self.q("""select a.player_id, nt.name, a.date from appearances a
+                                      join national_teams nt on nt.national_team_id = cast(a.player_club_id as varchar)"""):
+            seen(int(pid), name, str(d), "transfermarkt")
         if intl.exists():
             for m in json.loads(intl.read_text(encoding="utf-8")).get("matches", []):
                 fam = "fjelstul" if m["comp"] == "FIWC" else "bokamosho98"
                 for side, lst in m["lineups"].items():
                     for p in lst:
-                        if p["id"].startswith("tm:p:"):
-                            teams[int(p["id"].split(":")[2])][m[side]].add(fam)
+                        if p["id"].startswith("tm:p:") and (p["start"] or p.get("on")):
+                            seen(int(p["id"].split(":")[2]), m[side], m["date"], fam)
+                # the line-ups without eleven starters (`played`) are left out here: their team is not reliable (Harnik)
         known = {v["nat"] for v in self.players.values() if v["nat"]}
         self.nat_from_team: set[int] = set()
-        self.team_nats: dict[int, set[str]] = {}
-        self.team_src: dict[tuple[int, str], set[str]] = defaultdict(set)  # (pid, nationality) -> line-up sources
-        for pid, names in teams.items():
+        self.team_src: dict[tuple[int, str], set[str]] = {}
+        for pid, by_nat in played.items():
             pl = self.players.get(pid)
-            for n, fams in names.items():
-                self.team_src[(pid, NAT_ALIAS.get(TEAM_NAT.get(n, n), TEAM_NAT.get(n, n)))] |= fams
-            nats = {NAT_ALIAS.get(TEAM_NAT.get(n, n), TEAM_NAT.get(n, n)) for n in names} & known
-            if pl and nats:
-                self.team_nats[pid] = nats
-            if pl and not pl["nat"] and len(nats) == 1:
-                pl["nat"] = next(iter(nats))
+            cands = {n: v for n, v in by_nat.items() if n in known}
+            if not pl or not cands:
+                continue
+            team = max(cands, key=lambda n: (cands[n][0], n))  # the latest senior national team he played for
+            self.team_src[(pid, team)] = cands[team][1]
+            if pl["nat"] != team:
+                pl["nat"] = team
                 self.nat_from_team.add(pid)
 
     def _citizenships(self) -> None:
-        """v28 (SPEC §0.14): every nationality a player holds. `nats` (certain: lists, grids, solutions) = the dataset's +
-        the national teams he played for + Wikidata's citizenships that a second source confirms (his nationality or his
-        country of birth in the dataset, or a national team). `nats_soft` = Wikidata's other citizenships: accepted in
-        L'Incrocio, never counted nor shown (a mistake of Wikidata, Albert Riera «Slovenia», can only accept an answer).
-        A player still without a nationality gets Wikidata's when it is exactly one country (Viviano, Albrighton).
-        Wikidata counts only while it agrees with the dataset (`Citizenship.ok`). `nat`, shown on cards and clues, is
-        never changed when the dataset gives it."""
+        """v28 (SPEC §0.14): a player still without a nationality gets Wikidata's citizenship when it is exactly one
+        country (Viviano, Albrighton), and only while Wikidata agrees with the dataset (`Citizenship.ok`). Wikidata never
+        adds a second nationality: a player has one, his sporting nationality."""
         from .citizenship import Citizenship
 
-        self.cit = Citizenship({p: v["nat"] for p, v in self.players.items() if p not in self.nat_from_team})
+        self.cit = Citizenship({p: v["nat_tm"] for p, v in self.players.items() if v.get("nat_tm")})
         self.nat_from_wd: set[int] = set()
         for pid, pl in self.players.items():
             wd = self.cit.of(pid)
             if not pl["nat"] and len(wd) == 1:
                 pl["nat"] = next(iter(wd))
                 self.nat_from_wd.add(pid)
-            sure = ({pl["nat"]} if pl["nat"] else set()) | self.team_nats.get(pid, set())
-            pl["nats"] = sure | (wd & ({pl.get("birth")} | sure))
-            pl["nats_soft"] = wd - pl["nats"]
 
     def nats(self, pid: int) -> list[str]:
-        """Every certain nationality of a player (sorted, for deterministic output); empty when none is known."""
+        """The player's nationality as a list (one country, or none when unknown)."""
         p = self.players.get(pid)
-        return sorted(p["nats"]) if p else []
+        return [p["nat"]] if p and p["nat"] else []
 
     def nat_sources(self, pid: int, nat: str) -> set[str]:
-        """The source families behind «pid is of nationality nat» (for the sources of an instance): Transfermarkt alone
-        when it is the dataset's own nationality, else the line-ups of a national team, else Wikidata."""
-        p = self.players.get(pid) or {}
-        if nat == p.get("nat_tm"):
-            return {"transfermarkt"}
-        if nat in self.team_nats.get(pid, ()):
+        """The source families behind «pid is of nationality nat» (for the sources of an instance): Transfermarkt, or the
+        national-team line-ups, or Wikidata (a missing nationality filled)."""
+        if pid in self.nat_from_wd:
+            return {"wikidata"}
+        if pid in self.nat_from_team:
             return set(self.team_src.get((pid, nat), {"transfermarkt"}))
-        return {"wikidata"}
-
-    def nats_soft(self, pid: int) -> list[str]:
-        """Wikidata's citizenships no second source confirms: accepted answers only (L'Incrocio)."""
-        p = self.players.get(pid)
-        return sorted(p.get("nats_soft", ())) if p else []
+        return {"transfermarkt"}
 
     # ------------------------------------------------------------------ people
     def _people(self) -> None:

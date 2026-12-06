@@ -1,18 +1,16 @@
-"""Citizenships from Wikidata (CC0, SPEC §0.14, v28, decision of the user): every nationality a player holds.
+"""Citizenships from Wikidata (CC0, SPEC §0.14, v28, decision of the user): ONLY to give a nationality to a player
+the Transfermarkt dataset leaves without one (Viviano, Burak Yilmaz, Albrighton...).
 
-The Transfermarkt dataset has one `country_of_citizenship` per player, and none for a few known players (Viviano,
-Burak Yilmaz, Albrighton...); dual nationals keep only the first one (Subotic: Germany, though he played for Serbia).
-An answer that is right («Italia × Fiorentina: Viviano») must never be refused, so:
+A player has one nationality, his sporting one (Jorginho is Italian, never Brazilian): Wikidata never adds a second.
 
 - the player is matched by his Transfermarkt ID (P2446), never by name; the country of «country of citizenship» (P27)
   (for «United Kingdom», the home nation of «country for sport», P1532, as Transfermarkt counts England, Scotland...)
   is kept only when it is a country Transfermarkt itself uses (its English name, `WD_NAME` for the few spelt otherwise):
   former states (Yugoslavia, Soviet Union, Serbia and Montenegro) are left out;
 - `Citizenship.ok` needs Wikidata to agree with Transfermarkt on at least `MIN_AGREE` of the players both describe
-  (the dataset's nationality among Wikidata's; most of the rest are second citizenships, Morocco and the Netherlands,
-  Martinique and France): otherwise nothing is used;
-- a Wikidata nationality never replaces the dataset's; it fills it only when the dataset and the national-team line-ups
-  give none and Wikidata gives exactly one country.
+  (the dataset's nationality among Wikidata's): otherwise nothing is used;
+- it fills a nationality only when the dataset and the national-team line-ups give none and Wikidata gives exactly one
+  country.
 
 The result is versioned in data/static/wd_citizenship.json so generation is offline and reproducible.
 Refresh with:  uv run python -m trivela_data.citizenship
