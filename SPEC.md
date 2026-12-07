@@ -336,6 +336,45 @@ Decisione del committente (novembre 2026). Questa sezione prevale su tutte le pr
 - I moduli (nuova sfida, sala d'attesa, torneo) sono pagine a scorrimento normale, a due colonne sugli schermi larghi; le schermate dei telefoni seguono §12.5.
 - Identità visiva «tramonto pixel» (§0.7) e menu principale rifatto.
 
+## 0.15 Decisione v28: definizioni delle risposte e verifica di tutte le domande
+
+Decisione dell'utente prima del rilascio: **nessuna domanda del gioco deve mai avere una risposta «giusta» che in realtà è sbagliata**, né rifiutare una risposta giusta. Valgono queste definizioni, in tutti i giochi:
+
+- **«Ha giocato per [squadra]»**: almeno una presenza ufficiale con la prima squadra, in qualsiasi competizione. Il prestito conta. Essere solo convocato (in panchina senza entrare) no. Squadre B, riserve e Primavera no.
+- **«Allenato da X»**: X era in panchina in almeno una partita ufficiale in cui il giocatore è sceso in campo.
+- **Nomi accettati**: il nome completo, il cognome se basta a individuarlo, e i soprannomi che danno le fonti (Kaká, Ronaldinho). Mai alias inventati.
+- **Numero di maglia**: se il giocatore lo ha cambiato a metà stagione con quella squadra, la domanda si scarta.
+- **Gol**: gli autogol non contano mai come gol di chi li fa; i rigori della serie finale non sono gol.
+- **Nazionalità**: una sola, quella sportiva (§0.14). La doppia nazionalità per chi non ha ancora scelto la nazionale maggiore (es. Tresoldi) è **rimandata**, finché non c'è un dato affidabile sulle presenze nella nazionale maggiore.
+
+**Verifica** (`data/trivela_data/verify.py`): un controllo indipendente dai generatori ricalcola ogni domanda dal dataset grezzo e segnala ogni errore, per famiglia di risposta. Se il controllo la boccia, la domanda viene corretta nel generatore o scartata. Ogni regola diventa un test, che non va indebolito.
+
+- **Un giocatore da indizi** (Mercato, Giramondo, Figurina): ogni indizio è vero, e nessun altro giocatore del dataset li rispetta tutti.
+- **Un numero** (Maglia): è il numero di quella stagione con quella squadra, e uno solo.
+- **Insiemi** (Asta, Decina): i membri sono esattamente quelli della definizione nella finestra, nessuno in più e nessuno in meno.
+- **Classifiche** (Dal Dischetto): valori, ordine e pareggi.
+- **Catene** (Testa a Testa): ogni confronto.
+- **Scelta multipla** (Tiro Secco, Bandiere, Stemma): la risposta è vera e ogni opzione sbagliata è sicuramente falsa.
+- **Formazioni**: giocatori e ruoli della partita.
+- **L'Incrocio**: ogni criterio contiene esattamente i giocatori che lo soddisfano.
+- **Nomi**: due giocatori con lo stesso nome non si confondono mai.
+
+Regole nate dalla verifica (v28):
+
+- **Solo tabellini completi.** Presenze e gol vengono solo dalle partite con il tabellino completo: undici titolari per parte, e gol registrati che tornano con il risultato. La tabella `appearances` non fa più da riserva:
+  - perde stagioni intere di alcuni giocatori (Ilicic, Fiorentina 2014/15);
+  - mette alcune presenze sotto la squadra avversaria (Quintillà 2018/19 «al Real Madrid, al Celta, al Girona»).
+
+  Resta solo per misurare la notorietà (`pres_any`, `pg_any`), che non è mai una risposta. Il 2012/13 non ha formazioni: le finestre di presenze ora partono dal 2013/14.
+- **Rigori.** È rigore solo un gol che Transfermarkt registra come «Penalty». La ribattuta dopo un rigore parato («Penalty rebound», Alioski a Euro 2020) è un gol normale. La sola nota «Penalty: Fouled player», senza tipo, vale «non noto».
+- **Autogol nelle fonti UEFA.** I file degli Europei li chiamano `OWN`: vanno esclusi come tali.
+- **Stessa persona, nomi diversi.** Una persona delle formazioni dei tornei è lo stesso giocatore di Transfermarkt quando valgono tutte e tre:
+  - stessa data di nascita;
+  - stessa nazionale;
+  - id di Transfermarkt non già usato da un altro giocatore delle formazioni.
+
+  Serve anche una di queste due prove: un nome vicino (traslitterazione: Shchennikov; il gemello giusto tra i Berezutski) oppure una partita di quel torneo su Transfermarkt (soprannome: «Javier Hernández» = Chicharito, «Mathias Jørgensen» = Zanka). Vale anche stesso nome e nazionale con stesso giorno e mese di nascita (Nasri: anno sbagliato in una fonte). Due giocatori diversi nati lo stesso giorno restano distinti (Okazaki e Jogo).
+
 ## 0.14 Decisione v28: una sola nazionalità, quella sportiva
 
 Decisione dell'utente dopo il caso Quagliarella: **la nazionalità di un giocatore è una e una soltanto, quella della nazionale maggiore per cui gioca**. Jorginho è italiano e non può essere considerato brasiliano dalle domande. Una doppia nazionalità sarebbe ammessa solo per chi non ha ancora scelto (es. Tresoldi), ma oggi i dati non permettono di riconoscerli con certezza, quindi non si usa. Un primo tentativo che univa tutte le cittadinanze di Wikidata è stato **annullato**.

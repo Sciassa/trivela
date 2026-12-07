@@ -29,7 +29,7 @@ import urllib.request
 from collections import defaultdict
 
 from .paths import ROOT
-from .tm_core import TM, USER_AGENT, norm
+from .tm_core import NAT_ALIAS, TEAM_NAT, TM, USER_AGENT, norm
 
 WC_COMMIT = "35a8667f518b07469182ae16d35574dd0e7a00fb"
 EURO_COMMIT = "558e532a3da756e717eb35c2d53509863241b3b6"
@@ -186,6 +186,7 @@ def build(t: TM) -> dict:
                 # v28: a line-up without eleven starters is not shown, but who took the field still played the tournament
                 rec.setdefault("played", {})[side] = sorted({p["id"] for p in players if p["start"] or p.get("on")})
         matches.append(rec)
+    retie(t, matches, people)
     tm_names = name_scorers(t, matches)
     # a person of the line-ups who is a named scorer above is that Transfermarkt id, not a new one
     by_key = {person_id(v["name"], v["dob"]): f"tm:p:{pid}" for pid, v in tm_names.items()}
@@ -200,6 +201,69 @@ def build(t: TM) -> dict:
     return {"tm_names": tm_names, "about": {"wc": {**SRC_WC, "commit": WC_COMMIT, "licence": "CC BY-SA 4.0", "author": "© 2023 Joshua C. Fjelstul, Ph.D."},
                       "euro": {**SRC_EURO, "commit": EURO_COMMIT, "licence": "non dichiarata: usata per decisione dell'utente (SPEC §0.10)"}},
             "matches": matches, "people": dict(sorted(people.items()))}
+
+
+def retie(t: TM, matches: list[dict], people: dict) -> None:
+    """v28 (SPEC §0.15): a person the sources name differently from Transfermarkt is the same player when he was born on
+    the same day, Transfermarkt gives him that national team, no other person of the line-ups already has that id, and
+    either the names are close (a transliteration: «Georgi Schennikov» = «Georgiy Shchennikov», the right twin among the
+    Berezutskis) or Transfermarkt has him in a game of that tournament (a nickname: «Javier Hernández» = «Chicharito»,
+    «Mathias Jørgensen» = «Zanka»). Two different players born on the same day (Okazaki and Jogo) stay apart. The same
+    name and national team with the same day and month of birth is the same player too (a wrong year in one source)."""
+    from difflib import SequenceMatcher
+
+    canon = lambda n: NAT_ALIAS.get(TEAM_NAT.get(n, n), TEAM_NAT.get(n, n))  # noqa: E731
+    used = {p["id"] for m in matches for lu in m["lineups"].values() for p in lu if p["id"].startswith("tm:p:")}
+    editions = defaultdict(set)
+    for m in matches:
+        season = 2020 if (m["comp"] == "EURO" and m["year"] == 2020) else m["year"] - 1
+        for side, lu in m["lineups"].items():
+            for p in lu:
+                if p["id"].startswith("x:p:"):
+                    editions[p["id"]].add((m["comp"], season, canon(m[side])))
+    played = defaultdict(set)
+    for a, b, comp, season in t.q("""select e.player_id, e.player_in_id, g.competition_id, cast(g.season as int) from game_events e
+                                     join games g using(game_id) where g.competition_id in ('FIWC','EURO')"""):
+        for x in (a, b):
+            if x is not None:
+                played[int(x)].add((comp, season))
+    for pid, comp, season in t.q("""select a.player_id, a.competition_id, cast(g.season as int) from appearances a join games g using(game_id)
+                                    where a.competition_id in ('FIWC','EURO')"""):
+        played[int(pid)].add((comp, season))
+    by_dob = defaultdict(list)
+    for pid, p in t.players.items():
+        if p.get("dob"):
+            by_dob[str(p["dob"])].append(pid)
+    new_id = {}
+    for xid, person in sorted(people.items()):
+        eds = editions.get(xid, set())
+        teams = {e[2] for e in eds}
+        scored = []
+        for pid in by_dob.get(person["dob"] or "", []):
+            if t.players[pid]["nat"] not in teams or t.pid(pid) in used:
+                continue
+            sim = SequenceMatcher(None, norm(person["name"]), norm(t.players[pid]["name"])).ratio()
+            if sim >= 0.75 or any((c, s_) in played[pid] for c, s_, _ in eds):
+                scored.append((sim, pid))
+        # the same name and national team, born on the same day and month: one of the sources has the year wrong
+        # (Samir Nasri: 26 June 1986 for the Euro files, 1987 for Transfermarkt)
+        if not scored and person.get("dob"):
+            for pid, p in t.players.items():
+                if (p.get("dob") and str(p["dob"])[5:10] == person["dob"][5:10] and p["nat"] in teams and t.pid(pid) not in used
+                        and norm(p["name"]) == norm(person["name"])):
+                    scored.append((1.0, pid))
+        scored.sort(reverse=True)
+        if len(scored) == 1 or (len(scored) > 1 and scored[0][0] - scored[1][0] >= 0.1):
+            new_id[xid] = t.pid(scored[0][1])
+            used.add(new_id[xid])
+    for m in matches:
+        for lu in m["lineups"].values():
+            for p in lu:
+                p["id"] = new_id.get(p["id"], p["id"])
+        for side, ids in m.get("played", {}).items():
+            m["played"][side] = sorted({new_id.get(i, i) for i in ids})
+    for xid in new_id:
+        people.pop(xid, None)
 
 
 def source_goals() -> dict[tuple, list[tuple[int, str, str, str]]]:
@@ -222,7 +286,7 @@ def source_goals() -> dict[tuple, list[tuple[int, str, str, str]]]:
                                                                                        CACHE / "euro" / "euro_lineups.csv")) if r["year"] == str(y)}
         for m in rows(fetch(EURO_URL + f"matches/matches/euro/{y}.csv", CACHE / "euro" / f"{y}.csv")):
             for gl in ast.literal_eval(m["goals"]) if m["goals"] else []:
-                if gl.get("goal_type") == "OWN_GOAL":
+                if gl.get("goal_type") in ("OWN", "OWN_GOAL"):  # v28: the UEFA files say «OWN»
                     continue
                 team = m["home_team"] if gl["country_code"] == m["home_team_code"] else m["away_team"]
                 name = gl["international_name"].strip()

@@ -4,8 +4,9 @@ It builds a verified "facts" layer in temporary tables:
 
   gm    one row per game, with the score recomputed from goal events when a penalty shoot-out is recorded
   goal  goal events of games whose events match the score (minute, credited club, scorer, own goal, header, penalty)
-  pg    goals per player per game (from events; from the appearances table when events are incomplete but appearances add up)
-  pres  who took the field (starting line-up + substitutes who came on; appearances table as fallback)
+  pg    goals per player per game, from the events of games whose events match the score (v28: no other path)
+  pres  who took the field (starting line-up + substitutes who came on), games with complete line-ups only (v28)
+  pg_any, pres_any  the same with the appearances table as fallback: for fame only, never for an answer
   lu    line-ups (starters and bench) with shirt number, position and captain flag
 
 A game is "goal-complete" / "presence-complete" only when the sources add up exactly; rankings and sets are
@@ -356,7 +357,10 @@ class TM:
         # openfootball goals (v26) do not say header or foot: unknown (null), never «not a header»
         c.execute("""create temp table goal0 as select gid, minute, club, pid, descr ilike '%own-goal%' own,
             case when descr ilike '%openfootball%' then null else descr ilike '%header%' end header,
-            descr ilike '%penalty%' pen, case when descr ilike '%openfootball%' then null else descr ilike '%left-footed%' end lf
+            -- v28: a penalty is a goal whose type is «Penalty»; «Penalty rebound» (a saved penalty put in on the rebound,
+            -- Alioski at Euro 2020) is an ordinary goal; «Penalty: Fouled player» alone, without the type, is not known
+            case when regexp_matches(descr, '(^|,\\s*)Penalty(,|$)') then true
+                 when descr ilike '%penalty%' and descr not ilike '%penalty rebound%' then null else false end pen, case when descr ilike '%openfootball%' then null else descr ilike '%left-footed%' end lf
             from ev where type = 'Goals'""")
         # score check: events vs recorded score; penalty shoot-outs are summed into the recorded score, so recompute from events
         c.execute("""create temp table gchk as
@@ -374,13 +378,15 @@ class TM:
             a.yellow_cards yc, a.red_cards rc, a.minutes_played mins from appearances a where cast(a.game_id as bigint) in (select gid from g0)""")
         c.execute("""create temp table apchk as select gm.gid, coalesce(sum(a.goals), 0) + (select count(*) from goal0 o where o.gid = gm.gid and o.own) tot,
             count(a.pid) n from gm left join apx a using(gid) group by gm.gid""")
-        c.execute("""create temp table pg as
-            select gid, pid, club, count(*) goals from goal where not own group by 1, 2, 3
+        # v28 (SPEC §0.15): every fact comes from complete match reports only. The appearances table puts some players
+        # under the opponent's club (Quintillà 2018/19) and misses whole seasons (Ilicic 2014/15): its fallback is kept
+        # only in `pg_any`/`pres_any`, which measure fame and are never an answer.
+        c.execute("create temp table pg as select gid, pid, club, count(*) goals from goal where not own group by 1, 2, 3")
+        c.execute("""create temp table pg_any as select * from pg
             union all
             select a.gid, a.pid, a.club, a.goals from apx a join gm using(gid) join apchk k using(gid)
             where not gm.ev_ok and not gm.pens and k.tot = gm.hg + gm.ag and a.goals > 0""")
-        c.execute("""create temp table g_goal_ok as select gm.gid from gm join apchk k using(gid)
-            where gm.ev_ok or (not gm.pens and k.tot = gm.hg + gm.ag)""")
+        c.execute("create temp table g_goal_ok as select gid from gm where ev_ok")
         # line-ups and presences
         c.execute("""create temp table lu as select cast(game_id as bigint) gid, club_id club, player_id pid, type = 'starting_lineup' starter,
             position pos, try_cast(number as int) num, team_captain = 1 cap, player_name pname
@@ -392,12 +398,12 @@ class TM:
         c.execute("""create temp table pres as
             select l.gid, l.pid, l.club, true starter from lu l join luchk k using(gid) where l.starter and k.sh = 11 and k.sa = 11
             union
-            select s.gid, s.pin, s.club, false from sub s join luchk k using(gid) where k.sh = 11 and k.sa = 11
+            select s.gid, s.pin, s.club, false from sub s join luchk k using(gid) where k.sh = 11 and k.sa = 11""")
+        c.execute("""create temp table pres_any as select * from pres
             union
             select a.gid, a.pid, a.club, null from apx a join luchk k using(gid) join apchk c2 using(gid)
             where not (k.sh = 11 and k.sa = 11) and c2.n >= 22""")
-        c.execute("""create temp table g_pres_ok as select k.gid from luchk k join apchk c2 using(gid)
-            where (k.sh = 11 and k.sa = 11) or c2.n >= 22""")
+        c.execute("create temp table g_pres_ok as select gid from luchk where sh = 11 and sa = 11")
         c.execute("create temp table g_lu_ok as select gid from luchk where sh = 11 and sa = 11")
         c.execute("""create temp table red as select gid, minute, club, pid from ev
             where type = 'Cards' and (descr ilike 'Red card%' or descr ilike 'Second yellow%') and pid is not null""")
@@ -526,9 +532,9 @@ class TM:
         self._citizenships()
         stats = {int(a): (int(b), int(c or 0)) for a, b, c in self.q(
             # v26: the openfootball games do not change anybody's fame (the other games stay as they were)
-            f"""select p.pid, count(distinct p.gid), coalesce((select sum(goals) from pg where pg.pid = p.pid and pg.gid in
+            f"""select p.pid, count(distinct p.gid), coalesce((select sum(goals) from pg_any pg where pg.pid = p.pid and pg.gid in
                    (select gid from gm where comp in ('IT1','GB1','ES1','L1','FR1','CL','FIWC','EURO') and gid < {GID_OF})), 0)
-               from pres p join gm using(gid) where gm.comp in ('IT1','GB1','ES1','L1','FR1','CL','FIWC','EURO') and gm.gid < {GID_OF} group by 1""")}
+               from pres_any p join gm using(gid) where gm.comp in ('IT1','GB1','ES1','L1','FR1','CL','FIWC','EURO') and gm.gid < {GID_OF} group by 1""")}
         self.apps = {k: v[0] for k, v in stats.items()}
         self.goals_total = {k: v[1] for k, v in stats.items()}
         self.notable = {pid for pid, p in self.players.items()
@@ -620,7 +626,7 @@ class TM:
                                    union select away, aname from gm where comp in ('FIWC','EURO') and aname is not null order by 1, 2"""):
             self.nations.setdefault(int(cid), COUNTRY_IT.get(name, name))
         self.club_league = {int(a): b for a, b in self.q("select club_id, domestic_competition_id from clubs")}
-        fame = {int(a): int(b) for a, b in self.q("select club, count(*) from pres join gm using(gid) where comp = 'CL' group by 1")}
+        fame = {int(a): int(b) for a, b in self.q("select club, count(*) from pres_any join gm using(gid) where comp = 'CL' group by 1")}
         self.cl_weight = fame
         seasons = defaultdict(dict)
         for comp, club, n in self.q("select comp, club, count(distinct season) from ts group by 1, 2"):
