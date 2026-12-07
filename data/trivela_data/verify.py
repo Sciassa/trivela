@@ -71,22 +71,23 @@ class Facts:
         self.lu_ok = {gid for gid, g in self.games.items() if starters[(gid, g[2])] == 11 and starters[(gid, g[3])] == 11}
         # goals from the events, own goals apart; a game's goals count only when they add up to the score
         self.goals = defaultdict(Counter)  # gid -> Counter((pid, club))
-        tally, nulls, shootout = Counter(), Counter(), set()
+        tally, nulls, shootout, kicks = Counter(), Counter(), set(), Counter()
         for gid, club, pid, descr, typ in q("""select game_id, club_id, player_id, description, type from game_events
                                                where type in ('Goals', 'Shootout')"""):
             gid = int(gid)
             if typ == "Shootout":
                 shootout.add(gid)
+                if "scored" in (descr or "").lower():
+                    kicks[(gid, int(club))] += 1
                 continue
             tally[(gid, int(club))] += 1
             if pid is None:
                 nulls[gid] += 1
             elif "own-goal" not in (descr or "").lower():
                 self.goals[gid][(int(pid), int(club))] += 1
-        # a shoot-out is added to the recorded score: then the goals of the game must be level
-        self.goal_ok = {gid for gid, g in self.games.items() if not nulls[gid] and (
-            (gid not in shootout and tally[(gid, g[2])] == g[8] and tally[(gid, g[3])] == g[9])
-            or (gid in shootout and tally[(gid, g[2])] == tally[(gid, g[3])]))}
+        # the recorded score of a game decided on penalties includes the kicks scored in the shoot-out
+        self.goal_ok = {gid for gid, g in self.games.items() if not nulls[gid]
+                        and tally[(gid, g[2])] + kicks[(gid, g[2])] == g[8] and tally[(gid, g[3])] + kicks[(gid, g[3])] == g[9]}
         self.reds = defaultdict(set)  # gid -> {(pid, club)}: straight red or second yellow
         for gid, pid, club, descr in q("""select game_id, player_id, club_id, description from game_events where type = 'Cards'
                                           and player_id is not null"""):
@@ -599,7 +600,7 @@ def expected_naz_rank(tz: Tournaments, tm, it: dict, team_en) -> dict | None:
     """Tournament rankings: goals and ages at goals from the sources (World Cups to 2022, Euros); the 2026 World Cup from
     the facts layer (Transfermarkt's group stage checked against openfootball, which alone gives the knock-outs, §0.12);
     assists, yellow cards and headers exist only in Transfermarkt's events and are recounted from the raw events."""
-    from .tm_core import GID_OF, NAT_ALIAS, TEAM_NAT
+    from .tm_core import NAT_ALIAS, TEAM_NAT
 
     g = it["generator"].split("@")[0]
     comps = set(ents(it, "comp:"))

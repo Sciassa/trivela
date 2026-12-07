@@ -22,6 +22,7 @@ import random
 import re
 import unicodedata
 import urllib.request
+from pathlib import Path
 from collections import Counter, defaultdict
 
 import json
@@ -38,6 +39,9 @@ SNAPSHOT = "2026-07-06"
 GID_OF = 2_000_000_000  # game ids from openfootball (openfootball.GID_BASE)
 
 L5 = ("IT1", "GB1", "ES1", "L1", "FR1")
+# league seasons stopped before the end, with the games actually played (Ligue 1 2019/20, stopped by the pandemic after
+# 279 games): complete with those games, never «every club played every other twice»
+CURTAILED = {("FR1", 2019): 279}
 COMPS = L5 + ("CL", "EL", "UCOL", "CIT", "SCI", "USC", "FIWC", "EURO")
 COMP_IT = {"IT1": "Serie A", "GB1": "Premier League", "ES1": "Liga", "L1": "Bundesliga", "FR1": "Ligue 1",
            "CL": "Champions League", "EL": "Europa League", "UCOL": "Conference League", "CIT": "Coppa Italia",
@@ -367,11 +371,15 @@ class TM:
         c.execute("""create temp table gchk as
             select g.gid, count(e.gid) n_ev, count(e.gid) filter (where e.club = g.home) eh, count(e.gid) filter (where e.club = g.away) ea,
                    count(e.gid) filter (where e.pid is null) n_null, max(g.hg) hg, max(g.ag) ag,
-                   exists(select 1 from ev s where s.gid = g.gid and s.type = 'Shootout') so
+                   exists(select 1 from ev s where s.gid = g.gid and s.type = 'Shootout') so,
+                   (select count(*) from ev s where s.gid = g.gid and s.type = 'Shootout' and s.club = any_value(g.home) and s.descr ilike '%scored%') soh,
+                   (select count(*) from ev s where s.gid = g.gid and s.type = 'Shootout' and s.club = any_value(g.away) and s.descr ilike '%scored%') soa
             from g0 g left join goal0 e on e.gid = g.gid group by g.gid""")
         c.execute("""create temp table gm as select g.*, k.so pens,
               case when k.so then k.eh else g.hg end fh, case when k.so then k.ea else g.ag end fa,
-              (k.n_null = 0 and ((not k.so and k.eh = g.hg and k.ea = g.ag) or (k.so and k.eh = k.ea))) ev_ok
+              -- v28: the goals plus the shoot-out kicks scored give the recorded score; a second leg decided on penalties
+              -- need not end level (Atlético-Leverkusen 1-0, 3-2 on penalties, recorded 4-2)
+              (k.n_null = 0 and ((not k.so and k.eh = g.hg and k.ea = g.ag) or (k.so and k.eh + k.soh = g.hg and k.ea + k.soa = g.ag))) ev_ok
             from g0 g join gchk k using(gid)""")
         c.execute("create temp table goal as select e.* from goal0 e join gm using(gid) where gm.ev_ok")
         # goals per player per game: events when complete, otherwise the appearances table if it adds up with the score
@@ -416,14 +424,47 @@ class TM:
             from (select gid, comp, season, home club, ev_ok from gm union all select gid, comp, season, away, ev_ok from gm) x
             left join g_goal_ok gg using(gid) left join g_pres_ok gp using(gid) left join g_lu_ok gl using(gid) group by 1, 2, 3""")
 
+    def season_full(self, comp: str, season: int) -> bool:
+        """Every game of that competition-season is in the dataset (v28): a league has each club play every other twice;
+        the Champions League (no qualifiers in the dataset) has its final and the right number of games for its format;
+        any other competition has its final. The 2025/26 Champions League lacks its final: no window reaches it."""
+        if not hasattr(self, "_full"):
+            self._full: dict[tuple, bool] = {}
+            per = defaultdict(Counter)
+            finals, count = set(), Counter()
+            for comp_, season_, home, away, rnd in self.q("select comp, season, home, away, round from gm"):
+                key = (comp_, int(season_))
+                per[key][home] += 1
+                per[key][away] += 1
+                count[key] += 1
+                if (rnd or "").strip().lower() == "final":
+                    finals.add(key)
+            for key, clubs in per.items():
+                n = len(clubs)
+                if key in CURTAILED:
+                    self._full[key] = count[key] == CURTAILED[key]
+                elif key[0] in L5:
+                    self._full[key] = count[key] == n * (n - 1) and all(v == 2 * (n - 1) for v in clubs.values())
+                elif key[0] == "CL":
+                    self._full[key] = key in finals and count[key] == (119 if key[1] == 2019 else 189 if key[1] >= 2024 else 125)
+                else:
+                    self._full[key] = key in finals
+        return self._full.get((comp, int(season)), False)
+
     def valid_seasons(self, comp: str, club: int | None, kind: str) -> dict[int, bool]:
-        """season -> all games complete for `kind` in ('goal','pres','lu','ev'); club None = whole competition."""
-        col = {"goal": "n_goal", "pres": "n_pres", "lu": "n_lu", "ev": "n_ev"}[kind]
-        if club is None:
-            rows = self.q(f"select season, sum(n) = sum({col}) from ts where comp = ? group by 1", comp)
-        else:
-            rows = self.q(f"select season, n = {col} from ts where comp = ? and club = ?", comp, club)
-        return {int(s): bool(ok) for s, ok in rows}
+        """season -> all games complete for `kind` in ('goal','pres','lu','ev'), and none missing (`season_full`);
+        club None = whole competition."""
+        key = (comp, club, kind)
+        if not hasattr(self, "_valid"):
+            self._valid: dict[tuple, dict[int, bool]] = {}
+        if key not in self._valid:
+            col = {"goal": "n_goal", "pres": "n_pres", "lu": "n_lu", "ev": "n_ev"}[kind]
+            if club is None:
+                rows = self.q(f"select season, sum(n) = sum({col}) from ts where comp = ? group by 1", comp)
+            else:
+                rows = self.q(f"select season, n = {col} from ts where comp = ? and club = ?", comp, club)
+            self._valid[key] = {int(s): bool(ok) and self.season_full(comp, int(s)) for s, ok in rows}
+        return dict(self._valid[key])
 
     def window(self, comp: str, club: int | None, kind: str, min_seasons: int = 3) -> tuple[int, int] | None:
         """Longest range of seasons with no incomplete season inside (seasons without games are neutral)."""
@@ -579,6 +620,20 @@ class TM:
         if len(head) < 3:  # one side is short: take what the other offers
             head += [c for c in ordered if c not in head][:3 - len(head)]
         return head + [c for c in ordered if c not in head]
+
+    def homonyms(self, comp: str) -> set[str]:
+        """v28: the names that two different players of that competition share (any source says they played it): as an
+        option «Danilo» in the Premier League could be either of two men, so such a name is never an option there."""
+        if not hasattr(self, "_homonyms"):
+            self._homonyms: dict[str, set[str]] = {}
+            by = defaultdict(lambda: defaultdict(set))
+            for c, pid in self.q("""select distinct gm.comp, x.pid from (select gid, pid from lu union select gid, pin from sub
+                    union select gid, pid from ev where pid is not null union select gid, pid from apx) x join gm using(gid)"""):
+                if pid is not None:
+                    by[c][self.pname(int(pid))].add(int(pid))
+            for c, names in by.items():
+                self._homonyms[c] = {n for n, ps in names.items() if len(ps) > 1}
+        return self._homonyms.get(comp, set())
 
     def is_notable(self, pid) -> bool:
         return pid is not None and int(pid) in self.notable

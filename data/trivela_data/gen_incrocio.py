@@ -21,7 +21,7 @@ from pathlib import Path
 
 from . import careers, citizenship, intl
 from .gen_bandiere import flag_of
-from .tm_core import GID_OF, IN_COMP, L5, SRC_DATASET, TM, nat_it, surname_of
+from .tm_core import GID_OF, IN_COMP, L5, SRC_DATASET, TM, nat_it, season_label, surname_of
 
 LEAGUE_BIT = {lg: 1 << i for i, lg in enumerate(L5)}  # the order of protocol LEAGUES: IT1, GB1, ES1, L1, FR1
 MIN_CLUB = 40     # well-known players a club needs to be a criterion
@@ -36,7 +36,7 @@ LEAGUE_CAP = {"IT1": "SERIE A", "GB1": "PREMIER", "ES1": "LIGA", "L1": "BUNDESLI
 FLAG_TEXT = {  # key -> (short, caption)
     "wc_goal": ("IN GOL", "MONDIALI 2006–26"),
     "euro_goal": ("IN GOL", "EUROPEI 2008–24"),
-    "cl_goal": ("IN GOL", "CHAMPIONS DAL 12/13"),
+    "cl_goal": ("IN GOL", "CHAMP. 12/13–24/25"),
     "wc_play": ("IN CAMPO", "MONDIALI 2006–26"),
     "euro_play": ("IN CAMPO", "EUROPEI 2008–24"),
     "mv50": ("≥ 50 MLN €", "VALORE IN CARRIERA"),
@@ -85,6 +85,25 @@ def generate(t: TM) -> dict[str, list[dict]]:
                 if team in club_league and team not in clubs[pid]:
                     soft_clubs[pid].add(team)
                     lmask[pid] |= LEAGUE_BIT[club_league[team]]
+    # v28: games without complete line-ups (the whole of 2012/13) cannot prove who played, but they must not refuse him
+    # either: a player with an event of the game that puts him on the pitch (a goal, coming on) for the club, or appearance rows in two games of
+    # one season for it, is a soft answer. A lone appearance row is not enough: the rows put some players under the
+    # opponent's club (Quintillà, 2018/19), and where the line-ups are complete they decide
+    for pid, club in t.q("""with st as (select game_id, club_id, count(*) n from game_lineups where type = 'starting_lineup' group by 1, 2),
+                               ok as (select g.game_id from games g join st h on h.game_id = g.game_id and h.club_id = g.home_club_id
+                                      join st a on a.game_id = g.game_id and a.club_id = g.away_club_id where h.n = 11 and a.n = 11),
+                               nok as (select game_id, season from games where game_id not in (select game_id from ok))
+                            select distinct e.player_id, e.club_id from game_events e join nok using(game_id)
+                            where e.type = 'Goals' and e.player_id is not null and e.description not ilike '%own-goal%'
+                            union
+                            select distinct e.player_in_id, e.club_id from game_events e join nok using(game_id)
+                            where e.type = 'Substitutions' and e.player_in_id is not null
+                            union
+                            select a.player_id, a.player_club_id from appearances a join nok using(game_id)
+                            group by a.player_id, a.player_club_id, nok.season having count(*) >= 2"""):
+        if pid is not None and club is not None and int(club) in club_league and int(club) not in clubs[int(pid)]:
+            soft_clubs[int(pid)].add(int(club))
+            lmask[int(pid)] |= LEAGUE_BIT[club_league[int(club)]]
     coaches = defaultdict(set)
     # «coached by» = the manager on the bench in an official game the player took the field in: every competition of the
     # dataset (Ronaldo and Jorge Jesus at Al-Nassr, Suárez and Bielsa with Uruguay), complete line-ups only, plus the
@@ -108,7 +127,13 @@ def generate(t: TM) -> dict[str, list[dict]]:
     # achievements (all with their window in the label)
     wc_goal = {int(p) for (p,) in t.q("select distinct pg.pid from pg join gm using(gid) where gm.comp = 'FIWC'")}
     euro_goal = {int(p) for (p,) in t.q("select distinct pg.pid from pg join gm using(gid) where gm.comp = 'EURO'")}
-    cl_goal = {int(p) for (p,) in t.q("select distinct pg.pid from pg join gm using(gid) where gm.comp = 'CL'")}
+    # v28: the Champions League up to its last complete season (the 2025/26 final is missing from the dataset), no
+    # qualifiers in the dataset; who scored in a game whose goals do not add up is accepted but not counted (soft)
+    cl_seasons = sorted(s for (s,) in t.q("select distinct season from gm where comp = 'CL'"))
+    cl_last = max(s for s in cl_seasons if all(t.season_full("CL", x) for x in cl_seasons if x <= s))
+    cl_goal = {int(p) for (p,) in t.q(f"select distinct pg.pid from pg join gm using(gid) where gm.comp = 'CL' and gm.season <= {cl_last}")}
+    flag_soft = {"cl_goal": {int(p) for (p,) in t.q(f"""select distinct e.pid from goal0 e join gm using(gid)
+        where gm.comp = 'CL' and gm.season <= {cl_last} and not gm.ev_ok and not e.own and e.pid is not null""")} - cl_goal}
     lu = intl.load()
     wc_play, euro_play = set(), set()
     for m in lu["matches"]:
@@ -160,17 +185,23 @@ def generate(t: TM) -> dict[str, list[dict]]:
     pool_set = set(pool)
     for key, label, who in (
         ("wc_goal", "In gol ai Mondiali (2006–2026)", wc_goal), ("euro_goal", "In gol agli Europei (2008–2024)", euro_goal),
-        ("cl_goal", "In gol in Champions (dal 2012/13)", cl_goal), ("wc_play", "Ha giocato un Mondiale (2006–2026)", wc_play),
+        ("cl_goal", f"In gol in Champions ({season_label(2012)}–{season_label(cl_last)}, qualificazioni escluse)", cl_goal), ("wc_play", "Ha giocato un Mondiale (2006–2026)", wc_play),
         ("euro_play", "Ha giocato un Europeo (2008–2024)", euro_play),
         ("mv50", "Valutato almeno 50 mln € in carriera", {p for p in pool if t.players[p]["mv"] >= 50_000_000}),
     ):
-        add({"id": f"flag:{key}", "kind": "flag", "label": label, "short": FLAG_TEXT[key][0], "cap": FLAG_TEXT[key][1]}, who & pool_set)
+        cap_ = FLAG_TEXT[key][1] if key != "cl_goal" else f"CHAMP. 12/13–{season_label(cl_last)[2:]}"
+        add({"id": f"flag:{key}", "kind": "flag", "label": label, "short": FLAG_TEXT[key][0], "cap": cap_}, who & pool_set)
     index = {pid: k for k, pid in enumerate(sorted(pool, key=lambda p: (-t.fame(p), p)))}
     of = defaultdict(list)
     for ci, who in enumerate(members):
         for pid in who:
             of[pid].append(ci)
     soft = {pid: sorted(crit_of_club[c] for c in cs if c in crit_of_club) for pid, cs in soft_clubs.items()}
+    for key, who in flag_soft.items():
+        ci = next((k for k, c in enumerate(crit) if c["id"] == f"flag:{key}"), None)
+        for pid in who:
+            if ci is not None and pid in index:
+                soft[pid] = sorted(set(soft.get(pid, [])) | {ci})
 
     players = [[t.pid(pid), t.pname(pid), lmask[pid], 1 if pid in known else 0, sorted(of[pid]), *([soft[pid]] if soft.get(pid) else [])]
                for pid in sorted(index, key=index.get) if of[pid] or soft.get(pid)]

@@ -131,10 +131,11 @@ def test_squad_value_questions():
     assert len(seasons) == 3 and max(seasons) - min(seasons) == 2
     for it in items:
         assert "Valori Transfermarkt al 1° gennaio" in it["question"] and "scesi in campo in campionato" in it["question"]
+        assert "senza valutazione = 0" in it["question"]  # v28: the definition covers players with no valuation yet
         assert sum(1 for e in it["entities"] if e.startswith("comp:")) == 1 and sum(1 for e in it["entities"] if e.startswith("tm:c:")) == 4
         values = [float(v.replace(",", ".")) for v in re.findall(r" (\d+(?:,\d+)?) mln €", it["script"])]
         assert len(values) == 4 and all(a >= 1.08 * b for a, b in zip(values, values[1:])), it["script"]
-        first = re.match(r"(.+?) \d", it["script"].split("in campionato. ")[1]).group(1)
+        first = re.match(r"(.+?) \d", it["script"].split("conta zero. ")[1]).group(1)
         assert it["options"][it["correct"]] == first, it["script"]  # the right option is the most valuable of the four
 
 

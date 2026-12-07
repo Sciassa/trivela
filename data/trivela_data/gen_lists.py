@@ -216,7 +216,7 @@ class Lists:
                             if nat and nat != home_nat:
                                 self.add_set("set_nat_club", (comp, club, nat),
                                              f"Giocatori di nazionalità {nat_it(nat)} scesi in campo {t.con(club)} {inc} ({scope(wp)})",
-                                             f"Almeno una presenza. Nazionalità sportiva (Transfermarkt, nazionale maggiore).", self.pm(ps), w=wp, comp=comp,
+                                             "Almeno una presenza. Nazionalità sportiva (Transfermarkt, nazionale maggiore).", self.pm(ps), w=wp, comp=comp,
                                              ents=ents, nat=nat)
                         gks = [p for p in apps if t.players[p]["line"] == "Goalkeeper"]
                         self.add_set("set_gk", key, f"Portieri scesi in campo {t.con(club)} {inc} ({scope(wp)})", "Almeno una presenza.",

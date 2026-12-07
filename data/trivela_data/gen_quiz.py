@@ -15,6 +15,17 @@ from .tm_core import COMP_IT, IN_COMP, L5, MONTHS, OF_COMP, SRC_DATASET, TM, WEE
 
 QUIZ_COMPS = (*L5, "CL")
 START, END = dt.date(2012, 8, 1), dt.date(2026, 7, 6)
+def fold(s: str) -> str:
+    """A surname without accents and case: «Gómez» and «Gomez» are the same answer."""
+    import unicodedata
+    return unicodedata.normalize("NFKD", s).encode("ascii", "ignore").decode().lower().strip()
+
+
+# the dataset has no Champions League qualifiers: every claim on the whole competition says so (v28)
+def cl_note(comp: str) -> str:
+    return " (qualificazioni escluse)" if comp == "CL" else ""
+
+
 FEASTS = [(12, 26, "Santo Stefano"), (1, 1, "Capodanno"), (2, 29, "il 29 febbraio"), (12, 31, "San Silvestro"), (8, 15, "Ferragosto"),
           (1, 6, "l'Epifania"), (11, 1, "Ognissanti"), (4, 25, "il 25 aprile"), (5, 1, "il Primo maggio"), (12, 24, "la vigilia di Natale")]
 
@@ -41,6 +52,19 @@ class Quiz:
             if g["gid"] not in self.goal_ok:
                 self.bad_dates[g["comp"]].add(g["date"])
                 self.bad_games[g["comp"]].append(g)
+        # v28: a competition-season with games missing from the dataset (the 2025/26 Champions League final): every day of a
+        # league season, every day after the last game of a cup, until the end of July, is unknown
+        span = defaultdict(list)
+        for g in self.G.values():
+            span[(g["comp"], int(g["season"]))].append(g["date"])
+        self.missing = defaultdict(dict)  # comp -> season with games missing -> first day they may fall on
+        for (comp, season), ds in span.items():
+            if not t.season_full(comp, season):
+                d0, end = (min(ds) if comp in L5 else max(ds) + dt.timedelta(days=1)), dt.date(season + 1, 7, 31)
+                self.missing[comp][season] = d0
+                while d0 <= end:
+                    self.bad_dates[comp].add(d0)
+                    d0 += dt.timedelta(days=1)
         self.in_lineup = defaultdict(set)  # pid -> gids (starter or bench)
         for pid, gid in t.q("select pid, gid from lu"):
             self.in_lineup[int(pid)].add(gid)
@@ -64,6 +88,12 @@ class Quiz:
     # ------------------------------------------------------------------ helpers
     def add(self, gen: str, key, question: str, correct: str, distractors: list[str], *, year: int, fame: int, script: str, sources: list[dict],
             entities: list[str], archetype: int, comp: str | None = None, active: list[int] | None = None, head: int | None = None) -> bool:
+        if comp:
+            # v28: a name two players of the competition share points at neither: never an option
+            same = self.t.homonyms(comp)
+            if correct in same:
+                return False
+            distractors = [d for d in distractors if d not in same]
         o = opts4(correct, distractors, f"{gen}-{key}", head)
         if not o:
             return False
@@ -82,6 +112,10 @@ class Quiz:
             if g["gid"] in self.in_lineup.get(pid, ()):
                 return False
             if g["gid"] not in self.lu_ok and g["date"] >= first:
+                return False
+        # a season with games missing from the dataset (the 2025/26 Champions League final) he took part in, before `until`
+        for season, d0 in self.missing.get(comp, {}).items():
+            if (pid, comp, season) in self.player_opps and d0 < until:
                 return False
         return True
 
@@ -118,7 +152,7 @@ class Quiz:
                     if START <= bday <= END and bday not in self.bad_dates[comp] and (q, bday, comp) not in self.scored_on:
                         ds.append(t.pname(q))
                 g = self.G[gid]
-                self.add("ts_compleanno", (pid, comp), f"Quale di questi giocatori ha segnato {IN_COMP[comp]} nel giorno del suo {age}° compleanno?",
+                self.add("ts_compleanno", (pid, comp), f"Quale di questi giocatori ha segnato {IN_COMP[comp]}{cl_note(comp)} nel giorno del suo {age}° compleanno?",
                          t.pname(pid), ds, year=d.year, fame=t.fame(pid), comp=comp, archetype=1, entities=[f"comp:{comp}", t.pid(pid)], head=3,
                          sources=[t.src_player(pid), t.src_game(g)],
                          script=f"{t.pname(pid)}, nato il {date_it(p['dob'])}, ha segnato in {t.label(g)} ({t.ctx(g)}) il {date_it(d)}: "
@@ -224,19 +258,33 @@ class Quiz:
         # a win on the manager's own birthday
         wins = defaultdict(list)
         count = Counter()
+        maybe = set()  # (man, comp): a shoot-out on his birthday, a possible win of his the data cannot tell (v28)
+        nameless = defaultdict(set)  # comp -> (month, day) of games without both managers recorded
         for g in self.G.values():
+            if not g["hman"] or not g["aman"]:
+                nameless[g["comp"]].add((g["date"].month, g["date"].day))
             for man, mine, theirs in ((g["hman"], g["fh"], g["fa"]), (g["aman"], g["fa"], g["fh"])):
-                if man in md and g["comp"] in QUIZ_COMPS and not g["pens"]:
+                if man in md and g["comp"] in QUIZ_COMPS:
+                    if (g["date"].month, g["date"].day) == bd(man) and g["pens"]:
+                        maybe.add((man, g["comp"]))
+                        continue
+                    if g["pens"]:
+                        continue
                     count[(man, g["comp"])] += 1
                     if (g["date"].month, g["date"].day) == bd(man) and mine > theirs:
                         wins[(man, g["comp"])].append(g)
+        unknown_days = {c: {(d.month, d.day) for d in ds} for c, ds in self.bad_dates.items()}
+
+        def surely_not(m: str, comp: str) -> bool:
+            return ((m, comp) not in wins and (m, comp) not in maybe and bd(m) not in nameless[comp]
+                    and bd(m) not in unknown_days.get(comp, set()))
         for (man, comp), games in wins.items():
             g = games[0]
-            ds = [m for (m, c), n in count.items() if c == comp and n >= 40 and (m, comp) not in wins and m != man]
+            ds = [m for (m, c), n in count.items() if c == comp and n >= 40 and m != man and surely_not(m, comp)]
             ds = random.Random(man).sample(sorted(ds), min(12, len(ds)))
             age = g["date"].year - md[man].year
             self.add("ts_allenatore_compleanno", (man, comp),
-                     f"Quale di questi allenatori ha vinto una partita {IN_COMP[comp]} nel giorno del suo compleanno (tra il 2012/13 e il 2025/26)?",
+                     f"Quale di questi allenatori ha vinto una partita {IN_COMP[comp]}{cl_note(comp)} nel giorno del suo compleanno (tra il 2012/13 e il 2025/26)?",
                      man, ds, year=g["date"].year, fame=70, comp=comp, archetype=1, entities=[f"comp:{comp}", t.mid(man)],
                      sources=[t.src_game(g), src],
                      script=f"{man}, nato il {date_it(md[man])}, ha vinto {t.label(g)} ({t.ctx(g)}) il {date_it(g['date'])}: compiva {age} anni.")
@@ -289,28 +337,39 @@ class Quiz:
     def comebacks(self) -> None:
         t = self.t
         found = defaultdict(list)
+        unsure = set()  # (comp, season, club) with a win that may or may not be a comeback
         for gid, gl in self.goals.items():
             g = self.G[gid]
             if g["comp"] not in QUIZ_COMPS or g["pens"] or len(gl) < 5 or g["fh"] == g["fa"]:
                 continue
-            mins = Counter(x[0] for x in gl)
-            if any(n > 1 for n in mins.values()):
-                continue  # order of the goals inside the same minute is unknown
-            h = a = 0
-            worst = 0
             winner_home = g["fh"] > g["fa"]
-            low = None
-            for minute, club, _pid, _own in gl:
-                if club == g["home"]:
-                    h += 1
-                else:
-                    a += 1
-                deficit = (a - h) if winner_home else (h - a)
-                if deficit > worst:
-                    worst, low = deficit, (h, a, minute)
-            if worst >= 2:
-                found[(g["comp"], g["season"], g["home"] if winner_home else g["away"])].append((g, low))
+            winner = g["home"] if winner_home else g["away"]
+
+            def deficit(loser_first: bool):
+                """The winner's worst deficit; the order of goals inside one minute is unknown (v28): taken at its worst
+                (the loser's goals first) and at its best."""
+                h = a = worst = 0
+                low = None
+                for minute in sorted({x[0] for x in gl}):
+                    same = sorted((x for x in gl if x[0] == minute), key=lambda x: (x[1] == winner) if loser_first else (x[1] != winner))
+                    for _m, club, _pid, _own in same:
+                        if club == g["home"]:
+                            h += 1
+                        else:
+                            a += 1
+                        d = (a - h) if winner_home else (h - a)
+                        if d > worst:
+                            worst, low = d, (h, a, minute)
+                return worst, low
+            hi, _ = deficit(True)
+            lo, low = deficit(False)
+            if lo >= 2 and len({x[0] for x in gl}) == len(gl):
+                found[(g["comp"], g["season"], winner)].append((g, low))
+            elif hi >= 2:
+                unsure.add((g["comp"], g["season"], winner))
         for (comp, season, club), lst in found.items():
+            if (comp, season, club) in unsure:
+                continue  # another win of that season might be a comeback as well
             if len(lst) != 1 or not (club in t.sa_clubs or club in t.top_clubs.get(comp, [])[:6] or comp == "CL" and club in t.big):
                 continue
             if not t.valid_seasons(comp, club, "ev").get(season):
@@ -319,7 +378,7 @@ class Quiz:
             opp = g["away"] if club == g["home"] else g["home"]
             others = [t.club(x["away"] if x["home"] == club else x["home"]) for x in self.club_games[(comp, season, club)]]
             self.add("ts_rimonta", (comp, season, club),
-                     f"{COMP_IT[comp]} {season_label(season)}: contro quale squadra {t.il(club)} ha vinto dopo essere finit{'a' if t.di(club).startswith('della') else 'o'} sotto di due gol?",
+                     f"{COMP_IT[comp]} {season_label(season)}{cl_note(comp)}: contro quale squadra {t.il(club)} ha vinto dopo essere finit{'a' if t.di(club).startswith('della') else 'o'} sotto di due gol?",
                      t.club(opp), [o for o in others if o != t.club(opp)], year=season, fame=65, comp=comp, archetype=2,
                      entities=[f"comp:{comp}", t.cid(club), t.cid(opp)], sources=[t.src_game(g)],
                      script=f"{t.label(g)} ({t.ctx(g)}, {date_it(g['date'])}): al {low[2]}' il punteggio era {low[0]}-{low[1]}, poi la rimonta. "
@@ -408,7 +467,7 @@ class Quiz:
                     opp = g["away"] if club == g["home"] else g["home"]
                     opps = [t.club(o) for o in self.player_opps[(pid, comp, season)] if o != opp]
                     what = {3: "la sua unica tripletta", 4: "un poker", 5: "cinque gol in una partita"}.get(n, f"{n} gol in una partita")
-                    scope = "" if young else " tra il 2012/13 e il 2025/26"
+                    scope = ("" if young else " tra il 2012/13 e il 2025/26") + cl_note(comp)
                     self.add("ts_tripletta", (pid, comp), f"Contro quale squadra {t.pname(pid)} ha segnato {what} {IN_COMP[comp]}{scope}?",
                              t.club(opp), opps, year=d.year, fame=t.fame(pid), comp=comp, archetype=1,
                              entities=[f"comp:{comp}", t.pid(pid), t.cid(opp)], sources=[t.src_game(g)],
@@ -432,8 +491,18 @@ class Quiz:
         # how common each surname is: "Silva" among three rare surnames gave itself away, so the wrong options are the most
         # common surnames among the other starters
         freq = Counter((p["last"] or "").lower() for p in t.players.values())
+        sides = defaultdict(lambda: defaultdict(set))  # gid -> club -> surnames of the starters (both spellings, folded)
+        ids = ",".join(str(g["gid"]) for g, _ in best.values()) or "0"
+        for gid, pid, club in t.q(f"select gid, pid, club from lu where starter and gid in ({ids})"):
+            pid = int(pid)
+            for x in (t.surname(pid), (t.players.get(pid) or {}).get("last") or ""):
+                if x:
+                    sides[gid][int(club)].add(fold(x))
         for (a, b), (g, last) in best.items():
-            ds = sorted({t.surname(p) for p in self.starters(g["gid"]) if p not in (a, b) and t.surname(p).lower() != last.lower()},
+            # v28: no wrong option may be a surname that two opponents share as well (Valencia-Villarreal: Torres and Gómez)
+            home, away = sides[g["gid"]][g["home"]], sides[g["gid"]][g["away"]]
+            shared = home & away
+            ds = sorted({t.surname(p) for p in self.starters(g["gid"]) if p not in (a, b) and fold(t.surname(p)) not in shared},
                         key=lambda x: (-freq[x.lower()], x))
             self.add("ts_omonimi", (a, b), f"In {t.label(g)} ({t.ctx(g)}) due avversari, entrambi titolari, portavano lo stesso cognome: quale?",
                      last, ds, year=g["date"].year, fame=max(t.fame(a), t.fame(b)), comp=g["comp"], archetype=4, head=4,
@@ -455,8 +524,15 @@ class Quiz:
             # only when the goals of both clubs are complete: otherwise "scored with one of them" is not proven
             if comp in L5 and all(t.valid_seasons(comp, int(c), "goal").get(int(season)) for c in clubs):
                 moved[(comp, int(season))].add(int(pid))
+        # every club a player appeared for (the appearance rows too): a single-club scorer is certain only if the goals of
+        # his other clubs that season are complete (v28)
+        any_club = defaultdict(set)
+        for pid, comp, season, club in t.q("select p.pid, gm.comp, gm.season, p.club from pres_any p join gm using(gid)"):
+            if comp in L5:
+                any_club[(comp, int(season), int(pid))].add(int(club))
         for (comp, season), players in by.items():
-            single = [p for p, cs in players.items() if len(cs) == 1 and t.is_notable(p)]
+            single = [p for p, cs in players.items() if len(cs) == 1 and t.is_notable(p)
+                      and all(t.valid_seasons(comp, c, "goal").get(season) for c in any_club[(comp, season, p)] - cs)]
             near = [p for p in single if p in moved[(comp, season)]]
             for pid, cs in players.items():
                 if len(cs) != 2 or not t.is_notable(pid) or not all(t.valid_seasons(comp, c, "goal").get(season) for c in cs):

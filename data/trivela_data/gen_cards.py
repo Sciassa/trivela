@@ -1,7 +1,7 @@
 """Player cards (SPEC §14.3, v16): an original pixel-art card, the board of Indovina la Figurina (SPEC §4.16).
 
 Only real data: the player's best league season in the dataset (the most goals plus assists, at least 10 games for one
-club, in a season whose appearance rows are complete), its club, role, competition; nationality and its flag; the pixel
+club, in a season whose match reports are complete and whose numbers are certain, `Seasons.sure`), its club, role, competition; nationality and its flag; the pixel
 photo (assets build, licensed files only). No made-up rating.
 Style, from objective thresholds only:
 - «leggendaria»: at least 100 goals or 400 games in the dataset's top competitions (leagues, Champions, World Cup, Euro);
@@ -38,7 +38,7 @@ def build(t: TM, pids, s: Seasons | None = None) -> dict[int, dict]:
             if pid not in wanted:
                 continue
             last[pid] = max(last.get(pid, 0), season)
-            if len(by_club) != 1:
+            if len(by_club) != 1 or not s.sure(comp, season, pid):
                 continue
             club, (n, g, a) = next(iter(by_club.items()))
             if n < 10:
@@ -64,5 +64,5 @@ def build(t: TM, pids, s: Seasons | None = None) -> dict[int, dict]:
                                "club": t.club(club), "role": role, "season": season_label(season), "competition": COMP_IT[comp],
                                "stats": {"presenze": n, "gol": g, "assist": a}, "style": style,
                                "photo": p["file"] if p else None, "credit": p["credit"] if p else None},
-                      "comp": comp, "season": season, "last": last[pid]}
+                      "comp": comp, "season": season, "last": last[pid], "club": club}
     return cards

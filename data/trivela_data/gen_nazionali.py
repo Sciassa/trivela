@@ -153,9 +153,20 @@ class Nazionali:
         t = self.t
         return t.near_in_fame(t.fame(pid), [p for p in pool if p != pid and t.known(p) and t.is_notable(p)], seed=seed)
 
+    @property
+    def same_name(self) -> set[str]:
+        if not hasattr(self, "_same_name"):
+            c = Counter(self.t.pname(p) for p in self.t.players if self.t.known(p))
+            self._same_name = {n for n, k in c.items() if k > 1}
+        return self._same_name
+
     def ask(self, gen: str, key, e: Edition | None, question: str, correct: str, wrong: list[str], *, fame: int, script: str,
             entities: list[str], sources=None, year: int | None = None, head: int | None = 6, archetype: int = 2) -> None:
-        o = opts4(correct, wrong, f"{gen}-{key}", head)
+        # v28: a name two known players share (Pedro, Marquinhos), or two players of the tournament, is never an option
+        same = self.same_name | (self.t.homonyms(e.comp) if e else set())
+        if correct in same:
+            return
+        o = opts4(correct, [w for w in wrong if w not in same], f"{gen}-{key}", head)
         if not o:
             return
         y = year or e.real_year
