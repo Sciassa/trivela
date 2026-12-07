@@ -46,6 +46,12 @@ I dati delle domande sono già in `apps/web/public/data/` (un file per gioco, sc
 pnpm data:sync
 ```
 
+La piattaforma dati (SPEC §0.14) fa lo stesso lavoro con fonti versionate, controlli di qualità e parità e release su GitHub; gira ogni giorno in GitHub Actions e si può lanciare anche a mano (`docs/data-pipeline/operations.md`):
+
+```bash
+cd data && uv run python -m trivela_data.platform run
+```
+
 Stemmi e foto (Indovina lo Stemma, Indovina la Figurina) arrivano da Wikidata e Wikimedia Commons con una pipeline a parte, da lanciare a mano; i loghi delle squadre dal repository `luukhopman/football-logos`. Il primo comando scarica a lotti, rispettando i limiti di Wikimedia, e riprende da dove si era fermato; il secondo clona il repository dei loghi; il terzo lavora offline.
 
 ```bash

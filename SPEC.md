@@ -148,7 +148,7 @@ Contenuti dopo la v2:
 
 Decisione del committente (novembre 2026): semplificazione radicale. **Tutti i giochi usano solo il dataset Transfermarkt** `dcaribou/transfermarkt-datasets`. Le fonti di §0.3–§0.4 (openfootball, Wikipedia/Wikidata, StatsBomb, martj42, open-matchday, engsoccerdata, Fjelstul, ewenme, salimt) e l'archivio redazionale `content/` sono stati rimossi. Questa sezione prevale su §0.1–§0.4.
 
-- **Aggiornamento mensile** (v18): il workflow `.github/workflows/data-update.yml` riscarica il dataset il 3 di ogni mese, rigenera i pacchetti, fa girare i test dei dati e, se qualcosa è cambiato, apre una pull request `dati/aggiornamento-mensile` da rileggere e unire (mai un push diretto su `main`). Con la generazione riproducibile (§16) un mese senza dati nuovi non propone nulla.
+- **Aggiornamento automatico**: dalla v18 il workflow `data-update.yml` riscaricava il dataset il 3 di ogni mese, rigenerava i pacchetti e apriva una pull request. Dalla v29 lo sostituisce l'aggiornamento **quotidiano** della piattaforma dati (§0.14): fonti versionate, controlli, release verificate, pull request `dati/aggiornamento-quotidiano` da rileggere e unire (mai un push diretto su `main`). Con la generazione riproducibile (§16) un giorno senza dati nuovi non propone nulla.
 - **Copertura:** stagioni 2012/13–2025/26 di Serie A, Premier League, LaLiga, Bundesliga, Ligue 1, Champions, Europa e Conference League, Coppa Italia e Supercoppe; Mondiali 2006–2026 (gironi 2026); Europei 2008–2024; trasferimenti con cifra (quasi tutti dal 2004). Si perdono gli anni precedenti, la Serie B, le amichevoli e qualificazioni delle Nazionali e la stagione 2026/27 (il dataset si ferma al 6 luglio 2026).
 - **Coerenza:** si scartano le partite in cui gli eventi-gol non tornano con il risultato (nel dataset i rigori delle serie finali sono sommati ai gol).
 - **Il Mappamondo** è vuoto: Transfermarkt non fornisce coordinate. Il gioco è escluso dal sorteggio finché non si decide una fonte geografica.
@@ -231,7 +231,7 @@ Decisione del committente (novembre 2026): semplificazione radicale. **Tutti i g
 > - **Più nazionali** (§4.17): l'Italia in tutte le sue partite, i gironi delle grandi, «fin dove è arrivata», «chi l'ha eliminata», «contro chi ha segnato»; La Formazione su tutto il Mondiale 2026 (43 invece di 10); più insiemi, classifiche e catene. Quota per gioco fino al 15%.
 > - **Ripetizioni** (§5.3): le domande già viste tornano dalle più vecchie; un gioco quasi esaurito sul dispositivo esce meno; i protagonisti riposano 12 partite; la memoria passa da un dispositivo all'altro (stanze e account).
 > - **Equità**: nei giochi a due domande a testa ognuno riceve una domanda più facile e una più difficile (§5.3).
-> - **Qualità e manutenzione**: generazione riproducibile (§16), lista nera dell'autore e strumento di revisione (§16), avviso sui filtri (§3.4), aggiornamento mensile automatico dei dati (§0.5), pacchetti in cache per versione (§12.7).
+> - **Qualità e manutenzione**: generazione riproducibile (§16), lista nera dell'autore e strumento di revisione (§16), avviso sui filtri (§3.4), aggiornamento automatico dei dati (§0.5; quotidiano con la piattaforma dati dalla v29, §0.14), pacchetti in cache per versione (§12.7).
 
 > **v17** (novembre 2026): **nazionali e grandi premi** dentro i giochi.
 > - Domande su **Mondiali ed Europei** (solo questi: niente Coppa America) in ogni gioco dove hanno senso (§4.17): famiglia «nazionali» del Tiro Secco, classifiche di Dal Dischetto, insiemi di La Decina e L'Asta, catene di Testa a Testa, numeri di maglia e formazioni del Mondiale 2026. Non in Mercato, Giramondo, Le Bandiere, Indovina lo Stemma e Indovina la Figurina. Sono una parte piccola di ogni gioco (al più il 12%), mai la maggioranza.
@@ -335,6 +335,47 @@ Decisione del committente (novembre 2026). Questa sezione prevale su tutte le pr
 - Grafica: stadio notturno animato (stelle, riflettori, pubblico, prato), sprite pixel-art per ogni gioco, tabellone a LED con punteggi animati, sorteggio a carte, coriandoli, lampi verde/rosso, transizioni a scatti. Sempre nel rispetto di `prefers-reduced-motion`.
 - I moduli (nuova sfida, sala d'attesa, torneo) sono pagine a scorrimento normale, a due colonne sugli schermi larghi; le schermate dei telefoni seguono §12.5.
 - Identità visiva «tramonto pixel» (§0.7) e menu principale rifatto.
+
+## 0.14 Decisione v29: piattaforma dati (PR 38)
+
+Richiesta dell'utente (dicembre 2026): una piattaforma dati gratuita, indipendente dai fornitori, con aggiornamento quotidiano, provenienza e controlli. **Non cambia nessuna domanda.** I documenti di riferimento sono in `docs/`:
+
+- [architettura](docs/architecture/data-platform.md);
+- [modello canonico](docs/architecture/canonical-data-model.md);
+- [registro delle fonti](docs/data-sources/source-registry.md) e [licenze](docs/data-sources/licensing.md);
+- [operazioni](docs/data-pipeline/operations.md), [rollback](docs/data-pipeline/rollback.md) e [baseline](docs/data-pipeline/baseline.md);
+- [validazione](docs/data-quality/validation.md).
+
+- **Strati**:
+  - bronze: copie immutabili di ogni versione delle fonti, con checksum;
+  - silver: modello canonico con ID `trv:<tipo>:<hash>` e provenienza per riga; gli ID dei fornitori stanno solo nel crosswalk `meta.entity_external_ids`;
+  - gold: `gold/transfermarkt_compat.duckdb`, le 13 tabelle che i generatori leggono, ricostruite con nomi, tipi, valori e ordine originali.
+
+  Il codice è in `data/trivela_data/platform/`; il magazzino in `data/warehouse/`, mai versionato.
+- **Generatori invariati**: leggono il gold attraverso `TRIVELA_TM_DB` e scrivono in una copia di lavoro attraverso `TRIVELA_PACKS_OUT`. Senza le variabili tutto è come prima. Il gold è identico al file Transfermarkt (hash ordinato, tabella per tabella) e i pacchetti generati dal gold sono **identici byte per byte** a quelli di prima. I contratti JSON (manifest, `entities.json`, pacchetti) e gli ID pubblici (`tm:p:`, `x:p:`, `comp:`…) non cambiano.
+- **Fonti** (registro in `platform/registry.py`, regole applicate dal codice):
+  - **Transfermarkt** resta l'unica fonte del gold e delle domande (§0.5): i `gold_domains` sono una decisione di prodotto;
+  - **Reep** (CC0) collega gli ID dei fornitori: 2,15 milioni di collegamenti `bridged`, 3 `ambiguous` registrati come conflitti e mai fusi;
+  - **openfootball world/leagues** (CC0) entra solo nel silver e nella copertura (45.023 partite di 31 competizioni fuori dal dataset), senza toccare i filtri dei 5 campionati;
+  - i **file statici** (Wikidata, formazioni internazionali, asset) sono registrati con checksum;
+  - **StatsBomb** solo in valutazione (sandbox);
+  - **Open-Matchday** (non commerciale) fuori dalla pipeline;
+  - **API-Football e Sportmonks** pronti ma disattivati finché non c'è un accordo scritto (niente acquisti);
+  - **Sofascore, Flashscore, Diretta e OneFootball** vietati.
+- **Aggiornamento quotidiano**: `.github/workflows/data-platform.yml` sostituisce l'aggiornamento mensile. Fa queste cose:
+  - ripristina i metadati dell'ultima release;
+  - scarica solo le fonti cambiate (watermark, checksum, tentativi con attese crescenti, timeout);
+  - applica i controlli di qualità e parità;
+  - rigenera i pacchetti dal gold;
+  - pubblica una release verificata;
+  - se le domande cambiano, apre la PR `dati/aggiornamento-quotidiano`. Mai un push su `main`.
+- **Data dichiarata**: le domande dicono «dati al `SNAPSHOT`». Un dataset più recente non si applica all'app (controllo `apply.snapshot_covers_data`) finché non si spostano insieme la data e i testi, come chiede la v11.1 (§0.3).
+- **Archiviazione gratuita**:
+  - GitHub Releases per metadati, crosswalk, rapporti, copia dei dati dell'app e bronze delle fonti aperte;
+  - Transfermarkt e StatsBomb **non vengono ripubblicati**: se ne registrano solo versione e checksum, e la copia primaria resta quella della fonte;
+  - la cache di Actions accelera soltanto;
+  - niente Git LFS, niente database nella storia di git.
+- **Baseline**: `data/baseline/` (fotografia del dataset e dei pacchetti, elenco degli ID). I pacchetti committati cambiano solo insieme alla baseline (`test_committed_app_data_matches_the_baseline`).
 
 ## 0.13 Decisione v26: carriere dei giocatori da Wikidata
 
@@ -1412,6 +1453,8 @@ trivela/
 │  └─ audio/               # musica ed effetti sintetizzati
 ├─ data/
 │  ├─ trivela_data/        # tm_core (strato dei fatti), gen_lists, gen_matches, gen_players, gen_quiz, managers, postprocess, generate, sync
+│  │  └─ platform/         # piattaforma dati v29 (§0.14): registro, adattatori, bronze/silver/gold, qualità, parità, release
+│  ├─ baseline/            # baseline di dati e pacchetti (v29)
 │  ├─ static/managers.json # date di nascita degli allenatori (Wikidata)
 │  └─ tests/               # invarianti dei pacchetti (≥ 1000 domande per gioco, ecc.)
 └─ tools/                  # e2e.mjs (stanze con relay locale), shots.mjs (controllo visivo)
@@ -1427,6 +1470,7 @@ trivela/
 - **Dati**: test sui generatori (ogni istanza usa solo campi `concordant`), report di copertura per anno e per competizione, validatore dell'archivio redazionale.
 - **UI**: screenshot di riferimento per Prima Pagina e schermate principali; overlay di orientamento.
 - **Generazione riproducibile** (v18): lo stesso dataset dà sempre gli stessi pacchetti, byte per byte (DuckDB a un thread, seme fisso per l'ordine degli insiemi in Python, ID delle catene di Testa a Testa legati ai giocatori della catena). Serve alla cronologia delle domande viste: un ID indica sempre la stessa domanda. Il passaggio alla v18 ha cambiato una volta sola il contenuto di 681 domande su 21.744 (quasi sempre le opzioni sbagliate della stessa domanda).
+- **Piattaforma dati** (v29, §0.14): gold identico al bronze, pacchetti identici alla baseline o classificati (`identical`, `additive`, `new_information`, `suspect`, `regression`), controlli di qualità con soglie esplicite (`docs/data-quality/validation.md`), test in `data/tests/test_platform.py`.
 - **Revisione dell'autore** (v18): `uv run python -m trivela_data.review --game <id>` scrive in `data/review/` un campione di ogni generatore; `--ban <id> --why "…"` mette la domanda nella lista nera `data/static/blacklist.json`, tolta alla generazione successiva (`test_editorial_blacklist_is_applied`). È uno strumento dell'autore: per i giocatori niente pulsanti «contesta» (invariante 3).
 
 ---
@@ -1436,7 +1480,8 @@ trivela/
 - openfootball (v26, §0.12): pubblico dominio (CC0); citato comunque nelle fonti delle domande che lo usano.
 - Wikidata: CC0 (date degli allenatori, premi, carriere dei giocatori dalla v26, §0.13; citata nelle fonti di L'Incrocio). Wikipedia: CC BY-SA — salvare solo brevi citazioni + URL; pagina "Crediti" con attribuzioni.
 - Stemmi e foto (v16, §0.8): solo file di Wikimedia Commons con licenza CC0, pubblico dominio, CC BY o CC BY-SA; ogni file è elencato con autore, licenza e pagina in `apps/web/public/data/assets-manifest.json` e nella pagina «Fonti dei dati» (sezione «Autori e licenze di stemmi e foto», caricata a richiesta). L'attribuzione compare anche alla rivelazione dello stemma e della figurina. Le versioni trasformate restano sotto la licenza dell'originale.
-- StatsBomb Open Data: attribuzione secondo i loro termini.
+- StatsBomb Open Data: attribuzione secondo i loro termini; dalla v29 solo in valutazione e mai ripubblicato (§0.14).
+- Piattaforma dati (v29): licenze, rischi e cosa si ripubblica nelle release sono in `docs/data-sources/licensing.md`. Transfermarkt non viene ripubblicato: la CC0 dichiarata dall'autore del dataset non è considerata sufficiente.
 - Dataset di terzi e API di livello B: usare solo secondo licenza; documentare la licenza di ogni connettore in `data/ingest/<fonte>/LICENSE.md`.
 - Font e campioni audio: solo licenze aperte (OFL, CC0) o produzione propria.
 - I fatti calcistici non sono oggetto di diritto d'autore, ma le banche dati sì (diritto *sui generis* UE): niente estrazioni sostanziali da fonti che non lo consentono.
