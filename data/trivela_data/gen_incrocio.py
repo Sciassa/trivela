@@ -7,10 +7,10 @@ least three well-known answers, and the league filter of the match decides both 
 players that count (SPEC §3.4): with only Serie A, every valid answer is a player who passed through Serie A.
 
 Facts, all from the Transfermarkt dataset (and the World Cup / Euro line-ups of intl.py), with their window declared in
-the rules: «played for a club» = at least one game for it in the dataset (2012/13–2025/26), a transfer to or from it
-(the transfers table goes back to the 1990s) or, from v26, at least one game for it in his Wikidata career (careers.py,
-SPEC §0.13: Luca Toni at Juventus in 2011); «passed through a league» = a game in that league, or a club of that
-league in his transfers; «coached by» = at least one game under that manager in the dataset.
+the rules: «played for a club» = at least one official game for it in the match reports of the dataset (every
+competition, 2013/14–2025/26; v28: a transfer alone no longer counts) or, as a soft answer, at least one game for it in
+his Wikidata career (careers.py, SPEC §0.13: Luca Toni at Juventus in 2011); «passed through a league» = a game for a
+club of that league; «coached by» = the manager on the bench in an official game he took the field in.
 """
 
 from __future__ import annotations
@@ -21,7 +21,7 @@ from pathlib import Path
 
 from . import careers, citizenship, intl
 from .gen_bandiere import flag_of
-from .tm_core import IN_COMP, L5, SRC_DATASET, TM, nat_it, surname_of
+from .tm_core import GID_OF, IN_COMP, L5, SRC_DATASET, TM, nat_it, surname_of
 
 LEAGUE_BIT = {lg: 1 << i for i, lg in enumerate(L5)}  # the order of protocol LEAGUES: IT1, GB1, ES1, L1, FR1
 MIN_CLUB = 40     # well-known players a club needs to be a criterion
@@ -61,15 +61,20 @@ def generate(t: TM) -> dict[str, list[dict]]:
         club_league.setdefault(club, comp)
     clubs = defaultdict(set)     # pid -> clubs
     lmask = defaultdict(int)     # pid -> leagues bit mask
-    for pid, club, comp in t.q("select p.pid, p.club, gm.comp from pres p join gm using(gid)"):
-        clubs[int(pid)].add(int(club))
-        if comp in LEAGUE_BIT:
-            lmask[int(pid)] |= LEAGUE_BIT[comp]
-    for pid, a, b in t.q("select player_id, from_club_id, to_club_id from transfers where transfer_date <= date '2026-07-06'"):
-        for c in (a, b):
-            if c is not None and int(c) in club_league:
-                clubs[int(pid)].add(int(c))
-                lmask[int(pid)] |= LEAGUE_BIT[club_league[int(c)]]
+    # v28 (SPEC §0.15): «played for» = at least one official game with the first team, from the match reports of every
+    # competition of the dataset (leagues, domestic cups, European cups): starters and substitutes who came on, in games
+    # whose line-ups are complete. A transfer alone is not a game (bought and loaned out at once): it no longer counts.
+    for pid, club in t.q("""with st as (select game_id, club_id, count(*) n from game_lineups where type = 'starting_lineup' group by 1, 2),
+                               ok as (select g.game_id from games g join st h on h.game_id = g.game_id and h.club_id = g.home_club_id
+                                      join st a on a.game_id = g.game_id and a.club_id = g.away_club_id where h.n = 11 and a.n = 11)
+                            select distinct l.player_id, l.club_id from game_lineups l join ok using(game_id) where l.type = 'starting_lineup'
+                            union
+                            select distinct e.player_in_id, e.club_id from game_events e join ok using(game_id)
+                            where e.type = 'Substitutions' and e.player_in_id is not null"""):
+        if pid is not None and club is not None:
+            clubs[int(pid)].add(int(club))
+            if int(club) in club_league:
+                lmask[int(pid)] |= LEAGUE_BIT[club_league[int(club)]]
     # v26: the clubs Wikidata says he played at least one game for (careers.py, SPEC §0.13), before 2012 too. Only «soft»:
     # accepted as answers, but they never make a grid valid and are never shown as a solution (2–3% of the spells that
     # only Wikidata knows are a reserve side counted as the first team)
@@ -81,8 +86,23 @@ def generate(t: TM) -> dict[str, list[dict]]:
                     soft_clubs[pid].add(team)
                     lmask[pid] |= LEAGUE_BIT[club_league[team]]
     coaches = defaultdict(set)
+    # «coached by» = the manager on the bench in an official game the player took the field in: every competition of the
+    # dataset (Ronaldo and Jorge Jesus at Al-Nassr, Suárez and Bielsa with Uruguay), complete line-ups only, plus the
+    # knock-outs of the 2026 World Cup (openfootball, in the facts layer)
+    for pid, man in t.q("""with st as (select game_id, club_id, count(*) n from game_lineups where type = 'starting_lineup' group by 1, 2),
+                              ok as (select g.game_id, g.home_club_id home, g.away_club_id away, g.home_club_manager_name hman,
+                                            g.away_club_manager_name aman from games g
+                                     join st h on h.game_id = g.game_id and h.club_id = g.home_club_id
+                                     join st a on a.game_id = g.game_id and a.club_id = g.away_club_id where h.n = 11 and a.n = 11),
+                              onf as (select game_id, player_id pid, club_id club from game_lineups where type = 'starting_lineup'
+                                      union select game_id, player_in_id, club_id from game_events
+                                      where type = 'Substitutions' and player_in_id is not null)
+                           select onf.pid, case when onf.club = ok.home then ok.hman when onf.club = ok.away then ok.aman end
+                           from onf join ok using(game_id)"""):
+        if man and pid is not None:
+            coaches[int(pid)].add(man)
     for pid, man in t.q(f"""select p.pid, case when p.club = gm.home then gm.hman else gm.aman end from pres p join gm using(gid)
-                            where gm.comp in ({leagues}, 'CL')"""):
+                            where gm.gid >= {GID_OF}"""):
         if man:
             coaches[int(pid)].add(man)
     # achievements (all with their window in the label)
@@ -163,7 +183,7 @@ def generate(t: TM) -> dict[str, list[dict]]:
     return {"incrocio": [universe]}
 
 
-def estimate_grids(u: dict, trials: int = 4000, seed: int = 7) -> int:
+def estimate_grids(u: dict, trials: int = 50000, seed: int = 7) -> int:
     """How many different grids the engine can draw with every league on (a sampling estimate, SPEC §4.18): random rows
     of three clubs and columns of three criteria, the share that passes the engine's rule (three known answers per
     cell), times the number of combinations. Deterministic (seeded)."""

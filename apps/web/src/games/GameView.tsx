@@ -1039,7 +1039,7 @@ function Incrocio({ state, g, dispatch, ctx, start }: GameProps) {
       <div className="modal">
         <div className="modal-title">LE FINESTRE DEI DATI</div>
         <div className="modal-text">
-          ALLENATORI: dalla stagione 2012/13. SQUADRE: anche prima, dai trasferimenti e dalle carriere note. NAZIONALI E TORNEI: la finestra è scritta sotto il nome.
+          ALLENATORI: dalla stagione 2013/14, in ogni partita ufficiale. SQUADRE: almeno una presenza ufficiale; prima del 2013/14 dalle carriere note. NAZIONALI E TORNEI: la finestra è scritta sotto il nome.
         </div>
         <div className="modal-actions">
           <button className="btn" autoFocus onClick={() => setInfo(false)}>
@@ -1107,7 +1107,7 @@ function Incrocio({ state, g, dispatch, ctx, start }: GameProps) {
       </div>
       {/* the window of the clubs and coaches, always in sight on one line; the whole text in a dialog (SPEC §4.18) */}
       <div className="inc-window">
-        <FitLine text="ALLENATORI DAL 2012/13 · SQUADRE ANCHE PRIMA" short="ALLENATORI DAL 2012/13" min={0.6} />
+        <FitLine text="ALLENATORI DAL 2013/14 · SQUADRE ANCHE PRIMA" short="ALLENATORI DAL 2013/14" min={0.6} />
         <button type="button" className="inc-info" aria-label="Le finestre dei dati" onClick={() => setInfo(true)}>
           i
         </button>

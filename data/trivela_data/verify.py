@@ -371,9 +371,10 @@ class Tournaments:
                     pid = by_team.get(("EURO", y, team, norm(name))) or by_dob.get((norm(name), dob.get((name, gl["country_code"]), "")))
                     self.goals.append(("EURO", y, team, pid, name, ko, gl.get("goal_type") == "PENALTY", m["date"][:10]))
         self.unmatched = [g for g in self.goals if g[3] is None]
+        self.by_team, self.by_dob, self.norm, self.euro_dob = by_team, by_dob, norm, euro_dob
 
 
-def expected_naz(tz: Tournaments, it: dict, team_en) -> set[str] | None:
+def expected_naz(tz: Tournaments, it: dict, team_en, tm=None) -> set[str] | None:
     """Tournament sets recomputed from the sources (World Cups up to 2022: 2026 is checked by WC2026.ok, §0.12)."""
     from .tm_core import NAT_ALIAS, TEAM_NAT
 
@@ -382,10 +383,16 @@ def expected_naz(tz: Tournaments, it: dict, team_en) -> set[str] | None:
     ys = set(range(int(it["yearMin"]), int(it["yearMax"]) + 1))
     if "EURO" in comps and 2021 in ys:
         ys.add(2020)  # Euro 2020 was played in 2021: the packs say 2021, the source 2020
-    if "FIWC" in comps and max(ys) > 2022:
-        raise Unverifiable("comprende il Mondiale 2026 (verificato con openfootball, §0.12)")
     canon = lambda n: NAT_ALIAS.get(TEAM_NAT.get(n, n), TEAM_NAT.get(n, n))  # noqa: E731
     goals = [x for x in tz.goals if x[0] in comps and x[1] in ys]
+    if "FIWC" in comps and 2026 in ys:
+        if tm is None:
+            raise Unverifiable("comprende il Mondiale 2026")
+        # the 2026 World Cup: facts layer (Transfermarkt's group stage, checked against openfootball, and its knock-outs)
+        for pid, tname, rnd, pen in tm.q("""select g.pid, case when g.club = gm.home then gm.hname else gm.aname end, gm.round, g.pen
+                                           from goal g join gm using(gid) where gm.comp = 'FIWC' and gm.season = 2025 and not g.own"""):
+            ko = not str(rnd or "").lower().startswith("group")
+            goals.append(("FIWC", 2026, tname, f"tm:p:{pid}", "", ko, bool(pen), ""))
     if g == "set_naz_marcatori":
         team = canon(team_en(re.search(r"Marcatori (?:dell'|della|degli|dei|del) ?(.+?):", it["title"]).group(1)))
         goals = [x for x in goals if canon(x[2]) == team]
@@ -401,6 +408,39 @@ def expected_naz(tz: Tournaments, it: dict, team_en) -> set[str] | None:
         return {x[3] for x in goals if x[5]}
     if g == "set_naz_rigori":
         return {x[3] for x in goals if x[6]}
+    if g == "set_naz_titolari":
+        # one source only (the tournament line-ups): the eleven must be that team's starters in that final
+        lu = json.loads((ROOT / "static" / "intl_lineups.json").read_text(encoding="utf-8"))
+        mt = re.search(r"titolari (?:dell'|della|degli|dei|del) ?(.+?) (nella finale|in semifinale)", it["title"])
+        team = canon(team_en(mt.group(1)))
+        semi = mt.group(2) == "in semifinale"
+        for m in lu["matches"]:
+            st = (m.get("stage") or "").lower().replace("-", "").replace(" ", "")
+            if m["comp"] in comps and m["year"] in ys and (("semi" in st) if semi else (st in ("final", "finale"))):
+                for side, l in m["lineups"].items():
+                    if canon(m[side]) == team:
+                        return {p["id"] for p in l if p["start"]}
+        raise Unverifiable("finale non trovata nelle formazioni")
+    if g == "set_naz_espulsi":
+        import ast
+        import csv
+
+        from . import intl
+
+        out = set()
+        for y in sorted(ys):
+            if y not in intl.EURO_YEARS:
+                continue
+            for m in csv.DictReader(open(intl.CACHE / "euro" / f"{y}.csv", encoding="utf-8")):
+                for rc in ast.literal_eval(m["red_cards"]) if m.get("red_cards") else []:
+                    name = (rc.get("international_name") or rc.get("name") or "").strip()
+                    team = m["home_team"] if rc.get("country_code") == m["home_team_code"] else m["away_team"]
+                    pid = tz.by_team.get(("EURO", y, team, tz.norm(name))) or tz.by_dob.get(
+                        (tz.norm(name), tz.euro_dob.get((str(y), name, rc.get("country_code")), "")))
+                    if pid is None:
+                        raise Unverifiable(f"espulso della fonte non abbinato: {name}")
+                    out.add(pid)
+        return out
     return None
 
 
@@ -615,3 +655,77 @@ def expected_naz_rank(tz: Tournaments, tm, it: dict, team_en) -> dict | None:
                 dob[pid] = p["dob"]
         return {p: (dt_of(ref[p]) - dt_of(dob[p])).days for p in out if p in dob}
     return dict(out)
+
+
+# ---------------------------------------------------------------------------------------------- chains (Testa a Testa)
+def expected_chain(f: Facts, gf: GoalFacts, tz: Tournaments, tm, it: dict) -> dict:
+    """player -> value of the chain's definition, recomputed; raises Unverifiable when a value has no second check."""
+    import datetime as dt
+
+    from .tm_core import SNAPSHOT
+
+    g = it["generator"].split("@")[0]
+    ids = [x["id"] for x in it["chain"]]
+    pids = [pid_of(x) for x in ids]
+    q = lambda s, *a: f.db.execute(s, list(a)).fetchall()  # noqa: E731
+    if g == "testa_altezza":
+        return {p: gf.height.get(p) for p in pids}
+    if g == "testa_eta":
+        snap = dt.date.fromisoformat(SNAPSHOT)
+        return {p: (snap - dt_of(gf.dob[p])).days if p in gf.dob else None for p in pids}
+    if g == "testa_valore":
+        return {int(p): v for p, v in q(f"select player_id, highest_market_value_in_eur from players where player_id in ({','.join(map(str, pids))})")}
+    if g == "testa_cartellino":
+        return {int(p): v for p, v in q(f"""select player_id, max(transfer_fee) from transfers where player_id in ({','.join(map(str, pids))})
+                                            and transfer_fee > 0 group by 1""")}
+    if g in ("testa_gol_naz", "testa_presenze_naz"):
+        col = "international_goals" if g == "testa_gol_naz" else "international_caps"
+        vals = {int(p): v for p, v in q(f"select player_id, {col} from players where player_id in ({','.join(map(str, pids))})")}
+        senior = {int(x[3][5:]) for x in tz.goals if x[3] and x[3].startswith("tm:p:")}
+        lu = json.loads((ROOT / "static" / "intl_lineups.json").read_text(encoding="utf-8"))
+        senior |= {int(p["id"][5:]) for m in lu["matches"] for l in m["lineups"].values() for p in l
+                   if p["id"].startswith("tm:p:") and (p["start"] or p.get("on"))}
+        senior |= {int(i[5:]) for m in lu["matches"] for xs in m.get("played", {}).values() for i in xs if i.startswith("tm:p:")}
+        senior |= {int(p) for (p,) in tm.q("select distinct pid from pres join gm using(gid) where gm.comp in ('FIWC','EURO')")}
+        young = [p for p in pids if p not in senior]
+        if young:
+            raise Unverifiable("presenze in nazionale non verificabili come maggiore: " + ", ".join(f.names.get(p, str(p)) for p in young))
+        return vals
+    comp = ents(it, "comp:")[0]
+    m = re.search(r"dal (\d{4})/\d{2} al (\d{4})/\d{2}", it["title"])
+    if g in ("testa_gol", "testa_presenze") and m:
+        ss = range(int(m.group(1)), int(m.group(2)) + 1)
+        out = Counter()
+        for s in ss:
+            for gid in f.by_scope.get((comp, s), ()):
+                if g == "testa_gol":
+                    if gid not in f.goal_ok:
+                        raise Unverifiable("partita con tabellino incompleto")
+                    for (p, c), n in f.goals[gid].items():
+                        out[p] += n
+                else:
+                    if gid not in f.lu_ok:
+                        raise Unverifiable("partita con tabellino incompleto")
+                    for p, c in f.on[gid]:
+                        out[p] += 1
+        return {p: out.get(p, 0) for p in pids}
+    if g == "testa_gol_tornei":
+        out = Counter(x[3] for x in tz.goals)
+        for pid, in tm.q("select g.pid from goal g join gm using(gid) where gm.comp = 'FIWC' and gm.season = 2025 and not g.own"):
+            out[f"tm:p:{pid}"] += 1
+        return {pid_of(i): out.get(i, 0) for i in ids}
+    raise Unverifiable(f"tipo non gestito: {g}")
+
+
+def check_chain(it: dict, exp: dict) -> list[str]:
+    errs = []
+    ch = it["chain"]
+    for x in ch:
+        p = pid_of(x["id"])
+        v = exp.get(p)
+        if v is None or abs(float(v) - float(x["value"])) > 1e-6:
+            errs.append(f"{x['name']}: {x['value']} nel gioco, {v} ricalcolato")
+    for a, b in zip(ch, ch[1:]):
+        if float(a["value"]) == float(b["value"]):
+            errs.append(f"pari: {a['name']} e {b['name']} ({a['value']})")
+    return errs

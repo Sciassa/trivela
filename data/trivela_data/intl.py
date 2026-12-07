@@ -209,7 +209,8 @@ def retie(t: TM, matches: list[dict], people: dict) -> None:
     either the names are close (a transliteration: «Georgi Schennikov» = «Georgiy Shchennikov», the right twin among the
     Berezutskis) or Transfermarkt has him in a game of that tournament (a nickname: «Javier Hernández» = «Chicharito»,
     «Mathias Jørgensen» = «Zanka»). Two different players born on the same day (Okazaki and Jogo) stay apart. The same
-    name and national team with the same day and month of birth is the same player too (a wrong year in one source)."""
+    name and national team with the same day and month of birth is the same player too (a wrong year in one source), and
+    so is the only player of that name and national team when Transfermarkt has no birth date for him (Okazaki)."""
     from difflib import SequenceMatcher
 
     canon = lambda n: NAT_ALIAS.get(TEAM_NAT.get(n, n), TEAM_NAT.get(n, n))  # noqa: E731
@@ -252,6 +253,12 @@ def retie(t: TM, matches: list[dict], people: dict) -> None:
                 if (p.get("dob") and str(p["dob"])[5:10] == person["dob"][5:10] and p["nat"] in teams and t.pid(pid) not in used
                         and norm(p["name"]) == norm(person["name"])):
                     scored.append((1.0, pid))
+        # Transfermarkt without a birth date (Shinji Okazaki): the same name and national team, the only such player
+        if not scored:
+            same = [pid for pid, p in t.players.items() if not p.get("dob") and p["nat"] in teams and t.pid(pid) not in used
+                    and norm(p["name"]) == norm(person["name"])]
+            if len(same) == 1:
+                scored.append((1.0, same[0]))
         scored.sort(reverse=True)
         if len(scored) == 1 or (len(scored) > 1 and scored[0][0] - scored[1][0] >= 0.1):
             new_id[xid] = t.pid(scored[0][1])
