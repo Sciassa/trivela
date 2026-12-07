@@ -1,0 +1,113 @@
+name: Piattaforma dati (aggiornamento quotidiano)
+# PR 38 (docs/data-pipeline/operations.md). Every day: restore the metadata of the last published data release,
+# ask every source for its version (no download), and only if something changed: ingest into bronze, rebuild silver
+# and gold, run the quality and parity gates, regenerate the app data from gold, publish a verified GitHub release and,
+# if the questions changed, open (or update) a pull request. Never a direct push to main.
+on:
+  schedule:
+    - cron: "23 3 * * *"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Ricostruisci anche se nessuna fonte è cambiata"
+        type: boolean
+        default: false
+permissions:
+  contents: write        # releases
+  pull-requests: write
+concurrency:
+  group: data-platform
+  cancel-in-progress: false
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PYTHONHASHSEED: "0"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.13"
+      # accelerator only: the Transfermarkt file is reused when its upstream ETag did not change (the primary copy
+      # stays upstream; the adapter checksums it like a download)
+      - name: Cache del file Transfermarkt
+        uses: actions/cache/restore@v4
+        with:
+          path: data/cache/tm
+          key: tm-${{ github.run_id }}
+          restore-keys: tm-
+      - name: Ripristina i metadati dell'ultima release
+        working-directory: data
+        run: uv run python -m trivela_data.platform restore --meta || echo "nessuna release precedente"
+      - name: Le fonti sono cambiate?
+        id: discover
+        working-directory: data
+        run: |
+          set +e
+          uv run python -m trivela_data.platform discover --exit-code
+          code=$?
+          set -e
+          if [ "$code" = "3" ] && [ "${{ inputs.force }}" != "true" ]; then echo "changed=false" >> "$GITHUB_OUTPUT"
+          elif [ "$code" = "0" ] || [ "$code" = "3" ]; then echo "changed=true" >> "$GITHUB_OUTPUT"
+          else exit "$code"; fi
+      - name: Ingestione, silver, gold, qualità, copertura, generazione, parità
+        if: steps.discover.outputs.changed == 'true'
+        working-directory: data
+        run: uv run python -m trivela_data.platform run --apply ${{ inputs.force && '--force' || '' }}
+      - name: Baseline dei nuovi dati (rivista nella pull request)
+        if: steps.discover.outputs.changed == 'true'
+        id: changed
+        run: |
+          if git diff --quiet -- apps/web/public/data; then echo "app=false" >> "$GITHUB_OUTPUT"
+          else
+            (cd data && uv run python -m trivela_data.platform baseline --accept --note "Aggiornamento automatico ${{ github.run_id }}")
+            node tools/flags.mjs
+            echo "app=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Test dei dati
+        if: steps.discover.outputs.changed == 'true'
+        working-directory: data
+        run: uv run pytest
+      - name: Pubblica la release (prerelease, verifica dei checksum, pubblicazione)
+        if: steps.discover.outputs.changed == 'true'
+        working-directory: data
+        run: uv run python -m trivela_data.platform release
+      - name: Salva la cache del file Transfermarkt
+        if: steps.discover.outputs.changed == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: data/cache/tm
+          key: tm-${{ github.run_id }}
+      - name: Testo della pull request
+        if: steps.changed.outputs.app == 'true'
+        run: |
+          r=$(ls -d data/warehouse/reports/*/ | sort | tail -1)
+          cat "$r/summary.md" "$r/parity.md" "$r/quality.md" "$r/coverage.md" > "$RUNNER_TEMP/pr-body.md"
+          printf '\nRileggi un campione con `cd data && uv run python -m trivela_data.review --game tiro_secco` prima di unire.\n' >> "$RUNNER_TEMP/pr-body.md"
+      - name: Apri o aggiorna la pull request
+        if: steps.changed.outputs.app == 'true'
+        uses: peter-evans/create-pull-request@v6
+        with:
+          branch: dati/aggiornamento-quotidiano
+          commit-message: "data: daily update from the data platform"
+          title: "data: aggiornamento dei dati (piattaforma dati)"
+          body-path: ${{ runner.temp }}/pr-body.md
+          add-paths: |
+            apps/web/public/data
+            apps/web/public/flags
+            data/baseline
+      - name: Rapporti della run
+        if: always() && steps.discover.outputs.changed == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: data-platform-reports
+          path: data/warehouse/reports
+          retention-days: 30
