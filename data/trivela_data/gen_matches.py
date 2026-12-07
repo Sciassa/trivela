@@ -5,7 +5,7 @@ from __future__ import annotations
 import random
 from collections import defaultdict
 
-from .tm_core import GID_OF, L5, POS_XY, TM, base, date_it, season_label
+from .tm_core import GID_OF, L5, POS_XY, TM, WEEKDAYS, base, date_it, season_label
 
 
 # Historic derbies and rivalries of the five leagues, by the names the app shows (SPEC §4.6).

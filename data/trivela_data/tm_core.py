@@ -4,9 +4,8 @@ It builds a verified "facts" layer in temporary tables:
 
   gm    one row per game, with the score recomputed from goal events when a penalty shoot-out is recorded
   goal  goal events of games whose events match the score (minute, credited club, scorer, own goal, header, penalty)
-  pg    goals per player per game, from the events of games whose events match the score (v28: no other path)
-  pres  who took the field (starting line-up + substitutes who came on), games with complete line-ups only (v28)
-  pg_any, pres_any  the same with the appearances table as fallback: for fame only, never for an answer
+  pg    goals per player per game (from events; from the appearances table when events are incomplete but appearances add up)
+  pres  who took the field (starting line-up + substitutes who came on; appearances table as fallback)
   lu    line-ups (starters and bench) with shirt number, position and captain flag
 
 A game is "goal-complete" / "presence-complete" only when the sources add up exactly; rankings and sets are
@@ -22,7 +21,6 @@ import random
 import re
 import unicodedata
 import urllib.request
-from pathlib import Path
 from collections import Counter, defaultdict
 
 import json
@@ -39,9 +37,6 @@ SNAPSHOT = "2026-07-06"
 GID_OF = 2_000_000_000  # game ids from openfootball (openfootball.GID_BASE)
 
 L5 = ("IT1", "GB1", "ES1", "L1", "FR1")
-# league seasons stopped before the end, with the games actually played (Ligue 1 2019/20, stopped by the pandemic after
-# 279 games): complete with those games, never «every club played every other twice»
-CURTAILED = {("FR1", 2019): 279}
 COMPS = L5 + ("CL", "EL", "UCOL", "CIT", "SCI", "USC", "FIWC", "EURO")
 COMP_IT = {"IT1": "Serie A", "GB1": "Premier League", "ES1": "Liga", "L1": "Bundesliga", "FR1": "Ligue 1",
            "CL": "Champions League", "EL": "Europa League", "UCOL": "Conference League", "CIT": "Coppa Italia",
@@ -360,26 +355,18 @@ class TM:
             player_in_id pin from game_events where cast(game_id as bigint) in (select gid from g0)""")
         # openfootball goals (v26) do not say header or foot: unknown (null), never «not a header»
         c.execute("""create temp table goal0 as select gid, minute, club, pid, descr ilike '%own-goal%' own,
-            -- v28: the description also tells the assist («Header, … Assist: , Header»): the goal is the part before «Assist:»
-            case when descr ilike '%openfootball%' then null else split_part(descr, 'Assist:', 1) ilike '%header%' end header,
-            -- v28: a penalty is a goal whose type is «Penalty»; «Penalty rebound» (a saved penalty put in on the rebound,
-            -- Alioski at Euro 2020) is an ordinary goal; «Penalty: Fouled player» alone, without the type, is not known
-            case when regexp_matches(descr, '(^|,\\s*)Penalty(,|$)') then true
-                 when descr ilike '%penalty%' and descr not ilike '%penalty rebound%' then null else false end pen, case when descr ilike '%openfootball%' then null else descr ilike '%left-footed%' end lf
+            case when descr ilike '%openfootball%' then null else descr ilike '%header%' end header,
+            descr ilike '%penalty%' pen, case when descr ilike '%openfootball%' then null else descr ilike '%left-footed%' end lf
             from ev where type = 'Goals'""")
         # score check: events vs recorded score; penalty shoot-outs are summed into the recorded score, so recompute from events
         c.execute("""create temp table gchk as
             select g.gid, count(e.gid) n_ev, count(e.gid) filter (where e.club = g.home) eh, count(e.gid) filter (where e.club = g.away) ea,
                    count(e.gid) filter (where e.pid is null) n_null, max(g.hg) hg, max(g.ag) ag,
-                   exists(select 1 from ev s where s.gid = g.gid and s.type = 'Shootout') so,
-                   (select count(*) from ev s where s.gid = g.gid and s.type = 'Shootout' and s.club = any_value(g.home) and s.descr ilike '%scored%') soh,
-                   (select count(*) from ev s where s.gid = g.gid and s.type = 'Shootout' and s.club = any_value(g.away) and s.descr ilike '%scored%') soa
+                   exists(select 1 from ev s where s.gid = g.gid and s.type = 'Shootout') so
             from g0 g left join goal0 e on e.gid = g.gid group by g.gid""")
         c.execute("""create temp table gm as select g.*, k.so pens,
               case when k.so then k.eh else g.hg end fh, case when k.so then k.ea else g.ag end fa,
-              -- v28: the goals plus the shoot-out kicks scored give the recorded score; a second leg decided on penalties
-              -- need not end level (Atlético-Leverkusen 1-0, 3-2 on penalties, recorded 4-2)
-              (k.n_null = 0 and ((not k.so and k.eh = g.hg and k.ea = g.ag) or (k.so and k.eh + k.soh = g.hg and k.ea + k.soa = g.ag))) ev_ok
+              (k.n_null = 0 and ((not k.so and k.eh = g.hg and k.ea = g.ag) or (k.so and k.eh = k.ea))) ev_ok
             from g0 g join gchk k using(gid)""")
         c.execute("create temp table goal as select e.* from goal0 e join gm using(gid) where gm.ev_ok")
         # goals per player per game: events when complete, otherwise the appearances table if it adds up with the score
@@ -387,15 +374,13 @@ class TM:
             a.yellow_cards yc, a.red_cards rc, a.minutes_played mins from appearances a where cast(a.game_id as bigint) in (select gid from g0)""")
         c.execute("""create temp table apchk as select gm.gid, coalesce(sum(a.goals), 0) + (select count(*) from goal0 o where o.gid = gm.gid and o.own) tot,
             count(a.pid) n from gm left join apx a using(gid) group by gm.gid""")
-        # v28 (SPEC §0.15): every fact comes from complete match reports only. The appearances table puts some players
-        # under the opponent's club (Quintillà 2018/19) and misses whole seasons (Ilicic 2014/15): its fallback is kept
-        # only in `pg_any`/`pres_any`, which measure fame and are never an answer.
-        c.execute("create temp table pg as select gid, pid, club, count(*) goals from goal where not own group by 1, 2, 3")
-        c.execute("""create temp table pg_any as select * from pg
+        c.execute("""create temp table pg as
+            select gid, pid, club, count(*) goals from goal where not own group by 1, 2, 3
             union all
             select a.gid, a.pid, a.club, a.goals from apx a join gm using(gid) join apchk k using(gid)
             where not gm.ev_ok and not gm.pens and k.tot = gm.hg + gm.ag and a.goals > 0""")
-        c.execute("create temp table g_goal_ok as select gid from gm where ev_ok")
+        c.execute("""create temp table g_goal_ok as select gm.gid from gm join apchk k using(gid)
+            where gm.ev_ok or (not gm.pens and k.tot = gm.hg + gm.ag)""")
         # line-ups and presences
         c.execute("""create temp table lu as select cast(game_id as bigint) gid, club_id club, player_id pid, type = 'starting_lineup' starter,
             position pos, try_cast(number as int) num, team_captain = 1 cap, player_name pname
@@ -408,13 +393,11 @@ class TM:
             select l.gid, l.pid, l.club, true starter from lu l join luchk k using(gid) where l.starter and k.sh = 11 and k.sa = 11
             union
             select s.gid, s.pin, s.club, false from sub s join luchk k using(gid) where k.sh = 11 and k.sa = 11
-            -- v28: a starter cannot also come on (a stray substitution event made Florenzi a substitute in a game he started)
-            and not exists (select 1 from lu l where l.gid = s.gid and l.pid = s.pin and l.starter)""")
-        c.execute("""create temp table pres_any as select * from pres
             union
             select a.gid, a.pid, a.club, null from apx a join luchk k using(gid) join apchk c2 using(gid)
             where not (k.sh = 11 and k.sa = 11) and c2.n >= 22""")
-        c.execute("create temp table g_pres_ok as select gid from luchk where sh = 11 and sa = 11")
+        c.execute("""create temp table g_pres_ok as select k.gid from luchk k join apchk c2 using(gid)
+            where (k.sh = 11 and k.sa = 11) or c2.n >= 22""")
         c.execute("create temp table g_lu_ok as select gid from luchk where sh = 11 and sa = 11")
         c.execute("""create temp table red as select gid, minute, club, pid from ev
             where type = 'Cards' and (descr ilike 'Red card%' or descr ilike 'Second yellow%') and pid is not null""")
@@ -424,47 +407,14 @@ class TM:
             from (select gid, comp, season, home club, ev_ok from gm union all select gid, comp, season, away, ev_ok from gm) x
             left join g_goal_ok gg using(gid) left join g_pres_ok gp using(gid) left join g_lu_ok gl using(gid) group by 1, 2, 3""")
 
-    def season_full(self, comp: str, season: int) -> bool:
-        """Every game of that competition-season is in the dataset (v28): a league has each club play every other twice;
-        the Champions League (no qualifiers in the dataset) has its final and the right number of games for its format;
-        any other competition has its final. The 2025/26 Champions League lacks its final: no window reaches it."""
-        if not hasattr(self, "_full"):
-            self._full: dict[tuple, bool] = {}
-            per = defaultdict(Counter)
-            finals, count = set(), Counter()
-            for comp_, season_, home, away, rnd in self.q("select comp, season, home, away, round from gm"):
-                key = (comp_, int(season_))
-                per[key][home] += 1
-                per[key][away] += 1
-                count[key] += 1
-                if (rnd or "").strip().lower() == "final":
-                    finals.add(key)
-            for key, clubs in per.items():
-                n = len(clubs)
-                if key in CURTAILED:
-                    self._full[key] = count[key] == CURTAILED[key]
-                elif key[0] in L5:
-                    self._full[key] = count[key] == n * (n - 1) and all(v == 2 * (n - 1) for v in clubs.values())
-                elif key[0] == "CL":
-                    self._full[key] = key in finals and count[key] == (119 if key[1] == 2019 else 189 if key[1] >= 2024 else 125)
-                else:
-                    self._full[key] = key in finals
-        return self._full.get((comp, int(season)), False)
-
     def valid_seasons(self, comp: str, club: int | None, kind: str) -> dict[int, bool]:
-        """season -> all games complete for `kind` in ('goal','pres','lu','ev'), and none missing (`season_full`);
-        club None = whole competition."""
-        key = (comp, club, kind)
-        if not hasattr(self, "_valid"):
-            self._valid: dict[tuple, dict[int, bool]] = {}
-        if key not in self._valid:
-            col = {"goal": "n_goal", "pres": "n_pres", "lu": "n_lu", "ev": "n_ev"}[kind]
-            if club is None:
-                rows = self.q(f"select season, sum(n) = sum({col}) from ts where comp = ? group by 1", comp)
-            else:
-                rows = self.q(f"select season, n = {col} from ts where comp = ? and club = ?", comp, club)
-            self._valid[key] = {int(s): bool(ok) and self.season_full(comp, int(s)) for s, ok in rows}
-        return dict(self._valid[key])
+        """season -> all games complete for `kind` in ('goal','pres','lu','ev'); club None = whole competition."""
+        col = {"goal": "n_goal", "pres": "n_pres", "lu": "n_lu", "ev": "n_ev"}[kind]
+        if club is None:
+            rows = self.q(f"select season, sum(n) = sum({col}) from ts where comp = ? group by 1", comp)
+        else:
+            rows = self.q(f"select season, n = {col} from ts where comp = ? and club = ?", comp, club)
+        return {int(s): bool(ok) for s, ok in rows}
 
     def window(self, comp: str, club: int | None, kind: str, min_seasons: int = 3) -> tuple[int, int] | None:
         """Longest range of seasons with no incomplete season inside (seasons without games are neutral)."""
@@ -486,80 +436,35 @@ class TM:
         return best[0], best[-1]
 
     def _nat_from_teams(self, intl: Path) -> None:
-        """v28 (SPEC §0.14): a player's nationality is ONE, his sporting nationality. The dataset's
-        `country_of_citizenship` is it (Transfermarkt lists the football nationality first: Jorginho Italy, Hakimi
-        Morocco), except when the player took the field for another senior national team at a World Cup or a Euro
-        (line-ups of Transfermarkt and of the registered tournament sources, starters and substitutes who came on):
-        then that team is his nationality, the latest one if he played for two (Subotic: Serbia, not Germany). A player
-        without a nationality in the dataset gets it the same way (Quagliarella)."""
-        played: dict[int, dict[str, tuple[str, set[str]]]] = defaultdict(dict)  # pid -> nationality -> (latest date, sources)
-
-        def seen(pid: int, team: str, date: str, fam: str) -> None:
-            nat = NAT_ALIAS.get(TEAM_NAT.get(team, team), TEAM_NAT.get(team, team))
-            d, fams = played[pid].get(nat, ("", set()))
-            played[pid][nat] = (max(d, date), fams | {fam})
-
-        for pid, name, d in self.q("""select a.player_id, nt.name, a.date from appearances a
-                                      join national_teams nt on nt.national_team_id = cast(a.player_club_id as varchar)"""):
-            seen(int(pid), name, str(d), "transfermarkt")
+        """v28 (SPEC §0.10): the dataset leaves `country_of_citizenship` empty for a few known players (Quagliarella,
+        Handanovic, Nainggolan...). When it does, the national team the player lined up for at a World Cup or a Euro (the
+        line-ups of Transfermarkt and of the registered tournament sources) is his nationality, only if it is one team.
+        A nationality the dataset gives is never changed."""
+        teams: dict[int, set[str]] = defaultdict(set)
+        for pid, name in self.q("select gl.player_id, nt.name from game_lineups gl join national_teams nt on nt.national_team_id = gl.club_id"):
+            teams[int(pid)].add(name)
         if intl.exists():
             for m in json.loads(intl.read_text(encoding="utf-8")).get("matches", []):
-                fam = "fjelstul" if m["comp"] == "FIWC" else "bokamosho98"
                 for side, lst in m["lineups"].items():
                     for p in lst:
-                        if p["id"].startswith("tm:p:") and (p["start"] or p.get("on")):
-                            seen(int(p["id"].split(":")[2]), m[side], m["date"], fam)
-                # the line-ups without eleven starters (`played`) are left out here: their team is not reliable (Harnik)
+                        if p["id"].startswith("tm:p:"):
+                            teams[int(p["id"].split(":")[2])].add(m[side])
         known = {v["nat"] for v in self.players.values() if v["nat"]}
         self.nat_from_team: set[int] = set()
-        self.team_src: dict[tuple[int, str], set[str]] = {}
-        for pid, by_nat in played.items():
+        for pid, names in teams.items():
             pl = self.players.get(pid)
-            cands = {n: v for n, v in by_nat.items() if n in known}
-            if not pl or not cands:
-                continue
-            team = max(cands, key=lambda n: (cands[n][0], n))  # the latest senior national team he played for
-            self.team_src[(pid, team)] = cands[team][1]
-            if pl["nat"] != team:
-                pl["nat"] = team
+            nats = {NAT_ALIAS.get(TEAM_NAT.get(n, n), TEAM_NAT.get(n, n)) for n in names}
+            if pl and not pl["nat"] and len(nats) == 1 and next(iter(nats)) in known:
+                pl["nat"] = next(iter(nats))
                 self.nat_from_team.add(pid)
-
-    def _citizenships(self) -> None:
-        """v28 (SPEC §0.14): a player still without a nationality gets Wikidata's citizenship when it is exactly one
-        country (Viviano, Albrighton), and only while Wikidata agrees with the dataset (`Citizenship.ok`). Wikidata never
-        adds a second nationality: a player has one, his sporting nationality."""
-        from .citizenship import Citizenship
-
-        self.cit = Citizenship({p: v["nat_tm"] for p, v in self.players.items() if v.get("nat_tm")})
-        self.nat_from_wd: set[int] = set()
-        for pid, pl in self.players.items():
-            wd = self.cit.of(pid)
-            if not pl["nat"] and len(wd) == 1:
-                pl["nat"] = next(iter(wd))
-                self.nat_from_wd.add(pid)
-
-    def nats(self, pid: int) -> list[str]:
-        """The player's nationality as a list (one country, or none when unknown)."""
-        p = self.players.get(pid)
-        return [p["nat"]] if p and p["nat"] else []
-
-    def nat_sources(self, pid: int, nat: str) -> set[str]:
-        """The source families behind «pid is of nationality nat» (for the sources of an instance): Transfermarkt, or the
-        national-team line-ups, or Wikidata (a missing nationality filled)."""
-        if pid in self.nat_from_wd:
-            return {"wikidata"}
-        if pid in self.nat_from_team:
-            return set(self.team_src.get((pid, nat), {"transfermarkt"}))
-        return {"transfermarkt"}
 
     # ------------------------------------------------------------------ people
     def _people(self) -> None:
         self.players = {}
         for r in self.q("""select player_id, name, first_name, last_name, date_of_birth, country_of_citizenship, sub_position, position,
-                           height_in_cm, highest_market_value_in_eur, url, country_of_birth from players"""):
+                           height_in_cm, highest_market_value_in_eur, url from players"""):
             self.players[int(r[0])] = {"name": r[1], "first": r[2], "last": r[3], "dob": r[4].date() if r[4] else None, "nat": NAT_ALIAS.get(r[5], r[5]),
-                                       "pos": r[6], "line": r[7], "height": r[8], "mv": float(r[9] or 0), "url": r[10],
-                                       "birth": NAT_ALIAS.get(r[11], r[11]), "nat_tm": NAT_ALIAS.get(r[5], r[5])}
+                                       "pos": r[6], "line": r[7], "height": r[8], "mv": float(r[9] or 0), "url": r[10]}
         self.lu_names = {int(a): b for a, b in self.q("select pid, mode(pname) from lu where pname is not null group by 1")}
         # v19: scorers of the World Cups and the Euros who stopped before 2012, named by the line-up sources (intl.py)
         self.intl_named: set[int] = set()
@@ -573,12 +478,11 @@ class TM:
                                               "dob": dt.date.fromisoformat(v["dob"]) if v.get("dob") else None}
                     self.intl_named.add(int(pid))
         self._nat_from_teams(intl)
-        self._citizenships()
         stats = {int(a): (int(b), int(c or 0)) for a, b, c in self.q(
             # v26: the openfootball games do not change anybody's fame (the other games stay as they were)
-            f"""select p.pid, count(distinct p.gid), coalesce((select sum(goals) from pg_any pg where pg.pid = p.pid and pg.gid in
+            f"""select p.pid, count(distinct p.gid), coalesce((select sum(goals) from pg where pg.pid = p.pid and pg.gid in
                    (select gid from gm where comp in ('IT1','GB1','ES1','L1','FR1','CL','FIWC','EURO') and gid < {GID_OF})), 0)
-               from pres_any p join gm using(gid) where gm.comp in ('IT1','GB1','ES1','L1','FR1','CL','FIWC','EURO') and gm.gid < {GID_OF} group by 1""")}
+               from pres p join gm using(gid) where gm.comp in ('IT1','GB1','ES1','L1','FR1','CL','FIWC','EURO') and gm.gid < {GID_OF} group by 1""")}
         self.apps = {k: v[0] for k, v in stats.items()}
         self.goals_total = {k: v[1] for k, v in stats.items()}
         self.notable = {pid for pid, p in self.players.items()
@@ -620,20 +524,6 @@ class TM:
         if len(head) < 3:  # one side is short: take what the other offers
             head += [c for c in ordered if c not in head][:3 - len(head)]
         return head + [c for c in ordered if c not in head]
-
-    def homonyms(self, comp: str) -> set[str]:
-        """v28: the names that two different players of that competition share (any source says they played it): as an
-        option «Danilo» in the Premier League could be either of two men, so such a name is never an option there."""
-        if not hasattr(self, "_homonyms"):
-            self._homonyms: dict[str, set[str]] = {}
-            by = defaultdict(lambda: defaultdict(set))
-            for c, pid in self.q("""select distinct gm.comp, x.pid from (select gid, pid from lu union select gid, pin from sub
-                    union select gid, pid from ev where pid is not null union select gid, pid from apx) x join gm using(gid)"""):
-                if pid is not None:
-                    by[c][self.pname(int(pid))].add(int(pid))
-            for c, names in by.items():
-                self._homonyms[c] = {n for n, ps in names.items() if len(ps) > 1}
-        return self._homonyms.get(comp, set())
 
     def is_notable(self, pid) -> bool:
         return pid is not None and int(pid) in self.notable
@@ -684,7 +574,7 @@ class TM:
                                    union select away, aname from gm where comp in ('FIWC','EURO') and aname is not null order by 1, 2"""):
             self.nations.setdefault(int(cid), COUNTRY_IT.get(name, name))
         self.club_league = {int(a): b for a, b in self.q("select club_id, domestic_competition_id from clubs")}
-        fame = {int(a): int(b) for a, b in self.q("select club, count(*) from pres_any join gm using(gid) where comp = 'CL' group by 1")}
+        fame = {int(a): int(b) for a, b in self.q("select club, count(*) from pres join gm using(gid) where comp = 'CL' group by 1")}
         self.cl_weight = fame
         seasons = defaultdict(dict)
         for comp, club, n in self.q("select comp, club, count(distinct season) from ts group by 1, 2"):

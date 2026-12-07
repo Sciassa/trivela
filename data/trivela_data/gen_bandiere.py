@@ -85,19 +85,6 @@ def generate(t: TM) -> dict[str, list[dict]]:
     clubs_of = defaultdict(set)
     for comp, season, club in mix:
         clubs_of[(comp, season)].add(club)
-    # v28 (SPEC §0.15): every eleven a club fielded in the season, as (known flags, how many unknown): a wrong option must
-    # never have fielded the same flags (Espanyol had the same eleven flags as Celta in May 2017)
-    elevens: dict[tuple, list] = defaultdict(list)
-    for (gid, club), pl in lineups.items():
-        g = games[gid]
-        nats = [t.players.get(pid, {}).get("nat") for pid, _ in pl]
-        elevens[(g["comp"], g["season"], club)].append((Counter(n for n in nats if n), sum(1 for n in nats if not n)))
-
-    def could_match(comp, season, club, target: Counter) -> bool:
-        for known, unknown in elevens[(comp, season, club)]:
-            if sum(known.values()) + unknown == 11 and all(target[n] >= k for n, k in known.items()):
-                return True
-        return False
     candidates = defaultdict(list)  # (comp, season, club) -> [(mean fame, gid, players)]
     for (gid, club), pl in lineups.items():
         g = games[gid]
@@ -116,6 +103,7 @@ def generate(t: TM) -> dict[str, list[dict]]:
     for (comp, season, club), lst in sorted(candidates.items()):
         others = [c for c in clubs_of[(comp, season)] if c != club]
         near = sorted(others, key=lambda c: (-similarity(mix[(comp, season, club)], mix[(comp, season, c)]), c))
+        wrong = [t.club(c) for c in near[:3]]
         seen_nats = set()
         made = 0
         for fame, gid, pl in sorted(lst, key=lambda x: (-x[0], x[1])):
@@ -126,9 +114,7 @@ def generate(t: TM) -> dict[str, list[dict]]:
             if key in seen_nats:
                 continue  # the same flags twice would be the same question
             seen_nats.add(key)
-            target = Counter(t.players[pid]["nat"] for pid, _ in pl)
-            wrong_here = [t.club(c) for c in near if not could_match(comp, season, c, target)][:3]
-            o = opts4(t.club(club), wrong_here, f"bandiere-{gid}-{club}")
+            o = opts4(t.club(club), wrong, f"bandiere-{gid}-{club}")
             if not o:
                 break
             spread = defaultdict(list)

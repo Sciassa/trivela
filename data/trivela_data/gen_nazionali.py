@@ -153,20 +153,9 @@ class Nazionali:
         t = self.t
         return t.near_in_fame(t.fame(pid), [p for p in pool if p != pid and t.known(p) and t.is_notable(p)], seed=seed)
 
-    @property
-    def same_name(self) -> set[str]:
-        if not hasattr(self, "_same_name"):
-            c = Counter(self.t.pname(p) for p in self.t.players if self.t.known(p))
-            self._same_name = {n for n, k in c.items() if k > 1}
-        return self._same_name
-
     def ask(self, gen: str, key, e: Edition | None, question: str, correct: str, wrong: list[str], *, fame: int, script: str,
             entities: list[str], sources=None, year: int | None = None, head: int | None = 6, archetype: int = 2) -> None:
-        # v28: a name two known players share (Pedro, Marquinhos), or two players of the tournament, is never an option
-        same = self.same_name | (self.t.homonyms(e.comp) if e else set())
-        if correct in same:
-            return
-        o = opts4(correct, [w for w in wrong if w not in same], f"{gen}-{key}", head)
+        o = opts4(correct, wrong, f"{gen}-{key}", head)
         if not o:
             return
         y = year or e.real_year
@@ -413,20 +402,6 @@ class Nazionali:
             self.ask("ts_naz_ct", (e.comp, e.year, c), e, f"Chi era il commissario tecnico {t.di(c)} {e.ai}?", name, [*dict.fromkeys(same), *rest],
                      fame=80, head=None, script=f"{name} guidava {t.il(c)} {e.ai}.", entities=self.ents(e, t.cid(c)))
 
-    def senior(self) -> set[int]:
-        """v28 (SPEC §0.15): players who took the field for a senior national team at a World Cup or a Euro. Transfermarkt's
-        `international_caps` counts the player's current national team, which for a young one is the under-21 (Tresoldi:
-        24): caps and international goals are used only for these players."""
-        if not hasattr(self, "_senior"):
-            ids = {int(p) for (p,) in self.t.q("select distinct pid from pres join gm using(gid) where gm.comp in ('FIWC','EURO')")}
-            for m in intl.load()["matches"]:
-                for lu in m["lineups"].values():
-                    ids |= {int(p["id"][5:]) for p in lu if p["id"].startswith("tm:p:") and (p["start"] or p.get("on"))}
-                for xs in m.get("played", {}).values():
-                    ids |= {int(i[5:]) for i in xs if i.startswith("tm:p:")}
-            self._senior = ids
-        return self._senior
-
     def caps(self) -> None:
         """International caps and goals (Transfermarkt, 6 July 2026): who has more among four players of one country."""
         t = self.t
@@ -436,7 +411,7 @@ class Nazionali:
         caps, goals = {}, {}
         for pid, c, g, nat in rows:
             pid = int(pid)
-            if t.is_notable(pid) and t.fame(pid) >= 60 and pid in self.senior():
+            if t.is_notable(pid) and t.fame(pid) >= 60:
                 by[t.players[pid]["nat"] if pid in t.players else nat].append(pid)
                 caps[pid], goals[pid] = int(c), int(g or 0)
         for nat, pids in by.items():
@@ -637,7 +612,7 @@ class Nazionali:
         caps, goals = {}, {}
         for pid, c, g in rows:
             pid = int(pid)
-            if t.is_notable(pid) and t.fame(pid) >= 75 and pid in self.senior():
+            if t.is_notable(pid) and t.fame(pid) >= 75:
                 caps[pid] = int(c)
                 if (g or 0) >= 3:
                     goals[pid] = int(g)

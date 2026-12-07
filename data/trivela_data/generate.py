@@ -173,15 +173,6 @@ def main(only: list[str] | None = None) -> None:
     for game, items in packs.items():
         seen: set[str] = set()
         packs[game] = [it for it in items if it["sources"] and not (it["id"] in seen or seen.add(it["id"]))]
-    # v28: the dataset has no Champions League qualifiers; every list on the Champions League says so in its definition
-    for game in ("decina", "asta", "dischetto"):
-        for it in packs[game]:
-            if "comp:CL" in it["entities"]:
-                key = "definition" if "definition" in it else "description"
-                text = it.get(key) or ""
-                if "qualificazioni escluse" not in text:
-                    it[key] = (text.rstrip() + (" · " if key == "definition" and text else " " if text else "") + (
-                        "qualificazioni escluse" if key == "definition" else "Qualificazioni escluse.")).strip()
     # v26: what counts the knockout stage of the 2026 World Cup also cites openfootball. Not the questions on one game,
     # which cite their own score sheet (`src_game`: Transfermarkt for the group stage), nor the national-team totals of
     # the Transfermarkt profiles, nor the shirts of 2026 (group stage of Transfermarkt only)

@@ -13,11 +13,8 @@ Until v14 the first two were games of their own (Le Statistiche, La Stagione dei
 Only closed perimeters: a league season enters when every game is in the dataset (each club plays every other twice)
 and, for each kind of statistic, when every game carries the data it needs:
 - results and goals: the events add up with the score (`g_goal_ok`);
-- games, goals and assists (v28, SPEC §0.15): every game has a complete report (eleven starters a side, goal events that
-  add up with the score); a player whose assists in the events differ from those of his appearance rows, or with a goal
-  or an assist the line-ups do not put on the pitch, has no certain numbers that season (`unsure`) and is never a card,
-  an option or a top on them;
-- clean sheets: a goalkeeper who started, was not replaced and was not sent off, in a game with complete line-ups.
+- appearances and assists: every game has the appearance rows of both teams, and their goals add up with the score;
+- clean sheets: complete line-ups and minutes on top of that.
 Final places come from the club positions Transfermarkt records on the last matchday (point deductions included), and
 are used only where they agree with the table computed from the results. Ties at the top are never asked.
 """
@@ -27,6 +24,7 @@ from __future__ import annotations
 import random
 from collections import Counter, defaultdict
 
+from .gen_lists import scope
 from .tm_core import COMP_IT, IN_COMP, L5, OF_COMP, POS_IT, SRC_DATASET, TM, base, nat_it, opts4, season_label
 
 STAT_MIN_FAME = 70
@@ -64,6 +62,8 @@ class Seasons:
             self.games[(g["comp"], g["season"])].append(g)
         goal_ok = {int(r[0]) for r in q("select gid from g_goal_ok")}
         lu_ok = {int(r[0]) for r in q("select gid from g_lu_ok")}
+        apx_ok = {int(r[0]) for r in q(f"""select gm.gid from gm join apchk k using(gid)
+            where gm.comp in ({comps}) and k.n >= 22 and not gm.pens and k.tot = gm.hg + gm.ag""")}
         self.ok: dict[tuple, dict[str, bool]] = {}
         for key, gs in self.games.items():
             clubs = {g["home"] for g in gs} | {g["away"] for g in gs}
@@ -71,49 +71,13 @@ class Seasons:
             per = Counter([g["home"] for g in gs] + [g["away"] for g in gs])
             full = len(gs) == n * (n - 1) and all(per[c] == 2 * (n - 1) for c in clubs)
             ids = {g["gid"] for g in gs}
-            # v28 (SPEC §0.15): games, goals and assists only from complete match reports (line-ups and goal events)
-            self.ok[key] = {"full": full, "goals": full and ids <= goal_ok, "apx": full and ids <= goal_ok and ids <= lu_ok,
-                            "lu": full and ids <= goal_ok and ids <= lu_ok}
-        # season rows from the match reports: (comp, season) -> pid -> club -> [games, goals, assists]
+            self.ok[key] = {"full": full, "goals": full and ids <= goal_ok, "apx": full and ids <= apx_ok,
+                            "lu": full and ids <= apx_ok and ids <= lu_ok}
+        # appearance rows: (comp, season) -> pid -> club -> [games, goals, assists]
         self.apx = defaultdict(lambda: defaultdict(lambda: defaultdict(lambda: [0, 0, 0])))
-        for comp, season, pid, club, n in q(f"""select gm.comp, gm.season, p.pid, p.club, count(*) from pres p join gm using(gid)
-                where gm.comp in ({comps}) group by 1, 2, 3, 4"""):
-            self.apx[(comp, int(season))][int(pid)][int(club)][0] = int(n)
-        strays: set[tuple] = set()
-        for comp, season, pid, club, n in q(f"""select gm.comp, gm.season, pg.pid, pg.club, sum(pg.goals) from pg join gm using(gid)
-                where gm.comp in ({comps}) group by 1, 2, 3, 4"""):
-            row = self.apx[(comp, int(season))].get(int(pid), {}).get(int(club))
-            if row is None:
-                strays.add((comp, int(season), int(pid)))  # a goal by a player the line-ups do not have: no certain numbers
-            else:
-                row[1] = int(n)
-        for comp, season, pid, club, n in q(f"""select gm.comp, gm.season, e.player_assist_id, e.club_id, count(*) from game_events e
-                join gm on gm.gid = cast(e.game_id as bigint) where gm.ev_ok and e.type = 'Goals' and e.player_assist_id is not null
-                and e.description not ilike '%own-goal%' and gm.comp in ({comps}) group by 1, 2, 3, 4"""):
-            row = self.apx[(comp, int(season))].get(int(pid), {}).get(int(club))
-            if row is None:
-                strays.add((comp, int(season), int(pid)))
-            else:
-                row[2] = int(n)
-        # Transfermarkt's appearance rows give a second count of the assists, and it does not always agree with the goal
-        # events (Sterling, Premier League 2017/18: 11 in the events, 15 in the rows): a player whose two counts differ in
-        # a season has no certain numbers there (`unsure`, with the other count of assists), and so has a player with a
-        # goal or an assist the line-ups do not put on the pitch. He never gets a card, an option or a top on those numbers.
-        rows_ast = Counter()
-        for comp, season, pid, n in q(f"""select gm.comp, gm.season, a.pid, coalesce(sum(a.assists), 0) from apx a join gm using(gid)
-                where gm.comp in ({comps}) group by 1, 2, 3"""):
-            rows_ast[(comp, int(season), int(pid))] = int(n)
-        self.unsure: dict[tuple, dict[int, int]] = defaultdict(dict)  # (comp, season) -> pid -> the other count of assists
-        for (comp, season), by_pid in self.apx.items():
-            for pid, by_club in by_pid.items():
-                ev = sum(v[2] for v in by_club.values())
-                if rows_ast[(comp, season, pid)] != ev:
-                    self.unsure[(comp, season)][pid] = rows_ast[(comp, season, pid)]
-        for (comp, season, pid), n in rows_ast.items():  # assists in the rows of a player the reports do not have
-            if n and pid not in self.apx[(comp, season)]:
-                self.unsure[(comp, season)][pid] = n
-        for comp, season, pid in strays:
-            self.unsure[(comp, season)].setdefault(pid, rows_ast[(comp, season, pid)])
+        for comp, season, pid, club, n, g, a in q(f"""select gm.comp, gm.season, a.pid, a.club, count(*), sum(a.goals), sum(a.assists)
+                from apx a join gm using(gid) where gm.comp in ({comps}) group by 1, 2, 3, 4"""):
+            self.apx[(comp, int(season))][int(pid)][int(club)] = [int(n), int(g or 0), int(a or 0)]
         # verified goals (events, or appearances where they add up): (comp, season) -> pid -> club -> goals
         self.goals = defaultdict(lambda: defaultdict(Counter))
         for comp, season, pid, club, n in q(f"select gm.comp, gm.season, pg.pid, pg.club, sum(pg.goals) from pg join gm using(gid) where gm.comp in ({comps}) group by 1, 2, 3, 4"):
@@ -140,21 +104,6 @@ class Seasons:
         """The position played that season (the most frequent as a starter), else the one of his profile."""
         c = self.role.get((comp, season, pid))
         return c.most_common(1)[0][0] if c else self.t.players.get(pid, {}).get("pos")
-
-    def sure(self, comp: str, season: int, pid: int) -> bool:
-        """His games, goals and assists of that league season are certain (see `unsure`)."""
-        return pid not in self.unsure.get((comp, season), {})
-
-    def beats_unsure(self, comp: str, season: int, value: int, club: int | None = None) -> bool:
-        """No player with uncertain assists that season (for that club) could reach `value` assists."""
-        for pid, alt in self.unsure.get((comp, season), {}).items():
-            by = self.apx[(comp, season)].get(pid, {})
-            ev = by.get(club, [0, 0, 0])[2] if club is not None else sum(v[2] for v in by.values())
-            if club is not None and club not in by:
-                continue  # assists in the rows only: they say nothing of the club, and the player did not play for it
-            if max(ev, alt) >= value:
-                return False
-        return True
 
     def role_of(self, comp: str, season: int, pid: int) -> str | None:
         return POS_IT.get(self.pos_of(comp, season, pid))
@@ -202,12 +151,11 @@ class Seasons:
             # every player of that league season, to prove that the card points at one man only
             keyed: Counter = Counter()
             for pid, (n, g, a, pos, nat, _clubs) in rows.items():
-                for a2 in {a, self.unsure.get((comp, season), {}).get(pid, a)}:  # both counts of an unsure player
-                    keyed[(n, g, a2, POS_IT.get(pos))] += 1
-                    keyed[(n, g, a2, POS_IT.get(pos), nat)] += 1
+                keyed[(n, g, a, POS_IT.get(pos))] += 1
+                keyed[(n, g, a, POS_IT.get(pos), nat)] += 1
             for pid, (n, g, a, pos, nat, clubs) in rows.items():
                 role, line = POS_IT.get(pos), LINE.get(pos or "")
-                if not self.sure(comp, season, pid) or clubs != 1 or not role or not line or line == "GK" or not t.is_notable(pid) or t.fame(pid) < STAT_MIN_FAME:
+                if clubs != 1 or not role or not line or line == "GK" or not t.is_notable(pid) or t.fame(pid) < STAT_MIN_FAME:
                     continue
                 if not memorable(n, g, a, line):
                     continue
@@ -219,7 +167,7 @@ class Seasons:
                 # the wrong options: players of the same role (else line) of that season with the closest numbers
                 near = []
                 for q, (n2, g2, a2, pos2, _nat2, _c2) in rows.items():
-                    if q == pid or not self.sure(comp, season, q) or not t.is_notable(q) or n2 < 15 or LINE.get(pos2 or "") != line:
+                    if q == pid or not t.is_notable(q) or n2 < 15 or LINE.get(pos2 or "") != line:
                         continue
                     if (g2, a2) == (g, a):
                         continue  # the same goals and assists: the card would hinge on the games alone
@@ -263,12 +211,6 @@ class Seasons:
         for comp, season, pid, n in t.q(f"""select gm.comp, gm.season, e.pid, count(*) from ev e join gm using(gid)
                 where e.type = 'Cards' and e.descr ilike '%yellow card%' and e.pid is not null and gm.comp in ({comps}) group by 1, 2, 3"""):
             ev_y[(comp, int(season))][int(pid)] = int(n)
-        # v28: whether a second yellow is also «a yellow card» depends on who counts: a player who got one that season has
-        # no certain number of yellow cards and is never an option
-        second = defaultdict(set)
-        for comp, season, pid in t.q(f"""select distinct gm.comp, gm.season, e.pid from ev e join gm using(gid)
-                where e.type = 'Cards' and e.descr ilike '%second yellow%' and e.pid is not null and gm.comp in ({comps})"""):
-            second[(comp, int(season))].add(int(pid))
         kinds = (("gol", "ha segnato più gol", 1, 10, 6, ("ATT", "MID")), ("assist", "ha fornito più assist", 2, 7, 4, ("ATT", "MID")),
                  ("gialli", "ha ricevuto più cartellini gialli", None, 8, 4, ("DEF", "MID")))
         out = []
@@ -279,8 +221,8 @@ class Seasons:
                     continue
                 rows = self.season_rows(comp, season)
                 val = {p: (yc[(comp, season)][p] if idx is None else r[idx]) for p, r in rows.items()
-                       if self.sure(comp, season, p) and t.is_notable(p) and t.fame(p) >= STAT_MIN_FAME and r[0] >= 15 and LINE.get(r[3] or "") in lines
-                       and (idx is not None or (yc[(comp, season)][p] == ev_y[(comp, season)][p] and p not in second[(comp, season)]))}
+                       if t.is_notable(p) and t.fame(p) >= STAT_MIN_FAME and r[0] >= 15 and LINE.get(r[3] or "") in lines
+                       and (idx is not None or yc[(comp, season)][p] == ev_y[(comp, season)][p])}
                 used: set[int] = set()
                 for anchor in sorted(val, key=lambda p: (-val[p], -t.fame(p), p))[:8]:
                     v = val[anchor]
@@ -361,9 +303,9 @@ class Seasons:
                              f"Capocannoniere {lab}: {t.pname(p0)} con {r4[0][1]} gol; poi " + ", ".join(f"{t.pname(p)} {v}" for p, v in r4[1:4]) + ".",
                              [t.pid(p0)], fame=t.fame(p0))
             if ok["apx"]:
-                ast = {p: sum(v[2] for v in by.values()) for p, by in self.apx[(comp, season)].items() if self.sure(comp, season, p)}
+                ast = {p: sum(v[2] for v in by.values()) for p, by in self.apx[(comp, season)].items()}
                 r4 = self.top(ast)
-                if r4 and all(t.is_notable(p) for p, _ in r4) and self.beats_unsure(comp, season, r4[0][1]):
+                if r4 and all(t.is_notable(p) for p, _ in r4):
                     p0 = r4[0][0]
                     self.add(out, "stg_assist", (comp, season), comp, season, f"Chi ha fornito più assist {lab}?", t.pname(p0),
                              [t.pname(p) for p, _ in r4[1:4]],
@@ -380,17 +322,13 @@ class Seasons:
     def clean_sheets(self, out, comp, season, lab) -> None:
         """Games started and played to the end by a goalkeeper whose team conceded nothing."""
         t = self.t
-        # played to the end: not replaced and not sent off (from the report, not from the minutes of the appearance rows)
-        rows = t.q("""select l.pid, gm.gid, l.club, gm.home, gm.hg, gm.ag,
-                exists(select 1 from sub s where s.gid = l.gid and s.pout = l.pid)
-                or exists(select 1 from ev e where e.gid = l.gid and e.pid = l.pid and e.type = 'Cards'
-                          and (e.descr ilike '%red card%' or e.descr ilike '%second yellow%')) left_early
-            from lu l join gm using(gid)
+        rows = t.q("""select l.pid, gm.gid, l.club, gm.home, gm.hg, gm.ag, a.mins from lu l join gm using(gid)
+            join apx a on a.gid = l.gid and a.pid = l.pid
             where gm.comp = ? and gm.season = ? and l.starter and l.pos = 'Goalkeeper'""", comp, season)
         cs: Counter = Counter()
-        for pid, _gid, club, home, hg, ag, left_early in rows:
+        for pid, _gid, club, home, hg, ag, mins in rows:
             conceded = ag if club == home else hg
-            if conceded == 0 and not left_early:
+            if conceded == 0 and (mins or 0) >= 90:
                 cs[int(pid)] += 1
         r4 = self.top(dict(cs))
         if r4 and all(t.is_notable(p) for p, _ in r4):
@@ -416,9 +354,7 @@ class Seasons:
         if ok["apx"]:
             rows = {p: by[club] for p, by in self.apx[(comp, season)].items() if club in by}
             for gen, i, what in (("stg_club_presenze", 0, "ha giocato più partite"), ("stg_club_assist", 2, "ha fornito più assist")):
-                r4 = self.top({p: v[i] for p, v in rows.items() if i == 0 or self.sure(comp, season, p)})
-                if i == 2 and r4 and not self.beats_unsure(comp, season, r4[0][1], club):
-                    continue
+                r4 = self.top({p: v[i] for p, v in rows.items()})
                 if r4 and all(t.is_notable(p) for p, _ in r4) and r4[0][1] > 0:
                     p0 = r4[0][0]
                     unit = "presenze" if i == 0 else "assist"

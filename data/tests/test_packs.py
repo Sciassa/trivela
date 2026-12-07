@@ -131,11 +131,10 @@ def test_squad_value_questions():
     assert len(seasons) == 3 and max(seasons) - min(seasons) == 2
     for it in items:
         assert "Valori Transfermarkt al 1° gennaio" in it["question"] and "scesi in campo in campionato" in it["question"]
-        assert "senza valutazione = 0" in it["question"]  # v28: the definition covers players with no valuation yet
         assert sum(1 for e in it["entities"] if e.startswith("comp:")) == 1 and sum(1 for e in it["entities"] if e.startswith("tm:c:")) == 4
         values = [float(v.replace(",", ".")) for v in re.findall(r" (\d+(?:,\d+)?) mln €", it["script"])]
         assert len(values) == 4 and all(a >= 1.08 * b for a, b in zip(values, values[1:])), it["script"]
-        first = re.match(r"(.+?) \d", it["script"].split("conta zero. ")[1]).group(1)
+        first = re.match(r"(.+?) \d", it["script"].split("in campionato. ")[1]).group(1)
         assert it["options"][it["correct"]] == first, it["script"]  # the right option is the most valuable of the four
 
 
@@ -577,40 +576,3 @@ def test_nationality_from_the_national_team_when_the_dataset_has_none():
     assert crit["nat:Italy"] in quag[4] and crit["club:1038"] in quag[4]
     slo = [x for x in load("dischetto") if "nazionalità Slovenia" in x["title"] and "presenze in Serie A" in x["title"]]
     assert slo and all(x["ranking"][0]["name"] == "Samir Handanovic" for x in slo)
-
-
-def test_euro_played_means_on_the_pitch_not_on_the_bench():
-    """v28: the Euro line-ups hold the whole bench. «Ha giocato un Europeo» is who started or came on (the substitution
-    events), also in the line-ups kept out of La Formazione for missing a starter (England's, among others)."""
-    uni = load("incrocio")[0]
-    k = next(i for i, c in enumerate(uni["criteria"]) if c["id"] == "flag:euro_play")
-    played = {p[1] for p in uni["players"] if k in p[4]}
-    assert {"Fernando Torres", "Juan Mata", "Steven Gerrard", "Wayne Rooney"} <= played
-    assert not {"Víctor Valdés", "Morgan De Sanctis"} & played
-
-
-def test_one_sporting_nationality_per_player():
-    """v28 (SPEC §0.14, decision of the user): a player has ONE nationality, his sporting one. Jorginho is Italian, not
-    Brazilian; Subotic is Serbian (he played for Serbia, the dataset says Germany); Viviano and Albrighton, without one in
-    the dataset, get Wikidata's only citizenship; Aubameyang is only Gabonese. Wikidata never adds a second one."""
-    uni = load("incrocio")[0]
-    crit = uni["criteria"]
-
-    def nats(name):
-        out = []
-        for p in uni["players"]:
-            if p[1] == name:
-                out.append({crit[c]["label"] for c in p[4] + (p[5] if len(p) > 5 else []) if crit[c]["kind"] == "nat"})
-        return out
-
-    assert nats("Jorginho")[0] == {"Italia"}
-    assert nats("Neven Subotic")[0] == {"Serbia"}
-    assert nats("Emiliano Viviano")[0] == {"Italia"}
-    assert all(len(x) <= 1 for p in uni["players"] for x in [nats(p[1])[0]] if x)
-    assert not any(crit[c]["kind"] == "nat" for p in uni["players"] if len(p) > 5 for c in p[5])
-    for x in (x for g in ("decina", "asta", "dischetto") for x in load(g)):
-        names = {m["name"] for m in x.get("members", []) + x.get("ranking", [])}
-        if "nazionalità Brasile" in x["title"]:
-            assert "Jorginho" not in names
-        if "nazionalità Spagna" in x["title"]:
-            assert "Pierre-Emerick Aubameyang" not in names
