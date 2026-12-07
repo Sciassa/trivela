@@ -1,12 +1,12 @@
 {
-  "version": "4353383feb7f",
-  "generatedAt": "2026-12-07T09:29:41+00:00",
+  "version": "1185603dea4f",
+  "generatedAt": "2026-12-07T09:43:42+00:00",
   "snapshot": "2026-07-06",
   "counts": {
     "tiro_secco": 6551,
     "mercato": 1857,
     "decina": 1071,
-    "dischetto": 1304,
+    "dischetto": 1301,
     "formazione": 1153,
     "giramondo": 1800,
     "asta": 1500,
@@ -21,7 +21,7 @@
     "tiro_secco": 117,
     "mercato": 2,
     "decina": 29,
-    "dischetto": 74,
+    "dischetto": 72,
     "formazione": 6,
     "giramondo": 1,
     "asta": 37,
@@ -96,7 +96,7 @@
       "excluded_blacklist": 0
     },
     "dischetto": {
-      "kept": 1304,
+      "kept": 1301,
       "excluded_show": 5,
       "excluded_not_notable": 0,
       "excluded_blacklist": 0
@@ -517,12 +517,12 @@
       "8:0": 200
     },
     "dischetto": {
-      "0:0": 177,
-      "16:0": 189,
-      "1:0": 336,
-      "2:0": 212,
-      "4:0": 203,
-      "8:0": 187
+      "0:0": 176,
+      "16:0": 187,
+      "1:0": 337,
+      "2:0": 211,
+      "4:0": 202,
+      "8:0": 188
     },
     "formazione": {
       "0:2006": 18,

@@ -356,7 +356,8 @@ class TM:
             player_in_id pin from game_events where cast(game_id as bigint) in (select gid from g0)""")
         # openfootball goals (v26) do not say header or foot: unknown (null), never «not a header»
         c.execute("""create temp table goal0 as select gid, minute, club, pid, descr ilike '%own-goal%' own,
-            case when descr ilike '%openfootball%' then null else descr ilike '%header%' end header,
+            -- v28: the description also tells the assist («Header, … Assist: , Header»): the goal is the part before «Assist:»
+            case when descr ilike '%openfootball%' then null else split_part(descr, 'Assist:', 1) ilike '%header%' end header,
             -- v28: a penalty is a goal whose type is «Penalty»; «Penalty rebound» (a saved penalty put in on the rebound,
             -- Alioski at Euro 2020) is an ordinary goal; «Penalty: Fouled player» alone, without the type, is not known
             case when regexp_matches(descr, '(^|,\\s*)Penalty(,|$)') then true
@@ -398,7 +399,9 @@ class TM:
         c.execute("""create temp table pres as
             select l.gid, l.pid, l.club, true starter from lu l join luchk k using(gid) where l.starter and k.sh = 11 and k.sa = 11
             union
-            select s.gid, s.pin, s.club, false from sub s join luchk k using(gid) where k.sh = 11 and k.sa = 11""")
+            select s.gid, s.pin, s.club, false from sub s join luchk k using(gid) where k.sh = 11 and k.sa = 11
+            -- v28: a starter cannot also come on (a stray substitution event made Florenzi a substitute in a game he started)
+            and not exists (select 1 from lu l where l.gid = s.gid and l.pid = s.pin and l.starter)""")
         c.execute("""create temp table pres_any as select * from pres
             union
             select a.gid, a.pid, a.club, null from apx a join luchk k using(gid) join apchk c2 using(gid)

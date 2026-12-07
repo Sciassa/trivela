@@ -355,7 +355,7 @@ class Tournaments:
             name = f"{given} {p['family_name']}".strip()
             pid = by_dob.get((norm(name), p["birth_date"])) or by_team.get(("FIWC", year, r["team_name"], norm(name)))
             ko = r["stage_name"] not in ("group stage", "first group stage", "second group stage")
-            self.goals.append(("FIWC", year, r["team_name"], pid, name, ko, r["penalty"] == "1"))
+            self.goals.append(("FIWC", year, r["team_name"], pid, name, ko, r["penalty"] == "1", r["match_date"]))
         euro_dob = {}
         for r in csv.DictReader(open(intl.CACHE / "euro" / "euro_lineups.csv", encoding="utf-8")):
             euro_dob[(r["year"], r["name"].strip(), r["country_code"])] = r["birth_date"]
@@ -369,7 +369,7 @@ class Tournaments:
                     team = m["home_team"] if gl["country_code"] == m["home_team_code"] else m["away_team"]
                     name = gl["international_name"].strip()
                     pid = by_team.get(("EURO", y, team, norm(name))) or by_dob.get((norm(name), dob.get((name, gl["country_code"]), "")))
-                    self.goals.append(("EURO", y, team, pid, name, ko, gl.get("goal_type") == "PENALTY"))
+                    self.goals.append(("EURO", y, team, pid, name, ko, gl.get("goal_type") == "PENALTY", m["date"][:10]))
         self.unmatched = [g for g in self.goals if g[3] is None]
 
 
@@ -402,3 +402,216 @@ def expected_naz(tz: Tournaments, it: dict, team_en) -> set[str] | None:
     if g == "set_naz_rigori":
         return {x[3] for x in goals if x[6]}
     return None
+
+
+# ---------------------------------------------------------------------------------------------- rankings (Dal Dischetto)
+class GoalFacts:
+    """Details of every goal of the complete reports: minute, header, left foot, penalty, scorer came on as a sub."""
+
+    def __init__(self, f: Facts):
+        q = lambda s: f.db.execute(s).fetchall()  # noqa: E731
+        self.rows = defaultdict(list)  # gid -> [(pid, club, minute, header, left, penalty, sub)]
+        subs_in = defaultdict(dict)  # gid -> pid -> minute he came on
+        for gid, pin, minute in q("select game_id, player_in_id, minute from game_events where type = 'Substitutions' and player_in_id is not null"):
+            subs_in[int(gid)][int(pin)] = int(minute or 0)
+        for gid, pid, club, minute, descr in q("select game_id, player_id, club_id, minute, description from game_events where type = 'Goals'"):
+            gid = int(gid)
+            d = descr or ""
+            if pid is None or "own-goal" in d.lower() or gid not in f.goal_ok:
+                continue
+            pen = None if ("penalty" in d.lower() and not re.search(r"(^|,\s*)Penalty(,|$)", d) and "penalty rebound" not in d.lower()) \
+                else bool(re.search(r"(^|,\s*)Penalty(,|$)", d))
+            own = d.split("Assist:")[0].lower()  # the goal itself, not its assist («… Assist: , Header»)
+            self.rows[gid].append((int(pid), int(club), int(minute or 0), "header" in own, "left-footed" in own, pen,
+                                   int(pid) in subs_in[gid]))
+        self.dob = {int(p): d for p, d in q("select player_id, date_of_birth from players where date_of_birth is not null")}
+        self.height = {int(p): h for p, h in q("select player_id, height_in_cm from players where height_in_cm is not null")}
+
+
+def expected_rank(f: Facts, gf: GoalFacts, it: dict, nat_of) -> dict | None:
+    """player -> value of the ranking's definition, recomputed from the reports; None when the type is not handled."""
+    g = it["generator"].split("@")[0]
+    t = it["title"]
+    comps = ents(it, "comp:")
+    comp = comps[0] if comps else None
+    clubs = [int(c) for c in ents(it, "tm:c:")]
+    club = clubs[0] if clubs else None
+    ss = seasons_of(it)
+
+    def games(need):
+        gids = f.scope(comp, ss, club)
+        bad = [x for x in gids if ("lu" in need and x not in f.lu_ok) or ("goal" in need and x not in f.goal_ok)]
+        if bad:
+            raise Unverifiable(f"{len(bad)} partite con tabellino incompleto")
+        return gids
+
+    mine = (lambda c: c == club) if club else (lambda c: True)
+    out = Counter()
+    base = g.replace("dis_league_", "dis_").replace("dis_season_", "dis_")
+    if base in ("dis_apps", "dis_subapps", "dis_caps", "dis_tall", "dis_shirts", "dis_nogoal", "dis_nat_apps"):
+        clubs_of = defaultdict(set)
+        goals = Counter()
+        gids = games(("lu", "goal") if base == "dis_nogoal" else ("lu",))
+        starters = defaultdict(set)
+        for gid, pid, cl in f.db.execute("select game_id, player_id, club_id from game_lineups where type = 'starting_lineup'").fetchall() if base == "dis_subapps" else ():
+            starters[int(gid)].add(int(pid))
+        for gid in gids:
+            for pid, c in f.on[gid]:
+                if not mine(c):
+                    continue
+                if base == "dis_subapps":
+                    if pid not in starters[gid]:
+                        out[pid] += 1
+                elif base == "dis_caps":
+                    pass
+                else:
+                    out[pid] += 1
+                    clubs_of[pid].add(c)
+            if base == "dis_caps":
+                for pid, c in f.captains[gid]:
+                    if mine(c):
+                        out[pid] += 1
+            if base == "dis_nogoal":
+                for (pid, c), n in f.goals[gid].items():
+                    if mine(c):
+                        goals[pid] += n
+        if base == "dis_tall":
+            return {p: gf.height[p] for p in out if p in gf.height}
+        if base == "dis_shirts":
+            return {p: len(cs) for p, cs in clubs_of.items()}
+        if base == "dis_nogoal":
+            return {p: n for p, n in out.items() if goals[p] == 0 and f.pos.get(p) != "Goalkeeper"}
+        if base == "dis_nat_apps":
+            nat = re.search(r"nazionalità (.+?) con più", t).group(1)
+            return {p: n for p, n in out.items() if nat_of(p) == nat}
+        return dict(out)
+    if base in ("dis_scorers", "dis_home", "dis_away", "dis_headers", "dis_late", "dis_left", "dis_subgoals", "dis_pens", "dis_top",
+                "dis_vs", "dis_nat_scorers", "dis_old", "dis_young"):
+        first, last = {}, {}
+        for gid in games(("goal",)):
+            gg = f.games[gid]
+            for pid, c, minute, header, left, pen, sub in gf.rows[gid]:
+                if base == "dis_vs":
+                    if c == club or club not in (gg[2], gg[3]):
+                        continue
+                elif not mine(c):
+                    continue
+                if base == "dis_home" and c != gg[2] or base == "dis_away" and c != gg[3]:
+                    continue
+                if base == "dis_headers" and not header or base == "dis_left" and not left or base == "dis_late" and minute < 80:
+                    continue
+                if base == "dis_subgoals" and not sub:
+                    continue
+                if base == "dis_pens":
+                    if pen is None:
+                        raise Unverifiable("un gol con rigore non noto")
+                    if not pen:
+                        continue
+                out[pid] += 1
+                d = gg[7]
+                first[pid] = min(first.get(pid, d), d)
+                last[pid] = max(last.get(pid, d), d)
+        if base == "dis_nat_scorers":
+            nat = re.search(r"nazionalità (.+?) (?:in|nella|nel)", t).group(1)
+            return {p: n for p, n in out.items() if nat_of(p) == nat}
+        if base in ("dis_old", "dis_young"):
+            ref = last if base == "dis_old" else first
+            return {p: (dt_of(ref[p]) - dt_of(gf.dob[p])).days for p in out if p in gf.dob}
+        return dict(out)
+    if base == "dis_reds":
+        for gid in games(("goal",)):
+            for pid, c in f.reds[gid]:
+                out[pid] += 1
+        return dict(out)
+    return None
+
+
+def dt_of(x):
+    import datetime as dt
+
+    if isinstance(x, dt.datetime):
+        return x.date()
+    if isinstance(x, dt.date):
+        return x
+    return dt.date.fromisoformat(str(x)[:10])
+
+
+def check_rank(it: dict, exp: dict) -> list[str]:
+    """Differences between a published ranking and the recomputed values."""
+    errs = []
+    young = it["generator"].split("@")[0].endswith("young")
+    rk = it["ranking"]
+    key = (lambda x: x) if any(isinstance(k, str) for k in exp) else pid_of
+    for r in rk:
+        pid = key(r["id"])
+        if exp.get(pid) != r["value"]:
+            errs.append(f"{r['name']}: {r['value']} nel gioco, {exp.get(pid)} dai tabellini")
+    tenth = [r["value"] for r in rk if r["rank"] == 10] or [rk[-1]["value"]]
+    cut = tenth[0]
+    inside = {key(r["id"]) for r in rk}
+    for p, v in exp.items():
+        if p not in inside and ((v < cut) if young else (v > cut)):
+            errs.append(f"manca {p} con {v} (il decimo ha {cut})")
+    return errs
+
+
+def expected_naz_rank(tz: Tournaments, tm, it: dict, team_en) -> dict | None:
+    """Tournament rankings: goals and ages at goals from the sources (World Cups to 2022, Euros); the 2026 World Cup from
+    the facts layer (Transfermarkt's group stage checked against openfootball, which alone gives the knock-outs, §0.12);
+    assists, yellow cards and headers exist only in Transfermarkt's events and are recounted from the raw events."""
+    from .tm_core import GID_OF, NAT_ALIAS, TEAM_NAT
+
+    g = it["generator"].split("@")[0]
+    comps = set(ents(it, "comp:"))
+    ys = set(range(int(it["yearMin"]), int(it["yearMax"]) + 1))
+    if "EURO" in comps and 2021 in ys:
+        ys.add(2020)
+    canon = lambda n: NAT_ALIAS.get(TEAM_NAT.get(n, n), TEAM_NAT.get(n, n))  # noqa: E731
+    team = None
+    m = re.search(r"marcatori (?:dell'|della|degli|dei|del) ?(.+?):", it["title"])
+    if g == "dis_naz_squadra" and m:
+        team = canon(team_en(m.group(1)))
+    if g in ("dis_naz_assist", "dis_naz_gialli", "dis_naz_testa"):
+        seasons = {y - 1 if not (y in (2020, 2021)) else 2020 for y in ys}
+        kind = {"dis_naz_assist": "assist", "dis_naz_gialli": "yellow", "dis_naz_testa": "header"}[g]
+        out = Counter()
+        for comp, season, typ, pid, assist, descr in tm.q("""select g.comp, g.season, e.type, e.pid, null, e.descr from ev e join gm g using(gid)
+                where g.comp in ('FIWC','EURO')"""):
+            if comp not in comps or season not in seasons:
+                continue
+            d = (descr or "").lower()
+            if kind == "yellow" and typ == "Cards" and "yellow card" in d and "second yellow" not in d and pid:
+                out[int(pid)] += 1
+            if kind == "header" and typ == "Goals" and "header" in d.split("assist:")[0] and "own-goal" not in d and pid:
+                out[int(pid)] += 1
+        if kind == "assist":
+            for comp, season, aid in tm.q("""select g.comp, g.season, e.player_assist_id from game_events e join gm g on g.gid = cast(e.game_id as bigint)
+                    where e.type = 'Goals' and g.comp in ('FIWC','EURO') and e.player_assist_id is not null"""):
+                if comp in comps and season in seasons:
+                    out[int(aid)] += 1
+        return {f"tm:p:{p}": n for p, n in out.items()}
+    goals = [x for x in tz.goals if x[0] in comps and x[1] in ys]
+    if team:
+        goals = [x for x in goals if canon(x[2]) == team]
+    if any(x[3] is None for x in goals):
+        raise Unverifiable("marcatori della fonte non abbinati")
+    rows = [(x[3], x[7]) for x in goals]
+    if "FIWC" in comps and 2026 in ys:  # the 2026 World Cup: facts layer (Transfermarkt + openfootball)
+        for pid, d, tname in tm.q("""select g.pid, gm.date, case when g.club = gm.home then gm.hname else gm.aname end from goal g join gm using(gid)
+                                    where gm.comp = 'FIWC' and gm.season = 2025 and not g.own"""):
+            if team is None or canon(tname) == team:
+                rows.append((f"tm:p:{pid}", str(d)[:10]))
+    out, first, last = Counter(), {}, {}
+    for pid, d in rows:
+        out[pid] += 1
+        first[pid] = min(first.get(pid, d), d)
+        last[pid] = max(last.get(pid, d), d)
+    if g in ("dis_tournament_old", "dis_tournament_young"):
+        ref = last if g.endswith("old") else first
+        dob = {}
+        for pid in out:
+            p = tm.players.get(int(pid[5:])) if pid.startswith("tm:p:") else None
+            if p and p.get("dob"):
+                dob[pid] = p["dob"]
+        return {p: (dt_of(ref[p]) - dt_of(dob[p])).days for p in out if p in dob}
+    return dict(out)

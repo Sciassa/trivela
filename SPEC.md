@@ -367,6 +367,8 @@ Regole nate dalla verifica (v28):
 
   Resta solo per misurare la notorietà (`pres_any`, `pg_any`), che non è mai una risposta. Il 2012/13 non ha formazioni: le finestre di presenze ora partono dal 2013/14.
 - **Rigori.** È rigore solo un gol che Transfermarkt registra come «Penalty». La ribattuta dopo un rigore parato («Penalty rebound», Alioski a Euro 2020) è un gol normale. La sola nota «Penalty: Fouled player», senza tipo, vale «non noto».
+- **Gol di testa.** La descrizione di un gol contiene anche il tipo di assist («Header, … Assist: , Header»): il tipo del gol è solo la parte prima di «Assist:». Prima erano contati come gol di testa anche 6.142 gol di piede su assist di testa.
+- **Titolare o subentrato.** Chi parte titolare non entra anche dalla panchina nella stessa partita: un evento di cambio incoerente contava Florenzi due volte.
 - **Autogol nelle fonti UEFA.** I file degli Europei li chiamano `OWN`: vanno esclusi come tali.
 - **Stessa persona, nomi diversi.** Una persona delle formazioni dei tornei è lo stesso giocatore di Transfermarkt quando valgono tutte e tre:
   - stessa data di nascita;
