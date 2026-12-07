@@ -17,11 +17,13 @@ from __future__ import annotations
 import datetime as dt
 import hashlib
 import math
+import os
 import random
 import re
 import unicodedata
 import urllib.request
 from collections import Counter, defaultdict
+from pathlib import Path
 
 import json
 
@@ -29,7 +31,10 @@ import duckdb
 
 from .paths import CACHE, ROOT
 
-TM_DB = CACHE / "tm" / "transfermarkt-datasets.duckdb"
+# PR 38: the data platform points the generators at its game-ready layer (gold/transfermarkt_compat.duckdb, the same
+# tables, types and row order) through TRIVELA_TM_DB; without it nothing changes.
+TM_DB_OVERRIDE = os.environ.get("TRIVELA_TM_DB")
+TM_DB = Path(TM_DB_OVERRIDE) if TM_DB_OVERRIDE else CACHE / "tm" / "transfermarkt-datasets.duckdb"
 TM_DB_URL = "https://pub-e682421888d945d684bcae8890b0ec20.r2.dev/data/transfermarkt-datasets.duckdb"
 TM_DATASET = "https://github.com/dcaribou/transfermarkt-datasets"
 USER_AGENT = "TrivelaQuizBot/0.5 (non-commercial football quiz pipeline)"
@@ -277,6 +282,9 @@ def clean_club(name: str) -> str:
 def ensure_db() -> None:
     if TM_DB.exists():
         return
+    if TM_DB_OVERRIDE:
+        # never download over a file the platform was supposed to build
+        raise FileNotFoundError(f"TRIVELA_TM_DB={TM_DB_OVERRIDE} does not exist: run `python -m trivela_data.platform build`")
     TM_DB.parent.mkdir(parents=True, exist_ok=True)
     req = urllib.request.Request(TM_DB_URL, headers={"User-Agent": USER_AGENT})
     with urllib.request.urlopen(req, timeout=600) as r, open(TM_DB, "wb") as f:
