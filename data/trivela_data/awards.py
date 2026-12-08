@@ -21,10 +21,12 @@ from collections import defaultdict
 
 from .managers import sparql
 from .paths import ROOT
+from .tm_core import SNAPSHOT
 
 STATIC = ROOT / "static" / "awards.json"
 AWARDS = {"pallone": "Q166177", "scarpa": "Q233454"}
-LAST_YEAR = 2025  # the dataset snapshot is 6 July 2026: the 2026 ceremony is not in its window
+# ceremonies up to the year before the data snapshot (6 July 2026 -> 2025: the 2026 ceremony is not in its window)
+LAST_YEAR = int(SNAPSHOT[:4]) - 1
 
 
 def refresh() -> dict:

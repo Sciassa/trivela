@@ -38,7 +38,8 @@ TM_DB = Path(TM_DB_OVERRIDE) if TM_DB_OVERRIDE else CACHE / "tm" / "transfermark
 TM_DB_URL = "https://pub-e682421888d945d684bcae8890b0ec20.r2.dev/data/transfermarkt-datasets.duckdb"
 TM_DATASET = "https://github.com/dcaribou/transfermarkt-datasets"
 USER_AGENT = "TrivelaQuizBot/0.5 (non-commercial football quiz pipeline)"
-SNAPSHOT = "2026-07-06"
+# SNAPSHOT (the date of the latest match in the data), LAST_SEASON and their Italian labels are derived from the
+# data at import (data_dates() below, PR 38 hardening): a newer dataset moves every "dati al …" by itself.
 GID_OF = 2_000_000_000  # game ids from openfootball (openfootball.GID_BASE)
 
 L5 = ("IT1", "GB1", "ES1", "L1", "FR1")
@@ -187,6 +188,34 @@ def date_it(d: dt.date) -> str:
     return f"{d.day} {MONTHS[d.month - 1]} {d.year}"
 
 
+def data_dates() -> tuple[str, int]:
+    """(date of the latest match, start year of the latest season of the five leagues) of the Transfermarkt file the
+    generators read. Never the current date: the date the questions declare is the date of the data.
+    Without the file (tests, CI without data) the dates of the committed packs are used: nothing is generated then."""
+    env = os.environ.get("TRIVELA_SNAPSHOT")
+    if env:
+        d = dt.date.fromisoformat(env)
+        return env, d.year - (1 if d.month < 8 else 0)
+    if TM_DB.exists():
+        con = duckdb.connect(str(TM_DB), read_only=True)
+        try:
+            last = con.execute("select max(date) from games").fetchone()[0]
+            season = con.execute(f"select max(cast(season as int)) from games where competition_id in "
+                                 f"({', '.join(repr(c) for c in L5)})").fetchone()[0]
+        finally:
+            con.close()
+        return last.isoformat(), int(season)
+    manifest = ROOT.parent / "apps" / "web" / "public" / "data" / "manifest.json"
+    snap = json.loads(manifest.read_text(encoding="utf-8"))["snapshot"]
+    d = dt.date.fromisoformat(snap)
+    return snap, d.year - (1 if d.month < 8 else 0)
+
+
+SNAPSHOT, LAST_SEASON = data_dates()
+SNAPSHOT_IT = date_it(dt.date.fromisoformat(SNAPSHOT))          # "6 luglio 2026"
+SEASONS_IT = f"2012/13–{season_label(LAST_SEASON)}"            # "2012/13–2025/26"
+
+
 def fee_label(eur: float) -> str:
     if eur >= 1_000_000:
         v = eur / 1_000_000
@@ -322,7 +351,7 @@ def base(gen: str, params, *, year: int, year_max: int | None = None, fame: int,
     return d
 
 
-SRC_DATASET = {"family": "transfermarkt", "label": "Transfermarkt (dataset pubblico, dati al 6 luglio 2026)", "url": TM_DATASET}
+SRC_DATASET = {"family": "transfermarkt", "label": f"Transfermarkt (dataset pubblico, dati al {SNAPSHOT_IT})", "url": TM_DATASET}
 
 
 class TM:

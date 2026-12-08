@@ -29,7 +29,7 @@ from .gen_matches import lineup_item
 from .intl import SRC_EURO, SRC_WC
 from .gen_players import CLASSIC, GROUP, ROLE_IT, maglia_kind
 from .gen_testa import Testa
-from .tm_core import GID_OF, MASC_NATIONS, PLURALS, SNAPSHOT, SRC_DATASET, TM, age_label, base, date_it, nat_it, opts4, ranking, round_it, season_label
+from .tm_core import GID_OF, MASC_NATIONS, PLURALS, SNAPSHOT, SNAPSHOT_IT, SRC_DATASET, TM, age_label, base, date_it, nat_it, opts4, ranking, round_it, season_label
 
 NAT = ("FIWC", "EURO")
 NAME = {"FIWC": "Mondiali", "EURO": "Europei"}
@@ -435,7 +435,7 @@ class Nazionali:
                         continue
                     made += 1
                     q = "più presenze" if what == "presenze" else "segnato più gol"
-                    self.ask(f"ts_naz_{what}", (nat, p, what), None, f"Chi ha {q} con la propria nazionale? (Transfermarkt, dati al 6 luglio 2026)",
+                    self.ask(f"ts_naz_{what}", (nat, p, what), None, f"Chi ha {q} con la propria nazionale? (Transfermarkt, dati al {SNAPSHOT_IT})",
                              t.pname(p), [t.pname(x) for x in pick], fame=t.fame(p), year=2026, head=None,
                              script="; ".join(f"{t.pname(x)} {val[x]} {unit}" for x in sorted([p, *pick], key=lambda x: -val[x])) + " in nazionale.",
                              entities=["comp:FIWC", "comp:EURO", t.pid(p), *(t.pid(x) for x in pick)])
@@ -621,9 +621,9 @@ class Nazionali:
             for g in e.games:
                 tour.update(p for p in self.scorers(g) if t.known(p) and t.is_notable(p) and t.fame(p) >= 70)
         stats = [
-            ("presenze_naz", "Presenze in nazionale (al 6 luglio 2026)", "Partite giocate con la nazionale maggiore, secondo Transfermarkt (dati al 6 luglio 2026).",
+            ("presenze_naz", f"Presenze in nazionale (al {SNAPSHOT_IT})", f"Partite giocate con la nazionale maggiore, secondo Transfermarkt (dati al {SNAPSHOT_IT}).",
              "presenze", caps, lambda n: f"{n} presenze", 60),
-            ("gol_naz", "Gol in nazionale (al 6 luglio 2026)", "Gol segnati con la nazionale maggiore, secondo Transfermarkt (dati al 6 luglio 2026).",
+            ("gol_naz", f"Gol in nazionale (al {SNAPSHOT_IT})", f"Gol segnati con la nazionale maggiore, secondo Transfermarkt (dati al {SNAPSHOT_IT}).",
              "gol", goals, lambda n: f"{n} gol", 60),
             ("gol_tornei", f"Gol ai Mondiali e agli Europei ({min(e.year for e in self.eds)}–{max(e.year for e in self.eds)})",
              (f"Gol nelle fasi finali dei Mondiali 2006–{max(e.real_year for e in self.eds if e.comp == 'FIWC')} e degli Europei "

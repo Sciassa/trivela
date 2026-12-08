@@ -28,7 +28,7 @@ from . import (
 )
 from .paths import PACKS_OUT
 from .postprocess import finalize
-from .tm_core import SNAPSHOT, TM, TM_DATASET, norm, surname_of
+from .tm_core import SEASONS_IT, SNAPSHOT, TM, TM_DATASET, norm, surname_of
 
 GAMES = ["tiro_secco", "mercato", "decina", "dischetto", "formazione", "giramondo", "asta", "maglia", "testa_a_testa", "bandiere", "stemma", "figurina",
          "incrocio"]
@@ -237,7 +237,7 @@ def main(only: list[str] | None = None) -> None:
         "counts": {k: size(k, v) for k, v in packs.items()},
         "generators": {k: len({it["generator"] for it in v}) for k, v in packs.items()},
         "sources": [
-            {"family": "transfermarkt", "label": "Transfermarkt (dataset dcaribou/transfermarkt-datasets, stagioni 2012/13–2025/26)",
+            {"family": "transfermarkt", "label": f"Transfermarkt (dataset dcaribou/transfermarkt-datasets, stagioni {SEASONS_IT})",
              "url": TM_DATASET, "licence": "Dati © Transfermarkt; dataset pubblico, uso non commerciale"},
             {"family": "wikidata", "label": "Wikidata (date di nascita degli allenatori; albo d'oro di Pallone d'oro e Scarpa d'oro; ID Transfermarkt per stemmi e foto)", "url": "https://www.wikidata.org", "licence": "CC0"},
             {"family": "wikimedia", "label": "Wikimedia Commons (stemmi e foto con licenza libera, vedi assets-manifest.json)", "url": "https://commons.wikimedia.org",

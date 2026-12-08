@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 from collections import Counter, defaultdict
 
-from .tm_core import COMP_IT, IN_COMP, L5, POS_IT, SRC_DATASET, TM, articled, base, clean_club, fee_label, nat_it, season_label, window_label
+from .tm_core import COMP_IT, IN_COMP, L5, POS_IT, SNAPSHOT, SRC_DATASET, TM, articled, base, clean_club, fee_label, nat_it, season_label, window_label
 
 ICONIC = {7, 9, 10, 11, 45, 77, 80, 88, 99}
 # youth and reserve sides are not steps of a career (v16: «Juve Next Gen», «Jong Ajax», «Real Madrid Castilla» too)
@@ -40,8 +40,8 @@ def mercato(t: TM, big_limit: int = 1500, minor_limit: int = 900) -> list[dict]:
             return lg if lg in L5 else None
         return league.get((int(club), season))
 
-    rows = t.q("""select tr.player_id, tr.transfer_date, tr.from_club_id, tr.to_club_id, tr.from_club_name, tr.to_club_name, tr.transfer_fee
-        from transfers tr where tr.transfer_fee >= 1000000 and tr.transfer_date >= date '1993-07-01' and tr.transfer_date <= date '2026-07-06'""")
+    rows = t.q(f"""select tr.player_id, tr.transfer_date, tr.from_club_id, tr.to_club_id, tr.from_club_name, tr.to_club_name, tr.transfer_fee
+        from transfers tr where tr.transfer_fee >= 1000000 and tr.transfer_date >= date '1993-07-01' and tr.transfer_date <= date '{SNAPSHOT}'""")
     big, minor = [], []
     for pid, d, fc, tc, fn, tn, fee in rows:
         p = t.players.get(int(pid))
@@ -74,8 +74,8 @@ def giramondo(t: TM, limit: int = 2000) -> list[dict]:
     Returns to a club already listed (end of a loan, second spell) are left out: the clue list reads as
     "where he went, in order", without the back-and-forth that made loan careers unreadable.
     """
-    rows = t.q("""select player_id, transfer_date, to_club_id, to_club_name from transfers
-                  where to_club_name is not null and transfer_date is not null and transfer_date <= date '2026-07-06' order by player_id, transfer_date""")
+    rows = t.q(f"""select player_id, transfer_date, to_club_id, to_club_name from transfers
+                  where to_club_name is not null and transfer_date is not null and transfer_date <= date '{SNAPSHOT}' order by player_id, transfer_date""")
     careers = defaultdict(list)
     for pid, d, cid, cname in rows:
         careers[int(pid)].append((d, cid, cname))
