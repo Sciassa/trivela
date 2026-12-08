@@ -11,12 +11,12 @@ Questo documento non è un parere legale: riporta cosa dichiarano le fonti, cosa
   - della fonte si pubblicano solo versione e checksum;
   - le righe del crosswalk identificate da un *nome* Transfermarkt (allenatori, arbitri, stadi) restano fuori dalla release (`release.PRIVATE_CROSSWALK`), perché si ricostruiscono dal file;
   - restano nella release gli ID numerici dei giocatori, delle squadre e delle partite e i loro collegamenti, che Reep pubblica già in CC0.
-- **Conseguenza per l'archiviazione:** la copia primaria resta quella della fonte; la cache di Actions accelera soltanto. Se la fonte sparisse, resterebbero:
-  - i pacchetti già generati (in git);
-  - i metadati e la copertura (nella release);
-  - la cache di Actions, fino a 7 giorni dall'ultimo uso.
+- **Conseguenza per l'archiviazione:**
+  - la copia primaria resta quella della fonte;
+  - la cache di Actions, privata del repository e mai pubblica, tiene al massimo le ultime due versioni del file. Serve per accelerare e per ricostruire esattamente la versione approvata dopo un merge;
+  - se la fonte sparisse resterebbero i pacchetti già generati (in git), le release approvate (metadati, crosswalk, copertura, dati dell'app) e la cache, fino a 7 giorni dall'ultimo uso.
 
-  Un archivio privato (per esempio cifrato) è possibile, ma **richiede una tua decisione**: anche una copia cifrata in una release pubblica è una pubblicazione del file.
+  Un archivio permanente del file grezzo è possibile solo in un luogo privato, e **richiede una tua decisione**: anche una copia cifrata in una release pubblica è una pubblicazione del file.
 
 ## Fonti aperte
 

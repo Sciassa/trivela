@@ -11,7 +11,6 @@ Tre livelli di controllo:
 Ogni controllo scrive una riga in `meta.data_quality_results` e nel rapporto `quality.md`. Le gravità:
 
 - `error`: blocca la run, quindi niente gold pubblicato, niente pacchetti, niente release;
-- `apply.*`: blocca solo l'applicazione dei nuovi pacchetti all'app;
 - `warning` e `info`: finiscono nel rapporto e nella PR.
 
 | Controllo | Gravità | Cosa verifica |
@@ -35,20 +34,38 @@ Ogni controllo scrive una riga in `meta.data_quality_results` e nel rapporto `qu
 | `lineups.eleven_starters` | info | formazioni con almeno 11 titolari (99,6%) |
 | `freshness.<fonte>` | warning | età di `data_as_of` (Transfermarkt: 60 giorni; le altre: 400) |
 | `ingestion.failures` | warning | ingestioni fallite nella run |
-| `apply.snapshot_covers_data` | apply | i pacchetti dichiarano «dati al `tm_core.SNAPSHOT`»: un dataset più recente non si applica finché non si spostano insieme la data e i testi (SPEC §0.5) |
+| `matches.incomplete_records.<fonte>` | info | partite senza risultato, non giocate, con punteggio incompleto o datate fuori dalla stagione: marcate in `record_status`, mai corrette o indovinate |
+| `matches.record_status_set.<fonte>` | error | ogni partita del silver ha uno stato; solo quelle `complete` possono alimentare domande |
 
-## 2. Parità
+## 2. Parità a perdita zero
 
-`parity.dataset_parity` confronta il gold con il bronze tabella per tabella. `parity.output_parity` confronta i pacchetti generati con la baseline e, domanda per domanda, con i pacchetti committati. Ogni differenza ha una classe:
+Il confronto avviene sempre contro la baseline **approvata**: quella su `main` (`TRIVELA_APPROVED_REF`), mai quella che la candidate stessa propone. Una baseline candidata viaggia nella PR e diventa approvata solo con il merge.
+
+Ci sono tre livelli di confronto:
+
+- `parity.dataset_parity` confronta il gold con il bronze, tabella per tabella;
+- `parity.domain_parity` confronta i conteggi di dominio della nuova versione di Transfermarkt con quelli approvati: possono crescere, mai calare;
+- `parity.output_parity` confronta i pacchetti con la baseline e, domanda per domanda, con i pacchetti committati.
 
 | Classe | Quando | Effetto |
 |---|---|---|
 | `identical` | stessi byte | — |
 | `normalization` | cambia solo il manifest (orologio, contatori) | nessuno |
-| `additive` | domande, entità o ID nuovi, nulla tolto | si applica, la PR mostra il conteggio |
-| `new_information` | stessi ID, contenuto diverso (dati più recenti) | si applica, la PR mostra quante domande cambiano |
-| `suspect` | domande o entità tolte entro la tolleranza (5% per gioco, 2% delle entità) | si applica, ma la PR elenca un campione delle tolte da rileggere |
-| `regression` | pacchetto mancante, campo sparito, famiglia di ID pubblici sparita, rimozioni oltre la tolleranza, tabella del gold diversa dal bronze | **blocca** |
+| `additive` | domande, entità o ID nuovi; nulla tolto, nulla cambiato | si propone nella PR |
+| `new_information` | domande esistenti con contenuto cambiato | si propone, con il conteggio e un campione degli ID cambiati |
+| `approved_removal` | rimozioni, tutte coperte da un'eccezione valida | si propone |
+| `regression` | **anche una sola** domanda, entità o conteggio di dominio tolti senza eccezione; un pacchetto, un campo o una famiglia di ID scomparsi; un gold diverso dal bronze | **blocca**: niente release approvata |
+
+**Eccezioni** (`data/baseline/exceptions.json`):
+
+- elencano ogni ID tolto con il motivo;
+- valgono solo per la baseline indicata in `base_baseline_sha256`: non si riusano per rimozioni future;
+- la candidate le propone da sola e intitola la PR «[RICHIEDE APPROVAZIONE ESPLICITA]»;
+- diventano valide solo con il merge.
+
+Il test `test_no_question_lost_against_the_approved_baseline_of_the_default_branch` le ricontrolla in CI.
+
+**Data dichiarata:** il manifest dei pacchetti deve dichiarare la data dell'ultima partita dei dati da cui sono stati generati (`pipeline.check_snapshot`), altrimenti la corsa si blocca.
 
 ## 3. Test
 
@@ -63,7 +80,12 @@ Ogni controllo scrive una riga in `meta.data_quality_results` e nel rapporto `qu
 | `test_gold_rebuilds_the_transfermarkt_tables_exactly` | un file con lo schema esatto della baseline e valori limite (NULL, `-1`, decimali, timestamp) passa da silver a gold identico (gira in CI, senza rete) |
 | `test_built_warehouse_gold_matches_the_baseline_dataset` | il gold del magazzino locale è identico alla baseline (salta se il magazzino non c'è) |
 | `test_committed_app_data_matches_the_baseline` | `apps/web/public/data` cambia solo insieme alla baseline; gli ID legacy `tm:p:`/`x:p:` ci sono |
-| `test_parity_classifies_identical_suspect_and_regression` | classificazione della parità |
+| `test_parity_blocks_the_loss_of_a_single_question`, `…_single_entity` | una sola domanda o entità in meno blocca |
+| `test_removal_passes_only_with_an_exception_bound_to_the_approved_baseline` | eccezioni esplicite, legate alla baseline, con motivo |
+| `test_changed_questions_are_reported_not_silent`, `test_a_new_question_is_additive` | modifiche riportate, aggiunte libere |
+| `test_a_shrinking_domain_blocks_unless_approved` | conteggi di dominio |
+| `test_no_question_lost_against_the_approved_baseline_of_the_default_branch` | i dati committati contro la baseline di `main` |
+| `test_platform_lifecycle.py` | watermark che non avanzano su errore, fonti vuote rifiutate, fallback e riuso, versioni fissate, stato approvato, candidate solo prerelease, release approvata «latest», upload corrotto cancellato, pulizia delle sole candidate, round trip del pacchetto, date ricavate dai dati, aggiornamento dei file statici (errore, risposta parziale, fatti nuovi, nessuna novità), record incompleti marcati |
 | `test_release_archives_are_deterministic_and_verified` | archivi deterministici, checksum, Transfermarkt mai nel bronze pubblico |
 
 ## Verifica della migrazione (PR 38)

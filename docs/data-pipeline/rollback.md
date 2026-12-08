@@ -11,14 +11,15 @@ git revert <commit di merge della PR 38>
 Il revert:
 
 - toglie `data/trivela_data/platform/`, `data/baseline/`, `docs/` della piattaforma e `.github/workflows/data-platform.yml`;
-- ripristina `.github/workflows/data-update.yml`, l'aggiornamento mensile di prima;
-- annulla le due righe in `tm_core.py` e `paths.py` (gli override `TRIVELA_TM_DB` e `TRIVELA_PACKS_OUT`, che senza variabili d'ambiente non cambiano nulla).
+- ripristina `.github/workflows/data-update.yml`, l'aggiornamento mensile di prima, e `ci.yml` com'era;
+- annulla le modifiche a `tm_core.py`, `paths.py` e ai generatori: gli override `TRIVELA_TM_DB` e `TRIVELA_PACKS_OUT`, che senza variabili d'ambiente non cambiano nulla, e le date ricavate dai dati, che con il dataset attuale danno gli stessi testi;
+- toglie `data/state/approved.json`.
 
 Le release già pubblicate si possono lasciare (non disturbano) o cancellare da GitHub.
 
 ## 2. Annullare un aggiornamento dei dati
 
-Ogni aggiornamento dei pacchetti arriva come PR (`dati/aggiornamento-quotidiano`):
+Ogni aggiornamento dei pacchetti arriva come PR (`dati/aggiornamento`):
 
 - **non ancora unita:** basta chiuderla;
 - **già unita:**
@@ -30,11 +31,11 @@ git revert <commit di merge>
 In alternativa si ripristinano i dati dell'app da una release precedente, con verifica dei checksum:
 
 ```bash
-cd data && uv run python -m trivela_data.platform restore --tag data-20261207-abc123 --app-data
-uv run python -m trivela_data.platform baseline --accept --note "rollback a data-20261207-abc123"
+cd data && uv run python -m trivela_data.platform restore --tag data-20260706-abc123 --app-data
+uv run python -m trivela_data.platform baseline --accept --note "rollback a data-20260706-abc123"
 ```
 
-`restore --app-data` riscarica la release, verifica lo sha256 di ogni file con `release-manifest.json` e sostituisce `apps/web/public/data` in modo atomico (cartella nuova, poi rename). Poi si committano `apps/web/public/data` e `data/baseline`.
+`restore --app-data` riscarica la release, verifica lo sha256 di ogni file con `release-manifest.json` e sostituisce `apps/web/public/data` in modo atomico (cartella nuova, poi rename). Poi si committano `apps/web/public/data`, `data/baseline` e l'`approved-state.json` della stessa release (copiato in `data/state/approved.json`). È l'unico caso in cui si lancia un comando a mano, ed è facoltativo: chiudere la PR o fare `git revert` bastano per il rollback ordinario. Dopo il merge, il job approve ricostruisce e ripubblica.
 
 ## 3. Ripristinare il magazzino
 

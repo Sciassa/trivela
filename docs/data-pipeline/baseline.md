@@ -52,6 +52,10 @@ Test eseguiti prima della migrazione, su `main` (tree identico):
 | `pnpm typecheck` | ok |
 | `pnpm test` | 151 passati |
 
+## Baseline approvata e baseline candidata
+
+La baseline **approvata** è quella su `main`. Una candidate ne propone una nuova nella sua PR, insieme ai pacchetti e a `data/state/approved.json`; fino al merge il confronto si fa sempre con quella di `main` (`TRIVELA_APPROVED_REF=origin/main`). La scrittura è idempotente: se i fatti sono gli stessi, il file non cambia.
+
 ## Come cambia
 
 La baseline cambia solo con:
@@ -60,6 +64,6 @@ La baseline cambia solo con:
 uv run python -m trivela_data.platform baseline --accept --note "…"
 ```
 
-e solo **dopo aver letto il rapporto di parità**. Il workflow quotidiano lo fa insieme ai nuovi pacchetti nella stessa PR: la revisione della PR è la revisione della baseline.
+e solo **dopo aver letto il rapporto di parità**. Il workflow quotidiano lo fa da solo insieme ai nuovi pacchetti, nella stessa PR: la revisione della PR è la revisione della baseline. Le rimozioni richiedono in più `data/baseline/exceptions.json` ([validation.md](../data-quality/validation.md)).
 
 Il test `test_committed_app_data_matches_the_baseline` impedisce che `apps/web/public/data` cambi senza la baseline.

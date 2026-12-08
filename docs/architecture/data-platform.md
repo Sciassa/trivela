@@ -58,37 +58,34 @@ Si lanciano da `data/`, con `uv run python -m trivela_data.platform <comando>`; 
 
 ## Automazione
 
-`.github/workflows/data-platform.yml` gira ogni giorno, sostituisce il vecchio workflow mensile e fa questo:
+Il ciclo completo è descritto in [operations.md](../data-pipeline/operations.md). In breve, `.github/workflows/data-platform.yml` ha tre job separati:
 
-1. ripristina i metadati dell'ultima release (crosswalk, watermark, storia);
-2. chiede le versioni alle fonti e si ferma se nulla è cambiato;
-3. altrimenti esegue `run --apply`;
-4. aggiorna la baseline se i pacchetti cambiano;
-5. fa girare i test dei dati;
-6. pubblica la release, verificando i checksum;
-7. apre o aggiorna la PR `dati/aggiornamento-quotidiano`.
+- **candidate** (ogni giorno): versioni più recenti delle fonti e, il primo lunedì del mese, dei file di `data/static`; poi controlli, prerelease e PR `dati/aggiornamento`, solo se qualcosa cambia.
+- **approve** (dopo ogni merge che tocca i dati, compresa la PR 38): ricostruisce le versioni fissate in `data/state/approved.json`, richiede i pacchetti committati byte per byte e pubblica la release approvata.
+- **verify** (ogni PR sui dati): la stessa ricostruzione senza pubblicare la release approvata, più la parità a perdita zero contro `main`.
 
-Non fa mai push su `main`.
+Lo stato approvato avanza solo con un merge. Nessun segreto oltre al `GITHUB_TOKEN` di GitHub.
 
 ## Archiviazione
 
-L'archiviazione è gratuita, fuori dal PC dell'utente e fuori dalla storia di git. I dettagli sono in [operations.md](../data-pipeline/operations.md#archiviazione).
+L'archiviazione è gratuita, fuori dal PC dell'utente e fuori dalla storia di git.
 
-| Cosa | Dove | Perché |
+| Cosa | Dove | Note |
 |---|---|---|
-| Metadati, crosswalk, rapporti, copia dei dati dell'app | GitHub Release `data-<data>-<run>`, con un checksum per ogni file | gratuito, senza limite di spazio complessivo, ogni file sotto i 2 GiB, persistente |
-| Bronze delle fonti aperte (Reep, openfootball, file statici CC0/CC BY) | GitHub Release `bronze-<fonte>-<versione>`, una volta per versione | la copia resta anche se la fonte sparisce |
-| Transfermarkt, StatsBomb | **non ripubblicati**: si registrano solo versione e checksum; la copia primaria è quella della fonte; la cache di Actions serve solo ad accelerare | licenza non chiarita (vedi [licensing.md](../data-sources/licensing.md)) |
-| Magazzino di lavoro | `data/warehouse/` (ignorato da git) | si ricostruisce sempre dalle fonti e dalla release |
+| Release approvate `data-…` (latest) | GitHub Releases, conservate sempre | `trivela-open.duckdb` consultabile, Parquet, crosswalk, catalogo delle fonti, copertura, dati dell'app, stato approvato, rapporti, sha256 di ogni file |
+| Bronze delle fonti aperte `bronze-<fonte>-<versione>` | GitHub Releases, conservate sempre | Reep, openfootball, file statici con licenza aperta |
+| Candidate `candidate-…` | prerelease, 30 giorni | per la revisione; mai «latest» |
+| Transfermarkt, StatsBomb | **non ripubblicati** | versione e checksum nello stato approvato; il file Transfermarkt resta nella cache di Actions (privata del repository, al massimo 2 versioni) solo per accelerare e per ricostruire la versione approvata |
+| Magazzino di lavoro | `data/warehouse/` nel runner | si ricostruisce sempre |
 
 Valutati e scartati:
 
-- **Git LFS:** la quota gratuita di spazio e di banda mensile è limitata e oltre si paga; inoltre i puntatori resterebbero nella storia del repository e ogni clone o build scaricherebbe centinaia di MB;
-- **artifact di Actions:** scadono, al massimo dopo 90 giorni;
-- **cache di Actions:** 10 GB, con eviction dopo 7 giorni senza uso; non può essere l'unica copia di niente.
+- **Git LFS:** quota gratuita limitata e storia del repository appesantita;
+- **artifact di Actions** come archivio: scadono (qui servono solo per i rapporti);
+- **cache di Actions** come unica copia: viene svuotata dopo 7 giorni senza uso.
 
 ## Limiti noti
 
 - Il gold copre solo i domini di Transfermarkt. Le altre fonti (openfootball world, Reep) arricchiscono silver, crosswalk e copertura, ma **non entrano nelle domande**: farle entrare è una decisione di prodotto (SPEC §0.5, filtri dei 5 campionati invariati).
-- Il dataset Transfermarkt pubblico è fermo al **6 luglio 2026**: è la data dell'ultima partita nel file. Le domande dichiarano questa data (`tm_core.SNAPSHOT`). Se arriva un dataset più recente, il controllo `apply.snapshot_covers_data` impedisce di applicare i nuovi pacchetti finché qualcuno non sposta `SNAPSHOT` e le date nei testi (SPEC §0.5, v11.1).
+- Il dataset Transfermarkt pubblico è fermo al **6 luglio 2026**: è la data dell'ultima partita nel file, e il file a monte non cambia dal 5 settembre 2026. Le domande dichiarano la data dei dati, che si ricava dai dati stessi (`tm_core.data_dates()`): quando arriverà un dataset più recente, date e finestre delle stagioni si aggiorneranno da sole, e la PR della candidate lo mostrerà.
 - Le carriere Wikidata, i premi e le date di nascita degli allenatori restano file versionati in `data/static/`. La piattaforma li registra con checksum e provenienza e li carica nel silver, ma il loro aggiornamento resta manuale, con i comandi di sempre.

@@ -148,7 +148,7 @@ Contenuti dopo la v2:
 
 Decisione del committente (novembre 2026): semplificazione radicale. **Tutti i giochi usano solo il dataset Transfermarkt** `dcaribou/transfermarkt-datasets`. Le fonti di §0.3–§0.4 (openfootball, Wikipedia/Wikidata, StatsBomb, martj42, open-matchday, engsoccerdata, Fjelstul, ewenme, salimt) e l'archivio redazionale `content/` sono stati rimossi. Questa sezione prevale su §0.1–§0.4.
 
-- **Aggiornamento automatico**: dalla v18 il workflow `data-update.yml` riscaricava il dataset il 3 di ogni mese, rigenerava i pacchetti e apriva una pull request. Dalla v29 lo sostituisce l'aggiornamento **quotidiano** della piattaforma dati (§0.14): fonti versionate, controlli, release verificate, pull request `dati/aggiornamento-quotidiano` da rileggere e unire (mai un push diretto su `main`). Con la generazione riproducibile (§16) un giorno senza dati nuovi non propone nulla.
+- **Aggiornamento automatico**: dalla v18 il workflow `data-update.yml` riscaricava il dataset il 3 di ogni mese, rigenerava i pacchetti e apriva una pull request. Dalla v29 lo sostituisce l'aggiornamento **quotidiano** della piattaforma dati (§0.14): fonti versionate, controlli, release verificate, pull request `dati/aggiornamento` da rileggere e unire (mai un push diretto su `main`). Con la generazione riproducibile (§16) un giorno senza dati nuovi non propone nulla.
 - **Copertura:** stagioni 2012/13–2025/26 di Serie A, Premier League, LaLiga, Bundesliga, Ligue 1, Champions, Europa e Conference League, Coppa Italia e Supercoppe; Mondiali 2006–2026 (gironi 2026); Europei 2008–2024; trasferimenti con cifra (quasi tutti dal 2004). Si perdono gli anni precedenti, la Serie B, le amichevoli e qualificazioni delle Nazionali e la stagione 2026/27 (il dataset si ferma al 6 luglio 2026).
 - **Coerenza:** si scartano le partite in cui gli eventi-gol non tornano con il risultato (nel dataset i rigori delle serie finali sono sommati ai gol).
 - **Il Mappamondo** è vuoto: Transfermarkt non fornisce coordinate. Il gioco è escluso dal sorteggio finché non si decide una fonte geografica.
@@ -362,20 +362,23 @@ Richiesta dell'utente (dicembre 2026): una piattaforma dati gratuita, indipenden
   - **Open-Matchday** (non commerciale) fuori dalla pipeline;
   - **API-Football e Sportmonks** pronti ma disattivati finché non c'è un accordo scritto (niente acquisti);
   - **Sofascore, Flashscore, Diretta e OneFootball** vietati.
-- **Aggiornamento quotidiano**: `.github/workflows/data-platform.yml` sostituisce l'aggiornamento mensile. Fa queste cose:
-  - ripristina i metadati dell'ultima release;
-  - scarica solo le fonti cambiate (watermark, checksum, tentativi con attese crescenti, timeout);
-  - applica i controlli di qualità e parità;
-  - rigenera i pacchetti dal gold;
-  - pubblica una release verificata;
-  - se le domande cambiano, apre la PR `dati/aggiornamento-quotidiano`. Mai un push su `main`.
-- **Data dichiarata**: le domande dicono «dati al `SNAPSHOT`». Un dataset più recente non si applica all'app (controllo `apply.snapshot_covers_data`) finché non si spostano insieme la data e i testi, come chiede la v11.1 (§0.3).
-- **Archiviazione gratuita**:
-  - GitHub Releases per metadati, crosswalk, rapporti, copia dei dati dell'app e bronze delle fonti aperte;
-  - Transfermarkt e StatsBomb **non vengono ripubblicati**: se ne registrano solo versione e checksum, e la copia primaria resta quella della fonte;
-  - la cache di Actions accelera soltanto;
-  - niente Git LFS, niente database nella storia di git.
-- **Baseline**: `data/baseline/` (fotografia del dataset e dei pacchetti, elenco degli ID). I pacchetti committati cambiano solo insieme alla baseline (`test_committed_app_data_matches_the_baseline`).
+- **Automazione completa** (hardening della PR 38, decisione dell'utente: l'unico compito ordinario è rivedere e unire le PR). `.github/workflows/data-platform.yml` sostituisce l'aggiornamento mensile e ha tre job:
+  - **candidate**, ogni giorno: versioni più recenti delle fonti (solo quelle cambiate; quelle aperte invariate si riprendono dall'ultima release approvata) e, il primo lunedì del mese, i file di `data/static` (premi, date degli allenatori e carriere da Wikidata, fase finale del Mondiale 2026, formazioni internazionali), che il file precedente sostituisce in caso di errore o risposta parziale. Poi controlli, una **prerelease** `candidate-…` e, solo se qualcosa cambia, la PR `dati/aggiornamento`;
+  - **approve**, dopo ogni merge che tocca i dati (compresa questa PR): ricostruisce le versioni fissate in `data/state/approved.json` (commit, stamp, ETag con sha256), richiede i pacchetti committati byte per byte e pubblica la **release approvata** `data-…`, l'unica «latest», più il bronze delle fonti aperte;
+  - **verify**, su ogni PR che tocca i dati: la stessa ricostruzione e la parità a perdita zero contro `main`.
+- **Stato approvato:** `data/state/approved.json` è l'unico watermark. Avanza solo con il merge: una PR chiusa non fa avanzare nulla e la novità viene riproposta.
+- **Perdita zero:** nessuna domanda, entità, campo, famiglia di ID o conteggio di dominio della baseline approvata (su `main`) può sparire. Una rimozione richiede un'eccezione esplicita in `data/baseline/exceptions.json`, legata alla baseline e approvata con il merge; la candidate la propone da sola e lo dichiara nel titolo della PR.
+- **Date dai dati:** la data che le domande dichiarano («dati al …»), la fine delle finestre delle stagioni, il limite dei trasferimenti e gli ultimi anni di premi e carriere si ricavano dall'ultima partita del dataset (`tm_core.data_dates`), mai dall'orologio. Una data dichiarata diversa da quella dei dati blocca la pubblicazione. Con il dataset attuale i testi sono identici a prima.
+- **Fonti in errore:**
+  - una fonte essenziale (Transfermarkt, i file statici) che non si ottiene blocca tutto;
+  - una opzionale (Reep, openfootball) torna alla versione approvata;
+  - un file vuoto, illeggibile o con meno record della versione approvata è un errore, mai «una fonte senza dati».
+- **Record incompleti:** le partite senza risultato, non giocate o datate fuori dalla propria stagione sono marcate in `silver.matches.record_status`. Non si correggono e non alimentano domande.
+- **Archiviazione gratuita:** GitHub Releases. Le approvate e i bronze delle fonti aperte si conservano sempre; le candidate per 30 giorni. `trivela-open.duckdb` e i Parquet si consultano senza ricostruire nulla. Transfermarkt e StatsBomb **non vengono ripubblicati** (solo versione e checksum; il file Transfermarkt resta nella cache di Actions, privata, come acceleratore). Niente Git LFS, niente database nella storia di git.
+- **Accesso alle fonti:** nessuna fonte attiva richiede account o chiavi; l'unico segreto è il `GITHUB_TOKEN` creato da GitHub. Restano fuori dall'automazione:
+  - gli asset grafici: la build richiede gli originali Commons in cache e i loghi senza licenza non si possono depositare in una release;
+  - le API commerciali: serve un accordo scritto, non una chiave.
+- **Baseline:** `data/baseline/` (fotografia del dataset e dei pacchetti, elenco degli ID). I pacchetti committati cambiano solo insieme alla baseline (`test_committed_app_data_matches_the_baseline`).
 
 ## 0.13 Decisione v26: carriere dei giocatori da Wikidata
 

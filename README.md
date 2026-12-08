@@ -46,7 +46,7 @@ I dati delle domande sono già in `apps/web/public/data/` (un file per gioco, sc
 pnpm data:sync
 ```
 
-La piattaforma dati (SPEC §0.14) fa lo stesso lavoro con fonti versionate, controlli di qualità e parità e release su GitHub; gira ogni giorno in GitHub Actions e si può lanciare anche a mano (`docs/data-pipeline/operations.md`):
+La piattaforma dati (SPEC §0.14) fa lo stesso lavoro da sola, in GitHub Actions: ogni giorno controlla le fonti, apre una pull request solo se qualcosa cambia e, dopo il merge, pubblica la release approvata (`docs/data-pipeline/operations.md`). In locale, facoltativo:
 
 ```bash
 cd data && uv run python -m trivela_data.platform run

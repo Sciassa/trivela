@@ -1,103 +1,139 @@
 # Operazioni
 
-Tutti i comandi si lanciano da `data/`: `uv run python -m trivela_data.platform <comando>`.
+Dopo il merge della PR 38 la piattaforma dati lavora da sola, attraverso GitHub Actions (`.github/workflows/data-platform.yml`). **L'unico compito ordinario dell'utente è rivedere e unire le pull request che la piattaforma apre.** Non servono download, upload, script sul PC, credenziali da rinnovare o date da spostare.
 
-## Run completa in locale
+## Il ciclo di vita
 
-```bash
-uv run python -m trivela_data.platform run
+```
+ogni giorno (03:23 UTC)          merge della PR                     ogni PR che tocca i dati
+        │                              │                                     │
+   [candidate]                     [approve]                              [verify]
+ versioni più recenti        versioni fissate nello            versioni fissate nello stato
+ + file statici (1° lunedì)  stato approvato (main)            proposto dalla PR
+ controlli e parità          pacchetti = quelli committati     pacchetti = quelli committati
+ prerelease candidate-…      byte per byte, altrimenti stop    + parità a perdita zero contro main
+ PR dati/aggiornamento       release approvata data-… (latest) + prerelease candidate (round trip)
+ (solo se qualcosa cambia)   + bronze delle fonti aperte
 ```
 
-La run:
+### Stato approvato
 
-1. chiede a ogni fonte la sua versione;
-2. scarica solo ciò che è cambiato, nel bronze;
-3. ricarica il silver;
-4. ricostruisce il gold;
-5. esegue i controlli di qualità e la matrice di copertura;
-6. rigenera i pacchetti nella copia di lavoro `warehouse/export/app-data`;
-7. li confronta con la baseline.
+`data/state/approved.json` è l'unico watermark che conta. Per ogni fonte registra la versione da cui sono stati costruiti i pacchetti di `main` e il modo di ottenerla di nuovo (`pin`):
 
-Non tocca `apps/web/public/data` a meno di aggiungere `--apply`, e non pubblica nulla a meno di aggiungere `--release`. I rapporti finiscono in `warehouse/reports/<run>/`: `summary.md`, `quality.md`, `parity.md`, `coverage.md` e i rispettivi `.json`.
-
-Opzioni utili senza rete, o con copie già scaricate (che vengono comunque verificate):
-
-| Opzione | Effetto |
+| Fonte | Come si fissa una versione |
 |---|---|
-| `--tm-file ../data/cache/tm/transfermarkt-datasets.duckdb` | usa il file Transfermarkt locale |
-| `--reep-dir <cartella con latest.json, release.json e i Parquet>` | i checksum vengono verificati su `release.json` |
-| `--of-world-dir`, `--of-leagues-dir <clone>` | usa cloni locali di openfootball |
-| `--evaluation` | fa girare anche le fonti in valutazione (StatsBomb), solo nella sandbox |
-| `--force` | ricarica anche ciò che non è cambiato |
+| Transfermarkt | ETag del file e suo sha256 |
+| Reep | stamp della release e sha256 del suo `release.json` |
+| openfootball | commit git |
+| file statici | sha256, perché vivono nel repository |
 
-Tempi misurati su questo dataset:
+Lo stato cambia **solo con il merge** della PR che lo propone:
 
-| Passo | Tempo |
+- **PR chiusa senza merge:** non avanza nulla, e la corsa successiva ritrova le stesse novità;
+- **candidate:** non pubblica mai una release «latest»;
+- **release approvata:** nasce solo dalla corsa che segue il merge, e solo se le versioni approvate ridanno esattamente i dati committati.
+
+### Prima esecuzione dopo il merge della PR 38
+
+Il merge è un push su `main` che tocca `data/`, quindi avvia da solo il job **approve**:
+
+1. scarica Transfermarkt, Reep e openfootball **alle versioni registrate in questa PR**;
+2. verifica i checksum;
+3. costruisce bronze, silver e gold;
+4. esegue i controlli di qualità;
+5. rigenera i pacchetti e richiede che siano identici a quelli committati;
+6. pubblica la release approvata `data-20260706-…`, insieme alle release `bronze-…` delle fonti aperte.
+
+Il rapporto è nel riepilogo del job e negli artifact. La mattina dopo parte la prima **candidate** programmata.
+
+Se una fonte a monte fosse cambiata tra la PR e il merge, il job approve lo segnala e si ferma. Una sola eccezione: Transfermarkt, se la versione approvata è ancora nella cache di Actions, viene presa da lì. La candidate del giorno dopo propone la versione nuova in una PR.
+
+## Aggiornamenti ordinari
+
+| Fonte | Controllo | Metodo di acquisizione | Autenticazione | Se non risponde |
+|---|---|---|---|---|
+| Transfermarkt (`dcaribou/transfermarkt-datasets`) | ogni giorno (HEAD, ETag) | download del file DuckDB pubblicato; cache di Actions per ETag | nessuna | **essenziale**: la candidate si ferma, nulla cambia |
+| Reep | ogni giorno (`latest.json`) | Parquet con sha256 da `release.json` | nessuna | opzionale: versione approvata, oppure i suoi dati dall'ultima release approvata |
+| openfootball world e leagues | ogni giorno (`git ls-remote`) | `git fetch` del commit esatto | nessuna | come Reep |
+| Wikidata (premi, date di nascita degli allenatori, carriere) | il primo lunedì del mese | query SPARQL pubbliche (`static_refresh.py`) | nessuna | file precedente tenuto, errore nel rapporto |
+| openfootball/worldcup (fase finale del Mondiale 2026) | il primo lunedì del mese | `git clone` | nessuna | file precedente tenuto |
+| Fjelstul, bokamosho98 (formazioni di Mondiali ed Europei) | il primo lunedì del mese (nuovo commit a monte) | CSV da raw.githubusercontent.com | nessuna | file precedente tenuto |
+| Stemmi e foto (Wikimedia Commons, football-logos) | **non automatizzati**: vedi [source-registry.md](../data-sources/source-registry.md#limiti) | — | — | — |
+| StatsBomb, Open-Matchday | mai: solo valutazione | — | — | — |
+| API-Football, Sportmonks | mai: disattivate | — | API key, più un accordo scritto che non esiste | — |
+
+Regole comuni:
+
+- **Idempotenza:**
+  - una fonte invariata non si riscarica: le fonti aperte invariate si riprendono dall'ultima release approvata;
+  - una versione già nel bronze non si riscrive;
+  - la stessa versione dei dati dà gli stessi pacchetti, byte per byte;
+  - se nulla è cambiato non si apre nessuna PR;
+  - una release approvata già pubblicata non si ripubblica.
+- **Dipendenze:** Reep collega gli ID di Transfermarkt, quindi se cambia Transfermarkt si riscarica anche Reep.
+- **Errori:**
+  - un download, un checksum o un parsing falliti, un file senza record o con meno record della versione approvata sono **un errore**, mai «una fonte senza dati»;
+  - la transazione si annulla e il silver precedente resta;
+  - il watermark non avanza;
+  - una fonte essenziale che fallisce blocca tutto;
+  - una opzionale ricade sulla versione approvata, e se nemmeno quella è disponibile la corsa si ferma, perché una release senza i suoi dati perderebbe informazioni.
+- **Tempi:** il download ha un timeout; HTTP fa 4 tentativi con attese crescenti su 429, 5xx e rete; il job ha un tempo massimo.
+
+## Le date dei dati
+
+La data che le domande dichiarano («dati al 6 luglio 2026») è **la data dell'ultima partita del dataset**, ricavata dai dati a ogni generazione (`tm_core.data_dates()`), mai dall'orologio. Insieme a lei si aggiornano da sole:
+
+- la fine delle finestre delle stagioni («2012/13–2025/26»);
+- il limite dei trasferimenti;
+- l'ultimo anno del Pallone d'oro;
+- l'ultimo anno delle carriere Wikidata.
+
+Il controllo `check_snapshot` blocca un pacchetto la cui data dichiarata non coincide con quella dei dati.
+
+| Data | Dove |
 |---|---|
-| Transfermarkt, dal bronze al silver | circa 25 s |
-| Reep | circa 20 s |
-| openfootball | circa 10 s |
-| gold | circa 10 s |
-| generazione | circa 50 s |
-| run completa da zero | circa 2 min |
+| ultimo dato disponibile (`data_as_of`) | `approved.json`, `meta.source_watermarks`, manifest della release |
+| data dichiarata dalle domande | `manifest.json` (`snapshot`), testi delle domande |
+| acquisizione (`retrieved_at`) | `meta.source_ingestions` |
+| generazione | `manifest.json` (`generatedAt`) |
+| pubblicazione | data di pubblicazione della release su GitHub |
 
-## Aggiornamento quotidiano (GitHub Actions)
+## Perdita zero
 
-`.github/workflows/data-platform.yml` parte alle 03:23 UTC, oppure a mano con «Run workflow» (opzione «ricostruisci anche se nessuna fonte è cambiata»). I passi:
+Nessuna domanda, entità, campo, famiglia di ID o conteggio di dominio dei dati approvati può sparire senza un'approvazione esplicita ([validation.md](../data-quality/validation.md)). Se la candidate ne trova:
 
-1. **cache:** ripristina dalla cache di Actions il file Transfermarkt, solo come acceleratore;
-2. **ripristino:** `restore --meta` carica i metadati dell'ultima release `data-…` (crosswalk, watermark, storia);
-3. **scoperta:** `discover --exit-code`; se nessuna fonte è cambiata (codice 3) il job finisce;
-4. **run:** `run --apply` copia i nuovi pacchetti in `apps/web/public/data` solo se qualità e parità non bloccano e se la data dichiarata dalle domande copre i dati (`apply.snapshot_covers_data`);
-5. **baseline:** se i pacchetti sono cambiati, `baseline --accept` e `node tools/flags.mjs`;
-6. **test:** `uv run pytest`;
-7. **pubblicazione:** `release`, che crea una prerelease, riscarica e verifica i checksum, poi pubblica; carica una volta per versione anche il bronze delle fonti aperte e applica la retention;
-8. **pull request:** se i pacchetti sono cambiati, apre o aggiorna la PR `dati/aggiornamento-quotidiano`, con riepilogo, parità, qualità e copertura nella descrizione;
-9. **rapporti:** li carica come artifact per 30 giorni.
+- scrive l'elenco in `data/baseline/exceptions.json`, legato alla baseline approvata;
+- intitola la PR «[RICHIEDE APPROVAZIONE ESPLICITA]».
 
-Il workflow non fa mai push su `main`: la PR va riletta e unita a mano.
+Unire la PR approva quelle rimozioni; chiuderla le rifiuta.
 
-**Idempotenza:**
+## Persistenza e consultazione
 
-- una fonte che non è cambiata non si riscarica (watermark);
-- una versione già nel bronze non si riscrive;
-- ogni adattatore sostituisce solo le proprie righe silver;
-- la stessa versione dei dati dà gli stessi pacchetti (generazione deterministica, SPEC §16).
+Tutto ciò che si può ripubblicare è nelle release del repository:
 
-**Errori:**
-
-- un'ingestione fallita si registra (`failed`) e lascia intatti il silver e il watermark precedenti;
-- se fallisce Transfermarkt non si ricostruisce nulla;
-- un controllo bloccante ferma la run prima della generazione o dell'applicazione;
-- ogni download ha un timeout e 4 tentativi con attese crescenti (429/5xx/rete).
-
-## Archiviazione
-
-| Tipo | Contenuto | Retention |
+| Release | Contenuto | Conservazione |
 |---|---|---|
-| Release `data-<YYYYMMDD>-<run>` | `meta-*.parquet` (crosswalk, registro, versioni, ingestioni, watermark, conflitti, qualità, run, copertura), `silver-open-*.parquet` (solo fonti aperte), `app-data.tar.gz`, i rapporti e `release-manifest.json` (sha256 di ogni file, versioni delle fonti, `retrieved_at`, `data_as_of`) | ultime 30 |
-| Release `bronze-<fonte>-<versione>` | file grezzi delle fonti con `mirror_public` | ultime 3 versioni per fonte |
+| `data-<data>-<hash>` (approvata, latest) | `trivela-open.duckdb` (metadati, crosswalk, catalogo delle fonti, silver delle fonti aperte), gli stessi in Parquet, `coverage.csv`, `app-data.tar.gz`, `approved-state.json`, rapporti, `release-manifest.json` con gli sha256 | **sempre** |
+| `bronze-<fonte>-<versione>` | file grezzi delle fonti aperte (Reep, openfootball, file statici CC0/CC BY) | sempre |
+| `candidate-<data>-<run>` (prerelease) | come la release approvata, per la revisione | 30 giorni |
 
-Transfermarkt e StatsBomb non vengono mai caricati.
+Per consultare i dati senza ricostruire nulla basta un client DuckDB sul file `trivela-open.duckdb` della release più recente. In alternativa si possono leggere i Parquet direttamente dall'URL dell'asset con `httpfs`. Transfermarkt e StatsBomb non sono nelle release, per la licenza: le loro tabelle si ottengono solo rieseguendo la pipeline, che lo fa da sola.
 
-Ogni file di una release resta sotto i 2 GiB: il più grande è `bridges.parquet` di Reep, circa 260 MB. GitHub non pone limiti allo spazio totale delle release.
+## Comandi (uso locale, facoltativo)
 
-## Comandi singoli
+Si lanciano da `data/`, con `uv run python -m trivela_data.platform <comando>`:
 
 | Comando | Uso |
 |---|---|
-| `discover` | versioni a monte confrontate con i watermark, senza scaricare |
-| `ingest [--source X] [--strict]` | `--strict` esce con un errore se un'ingestione fallisce |
-| `build` | ricostruisce il gold |
-| `quality` | esce con 1 se un controllo bloccante fallisce |
-| `coverage` | matrice di copertura |
-| `generate [--out DIR]` | genera nella copia di lavoro o nella cartella indicata |
-| `parity [--packs DIR]` | esce con 1 se c'è una regressione |
-| `apply [--run-id R]` | con `--run-id` rifiuta se i controlli di quella run non sono passati |
-| `baseline --accept [--tm-db FILE] [--note TESTO]` | vedi [baseline.md](baseline.md) |
-| `release [--dry-run] [--tag T] [--no-prune]` | `--dry-run` prepara e verifica il pacchetto in `warehouse/export/<run>` senza pubblicare |
-| `restore [--tag T] [--meta] [--app-data]` | vedi [rollback.md](rollback.md) |
+| `candidate [--dry-run] [--refresh-static[-now]] [--publish]` | ciò che fa il job candidate |
+| `approve [--publish]` | ciò che fa il job approve |
+| `verify [--publish-candidate]` | ciò che fa il job verify |
+| `run` | `candidate --dry-run`: tutto in locale, senza scrivere nulla fuori dal magazzino |
+| `discover --exit-code` | confronta le versioni a monte con lo stato approvato, senza scaricare |
+| `ingest`, `build`, `quality`, `coverage`, `generate`, `parity --baseline-ref origin/main`, `baseline --accept`, `apply` | singoli passi |
+| `release` | prepara un pacchetto e ne verifica checksum e round trip, senza pubblicare |
+| `restore [--tag T] [--meta] [--app-data]` | ripristino ([rollback.md](rollback.md)) |
 
-## Il vecchio percorso
+Opzioni per lavorare senza rete: `--tm-file`, `--reep-dir`, `--of-world-dir`, `--of-leagues-dir`, `--no-releases`.
 
-`pnpm data:sync` e `pnpm data:generate` funzionano come prima: leggono `data/cache/tm` e scrivono in `apps/web/public/data`. Restano utili per le sessioni a mano, per esempio dopo un cambio dei generatori. La piattaforma produce gli stessi pacchetti.
+`pnpm data:sync` e `pnpm data:generate` funzionano come prima, per chi lavora sui generatori. Se cambiano i pacchetti va riscritta anche la baseline (`baseline --accept`), e la PR lo mostra.

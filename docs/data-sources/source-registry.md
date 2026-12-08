@@ -36,6 +36,35 @@ Il contratto comune è in `adapters/base.py`: `discover`, poi `fetch` nel bronze
 | `statsbomb.py` | `git ls-remote` | solo `competitions.json` (partite con `TRIVELA_STATSBOMB_MATCHES=1`) | solo con `--evaluation`, solo nella sandbox, mai nel crosswalk pubblico |
 | `commercial.py` | — | — | API-Football, Sportmonks e Open-Matchday: non mandano mai una richiesta, non leggono chiavi |
 
+## Accesso automatico, provider per provider
+
+| Fonte | Controllo | Aggiornamento a monte | Acquisizione | Autenticazione e segreti | Licenza | Si conserva | Si pubblica |
+|---|---|---|---|---|---|---|---|
+| Transfermarkt | ogni giorno | irregolare (file fermo dal 5 settembre 2026, ultima partita del 6 luglio 2026) | HTTP dal bucket pubblico del dataset | nessuna | CC0 dichiarata dall'autore del dataset, diritti di Transfermarkt non chiariti | bronze nel runner; cache di Actions (privata del repository, al massimo 2 versioni) | **no**: solo versione e checksum |
+| Reep | ogni giorno | circa settimanale | `latest.json` → `release.json` → Parquet con sha256 | nessuna | CC0 | sì | sì (`bronze-reep-…`, crosswalk, alias) |
+| openfootball world e leagues | ogni giorno | settimane | `git ls-remote` e fetch del commit | nessuna | CC0 | sì | sì |
+| Wikidata | primo lunedì del mese | continuo | SPARQL pubblico, con pause e `Retry-After` | nessuna | CC0 | sì (`data/static`) | sì |
+| openfootball/worldcup | primo lunedì del mese | evento | git | nessuna | CC0 | sì | sì |
+| Fjelstul (Mondiali) | primo lunedì del mese | raro | CSV a un commit fissato, aggiornato quando cambia | nessuna | CC BY-SA 4.0 | sì | sì, con attribuzione |
+| bokamosho98 (Europei) | come Fjelstul | raro | come Fjelstul | nessuna | non dichiarata (decisione dell'utente) | sì (`data/static`, come prima) | no |
+| GitHub (release, PR, workflow) | — | — | `gh` con il `GITHUB_TOKEN` del workflow | automatica: **nessun segreto da creare o rinnovare** | — | — | — |
+| API-Football, Sportmonks | mai | — | — | API key, più un accordo scritto | commerciale | — | — |
+
+Le fonti di oggi non richiedono account, chiavi o rinnovi: la piattaforma non chiede alcun segreto oltre al token che GitHub crea da solo a ogni esecuzione.
+
+## Limiti
+
+**Stemmi e foto** (`crests.json`, `photos.json`, `assets_sources.json`, `logos_map.json`) non sono aggiornati automaticamente:
+
+- la build delle varianti pixel ha bisogno degli originali in cache, che dovrebbero essere riscaricati da Wikimedia Commons a ogni scadenza della cache di Actions (7 giorni), entro il limite di circa 600 kB al minuto per i client senza contatto: ore di download ogni volta;
+- i loghi di `luukhopman/football-logos` non hanno una licenza dichiarata e quindi non si possono depositare in una release pubblica come scorta.
+
+Il gioco funziona con gli asset attuali; restano solo nuove squadre o foto non ancora coperte.
+
+L'alternativa compatibile è depositare in una release gli originali con licenza Commons (CC0, PD, CC BY, CC BY-SA, ripubblicabili con attribuzione) e lasciare fuori i loghi senza licenza. Richiede una decisione sul perimetro della release.
+
+**API-Football e Sportmonks:** l'automazione tecnica sarebbe banale (chiave in un segreto di GitHub). L'ostacolo è legale e non tecnico: i loro termini non concedono di pubblicare i dati in un'app, e serve un accordo scritto con il fornitore. Equivalenti senza questa limitazione, per i risultati, sono openfootball (CC0, già integrato) e Wikidata (CC0). Per le statistiche dettagliate non esiste oggi un equivalente aperto e completo.
+
 ## Aggiungere una fonte
 
 1. Verifica la licenza e registrala in `registry.py`. Imposta `redistribution`, `mirror_public` e `status` in modo prudente: in caso di dubbio, `evaluation` e `mirror_public=False`.
