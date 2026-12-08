@@ -24,7 +24,7 @@ import shutil
 from pathlib import Path
 
 from ..util import download, http_get, sha256_bytes
-from .base import Adapter, Discovery, FetchResult
+from .base import Adapter, Discovery, EmptySource, FetchResult
 
 BASE = "https://data.reep.football/"
 LATEST = BASE + "releases/latest.json"
@@ -48,11 +48,22 @@ class Reep(Adapter):
         with http_get(LATEST, timeout=60) as r:
             return json.loads(r.read())
 
-    def discover(self) -> Discovery:
+    def discover(self, pin: dict | None = None) -> Discovery:
         self.check_allowed()
-        latest = self._latest()
+        if pin and pin.get("stamp"):
+            # the approved release: Reep keeps every release under its stamp; its manifest is checked against the
+            # sha256 recorded when it was approved
+            latest = {"stamp": pin["stamp"], "generated_at": pin.get("generated_at"),
+                      "release": {"key": pin["release_key"], "sha256": pin["release_sha256"]}}
+        else:
+            latest = self._latest()
         return Discovery(version=latest["stamp"], upstream_ref=f"stamp:{latest['stamp']}",
                          upstream_published_at=latest.get("generated_at"), extra={"latest": latest})
+
+    def pin(self, discovery: Discovery, fetched: FetchResult) -> dict:
+        latest = discovery.extra["latest"]
+        return {"stamp": latest["stamp"], "release_key": latest["release"]["key"],
+                "release_sha256": latest["release"]["sha256"], "generated_at": latest.get("generated_at")}
 
     def fetch(self, discovery: Discovery, dest: Path, staging: Path) -> FetchResult:
         self.check_allowed()
@@ -166,10 +177,13 @@ class Reep(Adapter):
         con.execute(f"""insert into silver.entity_aliases
             select distinct l.cid, a.alias, 'wikidata', a.language, '{P}', '{version}' from {pq('overlay_aliases')} a
             join _ok l on l.reep_id = a.reep_id where a.alias is not null order by all""")
+        n_links = con.execute("select count(*) from _link").fetchone()[0]
+        if n_links == 0:
+            raise EmptySource("Reep: no Transfermarkt id linked (empty or unreadable bridges)")
         counts = {
             "crosswalk": con.execute(f"select count(*) from meta.entity_external_ids where evidence_source = '{P}'").fetchone()[0],
             "aliases": con.execute(f"select count(*) from silver.entity_aliases where _source = '{P}'").fetchone()[0],
-            "conflicts": con.execute(f"select count(*) from meta.data_conflicts where conflict_id like '{P}:%'").fetchone()[0],
+            "_conflicts": con.execute(f"select count(*) from meta.data_conflicts where conflict_id like '{P}:%'").fetchone()[0],
         }
         for t in ("_rd", "_br", "_link", "_amb", "_ok", "_other", "_new", "_wd"):
             con.execute(f"drop table if exists {t}")

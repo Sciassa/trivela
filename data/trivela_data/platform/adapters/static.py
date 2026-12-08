@@ -1,9 +1,9 @@
 """Versioned inputs that already live in the repository (data/static): registered as sources with checksum and
 provenance, so that every fact the generators read has a recorded origin (PR 38 §7).
 
-They are not re-downloaded here: their refresh stays with the existing manual commands (awards, managers, careers,
-intl, openfootball, assets). The adapter snapshots them into bronze by checksum and, where the canonical model has a
-place for them, loads them into silver:
+They are refreshed automatically by static_refresh.py (first Monday of the month, in the candidate run, with the
+previous file kept on any failure); this adapter snapshots them into bronze by checksum and, where the canonical model
+has a place for them, loads them into silver:
 
 - Wikidata: awards (silver.awards, players by Transfermarkt id), coach birth dates (silver.coaches, by name as the
   generators do), club spells (silver.player_team_spells: soft evidence, SPEC §0.13); the Transfermarkt id ↔ Wikidata
@@ -32,7 +32,7 @@ class StaticFiles(Adapter):
         self.files = files
         self.loads_silver = source_id == "wikidata_static"   # the others are registered for provenance only
 
-    def discover(self) -> Discovery:
+    def discover(self, pin: dict | None = None) -> Discovery:   # pinned by the repository commit itself
         self.check_allowed()
         digest = sha256_bytes("".join(f"{f}:{sha256_file(STATIC / f)};" for f in self.files).encode())
         return Discovery(version=digest[:16], upstream_ref=f"sha256:{digest}")

@@ -25,6 +25,14 @@ class SourceNotAllowed(RuntimeError):
     pass
 
 
+class PinUnavailable(RuntimeError):
+    """The approved version of a source can no longer be obtained (upstream moved on and no allowed copy is left)."""
+
+
+class EmptySource(RuntimeError):
+    """A download or a parse produced no records: never taken as "the source has no data"."""
+
+
 @dataclass
 class Discovery:
     version: str | None               # None: unknown until fetched (the checksum will name the version)
@@ -58,14 +66,23 @@ class Adapter:
         if not ok:
             raise SourceNotAllowed(f"{self.source_id}: {why}")
 
-    def discover(self) -> Discovery:  # pragma: no cover - interface
+    def discover(self, pin: dict | None = None) -> Discovery:  # pragma: no cover - interface
+        """The latest version, or exactly the version described by `pin` (from data/state/approved.json)."""
         raise NotImplementedError
+
+    def pin(self, discovery: Discovery, fetched: FetchResult) -> dict:
+        """What identifies this exact version again (stored in the approved state)."""
+        return {"version": fetched.version, "files_sha256": fetched.files}
 
     def fetch(self, discovery: Discovery, dest: Path, staging: Path) -> FetchResult:  # pragma: no cover - interface
         raise NotImplementedError
 
     def load_silver(self, con, bronze: Path, version: str, ts: str) -> dict[str, int]:  # pragma: no cover - interface
         raise NotImplementedError
+
+    def loaded_as_of(self, con) -> str | None:
+        """Date of the latest fact just loaded, when the download itself does not say it (e.g. a git repository)."""
+        return None
 
     def open_bronze(self, con, bronze: Path) -> None:
         """Attach bronze files to the connection when the adapter reads them through DuckDB (outside transactions)."""

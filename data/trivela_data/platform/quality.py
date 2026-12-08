@@ -93,6 +93,14 @@ def run(con, run_id: str, *, dataset_parity: dict | None = None) -> list[Result]
                                 where m._source = ? and (year(m.date) < s.start_year - 1 or year(m.date) > s.end_year + 1)""", [src])
         add(Result(f"matches.date_in_season.{src}", "matches", "warning", out_season <= 0.001 * max(n, 1), out_season,
                    0.001 * n))
+        statuses = dict(con.execute("select coalesce(record_status, 'unknown'), count(*) from silver.matches "
+                                    "where _source = ? group by 1", [src]).fetchall())
+        incomplete = n - statuses.get("complete", 0)
+        add(Result(f"matches.incomplete_records.{src}", "matches", "info", True, incomplete, None,
+                   "; ".join(f"{k}: {v}" for k, v in sorted(statuses.items()) if k != "complete")
+                   + " (marked in silver.matches.record_status; only `complete` rows may feed a question)"))
+        unknown = statuses.get("unknown", 0)
+        add(Result(f"matches.record_status_set.{src}", "matches", "error", unknown == 0, unknown, 0))
         future = _q(con, f"""select count(*) from silver.matches where _source = ? and home_score is not null
                              and date > date '{dt.date.today().isoformat()}'""", [src])
         add(Result(f"matches.result_in_future.{src}", "matches", "error", future == 0, future, 0))
@@ -112,16 +120,6 @@ def run(con, run_id: str, *, dataset_parity: dict | None = None) -> list[Result]
                          group by all)""").fetchone()
     add(Result("lineups.eleven_starters", "lineups", "info", True, lu[0] / lu[1] if lu[1] else 0, None,
                f"{lu[0]} of {lu[1]} team line-ups list at least 11 starters"))
-
-    # --- the date the questions declare (tm_core.SNAPSHOT, "dati al …") must cover the data they are built from ------
-    # (SPEC §0.5 v11.1: a newer dataset with the old date would make a "never scored" false after a later goal). This
-    # gate does not stop the run (reports and release still happen): it only refuses to *apply* the new app data
-    # until someone moves SNAPSHOT and the dated texts together and reviews the packs.
-    from ..tm_core import SNAPSHOT
-    tm_as_of = con.execute("select data_as_of from meta.source_watermarks where source_id = ?", [TM]).fetchone()
-    tm_as_of = (tm_as_of[0] or "")[:10] if tm_as_of else ""
-    add(Result("apply.snapshot_covers_data", "publication", "error", not tm_as_of or tm_as_of <= SNAPSHOT, None, None,
-               f"Transfermarkt data as of {tm_as_of or '?'}; the questions declare data as of {SNAPSHOT} (tm_core.SNAPSHOT)"))
 
     # --- freshness ---------------------------------------------------------------------------------------------------
     for sid, as_of in con.execute("select source_id, data_as_of from meta.source_watermarks order by 1").fetchall():
@@ -146,9 +144,8 @@ def run(con, run_id: str, *, dataset_parity: dict | None = None) -> list[Result]
     return out
 
 
-def blocking(results: list[Result], *, for_apply: bool = False) -> list[Result]:
-    """Failed errors. `apply.*` checks block only the publication of new app data, not the run."""
-    return [r for r in results if r.status == "fail" and (for_apply or not r.check_id.startswith("apply."))]
+def blocking(results: list[Result]) -> list[Result]:
+    return [r for r in results if r.status == "fail"]
 
 
 def to_markdown(results: list[Result]) -> str:

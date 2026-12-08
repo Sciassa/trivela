@@ -27,7 +27,7 @@ class StatsBomb(Adapter):
     source_id = "statsbomb_open"
     dataset_id = "open-data"
 
-    def discover(self) -> Discovery:
+    def discover(self, pin: dict | None = None) -> Discovery:
         self.check_allowed()
         out = subprocess.run(["git", "ls-remote", REPO, "HEAD"], check=True, capture_output=True, text=True, timeout=120)
         commit = out.stdout.split()[0]

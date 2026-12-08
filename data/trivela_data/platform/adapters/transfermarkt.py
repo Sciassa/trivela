@@ -10,6 +10,7 @@ original tables value for value and row for row.
 from __future__ import annotations
 
 import email.utils
+import hashlib
 import os
 import shutil
 from pathlib import Path
@@ -18,7 +19,7 @@ import duckdb
 
 from .. import ids
 from ..util import download, http_get, sha256_file
-from .base import Adapter, Discovery, FetchResult
+from .base import Adapter, Discovery, EmptySource, FetchResult, PinUnavailable
 
 URL = "https://pub-e682421888d945d684bcae8890b0ec20.r2.dev/data/transfermarkt-datasets.duckdb"
 FILE = "transfermarkt-datasets.duckdb"
@@ -43,6 +44,8 @@ def _link_or_copy(src: Path, dest: Path) -> None:
 
 
 class Transfermarkt(Adapter):
+    KEEP_CACHED = 2                      # versions kept in data/cache/tm/versions (the Actions cache restores them)
+
     source_id = P
     dataset_id = FILE
 
@@ -54,17 +57,39 @@ class Transfermarkt(Adapter):
         self.local_file = local_file
         self.cache_dir = cache_dir
 
-    def discover(self) -> Discovery:
+    def _versions(self) -> Path | None:
+        return self.cache_dir / "versions" if self.cache_dir else None
+
+    def _cached_for(self, upstream_ref: str) -> Path | None:
+        """A cached copy downloaded under this upstream reference (ETag), if any."""
+        v = self._versions()
+        if not v or not v.exists():
+            return None
+        key = hashlib.sha256(upstream_ref.encode()).hexdigest()[:16]
+        f = v / f"{key}.duckdb"
+        return f if f.exists() else None
+
+    def discover(self, pin: dict | None = None) -> Discovery:
         self.check_allowed()
         if self.local_file:
-            return Discovery(version=None, upstream_ref=f"local:{self.local_file.name}:{self.local_file.stat().st_size}")
+            return Discovery(version=None, upstream_ref=f"local:{self.local_file.name}:{self.local_file.stat().st_size}",
+                             extra={"pin": pin})
         with http_get(URL, method="HEAD", timeout=60) as r:
             etag = r.headers.get("ETag", "").strip('"') or None
             lm = r.headers.get("Last-Modified")
             size = r.headers.get("Content-Length")
         published = email.utils.parsedate_to_datetime(lm).isoformat() if lm else None
-        return Discovery(version=None, upstream_ref=f"etag:{etag}" if etag else f"lm:{lm}:{size}",
-                         upstream_published_at=published, extra={"size": size})
+        ref = f"etag:{etag}" if etag else f"lm:{lm}:{size}"
+        if pin and pin.get("upstream_ref") and pin["upstream_ref"] != ref:
+            # the approved version is not the one online any more: only a cached copy of it can be used
+            if not self._cached_for(pin["upstream_ref"]):
+                raise PinUnavailable(f"approved Transfermarkt version {pin['upstream_ref']} is no longer online "
+                                     f"(now {ref}) and no cached copy is left")
+            return Discovery(version=None, upstream_ref=pin["upstream_ref"], extra={"pin": pin, "online": ref})
+        return Discovery(version=None, upstream_ref=ref, upstream_published_at=published, extra={"size": size, "pin": pin})
+
+    def pin(self, discovery: Discovery, fetched: FetchResult) -> dict:
+        return {"upstream_ref": discovery.upstream_ref, "sha256": fetched.files[FILE], "commit": fetched.upstream_commit}
 
     def fetch(self, discovery: Discovery, dest: Path, staging: Path) -> FetchResult:
         self.check_allowed()
@@ -73,21 +98,18 @@ class Transfermarkt(Adapter):
         shutil.rmtree(tmp_dir, ignore_errors=True)
         tmp_dir.mkdir(parents=True)
         target = tmp_dir / FILE
-        cached = self.cache_dir / FILE if self.cache_dir else None
-        cache_ref = self.cache_dir / (FILE + ".ref") if self.cache_dir else None
-        reuse = self.local_file or (cached if cached and cached.exists() and cache_ref.exists()
-                                    and cache_ref.read_text().strip() == (discovery.upstream_ref or "") else None)
+        pin = (discovery.extra or {}).get("pin") or {}
+        reuse = self.local_file or (self._cached_for(discovery.upstream_ref) if discovery.upstream_ref else None)
         if reuse:
             _link_or_copy(reuse, target)
             digest, size = sha256_file(target), target.stat().st_size
         else:
             digest, size = download(URL, target, staging=staging, timeout=1800)
-            if cached and discovery.upstream_ref:
-                cached.parent.mkdir(parents=True, exist_ok=True)
-                tmp_cache = cached.with_suffix(".part")
-                shutil.copyfile(target, tmp_cache)
-                os.replace(tmp_cache, cached)
-                cache_ref.write_text(discovery.upstream_ref)
+            if self._versions() and discovery.upstream_ref:
+                self._store(target, discovery.upstream_ref)
+        if pin.get("sha256") and not self.local_file and digest != pin["sha256"]:
+            shutil.rmtree(tmp_dir, ignore_errors=True)
+            raise PinUnavailable(f"Transfermarkt file checksum {digest[:12]} differs from the approved {pin['sha256'][:12]}")
         commit, as_of = _version_of(target)
         version = f"{commit[:12]}-{digest[:12]}"
         final = dest / version
@@ -99,6 +121,18 @@ class Transfermarkt(Adapter):
         return FetchResult(version=version, files={FILE: digest}, bytes=size, data_as_of=as_of,
                            upstream_ref=discovery.upstream_ref, upstream_commit=commit)
 
+    def _store(self, target: Path, upstream_ref: str) -> None:
+        v = self._versions()
+        v.mkdir(parents=True, exist_ok=True)
+        key = hashlib.sha256(upstream_ref.encode()).hexdigest()[:16]
+        tmp = v / f"{key}.part"
+        shutil.copyfile(target, tmp)
+        os.replace(tmp, v / f"{key}.duckdb")
+        (v / f"{key}.ref").write_text(upstream_ref)
+        for old in sorted(v.glob("*.duckdb"), key=lambda p: p.stat().st_mtime, reverse=True)[self.KEEP_CACHED:]:
+            old.unlink(missing_ok=True)
+            old.with_suffix(".ref").unlink(missing_ok=True)
+
     # ---- silver ---------------------------------------------------------------------------------------------------
     def open_bronze(self, con, bronze: Path) -> None:
         con.execute(f"attach '{bronze / FILE}' as src (read_only)")
@@ -109,7 +143,11 @@ class Transfermarkt(Adapter):
     def load_silver(self, con, bronze: Path, version: str, ts: str) -> dict[str, int]:
         self.delete_source_rows(con, P)
         self._register_ids(con, ts)
-        return self._load(con, version)
+        counts = self._load(con, version)
+        empty = [t for t in ("matches", "players", "appearances", "match_events", "lineups") if not counts.get(t)]
+        if empty:
+            raise EmptySource(f"Transfermarkt file without {', '.join(empty)}: refused (the previous data stays)")
+        return counts
 
     @staticmethod
     def _register_ids(con, ts: str) -> None:
@@ -190,7 +228,9 @@ class Transfermarkt(Adapter):
             "matches": f"""insert into silver.matches select m.cid, k.cid, s.cid, g.round, g.date, h.cid, a.cid,
                 g.home_club_goals, g.away_club_goals, g.home_club_position, g.away_club_position, hc.cid, ac.cid, vn.cid,
                 g.attendance, r.cid, g.url, g.home_club_formation, g.away_club_formation, g.home_club_name,
-                g.away_club_name, g.aggregate, g.competition_type, null, null, null, '{P}', '{v}', g.rowid
+                g.away_club_name, g.aggregate, g.competition_type, null, null, null,
+                case when g.home_club_goals is null or g.away_club_goals is null then 'no_result' else 'complete' end,
+                '{P}', '{v}', g.rowid
                 from src.games g {j('match', 'g.game_id', 'm')} {j('competition', 'g.competition_id', 'k')}
                 {j('season', 'g.season', 's')} {j('team', 'g.home_club_id', 'h')} {j('team', 'g.away_club_id', 'a')}
                 {j('coach', 'g.home_club_manager_name', 'hc')} {j('coach', 'g.away_club_manager_name', 'ac')}

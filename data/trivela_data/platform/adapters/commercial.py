@@ -18,7 +18,7 @@ class _Disabled(Adapter):
     key_env = ""
     endpoint = ""
 
-    def discover(self) -> Discovery:
+    def discover(self, pin: dict | None = None) -> Discovery:
         self.check_allowed()            # raises for disabled sources
         raise SourceNotAllowed(f"{self.source_id}: not implemented until an agreement is recorded")
 

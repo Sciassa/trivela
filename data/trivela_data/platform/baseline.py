@@ -175,8 +175,23 @@ def write_baseline(tm_db: Path, packs_dir: Path = PACKS_OUT, *, out_dir: Path | 
         "static_inputs": static_inputs(),
         "outputs": snapshot_outputs(packs_dir),
     }
-    write_json(out_dir / "baseline.json", data)
+    current = out_dir / "baseline.json"
+    if current.exists():
+        prev = json.loads(current.read_text(encoding="utf-8"))
+        same = {k: v for k, v in prev.items() if k not in ("created_at", "note")} == \
+               {k: v for k, v in json.loads(json.dumps(data, default=str)).items() if k not in ("created_at", "note")}
+        if same:
+            return prev                      # identical facts: the approved baseline file is left untouched
+    write_json(current, data)
     ids = {"entities": sorted(entity_ids(packs_dir)), "items": {k: sorted(v) for k, v in item_ids(packs_dir).items()}}
     raw = json.dumps(ids, separators=(",", ":"), sort_keys=True).encode("utf-8")
     (out_dir / "ids.json.gz").write_bytes(gzip.compress(raw, compresslevel=9, mtime=0))
     return data
+
+
+def outputs_fingerprint(packs_dir: Path = PACKS_OUT) -> str:
+    """One hash of what the app loads: every pack, entities.json and the manifest without its clock."""
+    o = snapshot_outputs(packs_dir)
+    key = {"games": {g: v["sha256"] for g, v in o["games"].items()}, "entities": o["entities"]["sha256"],
+           "manifest": o["manifest"]["stable_sha256"]}
+    return hashlib.sha256(json.dumps(key, sort_keys=True).encode()).hexdigest()

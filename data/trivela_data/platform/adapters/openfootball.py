@@ -26,7 +26,7 @@ from pathlib import Path
 from .. import ids
 from ..paths import STAGING
 from ..util import sha256_file, temp_table
-from .base import Adapter, Discovery, FetchResult
+from .base import Adapter, Discovery, EmptySource, FetchResult, PinUnavailable
 
 REPOS = {"openfootball_world": "https://github.com/openfootball/world",
          "openfootball_leagues": "https://github.com/openfootball/leagues"}
@@ -194,24 +194,36 @@ class OpenFootball(Adapter):
     def _git(self, *args, cwd: Path | None = None) -> str:
         return subprocess.run(["git", *args], check=True, capture_output=True, text=True, cwd=cwd, timeout=600).stdout
 
-    def discover(self) -> Discovery:
+    def discover(self, pin: dict | None = None) -> Discovery:
         self.check_allowed()
-        if self.local_dir:
+        if pin and pin.get("commit"):
+            commit = pin["commit"]
+        elif self.local_dir:
             commit = self._git("rev-parse", "HEAD", cwd=self.local_dir).strip()
         else:
             commit = self._git("ls-remote", self.repo, "HEAD").split()[0]
         return Discovery(version=commit[:12], upstream_ref=f"commit:{commit}", extra={"commit": commit})
 
+    def pin(self, discovery: Discovery, fetched: FetchResult) -> dict:
+        return {"commit": discovery.extra["commit"]}
+
     def fetch(self, discovery: Discovery, dest: Path, staging: Path) -> FetchResult:
         self.check_allowed()
         final = dest / discovery.version
         clone = staging / f"{self.source_id}.clone"
+        commit = discovery.extra["commit"]
         if not final.exists():
             shutil.rmtree(clone, ignore_errors=True)
             if self.local_dir:
+                if self._git("rev-parse", "HEAD", cwd=self.local_dir).strip() != commit:
+                    raise PinUnavailable(f"{self.source_id}: local clone is not at {commit}")
                 shutil.copytree(self.local_dir, clone, ignore=shutil.ignore_patterns(".git"))
             else:
-                self._git("clone", "--depth", "1", "--quiet", self.repo, str(clone))
+                # exactly the commit that was discovered (or approved), never "whatever HEAD is now"
+                clone.mkdir(parents=True)
+                self._git("init", "-q", cwd=clone)
+                self._git("fetch", "-q", "--depth", "1", self.repo, commit, cwd=clone)
+                self._git("checkout", "-q", "FETCH_HEAD", cwd=clone)
             tmp = staging / f"{self.source_id}.fetch"
             shutil.rmtree(tmp, ignore_errors=True)
             for f in sorted(clone.rglob("*")):
@@ -219,12 +231,19 @@ class OpenFootball(Adapter):
                     target = tmp / f.relative_to(clone)
                     target.parent.mkdir(parents=True, exist_ok=True)
                     shutil.copyfile(f, target)
+            if not tmp.exists():
+                raise EmptySource(f"{self.source_id}: no text file at {commit}")
             final.parent.mkdir(parents=True, exist_ok=True)
             tmp.replace(final)
             shutil.rmtree(clone, ignore_errors=True)
         files = {str(f.relative_to(final)): sha256_file(f) for f in sorted(final.rglob("*")) if f.is_file()}
         return FetchResult(version=discovery.version, files=files, bytes=sum((final / k).stat().st_size for k in files),
-                           upstream_ref=discovery.upstream_ref, upstream_commit=discovery.extra.get("commit"))
+                           upstream_ref=discovery.upstream_ref, upstream_commit=commit)
+
+    def loaded_as_of(self, con) -> str | None:
+        row = con.execute("select max(date) from silver.matches where _source = ? and record_status = 'complete'",
+                          [self.source_id]).fetchone()
+        return str(row[0]) if row and row[0] else None
 
     # ---- silver ---------------------------------------------------------------------------------------------------
     def load_silver(self, con, bronze: Path, version: str, ts: str) -> dict[str, int]:
@@ -246,6 +265,8 @@ class OpenFootball(Adapter):
         for f in sorted(bronze.rglob("leagues.txt")):
             region = "/".join(f.relative_to(bronze).parts[:-1]) or "international"
             rows += parse_leagues(f.read_text(encoding="utf-8"), region)
+        if not rows:
+            raise EmptySource(f"{self.source_id}: no league definition parsed")
         temp_table(con, "_lg", "code varchar, name varchar, aliases varchar, region varchar, n bigint",
                    [(r["code"], r["name"], " | ".join(r["aliases"]), r["region"], i) for i, r in enumerate(rows)], STAGING)
         self._link_competitions(con, ts)
@@ -307,6 +328,12 @@ class OpenFootball(Adapter):
             order by t.ext""")
         con.execute(f"""insert into silver.matches select m.cid, c.cid, s.cid, o.round, o.date, h.cid, a.cid, o.hs, o.as_,
             null, null, null, null, null, null, null, null, null, null, o.home, o.away, null, null, o.hth, o.hta, o.note,
+            case when o.note in ('cancelled', 'postponed', 'abandoned', 'annulled') then 'not_played'
+                 when o.note = 'pen' and o.hs is null then 'incomplete_score'
+                 when o.hs is null or o.as_ is null then 'no_result'
+                 when year(o.date) < cast(substr(o.season, 1, 4) as int) - 1
+                   or year(o.date) > cast(substr(o.season, 1, 4) as int) + 2 then 'date_inconsistent'
+                 else 'complete' end,
             '{sid}', '{version}', o.n
             from _of1 o join idm_{P}_match m on m.ext = o.k join idm_{P}_competition c on c.ext = o.code
             join idm_{P}_season s on s.ext = o.season
@@ -315,7 +342,11 @@ class OpenFootball(Adapter):
         con.execute(f"""insert into silver.competition_seasons select competition_id, season_id, count(*), min(date), max(date),
             '{sid}', '{version}' from silver.matches where _source = '{sid}' group by all order by all""")
         n = con.execute(f"select count(*) from silver.matches where _source = '{sid}'").fetchone()[0]
+        if n == 0:
+            raise EmptySource(f"{sid}: no match parsed")
+        if unparsed > 0.02 * max(len(matches), 1):
+            raise EmptySource(f"{sid}: {unparsed} lines not understood for {len(matches)} matches (format changed?)")
         dup = con.execute("select count(*) from _of").fetchone()[0] - con.execute("select count(*) from _of1").fetchone()[0]
         for t in ("_of", "_of1", "_cm"):
             con.execute(f"drop table {t}")
-        return {"matches": n, "duplicates_dropped": dup, "unparsed_lines": unparsed}
+        return {"matches": n, "_duplicates_dropped": dup, "_unparsed_lines": unparsed}   # "_": not records

@@ -1,35 +1,43 @@
 """Command line of the data platform: `uv run python -m trivela_data.platform <command>` (from data/).
 
-Commands (docs/data-pipeline/operations.md):
-  discover   ask every upstream for its version, compare with the watermarks (no download)
-  ingest     download what changed into bronze and load silver (idempotent)
-  build      rebuild gold/transfermarkt_compat.duckdb from silver
-  quality    data-quality checks (+ gold against bronze) -> reports
-  coverage   coverage matrix -> reports
-  generate   run the existing generators on gold into a staging copy of the app data
-  parity     compare the staged app data with the committed baseline -> reports
-  baseline   write data/baseline/ from a Transfermarkt file and an app-data directory
-  apply      copy the staged app data into apps/web/public/data (only if the gates passed)
-  release    package the run (meta, reports, app data, checksums) and publish it on GitHub Releases
-  restore    download a release: metadata into the warehouse (--meta) or the app data (--app-data)
-  run        everything above in order, stopping at the first blocking failure
+Automatic lifecycle (docs/data-pipeline/operations.md), run by .github/workflows/data-platform.yml:
+  candidate  newest upstream versions (+ monthly refresh of data/static) -> gates -> if something changed: app data,
+             baseline, approved-state proposal and exceptions proposal in the working tree (for the pull request)
+             and a candidate prerelease (--publish)
+  approve    after a merge: rebuild exactly the approved versions, require the committed app data byte for byte,
+             publish the approved release, the open-source bronze and prune old candidates (--publish)
+  verify     check of a pull request: like approve without publishing, plus zero-loss parity against the default
+             branch; --publish-candidate also publishes a candidate prerelease and checks it back (round trip)
+
+Single steps (local use, debugging):
+  discover · ingest · build · quality · coverage · generate · parity · baseline · apply · release · restore · run
 """
 
 from __future__ import annotations
 
 import argparse
+import datetime as dt
+import hashlib
 import json
+import os
 import shutil
 import sys
+from dataclasses import dataclass, field
 from pathlib import Path
 
 from ..paths import PACKS_OUT
-from . import coverage, parity, pipeline, quality, release
-from .paths import BASELINE_DIR, BRONZE, DB, EXPORT, GOLD_TM, LEGACY_TM_DB, REPORTS, WAREHOUSE
+from . import coverage, parity, pipeline, quality, registry, release, state, static_refresh
+from .baseline import domain_counts, outputs_fingerprint, write_baseline
+from .paths import BASELINE, BASELINE_DIR, BRONZE, DB, EXPORT, GOLD_TM, LEGACY_TM_DB, REPORTS, STAGING, WAREHOUSE
 
 STAGED = EXPORT / "app-data"
 
 
+class Blocked(Exception):
+    """A gate refused the run: nothing is applied or published."""
+
+
+# ---- helpers -----------------------------------------------------------------------------------------------------
 def _reports_dir(run_id: str) -> Path:
     d = REPORTS / run_id
     d.mkdir(parents=True, exist_ok=True)
@@ -45,39 +53,354 @@ def _latest_tm_bronze(con) -> Path | None:
 
 
 def _adapter_kwargs(a) -> dict:
-    return {"tm_file": Path(a.tm_file) if a.tm_file else None, "reep_dir": Path(a.reep_dir) if a.reep_dir else None,
-            "of_dirs": {k: Path(v) for k, v in (("openfootball_world", a.of_world_dir),
-                                                ("openfootball_leagues", a.of_leagues_dir)) if v},
-            "evaluation": a.evaluation}
+    return {"tm_file": Path(a.tm_file) if getattr(a, "tm_file", None) else None,
+            "reep_dir": Path(a.reep_dir) if getattr(a, "reep_dir", None) else None,
+            "of_dirs": {k: Path(v) for k, v in (("openfootball_world", getattr(a, "of_world_dir", None)),
+                                                ("openfootball_leagues", getattr(a, "of_leagues_dir", None))) if v},
+            "evaluation": getattr(a, "evaluation", False)}
 
 
+def _output(**kv) -> None:
+    """GitHub Actions step outputs (and a copy on stdout)."""
+    path = os.environ.get("GITHUB_OUTPUT")
+    for k, v in kv.items():
+        print(f"::{k}={v}")
+        if path:
+            with open(path, "a", encoding="utf-8") as f:
+                f.write(f"{k}={str(v).lower() if isinstance(v, bool) else v}\n")
+
+
+def _step_summary(text: str) -> None:
+    path = os.environ.get("GITHUB_STEP_SUMMARY")
+    if path:
+        with open(path, "a", encoding="utf-8") as f:
+            f.write(text + "\n")
+
+
+def _baseline_sha() -> str | None:
+    return hashlib.sha256(BASELINE.read_bytes()).hexdigest() if BASELINE.exists() else None
+
+
+@dataclass
+class Ctx:
+    con: object
+    run_id: str
+    outcomes: dict
+    release_dir: Path | None
+    static_reports: list = field(default_factory=list)
+    quality: list = field(default_factory=list)
+    dataset: dict | None = None
+    reports: Path | None = None
+
+
+def _restore_latest(con) -> Path | None:
+    """Metadata of the last approved release (crosswalk, history) and the directory to reuse sources from."""
+    try:
+        path = release.download(None, EXPORT / "restore")
+    except Exception as e:  # noqa: BLE001 - first run, no network to GitHub, or no gh: start from the sources only
+        print(f"[restore] no approved release used: {type(e).__name__}: {e}", file=sys.stderr)
+        return None
+    release.restore_meta(con, path)
+    return path
+
+
+def _pipeline(a, *, mode: str, approved: dict | None, refresh_static: bool) -> Ctx:
+    con = pipeline.connect()
+    run_id = pipeline.start_run(con)
+    a.run_id = run_id
+    rel = _restore_latest(con) if a.use_releases else None
+    outcomes = pipeline.ingest_all(con, run_id, approved=approved, mode=mode, release_dir=rel, force=a.force,
+                                   **_adapter_kwargs(a))
+    ctx = Ctx(con, run_id, outcomes, rel, reports=_reports_dir(run_id))
+    blockers = pipeline.blocking_failures(outcomes, approved)
+    if blockers:
+        raise Blocked("sources not available: " + "; ".join(blockers))
+    pipeline.build_gold(con)
+    if refresh_static:
+        ctx.static_reports = static_refresh.refresh_due(tm_db=GOLD_TM, staging=STAGING, force=a.refresh_static_now)
+        (ctx.reports / "static.md").write_text(static_refresh.to_markdown(ctx.static_reports), encoding="utf-8")
+        if any(r["status"] == "changed" for r in ctx.static_reports):
+            # every source registered on a file of data/static (intl_lineups.json belongs to two of them)
+            static_ids = sorted(s.id for s in registry.SOURCES.values() if s.kind == "repo_static")
+            outcomes.update(pipeline.ingest_all(con, run_id, approved=approved, mode="latest", only=static_ids,
+                                                **_adapter_kwargs(a)))
+    bronze = _latest_tm_bronze(con)
+    ctx.dataset = parity.dataset_parity(bronze, GOLD_TM)
+    ctx.quality = quality.run(con, run_id, dataset_parity=ctx.dataset)
+    (ctx.reports / "quality.md").write_text(quality.to_markdown(ctx.quality), encoding="utf-8")
+    (ctx.reports / "quality.json").write_text(quality.to_json(ctx.quality), encoding="utf-8")
+    coverage.build(con, run_id)
+    (ctx.reports / "coverage.md").write_text(coverage.to_markdown(con, run_id), encoding="utf-8")
+    bad = quality.blocking(ctx.quality)
+    if bad:
+        raise Blocked("quality: " + "; ".join(f"{r.check_id} ({r.metric})" for r in bad))
+    con.execute("checkpoint")
+    pipeline.generate(STAGED)
+    ok, detail = pipeline.check_snapshot(STAGED, con)
+    if not ok:
+        raise Blocked(f"the date declared by the questions does not match the data: {detail}")
+    return ctx
+
+
+def _sources_md(ctx: Ctx, approved: dict | None) -> str:
+    lines = ["| fonte | esito | versione approvata | versione di questa run | dati al | note |", "|---|---|---|---|---|---|"]
+    rows = dict(ctx.con.execute("select source_id, data_as_of from meta.source_watermarks").fetchall())
+    for sid, o in sorted(ctx.outcomes.items()):
+        lines.append(f"| {sid} | {o.status} | {state.version_of(approved, sid) or '—'} | {o.version or '—'} | "
+                     f"{(rows.get(sid) or '')[:10]} | {'; '.join(o.notes + ([o.error] if o.error else []))[:200].replace('|', '/')} |")
+    return "\n".join(lines) + "\n"
+
+
+def _apply_staged() -> None:
+    tmp = PACKS_OUT.with_name("data.apply")
+    shutil.rmtree(tmp, ignore_errors=True)
+    shutil.copytree(STAGED, tmp)
+    old = PACKS_OUT.with_name("data.old")
+    shutil.rmtree(old, ignore_errors=True)
+    PACKS_OUT.rename(old)
+    tmp.rename(PACKS_OUT)
+    shutil.rmtree(old)
+
+
+def _finish(ctx: Ctx | None, status: str, steps: dict) -> None:
+    if ctx is None:
+        return
+    pipeline.finish_run(ctx.con, ctx.run_id, status, steps)
+    ctx.con.close()
+
+
+# ---- lifecycle commands ------------------------------------------------------------------------------------------
+def cmd_candidate(a) -> int:
+    ref = os.environ.get("TRIVELA_APPROVED_REF") or None
+    approved = state.load(ref)
+    ctx = None
+    try:
+        ctx = _pipeline(a, mode="latest", approved=approved, refresh_static=a.refresh_static)
+        changes = {sid: (state.version_of(approved, sid), o.version) for sid, o in ctx.outcomes.items()
+                   if o.status not in ("skipped", "failed") and o.version and o.version != state.version_of(approved, sid)}
+        static_changed = [r for r in ctx.static_reports if r["status"] == "changed"]
+        if not changes and not static_changed and not a.force:
+            print("no source changed since the approved state: nothing to propose")
+            _output(changed=False, app_changed=False, needs_approval=False)
+            _finish(ctx, "unchanged", {"changes": {}})
+            return 0
+        base = parity.load_baseline(ref)
+        bronze = _latest_tm_bronze(ctx.con)
+        rep = parity.output_parity(STAGED, reference_dir=PACKS_OUT, approved=base) if base else None
+        domains = parity.domain_parity(domain_counts(bronze), base[0]["domains"],
+                                       parity.load_exceptions(base[2])) if base else None
+        if rep is not None:
+            rep["dataset"], rep["domains"] = ctx.dataset, domains
+            (ctx.reports / "parity.md").write_text(parity.to_markdown(rep), encoding="utf-8")
+            (ctx.reports / "parity.json").write_text(json.dumps(rep, indent=1, ensure_ascii=False), encoding="utf-8")
+            structural = (ctx.dataset["status"] == "regression" or rep["public_ids"]["lost_prefixes"]
+                          or rep["manifest"]["status"] == "regression" or rep["entities"]["lost_fields"]
+                          or any(g.get("lost_fields") or g.get("why") for g in rep["games"].values()))
+            if structural:
+                raise Blocked("structural regression (missing pack, field or id family, or gold differs from bronze)")
+        tag = f"candidate-{dt.date.today():%Y%m%d}-{ctx.run_id[-6:]}"
+        proposal = parity.propose_exceptions(rep, candidate=tag, domains=domains) if rep else None
+        app_changed = outputs_fingerprint(STAGED) != outputs_fingerprint(PACKS_OUT)
+        if a.dry_run:
+            print(json.dumps({"changes": changes, "app_changed": app_changed, "needs_approval": bool(proposal)}, indent=1))
+            _finish(ctx, "dry_run", {"changes": changes})
+            return 0
+        if app_changed:
+            _apply_staged()
+        if app_changed or "transfermarkt" in changes or base is None:
+            write_baseline(bronze, PACKS_OUT, note=f"Candidate {tag}")
+        if proposal:
+            (BASELINE_DIR / "exceptions.json").write_text(json.dumps(proposal, ensure_ascii=False, indent=1) + "\n",
+                                                          encoding="utf-8")
+        new_state = state.from_warehouse(ctx.con, candidate=tag, baseline_sha256=_baseline_sha(),
+                                         app_data_sha256=outputs_fingerprint(PACKS_OUT))
+        state.write(new_state)
+        summary = _summary(ctx, approved, tag, changes, rep, proposal, app_changed)
+        (ctx.reports / "summary.md").write_text(summary, encoding="utf-8")
+        (ctx.reports / "pr-body.md").write_text(_pr_body(ctx, summary), encoding="utf-8")
+        _step_summary(summary)
+        if a.publish:
+            out = release.package(ctx.con, ctx.run_id, packs_dir=PACKS_OUT, reports=_report_files(ctx), kind="candidate",
+                                  state=new_state)
+            release.publish(out, tag, title=f"Candidate {tag}", notes=summary, kind="candidate")
+        _output(changed=True, app_changed=app_changed, needs_approval=bool(proposal), tag=tag,
+                pr_body=str(ctx.reports / "pr-body.md"))
+        _finish(ctx, "candidate", {"changes": changes, "app_changed": app_changed, "needs_approval": bool(proposal)})
+        return 0
+    except Blocked as e:
+        print(f"BLOCKED: {e}", file=sys.stderr)
+        _step_summary(f"## Candidate bloccata\n\n{e}\n")
+        _output(changed=False, blocked=True)
+        _finish(ctx, "blocked", {"blocked": str(e)})
+        return 1
+
+
+def _rebuild_approved(a, *, label: str) -> tuple[Ctx, dict]:
+    approved = state.load()
+    if approved is None:
+        raise Blocked("no approved state (data/state/approved.json)")
+    ctx = _pipeline(a, mode="pinned", approved=approved, refresh_static=False)
+    static_ids = {s.id for s in registry.SOURCES.values() if s.kind == "repo_static"}
+    mism = {sid: (state.version_of(approved, sid), o.version) for sid, o in ctx.outcomes.items()
+            if sid not in static_ids and o.status not in ("skipped",) and state.version_of(approved, sid)
+            and o.version != state.version_of(approved, sid)}
+    if mism:
+        raise Blocked(f"{label}: these sources could not be rebuilt at their approved version: {mism}")
+    if outputs_fingerprint(STAGED) != outputs_fingerprint(PACKS_OUT):
+        rep = parity.output_parity(STAGED, reference_dir=PACKS_OUT, ref=None)
+        (ctx.reports / "parity.md").write_text(parity.to_markdown(rep), encoding="utf-8")
+        raise Blocked(f"{label}: the approved sources do not give the committed app data (see parity.md: {rep['status']})")
+    return ctx, approved
+
+
+def cmd_approve(a) -> int:
+    ctx = None
+    try:
+        ctx, approved = _rebuild_approved(a, label="approve")
+        fp = outputs_fingerprint(PACKS_OUT)
+        h = hashlib.sha256((state.sha256(approved) + fp).encode()).hexdigest()[:10]
+        tag = f"data-{(approved.get('data_as_of') or 'nodate').replace('-', '')}-{h}"
+        summary = _summary(ctx, approved, tag, {}, None, None, False, approved_release=True)
+        (ctx.reports / "summary.md").write_text(summary, encoding="utf-8")
+        out = release.package(ctx.con, ctx.run_id, packs_dir=PACKS_OUT, reports=_report_files(ctx), kind="approved",
+                              state=approved)
+        bad = release.verify_dir(out)
+        if bad:
+            raise Blocked(f"package corrupted: {bad}")
+        _step_summary(summary)
+        if a.publish:
+            if release.release_exists(tag):
+                print(f"{tag} already published: nothing to do (idempotent)")
+            else:
+                for sid, version in ctx.con.execute("select source_id, version from meta.source_watermarks order by 1").fetchall():
+                    btag = f"bronze-{sid}-{version}"
+                    if registry.SOURCES[sid].mirror_public and not release.release_exists(btag):
+                        b = release.bronze_bundle(sid, version, EXPORT / "bronze")
+                        if b is not None:
+                            release.publish(b, btag, title=f"Bronze {sid} {version}", kind="bronze",
+                                            notes=f"Copia immutabile di {sid} versione {version} "
+                                                  f"(licenza: {registry.SOURCES[sid].licence}).")
+                release.publish(out, tag, title=f"Dati approvati {approved.get('data_as_of')}", notes=summary, kind="approved")
+                ctx.con.execute("update meta.pipeline_runs set published_at = ?, release_tag = ? where run_id = ?",
+                                [release.now(), tag, ctx.run_id])
+            print("candidates removed:", release.prune_candidates())
+        _output(published=bool(a.publish), tag=tag)
+        _finish(ctx, "approved", {"tag": tag})
+        return 0
+    except Blocked as e:
+        print(f"BLOCKED: {e}", file=sys.stderr)
+        _step_summary(f"## Pubblicazione approvata bloccata\n\n{e}\n")
+        _finish(ctx, "blocked", {"blocked": str(e)})
+        return 1
+
+
+def cmd_verify(a) -> int:
+    ctx = None
+    try:
+        ctx, approved = _rebuild_approved(a, label="verify")
+        ref = os.environ.get("TRIVELA_APPROVED_REF") or None
+        base = parity.load_baseline(ref) if ref else None
+        lines = [f"# Verifica della pull request {ctx.run_id}", "",
+                 ("Le fonti alle versioni dello stato proposto (`data/state/approved.json`) ricostruiscono i dati "
+                 "dell'app committati **byte per byte**."), "", _sources_md(ctx, approved)]
+        if base is None:
+            lines.append(f"Nessuna baseline approvata su `{ref}`: questa PR crea la prima.")
+        else:
+            rep = parity.output_parity(PACKS_OUT, approved=base)
+            (ctx.reports / "parity.md").write_text(parity.to_markdown(rep), encoding="utf-8")
+            lines.append(f"Parità contro la baseline approvata di `{ref}`: **{rep['status']}**.")
+            if parity.blocking(rep):
+                raise Blocked(f"zero-loss parity against {ref}: {rep['status']} (see parity.md)")
+        if a.publish_candidate:
+            tag = f"candidate-{dt.date.today():%Y%m%d}-{ctx.run_id[-6:]}"
+            out = release.package(ctx.con, ctx.run_id, packs_dir=PACKS_OUT, reports=_report_files(ctx), kind="candidate",
+                                  state=approved)
+            release.publish(out, tag, title=f"Candidate {tag} (verifica PR)", notes="\n".join(lines), kind="candidate")
+            rt = release.roundtrip(release.download(tag, EXPORT / "roundtrip"), ctx.con)
+            (ctx.reports / "roundtrip.json").write_text(json.dumps(rt, indent=1), encoding="utf-8")
+            lines.append(f"Candidate pubblicata e riscaricata (`{tag}`): checksum {'ok' if rt['checksums_ok'] else 'ERRATI'}, "
+                         f"{rt['meta_tables']} tabelle di metadati ripristinate "
+                         f"{'identiche' if not rt['meta_mismatch'] else 'DIVERSE: ' + str(rt['meta_mismatch'])}, "
+                         f"{rt['app_files']} file dell'app.")
+            if not rt["ok"]:
+                raise Blocked(f"round trip of {tag} failed: {rt}")
+        text = "\n".join(lines) + "\n"
+        (ctx.reports / "summary.md").write_text(text, encoding="utf-8")
+        _step_summary(text)
+        _finish(ctx, "verified", {})
+        return 0
+    except Blocked as e:
+        print(f"BLOCKED: {e}", file=sys.stderr)
+        _step_summary(f"## Verifica bloccata\n\n{e}\n")
+        _finish(ctx, "blocked", {"blocked": str(e)})
+        return 1
+
+
+def _report_files(ctx: Ctx) -> dict[str, str]:
+    return {f.name: f.read_text(encoding="utf-8") for f in sorted(ctx.reports.glob("*")) if f.suffix in (".md", ".json")}
+
+
+def _summary(ctx: Ctx, approved: dict | None, tag: str, changes: dict, rep: dict | None, proposal: dict | None,
+             app_changed: bool, *, approved_release: bool = False) -> str:
+    as_of = pipeline.tm_data_as_of(ctx.con)
+    head = "Release approvata" if approved_release else "Candidate"
+    lines = [f"# {head} {tag}", "",
+             f"- Data dei dati (ultima partita Transfermarkt): **{as_of}**",
+             f"- Run: `{ctx.run_id}` · domande: {'cambiate' if app_changed else 'invariate'}"]
+    if changes:
+        lines.append("- Fonti cambiate: " + ", ".join(f"{k} {v[0] or '—'} → {v[1]}" for k, v in sorted(changes.items())))
+    if rep is not None:
+        lines.append(f"- Parità contro la baseline approvata: **{rep['status']}** "
+                     f"(domande {rep['questions_total'][0]} → {rep['questions_total'][1]})")
+    if proposal:
+        n_items = sum(len(v) for v in proposal["items"].values())
+        lines.append(f"- **RICHIEDE APPROVAZIONE ESPLICITA**: {n_items} domande, {len(proposal['entities'])} entità e "
+                     f"{len(proposal['domains'])} conteggi di dominio tolti dalle fonti. Sono elencati in "
+                     "`data/baseline/exceptions.json`: il merge li approva, la chiusura li rifiuta.")
+    lines += ["", "## Fonti", "", _sources_md(ctx, approved)]
+    return "\n".join(lines) + "\n"
+
+
+def _pr_body(ctx: Ctx, summary: str) -> str:
+    parts = [summary]
+    for name in ("parity.md", "static.md", "quality.md", "coverage.md"):
+        f = ctx.reports / name
+        if f.exists():
+            parts.append(f.read_text(encoding="utf-8"))
+    parts.append("Questa PR è stata aperta dalla piattaforma dati. Unirla approva lo stato proposto "
+                 "(`data/state/approved.json`): subito dopo il merge GitHub Actions ricostruisce le versioni approvate "
+                 "e pubblica la release. Chiuderla non fa avanzare nulla: la prossima esecuzione riproporrà le novità.")
+    return "\n\n".join(parts)[:60000]
+
+
+# ---- single steps ----------------------------------------------------------------------------------------------------
 def cmd_discover(a) -> int:
     from .adapters import ADAPTERS
-    con = pipeline.connect()
-    changed = False
+    approved = state.load(os.environ.get("TRIVELA_APPROVED_REF") or None)
+    found = {}
     for ad in ADAPTERS(**_adapter_kwargs(a)):
         try:
             d = ad.discover()
         except Exception as e:  # noqa: BLE001
             print(f"{ad.source_id:24} {'-':12} {type(e).__name__}: {e}")
             continue
-        wm = pipeline.watermark(con, ad.source_id, ad.dataset_id)
-        same = bool(wm and d.upstream_ref and d.upstream_ref == wm["upstream_ref"])
-        changed |= not same
-        print(f"{ad.source_id:24} {'unchanged' if same else 'CHANGED':12} {d.upstream_ref}")
-    con.close()
-    if a.exit_code:
-        return 0 if changed else 3          # 3: nothing to do (used by the workflow)
-    return 0
+        found[ad.source_id] = d.upstream_ref
+    ch = state.changed(approved, found)
+    for sid, ref in sorted(found.items()):
+        print(f"{sid:24} {'CHANGED' if sid in ch else 'unchanged':12} {ref}")
+    return 0 if ch or not a.exit_code else 3
 
 
 def cmd_ingest(a) -> int:
     con = pipeline.connect()
     run_id = a.run_id or pipeline.start_run(con)
-    res = pipeline.ingest(con, run_id, a.source or None, force=a.force, **_adapter_kwargs(a))
-    print(json.dumps(res, indent=1))
+    res = pipeline.ingest_all(con, run_id, approved=state.load(), mode="latest", only=a.source or None, force=a.force,
+                              **_adapter_kwargs(a))
+    print(json.dumps({k: v.__dict__ for k, v in res.items()}, indent=1, default=str))
+    status = "failed" if any(o.status == "failed" for o in res.values()) else "ok"
+    pipeline.finish_run(con, run_id, status, {"ingest": {k: v.status for k, v in res.items()}})
     con.close()
-    return 1 if a.strict and "failed" in res.values() else 0
+    return 1 if a.strict and status == "failed" else 0
 
 
 def cmd_build(a) -> int:
@@ -96,8 +419,6 @@ def cmd_quality(a) -> int:
     d = _reports_dir(run_id)
     (d / "quality.md").write_text(quality.to_markdown(res), encoding="utf-8")
     (d / "quality.json").write_text(quality.to_json(res), encoding="utf-8")
-    if dp:
-        (d / "dataset-parity.json").write_text(json.dumps(dp, indent=1), encoding="utf-8")
     con.close()
     bad = quality.blocking(res)
     for r in bad:
@@ -126,30 +447,20 @@ def cmd_generate(a) -> int:
 
 def cmd_parity(a) -> int:
     packs = Path(a.packs) if a.packs else STAGED
-    rep = parity.output_parity(packs, reference_dir=PACKS_OUT)
-    con = pipeline.connect()
-    run_id = a.run_id or con.execute("select max(run_id) from meta.pipeline_runs").fetchone()[0] or "manual"
-    con.close()
-    d = _reports_dir(run_id)
-    dp = d / "dataset-parity.json"
-    if dp.exists():
-        rep["dataset"] = json.loads(dp.read_text(encoding="utf-8"))
-    (d / "parity.json").write_text(json.dumps(rep, indent=1, ensure_ascii=False), encoding="utf-8")
-    (d / "parity.md").write_text(parity.to_markdown(rep), encoding="utf-8")
-    print(f"parity: {rep['status']} -> {d / 'parity.md'}")
+    rep = parity.output_parity(packs, reference_dir=PACKS_OUT, ref=a.baseline_ref)
+    print(parity.to_markdown(rep))
     return 1 if parity.blocking(rep) else 0
 
 
 def cmd_baseline(a) -> int:
-    from .baseline import write_baseline
     tm = Path(a.tm_db) if a.tm_db else None
     if tm is None and DB.exists():
         con = pipeline.connect()
-        tm = _latest_tm_bronze(con)          # the Transfermarkt version the warehouse was built from
+        tm = _latest_tm_bronze(con)
         con.close()
     tm = tm or LEGACY_TM_DB
     packs = Path(a.packs) if a.packs else PACKS_OUT
-    if BASELINE_DIR.joinpath("baseline.json").exists() and not a.accept:
+    if BASELINE.exists() and not a.accept:
         print("a baseline already exists: pass --accept to replace it after reviewing the parity report", file=sys.stderr)
         return 1
     data = write_baseline(tm, packs, note=a.note or "")
@@ -159,69 +470,23 @@ def cmd_baseline(a) -> int:
 
 
 def cmd_apply(a) -> int:
-    src = Path(a.packs) if a.packs else STAGED
-    run_id = a.run_id
-    if run_id:
-        rep = json.loads((REPORTS / run_id / "parity.json").read_text(encoding="utf-8"))
-        q = json.loads((REPORTS / run_id / "quality.json").read_text(encoding="utf-8"))
-        if parity.blocking(rep) or any(r["status"] == "fail" for r in q):
-            print("gates failed: app data not applied", file=sys.stderr)
-            return 1
-        if rep["status"] in ("identical", "normalization"):
-            print("app data unchanged (only the manifest clock would differ): nothing applied")
-            return 0
-    tmp = PACKS_OUT.with_name("data.apply")
-    shutil.rmtree(tmp, ignore_errors=True)
-    shutil.copytree(src, tmp)
-    old = PACKS_OUT.with_name("data.old")
-    shutil.rmtree(old, ignore_errors=True)
-    PACKS_OUT.rename(old)
-    tmp.rename(PACKS_OUT)
-    shutil.rmtree(old)
-    print(f"applied {src} -> {PACKS_OUT}")
+    _apply_staged()
+    print(f"applied {STAGED} -> {PACKS_OUT}")
     return 0
 
 
 def cmd_release(a) -> int:
+    """Local packaging and checksum verification (publication happens only in the approve/candidate runs)."""
     con = pipeline.connect()
     run_id = a.run_id or con.execute("select max(run_id) from meta.pipeline_runs").fetchone()[0]
     d = REPORTS / run_id
     reports = {f.name: f.read_text(encoding="utf-8") for f in sorted(d.glob("*")) if f.suffix in (".md", ".json")} if d.exists() else {}
-    tag = a.tag or f"data-{run_id[:8]}-{run_id[-6:]}"
-    con.execute("update meta.pipeline_runs set release_tag = ? where run_id = ?", [tag, run_id])
-    out = release.package(con, run_id, packs_dir=Path(a.packs) if a.packs else PACKS_OUT, reports=reports)
+    out = release.package(con, run_id, packs_dir=PACKS_OUT, reports=reports, kind="candidate", state=state.load())
     bad = release.verify_dir(out)
-    if bad:
-        print(f"package corrupted: {bad}", file=sys.stderr)
-        return 1
-    bronze = con.execute("select source_id, version from meta.source_watermarks order by 1").fetchall()
+    rt = release.roundtrip(out, con)
     con.close()
-    print(f"packaged {out} ({len(list(out.iterdir()))} files, checksums verified)")
-    if a.dry_run:
-        return 0
-    for sid, version in bronze:
-        btag = f"bronze-{sid}-{version}"
-        if release.release_exists(btag):
-            continue
-        b = release.bronze_bundle(sid, version, EXPORT / "bronze")
-        if b is None:
-            continue
-        bdir = b if b.is_dir() else b.parent / f"_{btag}"
-        if not b.is_dir():
-            shutil.rmtree(bdir, ignore_errors=True)
-            bdir.mkdir(parents=True)
-            shutil.move(str(b), bdir / b.name)
-        release.publish(bdir, btag, title=f"Bronze {sid} {version}",
-                        notes=f"Copia immutabile della fonte {sid} versione {version} (licenza: {release.registry.SOURCES[sid].licence}).")
-    release.publish(out, tag, title=f"Dati {run_id}", notes=(d / "summary.md").read_text(encoding="utf-8")
-                    if (d / "summary.md").exists() else f"Run {run_id}")
-    con = pipeline.connect()
-    con.execute("update meta.pipeline_runs set published_at = ? where run_id = ?", [release.now(), run_id])
-    con.close()
-    if not a.no_prune:
-        print("pruned:", release.prune())
-    print(f"published {tag}")
-    return 0
+    print(json.dumps({"package": str(out), "bad": bad, "roundtrip": rt}, indent=1))
+    return 1 if bad or not rt["ok"] else 0
 
 
 def cmd_restore(a) -> int:
@@ -229,7 +494,7 @@ def cmd_restore(a) -> int:
     path = release.download(a.tag, dest)
     if a.app_data:
         release.restore_app_data(path, PACKS_OUT)
-        print(f"app data restored from {a.tag or 'latest'} into {PACKS_OUT}")
+        print(f"app data restored from {a.tag or 'the latest approved release'} into {PACKS_OUT}")
     if a.meta or not a.app_data:
         con = pipeline.connect()
         print(json.dumps(release.restore_meta(con, path), indent=1))
@@ -238,62 +503,9 @@ def cmd_restore(a) -> int:
 
 
 def cmd_run(a) -> int:
-    """The daily job (also runnable locally)."""
-    steps = {}
-    if a.restore:
-        try:
-            path = release.download(None, EXPORT / "restore")
-            con = pipeline.connect()
-            steps["restore"] = release.restore_meta(con, path)
-            con.close()
-        except FileNotFoundError:
-            steps["restore"] = "no previous release"
-    con = pipeline.connect()
-    run_id = pipeline.start_run(con)
-    a.run_id = run_id
-    steps["ingest"] = pipeline.ingest(con, run_id, force=a.force, **_adapter_kwargs(a))
-    con.close()
-    print(json.dumps(steps, indent=1, default=str))
-    if steps["ingest"].get("transfermarkt/transfermarkt-datasets.duckdb") == "failed":
-        print("Transfermarkt ingestion failed: nothing rebuilt, previous data stays in place", file=sys.stderr)
-        _finish(run_id, "failed", steps)
-        return 1
-    for name, fn in (("build", cmd_build), ("quality", cmd_quality), ("coverage", cmd_coverage),
-                     ("generate", cmd_generate), ("parity", cmd_parity)):
-        code = fn(a)
-        steps[name] = code
-        if code:
-            _finish(run_id, "blocked", steps)
-            print(f"stopped at {name}", file=sys.stderr)
-            return code
-    _summary(run_id, steps)
-    if a.apply:
-        steps["apply"] = cmd_apply(a)
-    _finish(run_id, "ok", steps)
-    if a.release:
-        return cmd_release(a)
-    return 0
-
-
-def _finish(run_id: str, status: str, steps: dict) -> None:
-    con = pipeline.connect()
-    pipeline.finish_run(con, run_id, status, steps)
-    con.close()
-
-
-def _summary(run_id: str, steps: dict) -> None:
-    d = REPORTS / run_id
-    rep = json.loads((d / "parity.json").read_text(encoding="utf-8"))
-    con = pipeline.connect()
-    src = con.execute("""select source_id, version, data_as_of, retrieved_at from meta.source_watermarks order by 1""").fetchall()
-    con.close()
-    lines = [f"# Aggiornamento dati {run_id}", "", (f"Parità dei pacchetti: **{rep['status']}** · domande "
-             f"{rep['questions_total'][0]} → {rep['questions_total'][1]}"), "", "| fonte | versione | dati al | scaricata |",
-             "|---|---|---|---|"]
-    lines += [f"| {s} | {v} | {(d_ or '')[:10]} | {(r or '')[:19]} |" for s, v, d_, r in src]
-    lines += ["", "Esito dei passi: `" + json.dumps(steps, default=str) + "`", "",
-              "Rapporti completi: parity.md, quality.md, coverage.md (asset della release)."]
-    (d / "summary.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    """Local end-to-end check: newest versions, all gates, nothing written outside the warehouse."""
+    a.dry_run = True
+    return cmd_candidate(a)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -309,6 +521,8 @@ def main(argv: list[str] | None = None) -> int:
         sp.add_argument("--of-leagues-dir", help="use a local clone of openfootball/leagues")
         sp.add_argument("--evaluation", action="store_true", help="also run evaluation sources (sandbox only)")
         sp.add_argument("--force", action="store_true")
+        sp.add_argument("--no-releases", dest="use_releases", action="store_false",
+                        help="do not read the last approved release (offline runs)")
         sp.add_argument("--packs")
         sp.add_argument("--out")
         return sp
@@ -317,32 +531,36 @@ def main(argv: list[str] | None = None) -> int:
     sp = common(sub.add_parser("ingest"))
     sp.add_argument("--source", action="append")
     sp.add_argument("--strict", action="store_true")
-    for name in ("build", "quality", "coverage", "generate", "parity", "apply"):
+    for name in ("build", "quality", "coverage", "generate", "apply", "release"):
         common(sub.add_parser(name))
+    sp = common(sub.add_parser("parity"))
+    sp.add_argument("--baseline-ref", default=None, help="git ref of the approved baseline (default: working tree)")
     sp = common(sub.add_parser("baseline"))
     sp.add_argument("--tm-db")
     sp.add_argument("--accept", action="store_true")
     sp.add_argument("--note")
-    sp = common(sub.add_parser("release"))
-    sp.add_argument("--tag")
-    sp.add_argument("--dry-run", action="store_true")
-    sp.add_argument("--no-prune", action="store_true")
     sp = sub.add_parser("restore")
     sp.add_argument("--tag")
     sp.add_argument("--meta", action="store_true")
     sp.add_argument("--app-data", action="store_true")
-    sp = common(sub.add_parser("run"))
-    sp.add_argument("--restore", action="store_true", help="first load the metadata of the latest data release")
-    sp.add_argument("--apply", action="store_true", help="copy the staged app data into apps/web/public/data")
-    sp.add_argument("--release", action="store_true", help="publish the run on GitHub Releases")
-    sp.add_argument("--tag")
-    sp.add_argument("--dry-run", action="store_true")
-    sp.add_argument("--no-prune", action="store_true")
+    for name in ("candidate", "run"):
+        sp = common(sub.add_parser(name))
+        sp.add_argument("--publish", action="store_true", help="publish the candidate prerelease")
+        sp.add_argument("--refresh-static", action="store_true", help="refresh the due files of data/static")
+        sp.add_argument("--refresh-static-now", action="store_true", help="refresh every file of data/static now")
+        sp.add_argument("--dry-run", action="store_true")
+    sp = common(sub.add_parser("approve"))
+    sp.add_argument("--publish", action="store_true")
+    sp = common(sub.add_parser("verify"))
+    sp.add_argument("--publish-candidate", action="store_true")
     a = p.parse_args(argv)
+    if getattr(a, "refresh_static_now", False):
+        a.refresh_static = True
     WAREHOUSE.mkdir(parents=True, exist_ok=True)
     return {"discover": cmd_discover, "ingest": cmd_ingest, "build": cmd_build, "quality": cmd_quality,
             "coverage": cmd_coverage, "generate": cmd_generate, "parity": cmd_parity, "baseline": cmd_baseline,
-            "apply": cmd_apply, "release": cmd_release, "restore": cmd_restore, "run": cmd_run}[a.cmd](a)
+            "apply": cmd_apply, "release": cmd_release, "restore": cmd_restore, "run": cmd_run,
+            "candidate": cmd_candidate, "approve": cmd_approve, "verify": cmd_verify}[a.cmd](a)
 
 
 if __name__ == "__main__":

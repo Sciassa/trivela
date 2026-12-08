@@ -10,7 +10,7 @@ create table if not exists meta.source_registry (
     id varchar primary key, name varchar, kind varchar, homepage varchar, licence varchar, licence_url varchar,
     redistribution varchar, mirror_public boolean, status varchar, cadence varchar, domains varchar,
     gold_domains varchar, requires_agreement boolean, agreement_ref varchar, attribution varchar,
-    licence_notes varchar, datasets varchar
+    licence_notes varchar, datasets varchar, essential boolean, depends_on varchar, auth varchar
 );
 
 create table if not exists meta.source_datasets (
@@ -23,13 +23,14 @@ create table if not exists meta.source_releases (
     source_id varchar not null, dataset_id varchar not null, version varchar not null,
     upstream_ref varchar, upstream_commit varchar, data_as_of varchar, upstream_published_at varchar,
     checksum_sha256 varchar, bytes bigint, first_seen_at varchar not null,
+    pin_json varchar,                      -- what pins this exact version again (commit, stamp, ETag + sha256)
     primary key (source_id, dataset_id, version)
 );
 
 -- one row per acquisition attempt (successful, unchanged or failed)
 create table if not exists meta.source_ingestions (
     ingestion_id varchar primary key, run_id varchar, source_id varchar not null, dataset_id varchar not null,
-    version varchar, status varchar not null,          -- ok | unchanged | failed | skipped
+    version varchar, status varchar not null,  -- ok | unchanged | reused | fallback | failed | skipped
     retrieved_at varchar not null, data_as_of varchar, checksum_sha256 varchar, bytes bigint, record_count bigint,
     bronze_path varchar, licence varchar, error varchar
 );
@@ -76,3 +77,9 @@ create table if not exists meta.coverage (
     season_label varchar, matches bigint, with_score bigint, with_goal_events bigint, with_any_event bigint,
     with_lineups bigint, appearances bigint, valuations bigint, transfers bigint
 );
+
+-- columns added after the first schema (warehouses restored from older releases)
+alter table meta.source_registry add column if not exists essential boolean;
+alter table meta.source_registry add column if not exists depends_on varchar;
+alter table meta.source_registry add column if not exists auth varchar;
+alter table meta.source_releases add column if not exists pin_json varchar;

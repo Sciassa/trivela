@@ -86,6 +86,10 @@ create table if not exists silver.matches (
     away_formation varchar, home_team_name varchar, away_team_name varchar, aggregate varchar,
     competition_type varchar,
     ht_home_score integer, ht_away_score integer, result_note varchar,   -- providers that publish them (openfootball)
+    -- complete | no_result (listed without a score and without a note) | not_played (cancelled, postponed,
+    -- abandoned) | incomplete_score (a shoot-out whose match score the line does not give) | date_inconsistent (the
+    -- source dates the match outside its own season). Only `complete` rows may ever feed a question.
+    record_status varchar,
     _source varchar not null, _version varchar, _src_row bigint
 );
 

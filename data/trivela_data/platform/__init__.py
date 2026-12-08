@@ -12,4 +12,4 @@ Three layers, all inside one warehouse directory (`paths.WAREHOUSE`, never commi
 See docs/architecture/data-platform.md. Entry point: `python -m trivela_data.platform --help`.
 """
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2   # 2: silver.matches.record_status, registry essential/depends_on/auth, source_releases.pin_json

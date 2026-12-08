@@ -38,12 +38,18 @@ class Source:
     attribution: str = ""
     licence_notes: str = ""
     datasets: tuple[str, ...] = field(default=())
+    # hardening: an essential source that cannot be obtained blocks every publication; an optional one falls back to
+    # its approved version (or to the data of the last approved release) and is reported
+    essential: bool = False
+    depends_on: tuple[str, ...] = ()       # re-fetch when one of these changes (their ids anchor this source's links)
+    auth: str = "none"                     # how access is authenticated: none | github_token | api_key (secret name)
 
     def row(self) -> dict:
         d = asdict(self)
         d["domains"] = ",".join(self.domains)
         d["gold_domains"] = ",".join(self.gold_domains)
         d["datasets"] = ",".join(self.datasets)
+        d["depends_on"] = ",".join(self.depends_on)
         return d
 
 
@@ -56,7 +62,7 @@ SOURCES: dict[str, Source] = {s.id: s for s in (
            "https://www.kaggle.com/datasets/davidcariboo/player-scores", "unverified", False, "production", "weekly",
            ("players", "teams", "competitions", "seasons", "matches", "match_events", "lineups", "appearances",
             "player_valuations", "player_transfers", "national_teams", "countries", "coaches", "referees", "venues"),
-           gold_domains=TM_GOLD, datasets=("transfermarkt-datasets.duckdb",),
+           gold_domains=TM_GOLD, datasets=("transfermarkt-datasets.duckdb",), essential=True,
            attribution="Transfermarkt (dataset pubblico dcaribou/transfermarkt-datasets)",
            licence_notes=("The dataset author declares CC0, but the facts are collected from transfermarkt.com, whose "
                           "terms reserve its rights. The two are not assumed equivalent: Trivela keeps the existing use "
@@ -65,6 +71,7 @@ SOURCES: dict[str, Source] = {s.id: s for s in (
     Source("reep", "Reep Register (withqwerty)", "dataset", "https://www.reep.football/data/", "CC0 1.0",
            "https://creativecommons.org/publicdomain/zero/1.0/", "open", True, "crosswalk", "weekly",
            ("identity",), datasets=("entities", "bridges", "redirects", "overlay_links", "overlay_aliases", "provider_aliases"),
+           depends_on=("transfermarkt",),
            attribution="The Reep Register (CC0)",
            licence_notes="Identity register only: bridges are evidence, not independent proof of identity."),
     Source("openfootball_world", "openfootball/world", "repository", "https://github.com/openfootball/world",
@@ -78,7 +85,7 @@ SOURCES: dict[str, Source] = {s.id: s for s in (
     Source("openfootball_worldcup", "openfootball/worldcup (2026 knockout stage, existing use)", "repo_static",
            "https://github.com/openfootball/worldcup", "CC0 1.0 (public domain)",
            "https://github.com/openfootball/worldcup", "open", True, "production", "event",
-           ("matches", "lineups", "match_events"), datasets=("data/static/openfootball_wc2026.json",),
+           ("matches", "lineups", "match_events"), datasets=("data/static/openfootball_wc2026.json",), essential=True,
            licence_notes="Already used by the generators (SPEC §0.12) through data/static; registered for provenance."),
     Source("statsbomb_open", "StatsBomb Open Data", "repository", "https://github.com/statsbomb/open-data",
            "StatsBomb Public Data User Agreement", "https://github.com/statsbomb/open-data/blob/master/LICENSE.pdf",
@@ -90,10 +97,10 @@ SOURCES: dict[str, Source] = {s.id: s for s in (
     Source("wikidata_static", "Wikidata (awards, coach birth dates, careers), versioned in data/static", "repo_static",
            "https://www.wikidata.org", "CC0 1.0", "https://www.wikidata.org/wiki/Wikidata:Licensing", "open", True,
            "production", "monthly", ("awards", "coaches", "player_team_history"),
-           datasets=("data/static/awards.json", "data/static/managers.json", "data/static/wd_careers.json")),
+           datasets=("data/static/awards.json", "data/static/managers.json", "data/static/wd_careers.json"), essential=True),
     Source("fjelstul_worldcup", "Fjelstul World Cup Database", "repo_static", "https://github.com/jfjelstul/worldcup",
            "CC BY-SA 4.0", "https://github.com/jfjelstul/worldcup/blob/master/LICENSE", "attribution", True, "production",
-           "static", ("lineups", "international_matches"), datasets=("data/static/intl_lineups.json",),
+           "static", ("lineups", "international_matches"), datasets=("data/static/intl_lineups.json",), essential=True,
            attribution="Fjelstul World Cup Database (CC BY-SA 4.0)"),
     Source("uefa_euro_bokamosho98", "bokamosho98/EURO-1960-2024 (UEFA data)", "repo_static",
            "https://github.com/bokamosho98/EURO-1960-2024", "not declared (user decision, SPEC §0.10)", "", "unverified",
@@ -101,10 +108,10 @@ SOURCES: dict[str, Source] = {s.id: s for s in (
            licence_notes="Used by decision of the project owner; licence not declared upstream."),
     Source("wikimedia_assets", "Wikimedia Commons (crests and photos)", "repo_static", "https://commons.wikimedia.org",
            "per file (CC0, PD, CC BY, CC BY-SA)", "https://commons.wikimedia.org", "attribution", True, "production",
-           "monthly", ("assets",), datasets=("data/static/crests.json", "data/static/photos.json")),
+           "monthly", ("assets",), datasets=("data/static/crests.json", "data/static/photos.json"), essential=True),
     Source("football_logos", "luukhopman/football-logos", "repo_static", "https://github.com/luukhopman/football-logos",
            "not declared (user decision, SPEC §0.8)", "", "unverified", False, "production", "static", ("assets",),
-           datasets=("data/static/logos_map.json",)),
+           datasets=("data/static/logos_map.json",), essential=True),
     Source("open_matchday", "Open-Matchday (oladeeayo/open-matchday)", "repository",
            "https://github.com/oladeeayo/open-matchday", "non-commercial licence",
            "https://github.com/oladeeayo/open-matchday", "restricted", False, "evaluation", "event", ("matches",),
@@ -113,12 +120,13 @@ SOURCES: dict[str, Source] = {s.id: s for s in (
     Source("api_football", "API-Football (api-sports.io)", "api", "https://www.api-football.com", "commercial terms",
            "https://www.api-football.com/terms", "restricted", False, "disabled", "daily",
            ("players", "teams", "competitions", "matches", "lineups", "match_events"), requires_agreement=True,
+           auth="api_key:API_FOOTBALL_KEY",
            licence_notes=("The terms prohibit reselling and grant no licence to publish the data in apps or sites: the "
                           "adapter stays disabled until a written agreement covering Trivela's use is recorded.")),
     Source("sportmonks", "Sportmonks Football API", "api", "https://www.sportmonks.com", "commercial terms",
            "https://www.sportmonks.com/terms-of-service/", "restricted", False, "disabled", "daily",
            ("players", "teams", "competitions", "matches", "lineups", "match_events"), requires_agreement=True,
-           licence_notes="Disabled until a written agreement covering redistribution inside the app is recorded."),
+           auth="api_key:SPORTMONKS_TOKEN", licence_notes="Disabled until a written agreement covering redistribution inside the app is recorded."),
     # sites that forbid automated access: listed so that nobody adds an adapter for them by mistake (CLAUDE.md, inv. 9)
     Source("sofascore", "Sofascore", "site", "https://www.sofascore.com", "proprietary", "", "prohibited", False,
            "prohibited", "daily", (), licence_notes="No scraping, no private endpoints."),
