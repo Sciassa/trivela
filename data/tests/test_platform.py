@@ -173,7 +173,7 @@ def test_gold_rebuilds_the_transfermarkt_tables_exactly(tmp_path):
     ad.load_silver(con, bronze, "v1", "t")
     ad.close_bronze(con)
     con.execute("insert into meta.source_releases values ('transfermarkt', 'transfermarkt-datasets.duckdb', 'v1', null, "
-                "'abc123', null, null, null, null, 't')")
+                "'abc123', null, null, null, null, 't', null)")
     con.execute("insert into meta.source_watermarks values ('transfermarkt', 'transfermarkt-datasets.duckdb', 'v1', null, "
                 "null, null, null)")
     out = tmp_path / "gold.duckdb"
@@ -207,20 +207,94 @@ def test_committed_app_data_matches_the_baseline():
     assert BASE["outputs"]["public_ids"]["prefixes"].keys() >= {"tm:p", "x:p", "comp"}   # legacy ids preserved
 
 
-def test_parity_classifies_identical_suspect_and_regression(tmp_path):
+def _packs_copy(tmp_path):
     packs = tmp_path / "data"
     shutil.copytree(PACKS_OUT, packs)
+    return packs
+
+
+def test_parity_blocks_the_loss_of_a_single_question(tmp_path):
+    packs = _packs_copy(tmp_path)
     assert parity.output_parity(packs)["status"] == "identical"
     f = packs / "games" / "asta.json"
     items = json.loads(f.read_text(encoding="utf-8"))
-    f.write_text(json.dumps(items[1:], ensure_ascii=False), encoding="utf-8")
-    rep = parity.output_parity(packs)
-    assert rep["games"]["asta"]["status"] == "suspect" and rep["status"] == "suspect" and not parity.blocking(rep)
-    f.write_text(json.dumps(items[: len(items) // 2], ensure_ascii=False), encoding="utf-8")
-    rep = parity.output_parity(packs)
+    f.write_text(json.dumps(items[1:], ensure_ascii=False), encoding="utf-8")       # one question less
+    rep = parity.output_parity(packs, exceptions_path=tmp_path / "none.json")
     assert rep["games"]["asta"]["status"] == "regression" and parity.blocking(rep)
-    f.unlink()
-    assert parity.output_parity(packs)["games"]["asta"]["status"] == "regression"
+    assert rep["removed_unapproved"] == {"asta": [items[0]["id"]]}
+    f.unlink()                                                                       # a whole pack
+    assert parity.blocking(parity.output_parity(packs, exceptions_path=tmp_path / "none.json"))
+
+
+def test_parity_blocks_the_loss_of_a_single_entity(tmp_path):
+    packs = _packs_copy(tmp_path)
+    f = packs / "entities.json"
+    ents = json.loads(f.read_text(encoding="utf-8"))
+    f.write_text(json.dumps(ents[1:], ensure_ascii=False), encoding="utf-8")
+    rep = parity.output_parity(packs, exceptions_path=tmp_path / "none.json")
+    assert rep["entities"]["removed_unapproved"] == [ents[0]["id"]] and parity.blocking(rep)
+
+
+def test_removal_passes_only_with_an_exception_bound_to_the_approved_baseline(tmp_path):
+    packs = _packs_copy(tmp_path)
+    f = packs / "games" / "asta.json"
+    items = json.loads(f.read_text(encoding="utf-8"))
+    f.write_text(json.dumps(items[1:], ensure_ascii=False), encoding="utf-8")
+    rep = parity.output_parity(packs, exceptions_path=tmp_path / "none.json")
+    proposal = parity.propose_exceptions(rep, candidate="candidate-test")
+    assert proposal["items"] == {"asta": {items[0]["id"]: proposal["items"]["asta"][items[0]["id"]]}}
+    exc = tmp_path / "exceptions.json"
+    exc.write_text(json.dumps(proposal), encoding="utf-8")
+    ok = parity.output_parity(packs, exceptions_path=exc)
+    assert ok["games"]["asta"]["status"] == "approved_removal" and not parity.blocking(ok)
+    stale = dict(proposal, base_baseline_sha256="0" * 64)                          # written for another baseline
+    exc.write_text(json.dumps(stale), encoding="utf-8")
+    assert parity.blocking(parity.output_parity(packs, exceptions_path=exc))
+    empty_reason = dict(proposal, items={"asta": {items[0]["id"]: " "}})           # no reason, no exception
+    exc.write_text(json.dumps(empty_reason), encoding="utf-8")
+    assert parity.blocking(parity.output_parity(packs, exceptions_path=exc))
+
+
+def test_changed_questions_are_reported_not_silent(tmp_path):
+    packs = _packs_copy(tmp_path)
+    f = packs / "games" / "asta.json"
+    items = json.loads(f.read_text(encoding="utf-8"))
+    items[0]["script"] = items[0]["script"] + " (cambiato)"
+    f.write_text(json.dumps(items, ensure_ascii=False), encoding="utf-8")
+    rep = parity.output_parity(packs, reference_dir=PACKS_OUT, exceptions_path=tmp_path / "none.json")
+    assert rep["games"]["asta"]["status"] == "new_information" and rep["games"]["asta"]["changed"] == 1
+    assert rep["games"]["asta"]["changed_sample"] == [items[0]["id"]] and not parity.blocking(rep)
+
+
+def test_a_new_question_is_additive(tmp_path):
+    packs = _packs_copy(tmp_path)
+    f = packs / "games" / "asta.json"
+    items = json.loads(f.read_text(encoding="utf-8"))
+    items.append(dict(items[0], id="nuova-domanda"))
+    f.write_text(json.dumps(items, ensure_ascii=False), encoding="utf-8")
+    rep = parity.output_parity(packs, reference_dir=PACKS_OUT, exceptions_path=tmp_path / "none.json")
+    assert rep["games"]["asta"]["status"] == "additive" and not parity.blocking(rep)
+
+
+def test_a_shrinking_domain_blocks_unless_approved():
+    approved = {"players": 10, "matches": 5}
+    assert parity.domain_parity({"players": 11, "matches": 5}, approved)["status"] == "additive"
+    assert parity.domain_parity({"players": 9, "matches": 5}, approved)["status"] == "regression"
+    assert parity.domain_parity({"matches": 5}, approved)["status"] == "regression"
+    exc = {"domains": {"players": "giocatore duplicato tolto a monte"}}
+    assert parity.domain_parity({"players": 9, "matches": 5}, approved, exc)["status"] == "approved_removal"
+
+
+def test_no_question_lost_against_the_approved_baseline_of_the_default_branch():
+    """The committed app data against the baseline approved on the default branch (CI fetches it): any loss must be
+    listed in data/baseline/exceptions.json, i.e. approved by merging the pull request that removes it."""
+    import os
+    ref = os.environ.get("TRIVELA_APPROVED_REF", "origin/main")
+    approved = parity.load_baseline(ref)
+    if approved is None:
+        pytest.skip(f"no approved baseline on {ref} yet: this change creates the first one")
+    rep = parity.output_parity(PACKS_OUT, approved=approved)
+    assert not parity.blocking(rep), (rep["removed_unapproved"], rep["entities"]["removed_unapproved"])
 
 
 # ---- release packaging ---------------------------------------------------------------------------------------------
