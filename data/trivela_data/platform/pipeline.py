@@ -110,6 +110,7 @@ class Outcome:
     records: int | None = None
     error: str | None = None
     notes: list[str] = field(default_factory=list)
+    excluded_not_men: int | None = None    # records left out by the men-only perimeter (perimeter.py), when loaded
 
 
 def ingest_one(con, adapter: Adapter, run_id: str, *, pin: dict | None = None, force: bool = False,
@@ -167,7 +168,10 @@ def ingest_one(con, adapter: Adapter, run_id: str, *, pin: dict | None = None, f
         _record_ingestion(con, run_id, adapter, "ok", version=fetched.version, fetched=fetched, ts=ts, bronze=bronze,
                           records=records)
         _prune_bronze(bronze_root, keep=fetched.version)
-        return Outcome("ok", fetched.version, disc.upstream_ref, records)
+        excluded = counts.get("_excluded_not_men")
+        if getattr(adapter, "fetch_excluded", None) is not None:
+            excluded = (excluded or 0) + adapter.fetch_excluded
+        return Outcome("ok", fetched.version, disc.upstream_ref, records, excluded_not_men=excluded)
     except Exception as e:  # noqa: BLE001 - every failure is recorded, the previous state stays in place
         _record_ingestion(con, run_id, adapter, "failed", ts=ts, error=f"{type(e).__name__}: {e}")
         print(f"[ingest] {adapter.source_id}/{adapter.dataset_id} failed: {type(e).__name__}: {e}", file=sys.stderr)

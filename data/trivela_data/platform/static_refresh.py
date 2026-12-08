@@ -64,7 +64,7 @@ def _entries(rid: str, data) -> dict[str, str]:
     def dump(v):
         return json.dumps(v, sort_keys=True, ensure_ascii=False)
     if rid == "awards":
-        return {f"{k}:{r.get('qid')}:{r.get('year')}": dump(r) for k, lst in data.items() for r in lst}
+        return {f"{k}:{r.get('qid')}:{r.get('year')}": dump(r) for k in ("pallone", "scarpa") for r in data.get(k, [])}
     if rid == "managers":
         return {k: dump(v) for k, v in data.items()}
     if rid == "careers":

@@ -41,7 +41,7 @@ Il contratto comune è in `adapters/base.py`: `discover`, poi `fetch` nel bronze
 | Fonte | Controllo | Aggiornamento a monte | Acquisizione | Autenticazione e segreti | Licenza | Si conserva | Si pubblica |
 |---|---|---|---|---|---|---|---|
 | Transfermarkt | ogni giorno | irregolare (file fermo dal 5 settembre 2026, ultima partita del 6 luglio 2026) | HTTP dal bucket pubblico del dataset | nessuna | CC0 dichiarata dall'autore del dataset, diritti di Transfermarkt non chiariti | bronze nel runner; cache di Actions (privata del repository, al massimo 2 versioni) | **no**: solo versione e checksum |
-| Reep | ogni giorno | circa settimanale | `latest.json` → `release.json` → Parquet con sha256 | nessuna | CC0 | sì | sì (`bronze-reep-…`, crosswalk, alias) |
+| Reep | ogni giorno | circa settimanale | `latest.json` → `release.json` → Parquet con sha256 | nessuna | CC0 | sì | crosswalk e alias delle sole entità maschili; niente bronze pubblico |
 | openfootball world e leagues | ogni giorno | settimane | `git ls-remote` e fetch del commit | nessuna | CC0 | sì | sì |
 | Wikidata | primo lunedì del mese | continuo | SPARQL pubblico, con pause e `Retry-After` | nessuna | CC0 | sì (`data/static`) | sì |
 | openfootball/worldcup | primo lunedì del mese | evento | git | nessuna | CC0 | sì | sì |

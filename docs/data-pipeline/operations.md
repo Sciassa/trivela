@@ -42,7 +42,7 @@ Il merge è un push su `main` che tocca `data/`, quindi avvia da solo il job **a
 3. costruisce bronze, silver e gold;
 4. esegue i controlli di qualità;
 5. rigenera i pacchetti e richiede che siano identici a quelli committati;
-6. pubblica la release approvata `data-20260706-…`, insieme alle release `bronze-…` delle fonti aperte.
+6. prepara la release approvata `data-20260706-…` (e i bronze pubblici di openfootball), esegue i test e solo dopo la pubblica con `publish`.
 
 Il rapporto è nel riepilogo del job e negli artifact. La mattina dopo parte la prima **candidate** programmata.
 
@@ -102,10 +102,10 @@ Il controllo `check_snapshot` blocca un pacchetto la cui data dichiarata non coi
 
 Nessuna domanda, entità, campo, famiglia di ID o conteggio di dominio dei dati approvati può sparire senza un'approvazione esplicita ([validation.md](../data-quality/validation.md)). Se la candidate ne trova:
 
-- scrive l'elenco in `data/baseline/exceptions.json`, legato alla baseline approvata;
-- intitola la PR «[RICHIEDE APPROVAZIONE ESPLICITA]».
+- scrive l'elenco in `data/baseline/exceptions.json`, legato alla baseline approvata, con il segnaposto «DA COMPILARE» al posto del motivo;
+- intitola la PR «[RICHIEDE MOTIVAZIONI]».
 
-Unire la PR approva quelle rimozioni; chiuderla le rifiuta.
+Finché ogni voce non ha un motivo scritto a mano, specifico (almeno cinque parole, non una frase generica come «fatto cambiato» o «approvato»), la verifica della PR fallisce (`parity.valid_reason`). Con i motivi scritti, unire la PR approva quelle rimozioni; chiuderla le rifiuta.
 
 ## Persistenza e consultazione
 
@@ -114,7 +114,7 @@ Tutto ciò che si può ripubblicare è nelle release del repository:
 | Release | Contenuto | Conservazione |
 |---|---|---|
 | `data-<data>-<hash>` (approvata, latest) | `trivela-open.duckdb` (metadati, crosswalk, catalogo delle fonti, silver delle fonti aperte), gli stessi in Parquet, `coverage.csv`, `app-data.tar.gz`, `approved-state.json`, rapporti, `release-manifest.json` con gli sha256 | **sempre** |
-| `bronze-<fonte>-<versione>` | file grezzi delle fonti aperte (Reep, openfootball, file statici CC0/CC BY) | sempre |
+| `bronze-<fonte>-<versione>` | file grezzi di openfootball world e leagues, solo competizioni maschili rivedute ([licensing.md](../data-sources/licensing.md)) | sempre |
 | `candidate-<data>-<run>` (prerelease) | come la release approvata, per la revisione | 30 giorni |
 
 Per consultare i dati senza ricostruire nulla basta un client DuckDB sul file `trivela-open.duckdb` della release più recente. In alternativa si possono leggere i Parquet direttamente dall'URL dell'asset con `httpfs`. Transfermarkt e StatsBomb non sono nelle release, per la licenza: le loro tabelle si ottengono solo rieseguendo la pipeline, che lo fa da sola.
@@ -125,9 +125,10 @@ Si lanciano da `data/`, con `uv run python -m trivela_data.platform <comando>`:
 
 | Comando | Uso |
 |---|---|
-| `candidate [--dry-run] [--refresh-static[-now]] [--publish]` | ciò che fa il job candidate |
-| `approve [--publish]` | ciò che fa il job approve |
-| `verify [--publish-candidate]` | ciò che fa il job verify |
+| `candidate [--dry-run] [--refresh-static[-now]] [--prepare-release]` | ciò che fa il job candidate (il pacchetto, non la pubblicazione) |
+| `approve [--prepare-release]` | ciò che fa il job approve (il pacchetto, non la pubblicazione) |
+| `verify [--prepare-candidate]` | ciò che fa il job verify (il pacchetto, non la pubblicazione) |
+| `publish [--plan …]` | pubblica i pacchetti preparati, **dopo i test**: riprendibile e verificato |
 | `run` | `candidate --dry-run`: tutto in locale, senza scrivere nulla fuori dal magazzino |
 | `discover --exit-code` | confronta le versioni a monte con lo stato approvato, senza scaricare |
 | `ingest`, `build`, `quality`, `coverage`, `generate`, `parity --baseline-ref origin/main`, `baseline --accept`, `apply` | singoli passi |
@@ -137,3 +138,17 @@ Si lanciano da `data/`, con `uv run python -m trivela_data.platform <comando>`:
 Opzioni per lavorare senza rete: `--tm-file`, `--reep-dir`, `--of-world-dir`, `--of-leagues-dir`, `--no-releases`.
 
 `pnpm data:sync` e `pnpm data:generate` funzionano come prima, per chi lavora sui generatori. Se cambiano i pacchetti va riscritta anche la baseline (`baseline --accept`), e la PR lo mostra.
+
+## Pubblicazione riprendibile (C1)
+
+Ogni release passa per gli stessi passi (`trivela_data/platform/ghrelease.py`), e ognuno può interrompersi:
+
+1. cerca le release con quel tag, bozze comprese; se ce ne sono due si ferma;
+2. crea una **bozza** (invisibile al pubblico) se non c'è;
+3. carica gli asset che mancano; uno lasciato a metà da un'interruzione si ricarica;
+4. riscarica ogni asset e ne confronta lo sha256 con il pacchetto;
+5. solo allora la rende pubblica: prerelease per una candidate, «latest» per una approvata. Il tag punta al commit costruito (`TRIVELA_RELEASE_SHA`).
+
+Un nuovo tentativo riprende la bozza se i suoi asset di contenuto (`app-data.tar.gz`, `approved-state.json`) sono quelli del pacchetto. I rapporti e i metadati con le date della run precedente si sostituiscono. Si blocca invece se trova un asset di contenuto diverso, un asset sconosciuto, una release pubblica diversa dal pacchetto o un tag che punta a un altro commit: in quel caso non cambia nulla e serve una decisione umana. Una release pubblica non si sovrascrive mai; una approvata non diventa «latest» prima che ogni asset sia stato riscaricato e verificato.
+
+Nei tre job la pubblicazione è l'ultimo passo, dopo costruzione, controlli e test: se un passo fallisce non si pubblica nulla.

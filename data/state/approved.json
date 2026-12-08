@@ -4,7 +4,7 @@
  "baseline_sha256": "3432c2961c54bcadac284795efdfc1160d667474f5a8323e080aa284004df398",
  "candidate": null,
  "data_as_of": "2026-07-06",
- "note": "Stato approvato iniziale (PR 38): versioni delle fonti da cui sono stati costruiti i pacchetti di main",
+ "note": "Stato approvato iniziale (PR 38): versioni delle fonti da cui sono stati costruiti i pacchetti di main; B1 (dicembre 2026): awards.json solo uomini, bronze di openfootball solo nel perimetro",
  "schema": 1,
  "sources": {
   "fjelstul_worldcup": {
@@ -38,7 +38,7 @@
    "version": "b819c493031411e6"
   },
   "openfootball_leagues": {
-   "checksum": "0-attic/eng.txt:3b0864494a0805587994e3803a5368c4c3a7159803cd251e6ca4eb3c3e3af26c,0-attic/formats_ar.txt:cec793a0282c9f103f27aa84e2544e70d3bae9debd0e02ff2d146fe7e150adc1,0-attic/formats_at.txt:7a77c287722acb5dc69239ac8774ab6c65419579e899bb6638c1822e581bd5ca,0-attic/formats_be.txt:bab4d9f251392267558a40400de9c2aebb54655a1b0ad521775a276c20aa0e74,0-attic/formats_eng.txt:69cae40ec7c6a0d44a8c934b09b463e855b782ae5b68538075b82ff9545536d1,0-attic/formats_mx.txt:d147176354edfc48cf91a8b436c11d7282dc8f2901c619d3202b0eb58c1ec4c0,0-attic/fr.txt:5540711ff36b61751179fedd184dd5736fb77e6346dc9a6b4653681372925088,0-attic/gr.txt:1c1e676880d66baf5c9597077448beaa6ae3180cca070e1e0d6bd71428e6eb6f,0-attic/sco.txt:2aaa6fdaabc123ebd0975842e7ac8c4a5707b1b3ccf7fa2b445789ffc16a2406,LICENSE.md:36ffd9dc085d529a7e60e1276d73ae5a030b020313e6c5408593a6ae2af39673,africa/leagues.txt:5431652ef80684c1f85f1c926adb74bc3002c6692ed9da0a2ce581a7b278ba9d,asia/leagues.txt:9a125efc0a18aff90ccb6c83b32dc1fd78c88f1b462823271d90165faa01bb4d,caribbean/leagues.txt:26276cca79a13af3154c40ddd2f27acbc276b952d70324c10b1f87ee81b2a182,central-america/leagues.txt:23b416b2468ca0af4454c189d08cffae6c148d3db6adca966e742c3fad760b5d,europe/austria/at.leagues.txt:40cfa8519bfb8228969a368b02b2474d606c0c9d5b33963ad331be62f8596052,europe/austria/at.seasons.txt:9a99193dca03fa5393ee46a8a03dd3d24b0cf0681c5328719c4bf9287d78a372,europe/england/eng.leagues.txt:fe65adf12c9c85d55cd5f324e8e7c00278dfb709d5efa97c046ad08616e0a5b9,europe/england/eng.seasons.txt:39d661f3488cc1ae27038489e24efb27cdd2f85bc00be2f3213774607585ba8c,europe/germany/de.leagues.txt:1f6a648724af2f5354a8c7630e3e4570d18f1b5051cea2c8d5f2b69fdd997d2f,europe/germany/de.seasons.txt:9f1d2b14630e7a4052e8108524d797d9719828b627fa42c55f2ceb51c8faac42,europe/leagues.txt:9aef426162a9d16aee45ef64122341386ab3dc456d2a632d983efbf1aa57d819,europe/seasons.txt:b80f98538b984fcfc8f4588a7172445e0130331c7cb27b2283868093e9561e0f,leagues.txt:efc7fcb59a3e8a22c5b52aae0c7a067362e0d7ed761693e92db97fde3327448b,middle-east/leagues.txt:54509267c97a3d44d9b9cafa866d24cb6f9ab0a1ffe40509f58c8e9f66f52957,north-america/leagues.txt:49d7943ab71400d5334f1e7cc81f5ed9a8096ea81d4944f607519cbbe44772aa,pacific/leagues.txt:637411c0f00f8bd7faddb2907dfe243e2f0db42efb081c7671c91b7e91debcb2,seasons.txt:f1c5c7febb8f910babda35d60a0e6e2a56286a4d26ce3f33723d5637793f964d,south-america/argentina/ar.leagues.txt:f22c593b4209a59c2a8017c94f55c0d6252b1e851347166f37f5334db01f722c,south-america/argentina/ar.seasons.txt:ba952309a507d75b934d7f0dc29cc40459782d1cc6ee6035976bc5db2601c8cf,south-america/brazil/br.leagues.txt:ed0c4ad291355f7fdadad03061ae9bedfc5929863f31fbd65fcb8ab553fb46c4,south-america/brazil/br.seasons.txt:9e9d4b783b2c5cf7cae945d83868e2106d1978a6a0a580da40b24714db1d3ad5,south-america/leagues.txt:13747bd1ad4472a408f9e0774b0e669c3c5cfc2e0f1c2c19c31d712c3c9dbc9f",
+   "checksum": "LICENSE.md:36ffd9dc085d529a7e60e1276d73ae5a030b020313e6c5408593a6ae2af39673,africa/leagues.txt:5431652ef80684c1f85f1c926adb74bc3002c6692ed9da0a2ce581a7b278ba9d,asia/leagues.txt:9a125efc0a18aff90ccb6c83b32dc1fd78c88f1b462823271d90165faa01bb4d,caribbean/leagues.txt:26276cca79a13af3154c40ddd2f27acbc276b952d70324c10b1f87ee81b2a182,central-america/leagues.txt:23b416b2468ca0af4454c189d08cffae6c148d3db6adca966e742c3fad760b5d,europe/leagues.txt:9aef426162a9d16aee45ef64122341386ab3dc456d2a632d983efbf1aa57d819,leagues.txt:efc7fcb59a3e8a22c5b52aae0c7a067362e0d7ed761693e92db97fde3327448b,middle-east/leagues.txt:54509267c97a3d44d9b9cafa866d24cb6f9ab0a1ffe40509f58c8e9f66f52957,north-america/leagues.txt:49d7943ab71400d5334f1e7cc81f5ed9a8096ea81d4944f607519cbbe44772aa,pacific/leagues.txt:637411c0f00f8bd7faddb2907dfe243e2f0db42efb081c7671c91b7e91debcb2,south-america/leagues.txt:13747bd1ad4472a408f9e0774b0e669c3c5cfc2e0f1c2c19c31d712c3c9dbc9f",
    "data_as_of": null,
    "dataset_id": "leagues",
    "pin": {
@@ -121,21 +121,21 @@
    "version": "ac4f36499ee1fb8a"
   },
   "wikidata_static": {
-   "checksum": "awards.json:b912f4b4980636cfeb15cf02224c7fd43ece2713fe31bf62978fa24188a5fa3c,managers.json:fa5ff2c0713802e45c586e418474f759d99e224637bc1d6a4432926e1e01bbb7,wd_careers.json:a5bd90051f34093dd57083344e43525140a1286d6dd41b7633d38435d2a56efa",
+   "checksum": "awards.json:7148ffeb6152220c306fc4870f00dd46af903bf3600a84268d217368a9b8ffab,managers.json:fa5ff2c0713802e45c586e418474f759d99e224637bc1d6a4432926e1e01bbb7,wd_careers.json:a5bd90051f34093dd57083344e43525140a1286d6dd41b7633d38435d2a56efa",
    "data_as_of": "2026-12-03",
    "dataset_id": "data/static",
    "pin": {
     "files_sha256": {
-     "awards.json": "b912f4b4980636cfeb15cf02224c7fd43ece2713fe31bf62978fa24188a5fa3c",
+     "awards.json": "7148ffeb6152220c306fc4870f00dd46af903bf3600a84268d217368a9b8ffab",
      "managers.json": "fa5ff2c0713802e45c586e418474f759d99e224637bc1d6a4432926e1e01bbb7",
      "wd_careers.json": "a5bd90051f34093dd57083344e43525140a1286d6dd41b7633d38435d2a56efa"
     },
-    "version": "f67ab9646f2aea62"
+    "version": "c56a48ca91a7bbc2"
    },
-   "records": 101479,
+   "records": 101477,
    "upstream_commit": null,
-   "upstream_ref": "sha256:f67ab9646f2aea62ab840c7fd9bb47faee93173899b638584bbc4d7d9d434fe5",
-   "version": "f67ab9646f2aea62"
+   "upstream_ref": "sha256:c56a48ca91a7bbc2280654d2404d1e4b0fe4a4667627bb0071e1b74edfe72830",
+   "version": "c56a48ca91a7bbc2"
   },
   "wikimedia_assets": {
    "checksum": "assets_sources.json:b3e9bfc45b199a5f1ba3474a11006e7a3edc06089acdb49732ff320179e25eb2,crests.json:d93518e3f6bc10ee5fd8dfbe55acf60ee0b8a98a5479d0c0562c3578f05fac3f,photos.json:203545f70ea838f9c7f922164881c62c5ff2aadc4d3d3caecd1ed7399551a25b",

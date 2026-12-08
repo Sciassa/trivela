@@ -379,6 +379,16 @@ Richiesta dell'utente (dicembre 2026): una piattaforma dati gratuita, indipenden
   - gli asset grafici: la build richiede gli originali Commons in cache e i loghi senza licenza non si possono depositare in una release;
   - le API commerciali: serve un accordo scritto, non una chiave.
 - **Baseline:** `data/baseline/` (fotografia del dataset e dei pacchetti, elenco degli ID). I pacchetti committati cambiano solo insieme alla baseline (`test_committed_app_data_matches_the_baseline`).
+- **Solo calcio maschile** (requisito tassativo dell'utente, correzione B1 della revisione finale): una riga entra nel silver o in una release solo se un dato strutturato dice che è calcio maschile; la mancanza di informazione non basta mai ([perimetro](docs/data-sources/perimeter.md), `platform/perimeter.py`):
+  - premi: il vincitore ha come unico P21 «maschio» su Wikidata e il premio non è classificato come calcio femminile. Mai l'ID Transfermarkt come prova. `data/static/awards.json` tiene solo gli uomini e il numero degli esclusi (2 nel dicembre 2026), mai chi sono;
+  - openfootball: solo le competizioni dell'elenco rivisto `platform/openfootball_men.json`; una competizione nuova resta fuori (anche dal bronze) finché non viene rivista;
+  - StatsBomb: solo `competition_gender == "male"`;
+  - Reep: mai un'entità che Reep marca `women`; il registro grezzo non si ripubblica.
+
+  Il controllo `perimeter.men_only` blocca la run se il silver contiene qualcosa fuori perimetro, e lo stesso controllo gira su ogni asset di una release prima del caricamento.
+- **Licenze di ciò che si pubblica** (correzione B2): una release contiene solo ciò che `platform/licensing.py` dichiara, file per file e colonna per colonna, con licenza e provenienza nel manifest. Bronze pubblici solo per openfootball world e leagues; nessun bronze per i file di `data/static`, che sono versionati da git e in parte misti (`intl_lineups.json`: Fjelstul, bokamosho98 e nomi Transfermarkt). Il nome Transfermarkt degli allenatori non esce mai dal magazzino ([licenze](docs/data-sources/licensing.md)).
+- **Pubblicazione riprendibile** (correzione C1): bozza, caricamento, verifica di ogni asset riscaricato e solo dopo pubblicazione, sempre come ultimo passo del job, dopo i test. Un nuovo tentativo riprende senza duplicati; un contenuto diverso sotto lo stesso tag blocca tutto ([operazioni](docs/data-pipeline/operations.md)).
+- **Motivi delle eccezioni** (C3): un'eccezione di parità vale solo con un motivo scritto a mano e specifico; il segnaposto proposto dalla candidate fa fallire la verifica.
 
 ## 0.13 Decisione v26: carriere dei giocatori da Wikidata
 

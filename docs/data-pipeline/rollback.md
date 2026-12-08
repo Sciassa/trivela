@@ -46,17 +46,19 @@ uv run python -m trivela_data.platform restore --meta          # ultima release,
 uv run python -m trivela_data.platform run
 ```
 
-Se una fonte aperta non è più raggiungibile, la sua versione resta nella release `bronze-<fonte>-<versione>`:
+Se openfootball non è più raggiungibile, la sua versione resta nella release `bronze-<fonte>-<versione>`:
 
 1. scaricala con `gh release download bronze-<fonte>-<versione>`;
-2. passala all'adattatore, per esempio con `--reep-dir`, `--of-world-dir` o `--of-leagues-dir`.
+2. passala all'adattatore con `--of-world-dir` o `--of-leagues-dir`.
+
+Reep non ha un bronze pubblico (il registro grezzo elenca anche il calcio femminile): i suoi collegamenti e alias maschili restano nel silver delle release approvate e la pipeline li riusa da lì (`reuse_from_release`). I file di `data/static` si recuperano dalla storia di git.
 
 ## 4. Quando la release stessa è corrotta
 
-La pubblicazione è atomica:
+La pubblicazione è riprendibile e verificata ([operations.md](operations.md#pubblicazione-riprendibile-c1)):
 
-1. i file vanno in una prerelease;
-2. ognuno viene riscaricato e confrontato con il manifest;
+1. i file vanno in una bozza, invisibile al pubblico;
+2. ognuno viene riscaricato e confrontato con il pacchetto;
 3. solo dopo la release diventa pubblica.
 
-Se un checksum non torna, la prerelease si cancella e la run fallisce. Una release già pubblicata e poi danneggiata viene rifiutata da `restore`, perché i checksum non tornano: si usa la release precedente (`--tag`).
+Se un checksum non torna, gli asset appena caricati si tolgono dalla bozza e la run fallisce; il tentativo successivo li ricarica. Una release già pubblicata e poi danneggiata viene rifiutata da `restore`, perché i checksum non tornano: si usa la release precedente (`--tag`).

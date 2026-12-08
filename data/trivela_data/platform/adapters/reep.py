@@ -123,6 +123,11 @@ class Reep(Adapter):
             join meta.entity_external_ids x on x.provider_id = 'transfermarkt' and x.mapping_status = 'anchor'
               and x.entity_type = b.entity_type and x.external_id = b.external_id
             where b.provider = 'transfermarkt' and b.entity_type in ({types})""")
+        # men's football only (perimeter.py): the anchor is the men's Transfermarkt dataset, and an entity that Reep
+        # itself marks as women's is never linked, whatever its Transfermarkt id says (nothing about it is kept)
+        n_women = con.execute(f"""select count(*) from _link l join {pq('entities')} e on e.reep_id = l.reep_id
+            where e.gender = 'women'""").fetchone()[0]
+        con.execute(f"""delete from _link where reep_id in (select reep_id from {pq('entities')} where gender = 'women')""")
         con.execute("""create or replace temp table _amb as select reep_id, entity_type from _link
             group by all having count(distinct cid) > 1""")
         con.execute("""create or replace temp table _ok as select l.* from _link l
@@ -184,6 +189,7 @@ class Reep(Adapter):
             "crosswalk": con.execute(f"select count(*) from meta.entity_external_ids where evidence_source = '{P}'").fetchone()[0],
             "aliases": con.execute(f"select count(*) from silver.entity_aliases where _source = '{P}'").fetchone()[0],
             "_conflicts": con.execute(f"select count(*) from meta.data_conflicts where conflict_id like '{P}:%'").fetchone()[0],
+            "_excluded_not_men": n_women,
         }
         for t in ("_rd", "_br", "_link", "_amb", "_ok", "_other", "_new", "_wd"):
             con.execute(f"drop table if exists {t}")

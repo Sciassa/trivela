@@ -18,6 +18,7 @@ import shutil
 from pathlib import Path
 
 from ...paths import ROOT
+from .. import perimeter
 from ..paths import STAGING
 from ..util import sha256_bytes, sha256_file, temp_table
 from .base import Adapter, Discovery, FetchResult
@@ -67,8 +68,11 @@ class StaticFiles(Adapter):
         sid = self.source_id
         con.execute(f"delete from meta.entity_external_ids where evidence_source = '{sid}'")   # rows of older versions
         awards = json.loads((bronze / "awards.json").read_text(encoding="utf-8"))
+        # men's football only (perimeter.py): a row without an explicit male classification never enters silver
+        men = perimeter.award_rows(awards)
+        excluded = sum(len(awards.get(k, [])) for k in perimeter.AWARD_KEYS) - len(men)
         rows = [(award, r.get("year"), str(r["tm"]) if r.get("tm") is not None else None, r.get("label"), r.get("qid"), i)
-                for award, lst in sorted(awards.items()) for i, r in enumerate(lst)]
+                for i, (award, r) in enumerate(men)]
         temp_table(con, "_aw", "award varchar, year integer, tm varchar, label varchar, qid varchar, n bigint", rows, STAGING)
         con.execute(f"""insert into silver.awards select a.award, a.year, x.canonical_entity_id, a.label, a.qid, '{sid}',
             '{version}', a.n from _aw a left join meta.entity_external_ids x on x.entity_type = 'player'
@@ -90,8 +94,9 @@ class StaticFiles(Adapter):
               and t.mapping_status = 'anchor' and t.external_id = s.team order by s.n""")
         for t in ("_aw", "_mg", "_sp"):
             con.execute(f"drop table {t}")
-        return {t: con.execute(f"select count(*) from silver.{t} where _source = '{sid}'").fetchone()[0]
-                for t in ("awards", "coaches", "player_team_spells")}
+        counts = {t: con.execute(f"select count(*) from silver.{t} where _source = '{sid}'").fetchone()[0]
+                  for t in ("awards", "coaches", "player_team_spells")}
+        return counts | {"_excluded_not_men": excluded}
 
 
 def static_adapters() -> list[StaticFiles]:

@@ -10,6 +10,11 @@ Klose 2006 and Müller 2010, misses several years and the shared awards; the Bal
 - Golden Shoe: the winner must be, in the season that ends in that year, the clear top scorer of the five leagues in
   the dataset (complete goal records, nobody level with him): a shared award or a wrong entry cannot pass.
 
+Men's football only (PR 38, B1): a winner is kept only when Wikidata states exactly one sex or gender, male (P21 =
+Q6581097), and the award itself is not classed as women's football (P2094); a missing, multiple or other value is not
+evidence of men's football and the row is left out. A Transfermarkt id is never taken as evidence: women players have
+Transfermarkt ids too. Only the number of rows left out is kept, never who they are (no women's data in the file).
+
 The raw query result is versioned in data/static/awards.json so that generation is offline and reproducible.
 Refresh with:  uv run python -m trivela_data.awards
 """
@@ -25,19 +30,72 @@ from .tm_core import SNAPSHOT
 
 STATIC = ROOT / "static" / "awards.json"
 AWARDS = {"pallone": "Q166177", "scarpa": "Q233454"}
+MALE = "Q6581097"                       # Wikidata P21 value "male"
+WOMENS_FOOTBALL = "Q606060"             # Wikidata P2094 (competition class) "women's association football"
 # ceremonies up to the year before the data snapshot (6 July 2026 -> 2025: the 2026 ceremony is not in its window)
 LAST_YEAR = int(SNAPSHOT[:4]) - 1
 
 
+def sex_of(values: set[str]) -> str:
+    """'male' only for exactly one stated value, male; 'female' if female is stated; otherwise 'unknown'."""
+    if values == {MALE}:
+        return "male"
+    return "female" if "Q6581072" in values else "unknown"
+
+
+def classify(rows: dict[str, list[dict]], sexes: dict[str, set[str]], award_classes: dict[str, set[str]]) -> dict:
+    """The file content: the rows of men only, plus how many were left out and why (counts only)."""
+    out: dict = {}
+    excluded: dict[str, dict[str, int]] = {}
+    for key in AWARDS:
+        womens_award = WOMENS_FOOTBALL in award_classes.get(key, set())
+        kept, ex = [], {"female": 0, "unknown": 0, "womens_award": 0}
+        for r in rows.get(key, []):
+            sex = sex_of(sexes.get(r["qid"], set()))
+            if womens_award:
+                ex["womens_award"] += 1
+            elif sex != "male":
+                ex[sex] += 1
+            else:
+                kept.append({k: v for k, v in r.items() if k != "sex"} | {"sex": "male"})
+        out[key] = kept
+        excluded[key] = ex
+    out["perimeter"] = {
+        "rule": "uomini soli: P21 = Q6581097 (male) come unico valore e premio non classificato P2094 = Q606060",
+        "award_classes": {k: sorted(award_classes.get(k, set())) for k in AWARDS},
+        "excluded": excluded,
+    }
+    return out
+
+
+def _fetch_sexes(qid: str) -> dict[str, set[str]]:
+    rows = sparql(f"""SELECT ?p (GROUP_CONCAT(DISTINCT STR(?g); separator=" ") AS ?gs) WHERE {{
+                      ?p p:P166/ps:P166 wd:{qid} . OPTIONAL {{ ?p wdt:P21 ?g }} }} GROUP BY ?p""")
+    return {r["p"].rsplit("/", 1)[-1]: {g.rsplit("/", 1)[-1] for g in r.get("gs", "").split()} for r in rows}
+
+
+def _fetch_classes(qid: str) -> set[str]:
+    return {r["c"].rsplit("/", 1)[-1] for r in sparql(f"SELECT ?c WHERE {{ wd:{qid} wdt:P2094 ?c }}")}
+
+
 def refresh() -> dict:
-    out: dict[str, list[dict]] = {}
+    raw: dict[str, list[dict]] = {}
+    sexes: dict[str, set[str]] = {}
+    classes: dict[str, set[str]] = {}
     for key, qid in AWARDS.items():
         rows = sparql(f"""SELECT ?p ?t ?tm ?l WHERE {{ ?p p:P166 ?st . ?st ps:P166 wd:{qid} . OPTIONAL {{ ?st pq:P585 ?t }}
                           OPTIONAL {{ ?p wdt:P2446 ?tm }} OPTIONAL {{ ?p rdfs:label ?l FILTER(lang(?l) = "en") }} }}""")
-        out[key] = sorted(({"qid": r["p"].rsplit("/", 1)[-1], "year": int(r["t"][:4]) if r.get("t") else None,
+        raw[key] = sorted(({"qid": r["p"].rsplit("/", 1)[-1], "year": int(r["t"][:4]) if r.get("t") else None,
                             "tm": int(r["tm"]) if r.get("tm", "").isdigit() else None, "label": r.get("l", "")} for r in rows),
                           key=lambda x: (x["year"] or 0, x["qid"]))
-    return out
+        sexes |= _fetch_sexes(qid)
+        classes[key] = _fetch_classes(qid)
+    return classify(raw, sexes, classes)
+
+
+def men_rows(raw: dict, key: str) -> list[dict]:
+    """The rows of one award that are classified as men's football (the only ones any consumer may use)."""
+    return [r for r in raw.get(key, []) if r.get("sex") == "male"]
 
 
 def load_raw() -> dict[str, list[dict]]:
@@ -48,8 +106,8 @@ def trusted(t) -> dict[str, dict[int, int]]:
     """award -> year -> Transfermarkt player id, only for the years that pass the checks above."""
     raw = load_raw()
     by = {k: defaultdict(set) for k in AWARDS}
-    for k, rows in raw.items():
-        for r in rows:
+    for k in AWARDS:
+        for r in men_rows(raw, k):
             if r["year"]:
                 by[k][r["year"]].add(r["tm"])
     out: dict[str, dict[int, int]] = {"pallone": {}, "scarpa": {}}

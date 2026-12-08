@@ -130,7 +130,17 @@ uefa.cl   1992/93-   UEFA Champions League   ## note
                        | uefa.champ | uefa.champs
 """, "europe")
     assert rows == [{"code": "uefa.cl", "years": "1992/93-", "name": "UEFA Champions League",
-                     "aliases": ["Champions League", "uefa.champ", "uefa.champs"], "region": "europe"}]
+                     "aliases": ["Champions League", "uefa.champ", "uefa.champs"], "region": "europe",
+                     "section": "International", "key": "uefa.cl"}]
+    # "1" is the top division of every country: the key qualifies it by section, and a reused code by its period
+    rows = parse_leagues("""= Peru =
+1   Primera Division
+= Mexico =
+2   2020/21-   Liga de Expansión MX
+2   -2019/20   Ascenso MX
+""", "south-america")
+    assert [r["key"] for r in rows] == ["south-america/Peru/1", "south-america/Mexico/2",
+                                        "south-america/Mexico/2@-2019/20"]
 
 
 # ---- gold rebuilt from silver, value for value ----------------------------------------------------------------------
@@ -249,14 +259,20 @@ def test_removal_passes_only_with_an_exception_bound_to_the_approved_baseline(tm
     assert proposal["items"] == {"asta": {items[0]["id"]: proposal["items"]["asta"][items[0]["id"]]}}
     exc = tmp_path / "exceptions.json"
     exc.write_text(json.dumps(proposal), encoding="utf-8")
+    # the proposal is only a placeholder: merging it as it is approves nothing
+    assert parity.blocking(parity.output_parity(packs, approved=LOCAL, exceptions_path=exc))
+    reviewed = dict(proposal, items={"asta": {items[0]["id"]: "Transfermarkt ha corretto il prezzo d'asta di questa "
+                                                               "domanda, che non è più vero nella nuova versione"}})
+    exc.write_text(json.dumps(reviewed), encoding="utf-8")
     ok = parity.output_parity(packs, approved=LOCAL, exceptions_path=exc)
     assert ok["games"]["asta"]["status"] == "approved_removal" and not parity.blocking(ok)
-    stale = dict(proposal, base_baseline_sha256="0" * 64)                          # written for another baseline
+    stale = dict(reviewed, base_baseline_sha256="0" * 64)                          # written for another baseline
     exc.write_text(json.dumps(stale), encoding="utf-8")
     assert parity.blocking(parity.output_parity(packs, approved=LOCAL, exceptions_path=exc))
-    empty_reason = dict(proposal, items={"asta": {items[0]["id"]: " "}})           # no reason, no exception
-    exc.write_text(json.dumps(empty_reason), encoding="utf-8")
-    assert parity.blocking(parity.output_parity(packs, approved=LOCAL, exceptions_path=exc))
+    for reason in (" ", "ok", "fatto cambiato o non più verificabile", "Rimozione approvata.", "tolta perché sì",
+                   "DA COMPILARE: Transfermarkt ha corretto il prezzo d'asta della domanda"):
+        exc.write_text(json.dumps(dict(reviewed, items={"asta": {items[0]["id"]: reason}})), encoding="utf-8")
+        assert parity.blocking(parity.output_parity(packs, approved=LOCAL, exceptions_path=exc)), reason
 
 
 def test_changed_questions_are_reported_not_silent(tmp_path):
@@ -285,7 +301,7 @@ def test_a_shrinking_domain_blocks_unless_approved():
     assert parity.domain_parity({"players": 11, "matches": 5}, approved)["status"] == "additive"
     assert parity.domain_parity({"players": 9, "matches": 5}, approved)["status"] == "regression"
     assert parity.domain_parity({"matches": 5}, approved)["status"] == "regression"
-    exc = {"domains": {"players": "giocatore duplicato tolto a monte"}}
+    exc = {"domains": {"players": "un giocatore duplicato è stato fuso a monte da Transfermarkt"}}
     assert parity.domain_parity({"players": 9, "matches": 5}, approved, exc)["status"] == "approved_removal"
 
 

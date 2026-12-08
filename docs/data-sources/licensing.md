@@ -20,13 +20,28 @@ Questo documento non è un parere legale: riporta cosa dichiarano le fonti, cosa
 
 ## Fonti aperte
 
-| Fonte | Licenza | Obblighi | Ripubblicata nella release |
+| Fonte | Licenza | Obblighi | Nella release pubblica |
 |---|---|---|---|
-| Reep Register | CC0 1.0 | nessuno (si cita per cortesia) | sì, i Parquet della versione, una volta |
-| openfootball (world, leagues, worldcup) | CC0 1.0 / pubblico dominio | nessuno | sì |
-| Wikidata | CC0 1.0 | nessuno | sì (premi, date di nascita, carriere: righe del silver) |
-| Fjelstul World Cup Database | CC BY-SA 4.0 | attribuzione, stessa licenza per i derivati | il file statico è già nel repository; il bronze può essere ripubblicato con attribuzione |
+| Reep Register | CC0 1.0 | nessuno (si cita per cortesia) | solo gli alias e i collegamenti delle entità maschili ancorate a Transfermarkt; **mai il registro grezzo** (elenca anche il calcio femminile) |
+| openfootball (world, leagues) | CC0 1.0 / pubblico dominio | nessuno | silver e bronze, solo per le competizioni maschili dell'elenco rivisto |
+| Wikidata | CC0 1.0 | nessuno | righe del silver: premi (solo uomini), date di nascita, carriere; **mai** il nome Transfermarkt degli allenatori, chiave di `managers.json` (colonna svuotata) |
+| Fjelstul World Cup Database | CC BY-SA 4.0 | attribuzione, stessa licenza per i derivati | nessun bronze: vedi sotto |
 | Wikimedia Commons | per file | attribuzione nel manifest degli asset (SPEC §0.8) | già nel repository |
+
+## Cosa va in una release pubblica (B2, `trivela_data/platform/licensing.py`)
+
+Una release del repository è pubblica: tutto ciò che contiene deve essere ridistribuibile con la licenza dichiarata. La regola è un **elenco esplicito**, controllato prima di ogni caricamento e di nuovo sulla copia riscaricata (`licensing.check_package`):
+
+- **ogni file** ha un nome previsto (`allowed_asset`) e nel `release-manifest.json` una riga di licenza e provenienza;
+- **tabelle silver**: solo le coppie (fonte, tabella) di `PUBLIC_SILVER`, da fonti con `mirror_public`. Le colonne che vengono da una fonte non ridistribuibile si svuotano (`coaches.name` di Wikidata, che è il nome Transfermarkt). Una coppia non dichiarata blocca il pacchetto: una tabella nuova si pubblica solo dopo averne scritto la licenza;
+- **crosswalk**: mai le righe identificate da un nome Transfermarkt (`PRIVATE_CROSSWALK`);
+- **bronze** (`bronze-<fonte>-<versione>`): solo openfootball world e leagues (`BRONZE_PUBLIC`), file per file: testo delle sole competizioni maschili rivedute e licenza. Le ragioni delle esclusioni sono in `BRONZE_EXCLUDED`:
+  - **nessun bronze per i file di `data/static`**: sono già versionati da git (il commit li fissa) e alcuni mescolano fonti;
+  - `intl_lineups.json` contiene i Mondiali di Fjelstul (CC BY-SA 4.0), gli Europei di bokamosho98 (licenza non dichiarata) e i nomi e le date di nascita di Transfermarkt (`tm_names`): nessuna licenza unica vale per tutto il file, quindi non si pubblica come bronze di nessuna fonte;
+  - per lo stesso motivo restano fuori `managers.json` (chiavi = nomi Transfermarkt) e `openfootball_wc2026.json` (controllato su Transfermarkt);
+- **perimetro maschile**: il pacchetto non passa se contiene dati femminili ([perimeter.md](perimeter.md)).
+
+I test di `test_platform_perimeter.py` impediscono di pubblicare di nuovo un pacchetto con provenienza o licenza incoerenti: file condivisi, tabelle non dichiarate, colonne non svuotate, file senza licenza.
 
 ## Fonti riservate o non verificate
 

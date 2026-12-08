@@ -11,7 +11,7 @@ import datetime as dt
 import json
 from dataclasses import dataclass
 
-from . import registry
+from . import perimeter, registry
 from .util import now
 
 
@@ -70,6 +70,13 @@ def run(con, run_id: str, *, dataset_parity: dict | None = None) -> list[Result]
     eval_in_silver = _q(con, """select count(*) from silver.matches where _source in
                                (select id from meta.source_registry where status <> 'production')""")
     add(Result("policy.evaluation_not_in_silver", "policy", "error", eval_in_silver == 0, eval_in_silver, 0))
+    # men's football only (perimeter.py, PR 38 B1): nothing outside the perimeter in silver, sandbox or crosswalk
+    aw, rp = perimeter.bronze_inputs(con)
+    outside = perimeter.check_warehouse(con, awards_file=aw, reep_entities=rp)
+    add(Result("perimeter.men_only", "policy", "error", not outside, len(outside), 0, "; ".join(outside)[:1000]))
+    reep_links = _q(con, "select count(*) from meta.entity_external_ids where evidence_source = 'reep'")
+    add(Result("perimeter.reep_checked", "policy", "warning", rp is not None or reep_links == 0, reep_links, None,
+               "Reep links checked against Reep's own gender" if rp else "Reep links reused from the approved release"))
 
     # --- gold against bronze ------------------------------------------------------------------------------------------
     if dataset_parity is not None:

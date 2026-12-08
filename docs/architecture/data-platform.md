@@ -73,7 +73,7 @@ L'archiviazione è gratuita, fuori dal PC dell'utente e fuori dalla storia di gi
 | Cosa | Dove | Note |
 |---|---|---|
 | Release approvate `data-…` (latest) | GitHub Releases, conservate sempre | `trivela-open.duckdb` consultabile, Parquet, crosswalk, catalogo delle fonti, copertura, dati dell'app, stato approvato, rapporti, sha256 di ogni file |
-| Bronze delle fonti aperte `bronze-<fonte>-<versione>` | GitHub Releases, conservate sempre | Reep, openfootball, file statici con licenza aperta |
+| Bronze delle fonti aperte `bronze-<fonte>-<versione>` | GitHub Releases, conservate sempre | solo openfootball world e leagues, competizioni maschili rivedute (licensing.md) |
 | Candidate `candidate-…` | prerelease, 30 giorni | per la revisione; mai «latest» |
 | Transfermarkt, StatsBomb | **non ripubblicati** | versione e checksum nello stato approvato; il file Transfermarkt resta nella cache di Actions (privata del repository, al massimo 2 versioni) solo per accelerare e per ricostruire la versione approvata |
 | Magazzino di lavoro | `data/warehouse/` nel runner | si ricostruisce sempre |

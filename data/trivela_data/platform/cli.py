@@ -3,11 +3,15 @@
 Automatic lifecycle (docs/data-pipeline/operations.md), run by .github/workflows/data-platform.yml:
   candidate  newest upstream versions (+ monthly refresh of data/static) -> gates -> if something changed: app data,
              baseline, approved-state proposal and exceptions proposal in the working tree (for the pull request)
-             and a candidate prerelease (--publish)
+             and a candidate prerelease package (--prepare-release)
   approve    after a merge: rebuild exactly the approved versions, require the committed app data byte for byte,
-             publish the approved release, the open-source bronze and prune old candidates (--publish)
-  verify     check of a pull request: like approve without publishing, plus zero-loss parity against the default
-             branch; --publish-candidate also publishes a candidate prerelease and checks it back (round trip)
+             package the approved release and the public bronze (--prepare-release)
+  verify     check of a pull request: like approve, plus zero-loss parity against the default branch;
+             --prepare-candidate packages a candidate prerelease of the pull request
+  publish    after the tests: publish the packages of the plan (resumable, verified), round trip and pruning
+
+Nothing is published by candidate/approve/verify themselves: the workflow runs `publish` only when every earlier step,
+the tests included, has passed.
 
 Single steps (local use, debugging):
   discover · ingest · build · quality · coverage · generate · parity · baseline · apply · release · restore · run
@@ -26,7 +30,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from ..paths import PACKS_OUT
-from . import coverage, parity, pipeline, quality, registry, release, state, static_refresh
+from . import coverage, ghrelease, parity, perimeter, pipeline, quality, registry, release, state, static_refresh
 from .baseline import domain_counts, outputs_fingerprint, write_baseline
 from .paths import BASELINE, BASELINE_DIR, BRONZE, DB, EXPORT, GOLD_TM, LEGACY_TM_DB, REPORTS, STAGING, WAREHOUSE
 
@@ -131,6 +135,10 @@ def _pipeline(a, *, mode: str, approved: dict | None, refresh_static: bool) -> C
     (ctx.reports / "quality.json").write_text(quality.to_json(ctx.quality), encoding="utf-8")
     coverage.build(con, run_id)
     (ctx.reports / "coverage.md").write_text(coverage.to_markdown(con, run_id), encoding="utf-8")
+    aw, rp = perimeter.bronze_inputs(con := ctx.con)
+    (ctx.reports / "perimeter.md").write_text(
+        perimeter.to_markdown(outcomes, aw, perimeter.check_warehouse(con, awards_file=aw, reep_entities=rp)),
+        encoding="utf-8")
     bad = quality.blocking(ctx.quality)
     if bad:
         raise Blocked("quality: " + "; ".join(f"{r.check_id} ({r.metric})" for r in bad))
@@ -219,15 +227,16 @@ def cmd_candidate(a) -> int:
         (ctx.reports / "summary.md").write_text(summary, encoding="utf-8")
         (ctx.reports / "pr-body.md").write_text(_pr_body(ctx, summary), encoding="utf-8")
         _step_summary(summary)
-        if a.publish:
+        if a.prepare_release:
+            # packaged and checked now, published by `publish` only after the tests of the workflow have passed
             out = release.package(ctx.con, ctx.run_id, packs_dir=PACKS_OUT, reports=_report_files(ctx), kind="candidate",
-                                  state=new_state)
-            release.publish(out, tag, title=f"Candidate {tag}", notes=summary, kind="candidate")
+                                  state=new_state, out=EXPORT / "releases" / tag)
+            _write_plan([_entry(out, tag, "candidate", f"Candidate {tag}", summary)])
         _output(changed=True, app_changed=app_changed, needs_approval=bool(proposal), tag=tag,
                 pr_body=str(ctx.reports / "pr-body.md"))
         _finish(ctx, "candidate", {"changes": changes, "app_changed": app_changed, "needs_approval": bool(proposal)})
         return 0
-    except Blocked as e:
+    except (Blocked, release.PackageRefused) as e:
         print(f"BLOCKED: {e}", file=sys.stderr)
         _step_summary(f"## Candidate bloccata\n\n{e}\n")
         _output(changed=False, blocked=True)
@@ -263,31 +272,25 @@ def cmd_approve(a) -> int:
         summary = _summary(ctx, approved, tag, {}, None, None, False, approved_release=True)
         (ctx.reports / "summary.md").write_text(summary, encoding="utf-8")
         out = release.package(ctx.con, ctx.run_id, packs_dir=PACKS_OUT, reports=_report_files(ctx), kind="approved",
-                              state=approved)
+                              state=approved, out=EXPORT / "releases" / tag)
         bad = release.verify_dir(out)
         if bad:
             raise Blocked(f"package corrupted: {bad}")
         _step_summary(summary)
-        if a.publish:
-            if release.release_exists(tag):
-                print(f"{tag} already published: nothing to do (idempotent)")
-            else:
-                for sid, version in ctx.con.execute("select source_id, version from meta.source_watermarks order by 1").fetchall():
-                    btag = f"bronze-{sid}-{version}"
-                    if registry.SOURCES[sid].mirror_public and not release.release_exists(btag):
-                        b = release.bronze_bundle(sid, version, EXPORT / "bronze")
-                        if b is not None:
-                            release.publish(b, btag, title=f"Bronze {sid} {version}", kind="bronze",
-                                            notes=f"Copia immutabile di {sid} versione {version} "
-                                                  f"(licenza: {registry.SOURCES[sid].licence}).")
-                release.publish(out, tag, title=f"Dati approvati {approved.get('data_as_of')}", notes=summary, kind="approved")
-                ctx.con.execute("update meta.pipeline_runs set published_at = ?, release_tag = ? where run_id = ?",
-                                [release.now(), tag, ctx.run_id])
-            print("candidates removed:", release.prune_candidates())
-        _output(published=bool(a.publish), tag=tag)
-        _finish(ctx, "approved", {"tag": tag})
+        if a.prepare_release:
+            entries = []
+            for sid, version in ctx.con.execute("select source_id, version from meta.source_watermarks order by 1").fetchall():
+                b = release.bronze_bundle(sid, version, EXPORT / "bronze")     # None: no public bronze for this source
+                if b is not None:
+                    entries.append(_entry(b, f"bronze-{sid}-{version}", "bronze", f"Bronze {sid} {version}",
+                                          f"Copia immutabile di {sid} versione {version} "
+                                          f"(licenza: {registry.SOURCES[sid].licence})."))
+            entries.append(_entry(out, tag, "approved", f"Dati approvati {approved.get('data_as_of')}", summary))
+            _write_plan(entries, prune=True)
+        _output(prepared=bool(a.prepare_release), tag=tag)
+        _finish(ctx, "prepared", {"tag": tag})      # approved and public only once `publish` has verified it
         return 0
-    except Blocked as e:
+    except (Blocked, release.PackageRefused) as e:
         print(f"BLOCKED: {e}", file=sys.stderr)
         _step_summary(f"## Pubblicazione approvata bloccata\n\n{e}\n")
         _finish(ctx, "blocked", {"blocked": str(e)})
@@ -311,29 +314,71 @@ def cmd_verify(a) -> int:
             lines.append(f"Parità contro la baseline approvata di `{ref}`: **{rep['status']}**.")
             if parity.blocking(rep):
                 raise Blocked(f"zero-loss parity against {ref}: {rep['status']} (see parity.md)")
-        if a.publish_candidate:
+        if a.prepare_candidate:
             tag = f"candidate-{dt.date.today():%Y%m%d}-{ctx.run_id[-6:]}"
             out = release.package(ctx.con, ctx.run_id, packs_dir=PACKS_OUT, reports=_report_files(ctx), kind="candidate",
-                                  state=approved)
-            release.publish(out, tag, title=f"Candidate {tag} (verifica PR)", notes="\n".join(lines), kind="candidate")
-            rt = release.roundtrip(release.download(tag, EXPORT / "roundtrip"), ctx.con)
-            (ctx.reports / "roundtrip.json").write_text(json.dumps(rt, indent=1), encoding="utf-8")
-            lines.append(f"Candidate pubblicata e riscaricata (`{tag}`): checksum {'ok' if rt['checksums_ok'] else 'ERRATI'}, "
-                         f"{rt['meta_tables']} tabelle di metadati ripristinate "
-                         f"{'identiche' if not rt['meta_mismatch'] else 'DIVERSE: ' + str(rt['meta_mismatch'])}, "
-                         f"{rt['app_files']} file dell'app.")
-            if not rt["ok"]:
-                raise Blocked(f"round trip of {tag} failed: {rt}")
+                                  state=approved, out=EXPORT / "releases" / tag)
+            lines.append(f"Candidate `{tag}` pronta: viene pubblicata e riscaricata solo dopo i test.")
+            _write_plan([_entry(out, tag, "candidate", f"Candidate {tag} (verifica PR)", "\n".join(lines))],
+                        roundtrip=True)
         text = "\n".join(lines) + "\n"
         (ctx.reports / "summary.md").write_text(text, encoding="utf-8")
         _step_summary(text)
         _finish(ctx, "verified", {})
         return 0
-    except Blocked as e:
+    except (Blocked, release.PackageRefused) as e:
         print(f"BLOCKED: {e}", file=sys.stderr)
         _step_summary(f"## Verifica bloccata\n\n{e}\n")
         _finish(ctx, "blocked", {"blocked": str(e)})
         return 1
+
+
+PLAN = EXPORT / "publish-plan.json"
+
+
+def _entry(path: Path, tag: str, kind: str, title: str, notes: str) -> dict:
+    notes_file = path.parent / f"{tag}.notes.md"
+    notes_file.write_text(notes, encoding="utf-8")
+    return {"dir": str(path), "tag": tag, "kind": kind, "title": title, "notes_file": str(notes_file)}
+
+
+def _write_plan(entries: list[dict], *, roundtrip: bool = False, prune: bool = False) -> None:
+    """What `publish` will do once the tests have passed (the packages are already built and checked)."""
+    PLAN.parent.mkdir(parents=True, exist_ok=True)
+    PLAN.write_text(json.dumps({"releases": entries, "roundtrip": roundtrip, "prune": prune,
+                                "target": release.build_target()}, indent=1), encoding="utf-8")
+    _output(publish_plan=str(PLAN))
+
+
+def cmd_publish(a) -> int:
+    """Publish the releases of a plan written by candidate/approve/verify, in order, each one resumably and verified
+    (ghrelease.publish). Any refusal (licence, perimeter) or mismatch stops at once; what is already public stays."""
+    plan = json.loads(Path(a.plan or PLAN).read_text(encoding="utf-8"))
+    lines = ["## Pubblicazione", ""]
+    try:
+        for e in plan["releases"]:
+            path = Path(e["dir"])
+            o = release.publish(path, e["tag"], kind=e["kind"], title=e["title"],
+                                notes=Path(e["notes_file"]).read_text(encoding="utf-8"), target=plan.get("target"))
+            lines.append(f"- `{e['tag']}` ({e['kind']}): {o.status}" + (f" — {'; '.join(o.notes)}" if o.notes else ""))
+            print(f"{e['tag']}: {o.status} {o.notes}")
+            if plan.get("roundtrip") and e["kind"] == "candidate":
+                rt = release.roundtrip(release.download(e["tag"], EXPORT / "roundtrip", kind="candidate"), path)
+                lines.append(f"  - riscaricata: checksum {'ok' if rt['checksums_ok'] else 'ERRATI'}, "
+                             f"{rt['meta_tables']} tabelle di metadati ripristinate "
+                             f"{'identiche' if not rt['meta_mismatch'] else 'DIVERSE: ' + str(rt['meta_mismatch'])}, "
+                             f"{rt['app_files']} file dell'app")
+                if not rt["ok"]:
+                    raise Blocked(f"round trip of {e['tag']} failed: {rt}")
+        if plan.get("prune"):
+            removed = release.prune_candidates()
+            lines.append(f"- candidate più vecchie di {release.KEEP_CANDIDATE_DAYS} giorni tolte: {len(removed)}")
+    except (Blocked, release.PackageRefused, ghrelease.ReleaseMismatch) as e:
+        print(f"BLOCKED: {e}", file=sys.stderr)
+        _step_summary("\n".join(lines) + f"\n\n**Pubblicazione bloccata**: {e}\n")
+        return 1
+    _step_summary("\n".join(lines) + "\n")
+    return 0
 
 
 def _report_files(ctx: Ctx) -> dict[str, str]:
@@ -363,7 +408,7 @@ def _summary(ctx: Ctx, approved: dict | None, tag: str, changes: dict, rep: dict
 
 def _pr_body(ctx: Ctx, summary: str) -> str:
     parts = [summary]
-    for name in ("parity.md", "static.md", "quality.md", "coverage.md"):
+    for name in ("parity.md", "static.md", "perimeter.md", "quality.md", "coverage.md"):
         f = ctx.reports / name
         if f.exists():
             parts.append(f.read_text(encoding="utf-8"))
@@ -482,8 +527,8 @@ def cmd_release(a) -> int:
     d = REPORTS / run_id
     reports = {f.name: f.read_text(encoding="utf-8") for f in sorted(d.glob("*")) if f.suffix in (".md", ".json")} if d.exists() else {}
     out = release.package(con, run_id, packs_dir=PACKS_OUT, reports=reports, kind="candidate", state=state.load())
-    bad = release.verify_dir(out)
-    rt = release.roundtrip(out, con)
+    bad = release.verify_dir(out)       # package() has already run the licence and perimeter checks
+    rt = release.roundtrip(out, out)
     con.close()
     print(json.dumps({"package": str(out), "bad": bad, "roundtrip": rt}, indent=1))
     return 1 if bad or not rt["ok"] else 0
@@ -545,19 +590,24 @@ def main(argv: list[str] | None = None) -> int:
     sp.add_argument("--app-data", action="store_true")
     for name in ("candidate", "run"):
         sp = common(sub.add_parser(name))
-        sp.add_argument("--publish", action="store_true", help="publish the candidate prerelease")
+        sp.add_argument("--prepare-release", action="store_true",
+                        help="package the candidate prerelease and write the plan for `publish`")
         sp.add_argument("--refresh-static", action="store_true", help="refresh the due files of data/static")
         sp.add_argument("--refresh-static-now", action="store_true", help="refresh every file of data/static now")
         sp.add_argument("--dry-run", action="store_true")
     sp = common(sub.add_parser("approve"))
-    sp.add_argument("--publish", action="store_true")
+    sp.add_argument("--prepare-release", action="store_true",
+                    help="package the approved release (and the public bronze) and write the plan for `publish`")
     sp = common(sub.add_parser("verify"))
-    sp.add_argument("--publish-candidate", action="store_true")
+    sp.add_argument("--prepare-candidate", action="store_true",
+                    help="package a candidate prerelease of the pull request and write the plan for `publish`")
+    sp = sub.add_parser("publish")
+    sp.add_argument("--plan", help="the plan written by candidate/approve/verify (default: the warehouse's)")
     a = p.parse_args(argv)
     if getattr(a, "refresh_static_now", False):
         a.refresh_static = True
     WAREHOUSE.mkdir(parents=True, exist_ok=True)
-    return {"discover": cmd_discover, "ingest": cmd_ingest, "build": cmd_build, "quality": cmd_quality,
+    return {"discover": cmd_discover, "publish": cmd_publish, "ingest": cmd_ingest, "build": cmd_build, "quality": cmd_quality,
             "coverage": cmd_coverage, "generate": cmd_generate, "parity": cmd_parity, "baseline": cmd_baseline,
             "apply": cmd_apply, "release": cmd_release, "restore": cmd_restore, "run": cmd_run,
             "candidate": cmd_candidate, "approve": cmd_approve, "verify": cmd_verify}[a.cmd](a)

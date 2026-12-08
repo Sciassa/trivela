@@ -23,7 +23,7 @@ import shutil
 import subprocess
 from pathlib import Path
 
-from .. import ids
+from .. import ids, perimeter
 from ..paths import STAGING
 from ..util import sha256_file, temp_table
 from .base import Adapter, Discovery, EmptySource, FetchResult, PinUnavailable
@@ -36,6 +36,7 @@ COMPETITION_MAP = {"it.1": "IT1", "eng.1": "GB1", "es.1": "ES1", "de.1": "L1", "
                    "uefa.el": "EL", "uefa.conf": "UCOL", "world": "FIWC", "euro": "EURO", "it.cup": "CIT"}
 
 MONTHS = {m: i for i, m in enumerate(("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"), 1)}
+WORLD_FILE = re.compile(r"(\d{4}(?:-\d{2})?)_([a-z0-9.]+)")      # <season>_<competition code>.txt
 RE_HEADER = re.compile(r"^=\s*(.+?)\s+(\d{4})(?:/(\d{2}|\d{4}))?\s*$")
 RE_DATE = re.compile(r"^\s*(?:[A-Z][a-z]{2}\s+)?([A-Z][a-z]{2})\s+(\d{1,2})(?:\s+(\d{4}))?\s*$")
 RE_ROUND = re.compile(r"^\s*[▪»]+\s*(.+?)\s*$")
@@ -165,9 +166,16 @@ def parse_matches(text: str) -> tuple[dict, list[dict], int]:
 
 
 def parse_leagues(text: str, region: str) -> list[dict]:
-    out, cur = [], None
+    """League definitions of one leagues.txt. A code is unique only inside its `= Country =` section ("1" is the top
+    division of every country), so `key` qualifies it: the bare code in the International section, else
+    region/section/code. `key` is what the perimeter list (perimeter.py) reviews."""
+    out, cur, section = [], None, None
     for raw in text.splitlines():
         line = re.sub(r"\s##.*$", "", raw).rstrip()
+        sec = re.match(r"^=\s*(.+?)\s*=\s*$", line)
+        if sec:
+            section, cur = sec.group(1), None
+            continue
         if not line.strip() or line.lstrip().startswith("#") or line.startswith("="):
             continue
         if line.lstrip().startswith("|"):
@@ -176,16 +184,22 @@ def parse_leagues(text: str, region: str) -> list[dict]:
             continue
         if line[0].isspace():
             continue
-        m = re.match(r"^(\S+)\s+(?:(\d{4}(?:/\d{2})?-(?:\d{4}(?:/\d{2})?)?)\s+)?(.+?)\s*$", line)
+        m = re.match(r"^(\S+)\s+(?:(\d{4}(?:/\d{2})?-(?:\d{4}(?:/\d{2})?)?|-\d{4}(?:/\d{2})?)\s+)?(.+?)\s*$", line)
         if not m:
             continue
-        cur = {"code": m.group(1), "years": m.group(2), "name": m.group(3), "aliases": [], "region": region}
+        code = m.group(1)
+        key = code if section in (None, "International") else f"{region}/{section}/{code}"
+        if any(r["key"] == key for r in out):          # the same code reused for another period (Mexico "2")
+            key = f"{key}@{m.group(2) or m.group(3)}"
+        cur = {"code": code, "years": m.group(2), "name": m.group(3), "aliases": [], "region": region,
+               "section": section, "key": key}
         out.append(cur)
     return out
 
 
 class OpenFootball(Adapter):
     def __init__(self, source_id: str, local_dir: Path | None = None):
+        self.fetch_excluded: int | None = None     # files left out at fetch (men-only perimeter); None: bronze reused
         self.source_id = source_id
         self.dataset_id = source_id.split("_", 1)[1]
         self.repo = REPOS[source_id]
@@ -226,8 +240,11 @@ class OpenFootball(Adapter):
                 self._git("checkout", "-q", "FETCH_HEAD", cwd=clone)
             tmp = staging / f"{self.source_id}.fetch"
             shutil.rmtree(tmp, ignore_errors=True)
+            self.fetch_excluded = 0
             for f in sorted(clone.rglob("*")):
-                if f.is_file() and (f.suffix == ".txt" or f.name.startswith("LICENSE")) and ".git" not in f.parts:
+                if f.is_file() and f.suffix == ".txt" and ".git" not in f.parts and not self._in_perimeter(f):
+                    self.fetch_excluded += 1         # a file of a competition outside the reviewed men's list
+                if f.is_file() and self._in_perimeter(f) and ".git" not in f.parts:
                     target = tmp / f.relative_to(clone)
                     target.parent.mkdir(parents=True, exist_ok=True)
                     shutil.copyfile(f, target)
@@ -239,6 +256,19 @@ class OpenFootball(Adapter):
         files = {str(f.relative_to(final)): sha256_file(f) for f in sorted(final.rglob("*")) if f.is_file()}
         return FetchResult(version=discovery.version, files=files, bytes=sum((final / k).stat().st_size for k in files),
                            upstream_ref=discovery.upstream_ref, upstream_commit=commit)
+
+    def _in_perimeter(self, f: Path) -> bool:
+        """Files copied to bronze (PR 38, B1): the licence, every leagues.txt (its definitions are filtered one by one
+        when loaded, and the bronze is mirrored only if all of them are men's), and only the match files of the
+        reviewed men's competitions: a competition that is not in the list never enters, a new one neither."""
+        if f.name.startswith("LICENSE"):
+            return True
+        if f.suffix != ".txt":
+            return False
+        if self.source_id == "openfootball_leagues":
+            return f.name == "leagues.txt"
+        m = WORLD_FILE.fullmatch(f.stem)
+        return bool(m) and perimeter.openfootball_world_ok(m.group(2), None)
 
     def loaded_as_of(self, con) -> str | None:
         row = con.execute("select max(date) from silver.matches where _source = ? and record_status = 'complete'",
@@ -265,25 +295,30 @@ class OpenFootball(Adapter):
         for f in sorted(bronze.rglob("leagues.txt")):
             region = "/".join(f.relative_to(bronze).parts[:-1]) or "international"
             rows += parse_leagues(f.read_text(encoding="utf-8"), region)
+        every = len(rows)
+        rows = [r for r in rows if perimeter.openfootball_league_ok(r["key"], r["name"], r["aliases"])]
         if not rows:
             raise EmptySource(f"{self.source_id}: no league definition parsed")
         temp_table(con, "_lg", "code varchar, name varchar, aliases varchar, region varchar, n bigint",
-                   [(r["code"], r["name"], " | ".join(r["aliases"]), r["region"], i) for i, r in enumerate(rows)], STAGING)
+                   [(r["key"], r["name"], " | ".join(r["aliases"]), r["region"], i) for i, r in enumerate(rows)], STAGING)
         self._link_competitions(con, ts)
         ids.register(con, "competition", P, "select code ext from _lg", evidence=self.source_id, ts=ts)
         con.execute(f"""insert into silver.competitions select c.cid, l.code, l.name, null, null, null, null, null, null,
             null, null, l.region, l.aliases, '{self.source_id}', '{version}', l.n
             from _lg l join idm_{P}_competition c on c.ext = l.code order by l.n""")
         con.execute("drop table _lg")
-        return {"competitions": len(rows)}
+        return {"competitions": len(rows), "_excluded_not_men": every - len(rows)}
 
     def _load_world(self, con, bronze: Path, version: str, ts: str) -> dict[str, int]:
-        matches, unparsed, comps = [], 0, {}
+        matches, unparsed, comps, excluded = [], 0, {}, 0
         for f in sorted(bronze.rglob("*.txt")):
-            m = re.fullmatch(r"(\d{4}(?:-\d{2})?)_([a-z0-9.]+)", f.stem)
+            m = WORLD_FILE.fullmatch(f.stem)
             if not m:
                 continue
             header, rows, bad = parse_matches(f.read_text(encoding="utf-8"))
+            if not perimeter.openfootball_world_ok(m.group(2), header["name"]):
+                excluded += 1                    # not a reviewed men's competition (or a women's name): left out
+                continue
             unparsed += bad
             code = m.group(2)
             season = header["season"] or m.group(1).replace("-", "/")
@@ -349,4 +384,5 @@ class OpenFootball(Adapter):
         dup = con.execute("select count(*) from _of").fetchone()[0] - con.execute("select count(*) from _of1").fetchone()[0]
         for t in ("_of", "_of1", "_cm"):
             con.execute(f"drop table {t}")
-        return {"matches": n, "_duplicates_dropped": dup, "_unparsed_lines": unparsed}   # "_": not records
+        return {"matches": n, "_duplicates_dropped": dup, "_unparsed_lines": unparsed,   # "_": not records
+                "_excluded_not_men": excluded}

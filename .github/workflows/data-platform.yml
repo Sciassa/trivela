@@ -2,15 +2,20 @@ name: Piattaforma dati
 # PR 38, hardened (docs/data-pipeline/operations.md). Three jobs, never mixed:
 #
 # - candidate (every day, and on demand): newest upstream versions, first-Monday refresh of data/static, all gates,
-#   a candidate *prerelease* and, only if something changed, a pull request `dati/aggiornamento` with the app data,
-#   the baseline, the proposed approved state and, if anything would disappear, the exceptions to approve. It never
+#   and, only if something changed, a candidate *prerelease* and a pull request `dati/aggiornamento` with the app data,
+#   the baseline, the proposed approved state and, if anything would disappear, the exceptions to motivate. It never
 #   touches the default branch and never moves the approved state.
 # - approve (after every merge into main that touches the data): rebuilds exactly the approved versions
 #   (data/state/approved.json), requires the committed app data byte for byte, and publishes the approved release
-#   (latest), the bronze of the open sources, and prunes old candidates. This is also the first run after merging PR 38.
-# - verify (every pull request that touches the data, and the candidate's own PR): the same rebuild without publishing
-#   an approved release, plus zero-loss parity against the default branch; same-repository PRs also publish a
-#   candidate prerelease and download it back (publication round trip).
+#   (latest), the bronze of the public sources, and prunes old candidates. This is also the first run after merging PR 38.
+# - verify (every pull request, and the candidate's own PR): the same rebuild without publishing an approved release,
+#   plus zero-loss parity against the default branch; same-repository PRs also publish a candidate prerelease and
+#   download it back (publication round trip). On a pull request that does not touch the data it only reports
+#   success, so it can be a required check of the default branch.
+#
+# In every job a release is published only by the last step, `publish`, after the build, the gates and the tests have
+# passed; publishing is resumable and verified (trivela_data/platform/ghrelease.py), so a re-run never duplicates or
+# half-publishes a release. Every release is tagged on the commit that was built (TRIVELA_RELEASE_SHA).
 #
 # Everything uses public sources and the repository's own GITHUB_TOKEN: no other secret is needed.
 on:
@@ -35,13 +40,20 @@ on:
     branches: [main]
     paths: ["data/**", "apps/web/public/data/**", ".github/workflows/data-platform.yml"]
   pull_request:
-    paths: ["data/**", "apps/web/public/data/**", ".github/workflows/data-platform.yml"]
 permissions:
   contents: write        # releases
   pull-requests: write   # the candidate's pull request
   actions: write         # dispatch CI and verify on the candidate's branch (GITHUB_TOKEN events do not trigger them)
 concurrency:
-  group: data-platform-${{ github.event_name == 'pull_request' && github.ref || github.event_name == 'push' && 'approve' || 'candidate' }}
+  # one approve at a time, one candidate at a time, one verify per branch; never cancelled half-way (publishing
+  # resumes anyway, but a cancelled approve would leave the release for the next run)
+  group: >-
+    data-platform-${{
+      github.event_name == 'pull_request' && format('verify-{0}', github.ref) ||
+      github.event_name == 'push' && 'approve' ||
+      github.event_name == 'workflow_dispatch' && inputs.mode == 'verify' && format('verify-{0}', github.ref) ||
+      github.event_name == 'workflow_dispatch' && inputs.mode == 'approve' && 'approve' ||
+      'candidate' }}
   cancel-in-progress: false
 env:
   GH_TOKEN: ${{ github.token }}
@@ -51,6 +63,8 @@ jobs:
     if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'candidate')
     runs-on: ubuntu-latest
     timeout-minutes: 240
+    env:
+      TRIVELA_RELEASE_SHA: ${{ github.sha }}     # the default branch the candidate was built from
     steps:
       - uses: actions/checkout@v4
         with:
@@ -71,11 +85,11 @@ jobs:
           path: data/cache/tm/versions
           key: tm-${{ github.run_id }}
           restore-keys: tm-
-      - name: Candidate (fonti più recenti, controlli, prerelease)
+      - name: Candidate (fonti più recenti, controlli, pacchetto)
         id: candidate
         working-directory: data
         run: >-
-          uv run python -m trivela_data.platform candidate --publish --refresh-static
+          uv run python -m trivela_data.platform candidate --prepare-release --refresh-static
           ${{ inputs.force && '--force' || '' }} ${{ inputs.refresh_static_now && '--refresh-static-now' || '' }}
       - name: Salva la cache del file Transfermarkt
         if: always()
@@ -86,10 +100,20 @@ jobs:
       - name: Bandiere usate dai pacchetti
         if: steps.candidate.outputs.app_changed == 'true'
         run: node tools/flags.mjs
-      - name: Test dei dati (contro la baseline approvata di main)
+      # against the default branch; a candidate that removes something still opens its pull request (the verify of
+      # that PR blocks it until every removal is motivated by hand in data/baseline/exceptions.json)
+      - name: Test dei dati
         if: steps.candidate.outputs.changed == 'true'
         working-directory: data
-        run: uv run pytest
+        env:
+          TRIVELA_APPROVED_REF: HEAD
+        run: >-
+          uv run pytest
+          ${{ steps.candidate.outputs.needs_approval == 'true' && '--deselect tests/test_platform.py::test_no_question_lost_against_the_approved_baseline_of_the_default_branch' || '' }}
+      - name: Pubblica la candidate (dopo i test)
+        if: steps.candidate.outputs.changed == 'true'
+        working-directory: data
+        run: uv run python -m trivela_data.platform publish
       - name: Apri o aggiorna la pull request
         id: pr
         if: steps.candidate.outputs.changed == 'true'
@@ -98,7 +122,7 @@ jobs:
           branch: dati/aggiornamento
           commit-message: "data: candidate ${{ steps.candidate.outputs.tag }} from the data platform"
           title: >-
-            ${{ steps.candidate.outputs.needs_approval == 'true' && '[RICHIEDE APPROVAZIONE ESPLICITA] ' || '' }}data:
+            ${{ steps.candidate.outputs.needs_approval == 'true' && '[RICHIEDE MOTIVAZIONI] ' || '' }}data:
             aggiornamento dei dati (${{ steps.candidate.outputs.tag }})
           body-path: ${{ steps.candidate.outputs.pr_body }}
           add-paths: |
@@ -125,8 +149,12 @@ jobs:
     if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'approve')
     runs-on: ubuntu-latest
     timeout-minutes: 180
+    env:
+      TRIVELA_RELEASE_SHA: ${{ github.sha }}     # the merge commit whose approved state is rebuilt
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: astral-sh/setup-uv@v5
         with:
           python-version: "3.13"
@@ -136,15 +164,21 @@ jobs:
           path: data/cache/tm/versions
           key: tm-${{ github.run_id }}
           restore-keys: tm-
-      - name: Ricostruisci le versioni approvate e pubblica la release approvata
+      - name: Ricostruisci le versioni approvate e prepara la release
         working-directory: data
-        run: uv run python -m trivela_data.platform approve --publish
+        run: uv run python -m trivela_data.platform approve --prepare-release
       - name: Salva la cache del file Transfermarkt
         if: always()
         uses: actions/cache/save@v4
         with:
           path: data/cache/tm/versions
           key: tm-${{ github.run_id }}
+      - name: Test dei dati
+        working-directory: data
+        run: uv run pytest
+      - name: Pubblica la release approvata (dopo i test)
+        working-directory: data
+        run: uv run python -m trivela_data.platform publish
       - name: Rapporti
         if: always()
         uses: actions/upload-artifact@v4
@@ -157,33 +191,52 @@ jobs:
     if: github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'verify')
     runs-on: ubuntu-latest
     timeout-minutes: 180
+    env:
+      # the commit of the pull request itself (not GitHub's temporary merge commit)
+      TRIVELA_RELEASE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+      TRIVELA_APPROVED_REF: origin/${{ github.base_ref || 'main' }}
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+      - name: La PR tocca i dati?
+        id: scope
+        run: |
+          if [ "${{ github.event_name }}" != "pull_request" ]; then echo "data=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          if git diff --name-only "origin/${{ github.base_ref }}...${{ github.event.pull_request.head.sha }}" \
+               | grep -qE '^(data/|apps/web/public/data/|\.github/workflows/data-platform\.yml$)'; then
+            echo "data=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "data=false" >> "$GITHUB_OUTPUT"
+            echo "Questa pull request non tocca i dati: nessuna verifica della piattaforma necessaria." >> "$GITHUB_STEP_SUMMARY"
+          fi
       - uses: astral-sh/setup-uv@v5
+        if: steps.scope.outputs.data == 'true'
         with:
           python-version: "3.13"
       - name: Cache del file Transfermarkt
+        if: steps.scope.outputs.data == 'true'
         uses: actions/cache/restore@v4
         with:
           path: data/cache/tm/versions
           key: tm-verify-${{ github.run_id }}
           restore-keys: tm-
       - name: Ricostruisci lo stato proposto e confrontalo con main
+        if: steps.scope.outputs.data == 'true'
         working-directory: data
-        env:
-          TRIVELA_APPROVED_REF: origin/${{ github.base_ref || 'main' }}
         run: >-
           uv run python -m trivela_data.platform verify
-          ${{ (github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository) && '--publish-candidate' || '' }}
+          ${{ (github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository) && '--prepare-candidate' || '' }}
       - name: Test dei dati
+        if: steps.scope.outputs.data == 'true'
         working-directory: data
-        env:
-          TRIVELA_APPROVED_REF: origin/${{ github.base_ref || 'main' }}
         run: uv run pytest
+      - name: Pubblica la candidate e riscaricala (dopo i test)
+        if: steps.scope.outputs.data == 'true' && (github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository)
+        working-directory: data
+        run: uv run python -m trivela_data.platform publish
       - name: Rapporti
-        if: always()
+        if: always() && steps.scope.outputs.data == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: verify-reports

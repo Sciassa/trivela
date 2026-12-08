@@ -32,6 +32,7 @@ import gzip
 import hashlib
 import json
 import os
+import re
 import subprocess
 from pathlib import Path
 
@@ -77,11 +78,30 @@ def load_exceptions(base_sha: str, path: Path = EXCEPTIONS) -> dict:
     return data if data.get("base_baseline_sha256") == base_sha else {}
 
 
+PLACEHOLDER = "DA COMPILARE"
+# motivations that say nothing about the specific loss (compared lower-case, without punctuation)
+GENERIC_REASONS = {"ok", "si", "sì", "approvato", "approvata", "rimozione approvata", "rimozione", "tolta", "tolto",
+                   "da confermare", "confermato", "confermata", "fatto cambiato", "dato cambiato", "aggiornamento",
+                   "aggiornamento dei dati", "nuova versione", "nuova versione delle fonti", "non più verificabile",
+                   "fatto cambiato o non più verificabile", "vedi pr", "come da revisione", "nessun problema"}
+MIN_REASON_WORDS = 5
+
+
+def valid_reason(text) -> bool:
+    """A reason documents one intentional loss: written by the reviewer (never the proposed placeholder), at least
+    MIN_REASON_WORDS words, and not one of the generic phrases above."""
+    t = str(text or "").strip()
+    if not t or PLACEHOLDER.lower() in t.lower() or "da confermare" in t.lower():
+        return False
+    norm = re.sub(r"[^\w\s]", "", t.lower()).strip()
+    return norm not in GENERIC_REASONS and len(norm.split()) >= MIN_REASON_WORDS
+
+
 def _excepted(exc: dict, kind: str, key: str, game: str | None = None) -> bool:
     bucket = exc.get(kind, {})
     if game is not None:
         bucket = bucket.get(game, {})
-    return key in bucket and bool(str(bucket[key]).strip())
+    return key in bucket and valid_reason(bucket[key])
 
 
 # ---- dataset -----------------------------------------------------------------------------------------------------
@@ -228,17 +248,19 @@ def blocking(report: dict) -> bool:
 def propose_exceptions(report: dict, *, candidate: str, domains: dict | None = None) -> dict | None:
     """The exceptions file the reviewer must approve (by merging it) for the removals of this candidate; None if no
     removal needs one. Every entry says what disappeared; the reason is to be confirmed by the reviewer."""
-    items = {g: {i: f"tolta nella candidate {candidate}: fatto cambiato o non più verificabile nella nuova versione "
-                    "delle fonti (da confermare nella revisione)" for i in ids}
+    # placeholders only: the check refuses them until the reviewer writes why each loss is intended (valid_reason)
+    items = {g: {i: f"{PLACEHOLDER}: perché questa domanda sparisce nella candidate {candidate}?" for i in ids}
              for g, ids in report.get("removed_unapproved", {}).items() if ids}
-    ents = {e: f"tolta nella candidate {candidate}" for e in report.get("entities", {}).get("removed_unapproved", [])}
-    doms = {k: f"il conteggio scende da {v['approved']} a {v['new']} nella candidate {candidate}"
+    ents = {e: f"{PLACEHOLDER}: perché questa entità sparisce nella candidate {candidate}?"
+            for e in report.get("entities", {}).get("removed_unapproved", [])}
+    doms = {k: f"{PLACEHOLDER}: perché il conteggio scende da {v['approved']} a {v['new']} nella candidate {candidate}?"
             for k, v in (domains or {}).get("domains", {}).items() if v["status"] == "regression"}
     if not (items or ents or doms):
         return None
     return {"base_baseline_sha256": report["approved_baseline_sha256"], "candidate": candidate,
-            "note": "Approvando (merge della PR) queste rimozioni diventano esplicite e documentate. Valgono solo "
-                    "per la baseline indicata.", "items": items, "entities": ents, "domains": doms}
+            "note": ("Ogni voce va motivata a mano al posto di «DA COMPILARE» (almeno cinque parole che spiegano "
+                     "la perdita): finché resta il segnaposto la verifica della PR fallisce. Valgono solo per la "
+                     "baseline indicata."), "items": items, "entities": ents, "domains": doms}
 
 
 def to_markdown(report: dict) -> str:

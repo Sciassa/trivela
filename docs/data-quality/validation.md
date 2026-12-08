@@ -60,7 +60,8 @@ Ci sono tre livelli di confronto:
 
 - elencano ogni ID tolto con il motivo;
 - valgono solo per la baseline indicata in `base_baseline_sha256`: non si riusano per rimozioni future;
-- la candidate le propone da sola e intitola la PR «[RICHIEDE APPROVAZIONE ESPLICITA]»;
+- la candidate le propone con il segnaposto «DA COMPILARE» e intitola la PR «[RICHIEDE MOTIVAZIONI]»;
+- un motivo vale solo se è scritto a mano e documenta la perdita: almeno cinque parole, mai il segnaposto, mai una frase generica (`parity.valid_reason`, `GENERIC_REASONS`);
 - diventano valide solo con il merge.
 
 Il test `test_no_question_lost_against_the_approved_baseline_of_the_default_branch` le ricontrolla in CI.
