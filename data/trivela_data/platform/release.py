@@ -195,7 +195,7 @@ def publish(path: Path, tag: str, *, title: str, notes: str, kind: str) -> None:
 
 def list_releases(prefix: str) -> list[dict]:
     out = _gh("api", f"repos/{_repo()}/releases?per_page=100", "--paginate", "--jq",
-              ".[] | {tag: .tag_name, prerelease: .prerelease, created_at: .created_at}").stdout.split("\n")
+              ".[] | {tag: .tag_name, prerelease: .prerelease, created_at: (.published_at // .created_at)}").stdout.split("\n")
     rows = [json.loads(x) for x in out if x.strip()]
     return sorted((r for r in rows if r["tag"].startswith(prefix)), key=lambda r: r["created_at"], reverse=True)
 

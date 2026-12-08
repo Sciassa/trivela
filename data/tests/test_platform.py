@@ -207,6 +207,10 @@ def test_committed_app_data_matches_the_baseline():
     assert BASE["outputs"]["public_ids"]["prefixes"].keys() >= {"tm:p", "x:p", "comp"}   # legacy ids preserved
 
 
+# these tests compare with the working-tree baseline explicitly (CI jobs may point TRIVELA_APPROVED_REF elsewhere)
+LOCAL = parity.load_baseline(None)
+
+
 def _packs_copy(tmp_path):
     packs = tmp_path / "data"
     shutil.copytree(PACKS_OUT, packs)
@@ -215,15 +219,15 @@ def _packs_copy(tmp_path):
 
 def test_parity_blocks_the_loss_of_a_single_question(tmp_path):
     packs = _packs_copy(tmp_path)
-    assert parity.output_parity(packs)["status"] == "identical"
+    assert parity.output_parity(packs, approved=LOCAL)["status"] == "identical"
     f = packs / "games" / "asta.json"
     items = json.loads(f.read_text(encoding="utf-8"))
     f.write_text(json.dumps(items[1:], ensure_ascii=False), encoding="utf-8")       # one question less
-    rep = parity.output_parity(packs, exceptions_path=tmp_path / "none.json")
+    rep = parity.output_parity(packs, approved=LOCAL, exceptions_path=tmp_path / "none.json")
     assert rep["games"]["asta"]["status"] == "regression" and parity.blocking(rep)
     assert rep["removed_unapproved"] == {"asta": [items[0]["id"]]}
     f.unlink()                                                                       # a whole pack
-    assert parity.blocking(parity.output_parity(packs, exceptions_path=tmp_path / "none.json"))
+    assert parity.blocking(parity.output_parity(packs, approved=LOCAL, exceptions_path=tmp_path / "none.json"))
 
 
 def test_parity_blocks_the_loss_of_a_single_entity(tmp_path):
@@ -231,7 +235,7 @@ def test_parity_blocks_the_loss_of_a_single_entity(tmp_path):
     f = packs / "entities.json"
     ents = json.loads(f.read_text(encoding="utf-8"))
     f.write_text(json.dumps(ents[1:], ensure_ascii=False), encoding="utf-8")
-    rep = parity.output_parity(packs, exceptions_path=tmp_path / "none.json")
+    rep = parity.output_parity(packs, approved=LOCAL, exceptions_path=tmp_path / "none.json")
     assert rep["entities"]["removed_unapproved"] == [ents[0]["id"]] and parity.blocking(rep)
 
 
@@ -240,19 +244,19 @@ def test_removal_passes_only_with_an_exception_bound_to_the_approved_baseline(tm
     f = packs / "games" / "asta.json"
     items = json.loads(f.read_text(encoding="utf-8"))
     f.write_text(json.dumps(items[1:], ensure_ascii=False), encoding="utf-8")
-    rep = parity.output_parity(packs, exceptions_path=tmp_path / "none.json")
+    rep = parity.output_parity(packs, approved=LOCAL, exceptions_path=tmp_path / "none.json")
     proposal = parity.propose_exceptions(rep, candidate="candidate-test")
     assert proposal["items"] == {"asta": {items[0]["id"]: proposal["items"]["asta"][items[0]["id"]]}}
     exc = tmp_path / "exceptions.json"
     exc.write_text(json.dumps(proposal), encoding="utf-8")
-    ok = parity.output_parity(packs, exceptions_path=exc)
+    ok = parity.output_parity(packs, approved=LOCAL, exceptions_path=exc)
     assert ok["games"]["asta"]["status"] == "approved_removal" and not parity.blocking(ok)
     stale = dict(proposal, base_baseline_sha256="0" * 64)                          # written for another baseline
     exc.write_text(json.dumps(stale), encoding="utf-8")
-    assert parity.blocking(parity.output_parity(packs, exceptions_path=exc))
+    assert parity.blocking(parity.output_parity(packs, approved=LOCAL, exceptions_path=exc))
     empty_reason = dict(proposal, items={"asta": {items[0]["id"]: " "}})           # no reason, no exception
     exc.write_text(json.dumps(empty_reason), encoding="utf-8")
-    assert parity.blocking(parity.output_parity(packs, exceptions_path=exc))
+    assert parity.blocking(parity.output_parity(packs, approved=LOCAL, exceptions_path=exc))
 
 
 def test_changed_questions_are_reported_not_silent(tmp_path):
@@ -261,7 +265,7 @@ def test_changed_questions_are_reported_not_silent(tmp_path):
     items = json.loads(f.read_text(encoding="utf-8"))
     items[0]["script"] = items[0]["script"] + " (cambiato)"
     f.write_text(json.dumps(items, ensure_ascii=False), encoding="utf-8")
-    rep = parity.output_parity(packs, reference_dir=PACKS_OUT, exceptions_path=tmp_path / "none.json")
+    rep = parity.output_parity(packs, approved=LOCAL, reference_dir=PACKS_OUT, exceptions_path=tmp_path / "none.json")
     assert rep["games"]["asta"]["status"] == "new_information" and rep["games"]["asta"]["changed"] == 1
     assert rep["games"]["asta"]["changed_sample"] == [items[0]["id"]] and not parity.blocking(rep)
 
@@ -272,7 +276,7 @@ def test_a_new_question_is_additive(tmp_path):
     items = json.loads(f.read_text(encoding="utf-8"))
     items.append(dict(items[0], id="nuova-domanda"))
     f.write_text(json.dumps(items, ensure_ascii=False), encoding="utf-8")
-    rep = parity.output_parity(packs, reference_dir=PACKS_OUT, exceptions_path=tmp_path / "none.json")
+    rep = parity.output_parity(packs, approved=LOCAL, reference_dir=PACKS_OUT, exceptions_path=tmp_path / "none.json")
     assert rep["games"]["asta"]["status"] == "additive" and not parity.blocking(rep)
 
 
