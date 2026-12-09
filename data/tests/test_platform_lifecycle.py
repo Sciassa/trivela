@@ -424,6 +424,8 @@ def test_an_approved_release_is_published_only_for_a_commit_of_the_default_branc
         return type("R", (), {"returncode": 0 if args[3] == "on-main" else 1})()
 
     monkeypatch.setattr(release.subprocess, "run", fake_git)
+    monkeypatch.delenv("TRIVELA_RELEASE_SHA", raising=False)      # in Actions GITHUB_SHA would stand in for None
+    monkeypatch.delenv("GITHUB_SHA", raising=False)
     for target in ("feature-branch", None):
         with pytest.raises(release.NotMerged, match="only after the merge"):
             release.publish(pkg, "data-20261208-mmmmmm", title="t", notes="n", kind="approved", target=target, api=gh)
