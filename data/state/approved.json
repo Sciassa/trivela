@@ -1,10 +1,9 @@
 {
  "app_data_sha256": "6747ebde4216e924554baad8535652934914d1574d8cbf57e510fcf8043aee12",
- "approved_at": "2026-12-08T01:50:45+00:00",
+ "approved_at": "2026-12-09T23:20:03+00:00",
  "baseline_sha256": "5e3a0cae3489ec1677936278fb1c56b9aadaac9056c9ceea386cd1b1b1e3d7e7",
- "candidate": null,
+ "candidate": "candidate-20261209-db853a",
  "data_as_of": "2026-07-06",
- "note": "Stato approvato iniziale (PR 38): versioni delle fonti da cui sono stati costruiti i pacchetti di main; B1 (dicembre 2026): awards.json solo uomini, bronze di openfootball solo nel perimetro; licenze dei file statici (dicembre 2026): intl_lineups.json con i Mondiali di Fjelstul e gli Europei di Wikipedia (CC BY-SA 4.0, revisioni fissate), bokamosho98 tolto; managers.json solo Wikidata",
  "schema": 1,
  "sources": {
   "fjelstul_worldcup": {
@@ -106,21 +105,21 @@
    "version": "e44f186d6f06-ba1eff7337b8"
   },
   "wikidata_static": {
-   "checksum": "awards.json:7148ffeb6152220c306fc4870f00dd46af903bf3600a84268d217368a9b8ffab,managers.json:c414adfeffc4f6f914a6b91069ea81dab5b5dea07e1f9cabe00535bb6ae93c04,wd_careers.json:a5bd90051f34093dd57083344e43525140a1286d6dd41b7633d38435d2a56efa",
-   "data_as_of": "2026-12-03",
+   "checksum": "awards.json:7148ffeb6152220c306fc4870f00dd46af903bf3600a84268d217368a9b8ffab,managers.json:bae0bbc90bc216591a6bc5d7169349c0e81b5246a9f39648e3040366d31ec5ae,wd_careers.json:ed1044890ca99dd3147141366818e4e5c70aea5aa56f017eb321ca36183b68ae",
+   "data_as_of": "2026-12-09",
    "dataset_id": "data/static",
    "pin": {
     "files_sha256": {
      "awards.json": "7148ffeb6152220c306fc4870f00dd46af903bf3600a84268d217368a9b8ffab",
-     "managers.json": "c414adfeffc4f6f914a6b91069ea81dab5b5dea07e1f9cabe00535bb6ae93c04",
-     "wd_careers.json": "a5bd90051f34093dd57083344e43525140a1286d6dd41b7633d38435d2a56efa"
+     "managers.json": "bae0bbc90bc216591a6bc5d7169349c0e81b5246a9f39648e3040366d31ec5ae",
+     "wd_careers.json": "ed1044890ca99dd3147141366818e4e5c70aea5aa56f017eb321ca36183b68ae"
     },
-    "version": "bf5cbd6a36eb07ca"
+    "version": "fec0740a4e9a87fd"
    },
-   "records": 101477,
+   "records": 101543,
    "upstream_commit": null,
-   "upstream_ref": "sha256:bf5cbd6a36eb07cafafc59f7b88794c2df445487627b666daac8ba925befb33e",
-   "version": "bf5cbd6a36eb07ca"
+   "upstream_ref": "sha256:fec0740a4e9a87fd68ddcfa8318fb06ef1e3d00c112080cba8ae3186598441de",
+   "version": "fec0740a4e9a87fd"
   },
   "wikimedia_assets": {
    "checksum": "assets_sources.json:b3e9bfc45b199a5f1ba3474a11006e7a3edc06089acdb49732ff320179e25eb2,crests.json:d93518e3f6bc10ee5fd8dfbe55acf60ee0b8a98a5479d0c0562c3578f05fac3f,photos.json:203545f70ea838f9c7f922164881c62c5ff2aadc4d3d3caecd1ed7399551a25b",
