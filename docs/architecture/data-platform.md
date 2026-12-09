@@ -58,11 +58,11 @@ Si lanciano da `data/`, con `uv run python -m trivela_data.platform <comando>`; 
 
 ## Automazione
 
-Il ciclo completo è descritto in [operations.md](../data-pipeline/operations.md). In breve, `.github/workflows/data-platform.yml` ha tre job separati:
+Il ciclo completo è descritto in [operations.md](../data-pipeline/operations.md). In breve, `.github/workflows/data-platform.yml` ha due job separati, e la verifica delle PR ha un workflow suo:
 
 - **candidate** (ogni giorno): versioni più recenti delle fonti e, il primo lunedì del mese, dei file di `data/static`; poi controlli, prerelease e PR `dati/aggiornamento`, solo se qualcosa cambia.
 - **approve** (dopo ogni merge che tocca i dati, compresa la PR 38): ricostruisce le versioni fissate in `data/state/approved.json`, richiede i pacchetti committati byte per byte e pubblica la release approvata.
-- **verify** (ogni PR sui dati): la stessa ricostruzione senza pubblicare la release approvata, più la parità a perdita zero contro `main`.
+- **verify** (`data-verify.yml`, ogni PR; controllo obbligatorio di `main`): se la PR tocca i dati, la stessa ricostruzione senza pubblicare la release approvata, più la parità a perdita zero contro `main`.
 
 Lo stato approvato avanza solo con un merge. Nessun segreto oltre al `GITHUB_TOKEN` di GitHub.
 

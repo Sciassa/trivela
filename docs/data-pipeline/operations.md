@@ -57,7 +57,7 @@ Se una fonte a monte fosse cambiata tra la PR e il merge, il job approve lo segn
 | openfootball world e leagues | ogni giorno (`git ls-remote`) | `git fetch` del commit esatto | nessuna | come Reep |
 | Wikidata (premi, date di nascita degli allenatori, carriere) | il primo lunedì del mese | query SPARQL pubbliche (`static_refresh.py`) | nessuna | file precedente tenuto, errore nel rapporto |
 | openfootball/worldcup (fase finale del Mondiale 2026) | il primo lunedì del mese | `git clone` | nessuna | file precedente tenuto |
-| Fjelstul, bokamosho98 (formazioni di Mondiali ed Europei) | il primo lunedì del mese (nuovo commit a monte) | CSV da raw.githubusercontent.com a un commit fissato, verificati per sha256 | nessuna | file precedente tenuto. Gli Europei si ricostruiscono a ogni generazione dal commit fissato: se non si possono scaricare la run si ferma (cache di Actions come riserva) |
+| Fjelstul (Mondiali) e Wikipedia (Europei): `intl_lineups.json` | il primo lunedì del mese (nuovo commit di Fjelstul, revisioni correnti delle 45 voci Wikipedia) | CSV da raw.githubusercontent.com a un commit fissato; voci Wikipedia con `action=raw&oldid=…`, una richiesta alla volta; sha256 di ogni file e di ogni revisione nel file | nessuna | file precedente tenuto. Una voce che non torna (giocatore fuori rosa, undici incompleto, numero diverso dalla rosa) ferma l'aggiornamento e resta il file approvato |
 | Stemmi e foto (Wikimedia Commons, football-logos) | **non automatizzati**: vedi [source-registry.md](../data-sources/source-registry.md#limiti) | — | — | — |
 | StatsBomb, Open-Matchday | mai: solo valutazione | — | — | — |
 | API-Football, Sportmonks | mai: disattivate | — | API key, più un accordo scritto che non esiste | — |
@@ -151,14 +151,23 @@ Ogni release passa per gli stessi passi (`trivela_data/platform/ghrelease.py`), 
 
 Un nuovo tentativo riprende la bozza se i suoi asset di contenuto (`app-data.tar.gz`, `approved-state.json`) sono quelli del pacchetto. I rapporti e i metadati con le date della run precedente si sostituiscono. Si blocca invece se trova un asset di contenuto diverso, un asset sconosciuto, una release pubblica diversa dal pacchetto o un tag che punta a un altro commit: in quel caso non cambia nulla e serve una decisione umana. Una release pubblica non si sovrascrive mai; una approvata non diventa «latest» prima che ogni asset sia stato riscaricato e verificato.
 
-Nei tre job la pubblicazione è l'ultimo passo, dopo costruzione, controlli e test: se un passo fallisce non si pubblica nulla.
+In ogni job la pubblicazione è l'ultimo passo, dopo costruzione, controlli e test: se un passo fallisce non si pubblica nulla.
 
-## Configurazioni di GitHub da fare a mano
+Una release **approvata** si pubblica solo per un commit che sta già su `main`. Il job approve gira solo su `main`, e `release.publish` controlla comunque con `git merge-base --is-ancestor` che il commit sia su `origin/main`. Un approve lanciato a mano su un altro branch si ferma prima di toccare GitHub, così una candidate non diventa mai approvata prima del merge (`test_an_approved_release_is_published_only_for_a_commit_of_the_default_branch`).
 
-Questa sessione di sviluppo non può modificare le impostazioni del repository né cancellare release. La piattaforma non ne ha bisogno per funzionare, ma queste impostazioni la rendono sicura:
+## Impostazioni di GitHub (configurate dall'utente il 9 dicembre 2026)
 
-1. **Protezione di `main`.** Percorso: *Settings → Branches → Add branch protection rule* (oppure *Rules → Rulesets*). Branch `main`:
-   - attiva «Require status checks to pass before merging» e aggiungi `web`, `data` e `verify`, tutti di *GitHub Actions*. Sono i job di `ci.yml` e `data-platform.yml`; `verify` gira su ogni PR e riporta subito un successo se la PR non tocca i dati, quindi non blocca le altre PR;
-   - attiva «Do not allow bypassing the above settings»;
-   - lascia disattivati «Allow force pushes» e «Allow deletions».
-2. **Actions → General → Workflow permissions:** attiva «Allow GitHub Actions to create and approve pull requests». Serve al job candidate per aprire la PR `dati/aggiornamento` con il `GITHUB_TOKEN`. Senza, la candidate pubblica la prerelease e spinge il branch, ma la creazione della PR fallisce.
+Verificate da qui con l'API (`rulesets`, controlli dei commit) e con prove reali:
+
+- **Ruleset «Prottect main - Trivela»** su `refs/heads/main`, attiva, nessuno in bypass: niente cancellazione, niente force push, PR obbligatoria (0 approvazioni), controlli obbligatori `web`, `data` e `verify` dell'app GitHub Actions (id 15368), branch aggiornato rispetto a `main` prima del merge.
+- **Actions:** permessi predefiniti dei workflow in sola lettura (ogni workflow dichiara i suoi: `ci.yml` solo lettura, `data-verify.yml` scrittura sui contenuti per la prerelease di prova, `data-platform.yml` scrittura su contenuti, PR e Actions); GitHub Actions può creare pull request; auto-merge spento.
+
+**PR aperte dal bot.** Una PR aperta o aggiornata con il `GITHUB_TOKEN` non fa partire nessun workflow `pull_request` (regola di GitHub contro le esecuzioni a catena). Il job candidate quindi:
+1. avvia `ci.yml` e `data-verify.yml` sul branch `dati/aggiornamento` con `workflow_dispatch`, l'unico evento che un `GITHUB_TOKEN` può far partire. I loro controlli si attaccano al commit della PR, ed è quello che la ruleset guarda;
+2. aspetta che `web`, `data` e `verify` partano e finiscano su quel commit (`python -m trivela_data.platform pr-checks`, `prchecks.py`), legge le regole di `main` dall'API e scrive l'esito nel riepilogo del job. Se un controllo obbligatorio non parte, il job fallisce e GitHub te lo segnala: non resta una PR che non si può unire senza che nessuno lo sappia.
+
+Se `main` va avanti mentre la PR del bot è aperta, la ruleset chiede di aggiornare il branch: il pulsante «Update branch» è un'azione tua, quindi fa partire i controlli normalmente. In alternativa basta aspettare la candidate del giorno dopo, che ricrea il branch da `main`.
+
+**Perché `verify` ha un workflow suo.** Per GitHub un job saltato dalla sua condizione `if:` risulta «superato». Se `verify` stesse in `data-platform.yml`, ogni esecuzione di candidate o approve lascerebbe sul commit un `verify` saltato, cioè superato. `data-verify.yml` contiene solo `verify`, senza condizioni, e gira su ogni PR senza filtri di percorso. Lo stesso vale per `web` e `data` in `ci.yml`. `data/tests/test_workflows.py` impedisce di tornare indietro.
+
+**Prima del merge della PR 38** `main` non ha ancora `data-verify.yml`: una PR diversa dalla 38 aperta adesso non riceverebbe il controllo `verify` e resterebbe bloccata. Dopo il merge ogni PR lo riceve, perché i workflow `pull_request` girano sul commit di unione con `main`.

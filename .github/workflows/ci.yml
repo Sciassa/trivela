@@ -4,6 +4,9 @@ on:
   pull_request:
   # the data platform dispatches it on the pull requests it opens (GITHUB_TOKEN events start no workflow by themselves)
   workflow_dispatch:
+# read-only, as the repository's default for workflows: CI only checks out and builds
+permissions:
+  contents: read
 jobs:
   web:
     runs-on: ubuntu-latest

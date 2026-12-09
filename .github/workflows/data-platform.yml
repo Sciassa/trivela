@@ -1,5 +1,5 @@
 name: Piattaforma dati
-# PR 38, hardened (docs/data-pipeline/operations.md). Three jobs, never mixed:
+# PR 38, hardened (docs/data-pipeline/operations.md). Two jobs, never mixed (the third, verify, is data-verify.yml):
 #
 # - candidate (every day, and on demand): newest upstream versions, first-Monday refresh of data/static, all gates,
 #   and, only if something changed, a candidate *prerelease* and a pull request `dati/aggiornamento` with the app data,
@@ -8,10 +8,8 @@ name: Piattaforma dati
 # - approve (after every merge into main that touches the data): rebuilds exactly the approved versions
 #   (data/state/approved.json), requires the committed app data byte for byte, and publishes the approved release
 #   (latest), the bronze of the public sources, and prunes old candidates. This is also the first run after merging PR 38.
-# - verify (every pull request, and the candidate's own PR): the same rebuild without publishing an approved release,
-#   plus zero-loss parity against the default branch; same-repository PRs also publish a candidate prerelease and
-#   download it back (publication round trip). On a pull request that does not touch the data it only reports
-#   success, so it can be a required check of the default branch.
+# - verify lives in its own workflow (data-verify.yml): it is a required check of main, and a job skipped by another
+#   event of this workflow would report «verify» as passed on that commit.
 #
 # In every job a release is published only by the last step, `publish`, after the build, the gates and the tests have
 # passed; publishing is resumable and verified (trivela_data/platform/ghrelease.py), so a re-run never duplicates or
@@ -26,7 +24,7 @@ on:
       mode:
         description: "Cosa eseguire"
         type: choice
-        options: [candidate, approve, verify]
+        options: [candidate, approve]
         default: candidate
       force:
         description: "Ricostruisci anche se nessuna fonte è cambiata"
@@ -39,19 +37,16 @@ on:
   push:
     branches: [main]
     paths: ["data/**", "apps/web/public/data/**", ".github/workflows/data-platform.yml"]
-  pull_request:
 permissions:
   contents: write        # releases
   pull-requests: write   # the candidate's pull request
-  actions: write         # dispatch CI and verify on the candidate's branch (GITHUB_TOKEN events do not trigger them)
+  actions: write         # dispatch ci.yml and data-verify.yml on the candidate's branch (GITHUB_TOKEN events start no workflow)
 concurrency:
-  # one approve at a time, one candidate at a time, one verify per branch; never cancelled half-way (publishing
-  # resumes anyway, but a cancelled approve would leave the release for the next run)
+  # one approve at a time, one candidate at a time; never cancelled half-way (publishing resumes anyway, but a
+  # cancelled approve would leave the release for the next run)
   group: >-
     data-platform-${{
-      github.event_name == 'pull_request' && format('verify-{0}', github.ref) ||
       github.event_name == 'push' && 'approve' ||
-      github.event_name == 'workflow_dispatch' && inputs.mode == 'verify' && format('verify-{0}', github.ref) ||
       github.event_name == 'workflow_dispatch' && inputs.mode == 'approve' && 'approve' ||
       'candidate' }}
   cancel-in-progress: false
@@ -137,11 +132,21 @@ jobs:
             data/state
             data/static
       # pull requests opened with GITHUB_TOKEN do not start other workflows by themselves: dispatch them
+      # (workflow_dispatch is the one event a GITHUB_TOKEN may start); their check runs land on the branch's head commit
       - name: Avvia CI e verifica sulla pull request
         if: steps.pr.outputs.pull-request-number
         run: |
           gh workflow run ci.yml --ref dati/aggiornamento
-          gh workflow run data-platform.yml --ref dati/aggiornamento -f mode=verify
+          gh workflow run data-verify.yml --ref dati/aggiornamento
+      # the required checks of main (web, data, verify) must start and finish on that commit: one that never starts
+      # fails this job, so the owner is told instead of finding a pull request that can never be merged
+      - name: Controlli obbligatori sulla pull request
+        if: steps.pr.outputs.pull-request-number
+        working-directory: data
+        run: >-
+          uv run python -m trivela_data.platform pr-checks --sha ${{ steps.pr.outputs.pull-request-head-sha }}
+          --pr ${{ steps.pr.outputs.pull-request-number }}
+          ${{ steps.candidate.outputs.needs_approval == 'true' && '--allow-failed' || '' }}
       - name: Rapporti
         if: always()
         uses: actions/upload-artifact@v4
@@ -151,7 +156,10 @@ jobs:
           retention-days: 30
 
   approve:
-    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'approve')
+    # only on main: an approved release is the state of a merge (release.publish refuses any other commit as well)
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'approve'))
     runs-on: ubuntu-latest
     timeout-minutes: 180
     env:
@@ -195,61 +203,3 @@ jobs:
           name: approve-reports
           path: data/warehouse/reports
           retention-days: 90
-
-  verify:
-    if: github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'verify')
-    runs-on: ubuntu-latest
-    timeout-minutes: 180
-    env:
-      # the commit of the pull request itself (not GitHub's temporary merge commit)
-      TRIVELA_RELEASE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
-      TRIVELA_APPROVED_REF: origin/${{ github.base_ref || 'main' }}
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - name: La PR tocca i dati?
-        id: scope
-        run: |
-          if [ "${{ github.event_name }}" != "pull_request" ]; then echo "data=true" >> "$GITHUB_OUTPUT"; exit 0; fi
-          if git diff --name-only "origin/${{ github.base_ref }}...${{ github.event.pull_request.head.sha }}" \
-               | grep -qE '^(data/|apps/web/public/data/|\.github/workflows/data-platform\.yml$)'; then
-            echo "data=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "data=false" >> "$GITHUB_OUTPUT"
-            echo "Questa pull request non tocca i dati: nessuna verifica della piattaforma necessaria." >> "$GITHUB_STEP_SUMMARY"
-          fi
-      - uses: astral-sh/setup-uv@v5
-        if: steps.scope.outputs.data == 'true'
-        with:
-          python-version: "3.13"
-      - name: Cache del file Transfermarkt
-        if: steps.scope.outputs.data == 'true'
-        uses: actions/cache/restore@v4
-        with:
-          path: |
-            data/cache/tm/versions
-            data/cache/intl
-          key: tm-verify-${{ github.run_id }}
-          restore-keys: tm-
-      - name: Ricostruisci lo stato proposto e confrontalo con main
-        if: steps.scope.outputs.data == 'true'
-        working-directory: data
-        run: >-
-          uv run python -m trivela_data.platform verify
-          ${{ (github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository) && '--prepare-candidate' || '' }}
-      - name: Test dei dati
-        if: steps.scope.outputs.data == 'true'
-        working-directory: data
-        run: uv run pytest
-      - name: Pubblica la candidate e riscaricala (dopo i test)
-        if: steps.scope.outputs.data == 'true' && (github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository)
-        working-directory: data
-        run: uv run python -m trivela_data.platform publish
-      - name: Rapporti
-        if: always() && steps.scope.outputs.data == 'true'
-        uses: actions/upload-artifact@v4
-        with:
-          name: verify-reports
-          path: data/warehouse/reports
-          retention-days: 30

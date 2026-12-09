@@ -1,6 +1,7 @@
 """Command line of the data platform: `uv run python -m trivela_data.platform <command>` (from data/).
 
-Automatic lifecycle (docs/data-pipeline/operations.md), run by .github/workflows/data-platform.yml:
+Automatic lifecycle (docs/data-pipeline/operations.md), run by .github/workflows/data-platform.yml (candidate, approve,
+pr-checks) and data-verify.yml (verify):
   candidate  newest upstream versions (+ monthly refresh of data/static) -> gates -> if something changed: app data,
              baseline, approved-state proposal and exceptions proposal in the working tree (for the pull request)
              and a candidate prerelease package (--prepare-release)
@@ -126,7 +127,7 @@ def _pipeline(a, *, mode: str, approved: dict | None, refresh_static: bool) -> C
         if any(r["status"] == "changed" for r in ctx.static_reports):
             # every source registered on a file of data/static (intl_lineups.json belongs to two of them)
             static_ids = {s.id for s in registry.SOURCES.values() if s.kind == "repo_static"}
-            # and the sources pinned by a static file (the Euro line-ups by intl_lineups.json's about.euro)
+            # and the sources that depend on one (none today: kept for a source pinned by a static file)
             static_ids = sorted(static_ids | {s.id for s in registry.SOURCES.values() if set(s.depends_on) & static_ids})
             outcomes.update(pipeline.ingest_all(con, run_id, approved=approved, mode="latest", only=static_ids,
                                                 **_adapter_kwargs(a)))
@@ -549,6 +550,12 @@ def cmd_restore(a) -> int:
     return 0
 
 
+def cmd_pr_checks(a) -> int:
+    """The required checks of main on the candidate's pull request (prchecks.py): they must start and finish."""
+    from . import prchecks
+    return prchecks.main(a.sha, a.pr, allow_failed=a.allow_failed)
+
+
 def cmd_run(a) -> int:
     """Local end-to-end check: newest versions, all gates, nothing written outside the warehouse."""
     a.dry_run = True
@@ -605,6 +612,10 @@ def main(argv: list[str] | None = None) -> int:
                     help="package a candidate prerelease of the pull request and write the plan for `publish`")
     sp = sub.add_parser("publish")
     sp.add_argument("--plan", help="the plan written by candidate/approve/verify (default: the warehouse's)")
+    sp = sub.add_parser("pr-checks", help="wait for the required checks of main on a pull request's head commit")
+    sp.add_argument("--sha", required=True)
+    sp.add_argument("--pr", type=int)
+    sp.add_argument("--allow-failed", action="store_true", help="report failed checks without failing")
     a = p.parse_args(argv)
     if getattr(a, "refresh_static_now", False):
         a.refresh_static = True
@@ -612,7 +623,7 @@ def main(argv: list[str] | None = None) -> int:
     return {"discover": cmd_discover, "publish": cmd_publish, "ingest": cmd_ingest, "build": cmd_build, "quality": cmd_quality,
             "coverage": cmd_coverage, "generate": cmd_generate, "parity": cmd_parity, "baseline": cmd_baseline,
             "apply": cmd_apply, "release": cmd_release, "restore": cmd_restore, "run": cmd_run,
-            "candidate": cmd_candidate, "approve": cmd_approve, "verify": cmd_verify}[a.cmd](a)
+            "candidate": cmd_candidate, "approve": cmd_approve, "verify": cmd_verify, "pr-checks": cmd_pr_checks}[a.cmd](a)
 
 
 if __name__ == "__main__":

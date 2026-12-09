@@ -12,7 +12,8 @@ adds what the manual command lacked:
   silently, and the question-level parity still blocks any question that would be lost.
 
 Sources: Wikidata SPARQL (CC0, public endpoint, no account), openfootball/worldcup (CC0, public git), the pinned CSV of
-Fjelstul (CC BY-SA 4.0) and bokamosho98 (user's decision, SPEC §0.10) on raw.githubusercontent.com. None needs a key.
+Fjelstul (CC BY-SA 4.0) on raw.githubusercontent.com, the pinned revisions of the Euro articles of the English Wikipedia
+(CC BY-SA 4.0, wp_euro.py, index.php?action=raw). None needs a key.
 
 Not automated here: the crests and photos (assets.py), see docs/data-sources/source-registry.md.
 """
@@ -78,8 +79,8 @@ def _entries(rid: str, data) -> dict[str, str]:
 
 def _run_child(rid: str) -> None:
     """Executed in a child process: rebuild one file in place with the module's own refresh function."""
-    from .. import awards, careers, intl, intl_store, managers, openfootball
-    from ..tm_core import TM, TM_DB
+    from .. import awards, careers, intl, managers, openfootball, wp_euro
+    from ..tm_core import TM_DB
     out = STATIC / {r.id: r.file for r in REFRESHERS}[rid]
     if rid == "awards":
         data, kw = awards.refresh(), {"ensure_ascii": False, "indent": 1}
@@ -91,19 +92,16 @@ def _run_child(rid: str) -> None:
     elif rid == "wc2026":
         data, kw = openfootball.refresh(), {"ensure_ascii": False, "indent": 1}
     elif rid == "intl":
-        # the two repositories are read at a pinned commit; a new commit upstream is adopted automatically
-        for attr, repo in (("WC_COMMIT", "https://github.com/jfjelstul/worldcup"),
-                           ("EURO_COMMIT", "https://github.com/bokamosho98/EURO-1960-2024")):
-            head = subprocess.run(["git", "ls-remote", repo, "HEAD"], capture_output=True, text=True, check=True,
-                                  timeout=120).stdout.split()[0]
-            setattr(intl, attr, head)
+        # World Cups: the Fjelstul repository at its newest commit; Euros: the current revision of every Wikipedia
+        # page read (wp_euro.pin); the parser refuses pages that do not add up (squads, elevens, numbers)
+        head = subprocess.run(["git", "ls-remote", "https://github.com/jfjelstul/worldcup", "HEAD"], capture_output=True,
+                              text=True, check=True, timeout=120).stdout.split()[0]
+        intl.WC_COMMIT = head
         intl.WC_URL = f"https://raw.githubusercontent.com/jfjelstul/worldcup/{intl.WC_COMMIT}/data-csv/"
-        intl.EURO_URL = f"https://raw.githubusercontent.com/bokamosho98/EURO-1960-2024/{intl.EURO_COMMIT}/"
-        shutil.rmtree(intl.CACHE, ignore_errors=True)
-        # always built cold (the Transfermarkt layer sees no line-ups yet): deterministic; written split by licence,
-        # the World Cups to data/static (public), the Euros to data/cache/intl (private, intl_store.py)
-        os.environ[intl_store.PUBLIC_ONLY_ENV] = "1"
-        intl.write(intl.build(TM()), tm_db_sha256=intl.tm_db_sha256())
+        shutil.rmtree(intl.CACHE / "wc", ignore_errors=True)
+        intl.EURO_PAGES = wp_euro.pin()
+        # always built from a Transfermarkt layer that sees only the World Cups of the file (deterministic)
+        intl.write(intl.build_cold())
         return
     else:
         raise KeyError(rid)

@@ -1,26 +1,26 @@
 {
- "app_data_sha256": "863d2b44ae8da4436dab1390875a1fd351faa1f07a3f267aa66a45646c64bce3",
+ "app_data_sha256": "6747ebde4216e924554baad8535652934914d1574d8cbf57e510fcf8043aee12",
  "approved_at": "2026-12-08T01:50:45+00:00",
- "baseline_sha256": "3432c2961c54bcadac284795efdfc1160d667474f5a8323e080aa284004df398",
+ "baseline_sha256": "5e3a0cae3489ec1677936278fb1c56b9aadaac9056c9ceea386cd1b1b1e3d7e7",
  "candidate": null,
  "data_as_of": "2026-07-06",
- "note": "Stato approvato iniziale (PR 38): versioni delle fonti da cui sono stati costruiti i pacchetti di main; B1 (dicembre 2026): awards.json solo uomini, bronze di openfootball solo nel perimetro; licenze dei file statici (dicembre 2026): intl_lineups.json solo Mondiali (Fjelstul), Europei ricostruiti dal commit fissato di bokamosho98, managers.json solo Wikidata",
+ "note": "Stato approvato iniziale (PR 38): versioni delle fonti da cui sono stati costruiti i pacchetti di main; B1 (dicembre 2026): awards.json solo uomini, bronze di openfootball solo nel perimetro; licenze dei file statici (dicembre 2026): intl_lineups.json con i Mondiali di Fjelstul e gli Europei di Wikipedia (CC BY-SA 4.0, revisioni fissate), bokamosho98 tolto; managers.json solo Wikidata",
  "schema": 1,
  "sources": {
   "fjelstul_worldcup": {
-   "checksum": "intl_lineups.json:ee72a7d3e4859929998449aba9a2f0fad35799549027a9dbd81ff9d62927ecb4",
+   "checksum": "intl_lineups.json:1434607892bfb9cf68d7585987afeb0995278dcd1fd94375578b7d7585951975",
    "data_as_of": null,
    "dataset_id": "data/static",
    "pin": {
     "files_sha256": {
-     "intl_lineups.json": "ee72a7d3e4859929998449aba9a2f0fad35799549027a9dbd81ff9d62927ecb4"
+     "intl_lineups.json": "1434607892bfb9cf68d7585987afeb0995278dcd1fd94375578b7d7585951975"
     },
-    "version": "8cabefd3a8ad0c78"
+    "version": "ebd8480b4e25c950"
    },
    "records": 0,
    "upstream_commit": null,
-   "upstream_ref": "sha256:8cabefd3a8ad0c78b39240ac1f60aee34a8d5e7ae02f048a8df71329c0b23c96",
-   "version": "8cabefd3a8ad0c78"
+   "upstream_ref": "sha256:ebd8480b4e25c950cbe387ffdd1f8f23906fda2d2d4d4bbab16fc15357636758",
+   "version": "ebd8480b4e25c950"
   },
   "football_logos": {
    "checksum": "logos_map.json:de35e7c588f0eb958152d68b33bb1f0d968abe411389f64a7a4ba787ce137c06",
@@ -105,26 +105,6 @@
    "upstream_ref": "etag:4037c0a1e71ea019e2ce1b05916a38d9-26",
    "version": "e44f186d6f06-ba1eff7337b8"
   },
-  "uefa_euro_bokamosho98": {
-   "checksum": "2008.csv:e61e76da7c6dc949d8fed27a69789ccd9010e6da2e87cb995182fadad936176a,2012.csv:ee83d86127c10203119c6d28d09965a314fe25f0ccc8d4c3ec3b4f698b2300e7,2016.csv:77c1e2183f65f563b22c2e119236d5f9939f0280d0cda629f79af959ad3613c7,2020.csv:0c82f95c8f8538d58214c531cb6c6510d1ca1cd683ecd3b82030714c3b37e737,2024.csv:c84514610d8548e19f283183824caa49d636257a583555d8255cee5b782377ca,euro_lineups.csv:8f6d050e244f98bcca18a8894c4feb66d78383d409ce421c16ca258cbfe213a9",
-   "data_as_of": null,
-   "dataset_id": "EURO-1960-2024",
-   "pin": {
-    "commit": "558e532a3da756e717eb35c2d53509863241b3b6",
-    "files_sha256": {
-     "2008.csv": "e61e76da7c6dc949d8fed27a69789ccd9010e6da2e87cb995182fadad936176a",
-     "2012.csv": "ee83d86127c10203119c6d28d09965a314fe25f0ccc8d4c3ec3b4f698b2300e7",
-     "2016.csv": "77c1e2183f65f563b22c2e119236d5f9939f0280d0cda629f79af959ad3613c7",
-     "2020.csv": "0c82f95c8f8538d58214c531cb6c6510d1ca1cd683ecd3b82030714c3b37e737",
-     "2024.csv": "c84514610d8548e19f283183824caa49d636257a583555d8255cee5b782377ca",
-     "euro_lineups.csv": "8f6d050e244f98bcca18a8894c4feb66d78383d409ce421c16ca258cbfe213a9"
-    }
-   },
-   "records": 0,
-   "upstream_commit": "558e532a3da756e717eb35c2d53509863241b3b6",
-   "upstream_ref": "commit:558e532a3da756e717eb35c2d53509863241b3b6",
-   "version": "558e532a3da7"
-  },
   "wikidata_static": {
    "checksum": "awards.json:7148ffeb6152220c306fc4870f00dd46af903bf3600a84268d217368a9b8ffab,managers.json:c414adfeffc4f6f914a6b91069ea81dab5b5dea07e1f9cabe00535bb6ae93c04,wd_careers.json:a5bd90051f34093dd57083344e43525140a1286d6dd41b7633d38435d2a56efa",
    "data_as_of": "2026-12-03",
@@ -158,6 +138,21 @@
    "upstream_commit": null,
    "upstream_ref": "sha256:3fdab1229a02238bcf009e89d170c9ee690c724981beefc7c89bc0849f9b443d",
    "version": "3fdab1229a02238b"
+  },
+  "wikipedia_euro": {
+   "checksum": "intl_lineups.json:1434607892bfb9cf68d7585987afeb0995278dcd1fd94375578b7d7585951975",
+   "data_as_of": null,
+   "dataset_id": "data/static",
+   "pin": {
+    "files_sha256": {
+     "intl_lineups.json": "1434607892bfb9cf68d7585987afeb0995278dcd1fd94375578b7d7585951975"
+    },
+    "version": "ebd8480b4e25c950"
+   },
+   "records": 0,
+   "upstream_commit": null,
+   "upstream_ref": "sha256:ebd8480b4e25c950cbe387ffdd1f8f23906fda2d2d4d4bbab16fc15357636758",
+   "version": "ebd8480b4e25c950"
   }
  }
 }

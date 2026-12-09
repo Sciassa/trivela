@@ -412,6 +412,47 @@ def test_publish_refuses_a_package_that_fails_the_licence_checks(tmp_path, monke
     assert not gh.rels
 
 
+def test_an_approved_release_is_published_only_for_a_commit_of_the_default_branch(tmp_path, monkeypatch):
+    """A candidate never becomes approved before the merge: approve dispatched by hand on another branch, or a plan
+    whose target is not on origin/main, is refused before anything reaches GitHub."""
+    gh = FakeGitHub()
+    pkg = _pkg(tmp_path, kind="approved")
+    calls = []
+
+    def fake_git(args, **kw):
+        calls.append(args)
+        return type("R", (), {"returncode": 0 if args[3] == "on-main" else 1})()
+
+    monkeypatch.setattr(release.subprocess, "run", fake_git)
+    for target in ("feature-branch", None):
+        with pytest.raises(release.NotMerged, match="only after the merge"):
+            release.publish(pkg, "data-20261208-mmmmmm", title="t", notes="n", kind="approved", target=target, api=gh)
+    assert not gh.rels and calls == [["git", "merge-base", "--is-ancestor", "feature-branch", "origin/main"]]
+    monkeypatch.setattr(release, "check_inputs", lambda p: (None, None))
+    monkeypatch.setattr(release.licensing, "check_package", lambda *a, **k: [])
+    monkeypatch.setattr(release.ghrelease, "publish", lambda *a, **k: "published")
+    assert release.publish(pkg, "data-20261208-mmmmmm", title="t", notes="n", kind="approved", target="on-main",
+                           api=gh) == "published"                                      # the merged commit goes ahead
+
+
+def test_merged_into_default_asks_git_about_origin_main(monkeypatch):
+    seen = []
+    ok = type("R", (), {"returncode": 0})()
+    assert release.merged_into_default("abc", run=lambda a, **k: seen.append(a) or ok)
+    assert seen == [["git", "merge-base", "--is-ancestor", "abc", "origin/main"]]
+    assert not release.merged_into_default(None, run=lambda a, **k: ok)                   # no commit, no approval
+    monkeypatch.setenv("TRIVELA_DEFAULT_BRANCH", "trunk")
+    assert release.merged_into_default("abc", run=lambda a, **k: seen.append(a) or ok) and seen[-1][-1] == "origin/trunk"
+
+
+def test_the_real_history_of_this_repository_answers(monkeypatch):
+    head = subprocess.run(["git", "rev-parse", "origin/main"], capture_output=True, text=True)
+    if head.returncode:
+        pytest.skip("no origin/main in this checkout")
+    assert release.merged_into_default(head.stdout.strip())
+    assert not release.merged_into_default("0" * 40)
+
+
 def test_only_old_candidates_are_pruned():
     gh = FakeGitHub()
     old = gh.create_release(tag_name="candidate-old", draft=False, prerelease=True)

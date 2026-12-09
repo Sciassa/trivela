@@ -102,13 +102,15 @@ SOURCES: dict[str, Source] = {s.id: s for s in (
            "CC BY-SA 4.0", "https://github.com/jfjelstul/worldcup/blob/master/LICENSE", "attribution", True, "production",
            "static", ("lineups", "international_matches"), datasets=("data/static/intl_lineups.json",), essential=True,
            attribution="Fjelstul World Cup Database (CC BY-SA 4.0)"),
-    Source("uefa_euro_bokamosho98", "bokamosho98/EURO-1960-2024 (UEFA data)", "repository",
-           "https://github.com/bokamosho98/EURO-1960-2024", "not declared (user decision, SPEC §0.10)", "", "unverified",
-           False, "production", "static", ("lineups", "international_matches"),
-           datasets=("bokamosho98/EURO-1960-2024@<about.euro.commit of data/static/intl_lineups.json>",),
-           licence_notes=("Used by decision of the project owner; licence not declared upstream, so never redistributed: "
-                          "not in the repository (rebuilt into data/cache/intl by intl.ensure_private), private bronze only."),
-           essential=True, depends_on=("fjelstul_worldcup",)),
+    Source("wikipedia_euro", "Wikipedia in inglese: voci degli Europei 2008-2024 (gironi, eliminazione diretta, finale, rose)",
+           "repo_static", "https://en.wikipedia.org", "CC BY-SA 4.0",
+           "https://en.wikipedia.org/wiki/Wikipedia:Text_of_the_Creative_Commons_Attribution-ShareAlike_4.0_International_License",
+           "attribution", True, "production", "static", ("lineups", "international_matches"),
+           datasets=("data/static/intl_lineups.json",), essential=True,
+           attribution="Wikipedia, contributori di en.wikipedia.org (CC BY-SA 4.0)",
+           licence_notes=("Formazioni, numeri, ruoli in rosa, date di nascita e marcatori letti dalle voci a revisioni "
+                          "fissate (about.euro.pages di intl_lineups.json, sha256 di ogni pagina). Sostituisce "
+                          "bokamosho98/EURO-1960-2024 (nessuna licenza, dati copiati da UEFA.com), tolto nella PR 38.")),
     Source("wikimedia_assets", "Wikimedia Commons (crests and photos)", "repo_static", "https://commons.wikimedia.org",
            "per file (CC0, PD, CC BY, CC BY-SA)", "https://commons.wikimedia.org", "attribution", True, "production",
            "monthly", ("assets",), datasets=("data/static/crests.json", "data/static/photos.json"), essential=True),

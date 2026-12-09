@@ -11,7 +11,8 @@ licence it declares. The rule is an explicit allowlist, not a filter on what loo
 - **bronze copies** (`bronze-<source>-<version>`): only for upstream repositories whose every file carries one licence
   and is inside the men's-football perimeter (BRONZE_PUBLIC). Never for files of data/static: they are already
   versioned by git (REPO_STATIC says the provenance and licence of each). Never for Reep: its register also lists
-  women's football. Never for bokamosho98: no licence declared, not even in the repository (intl_store.py).
+  women's football. (bokamosho98, which declares no licence, is no longer a source at all: the Euros come from
+  Wikipedia, CC BY-SA 4.0, since PR 38.)
 - **the repository itself** is public too: every file of data/static is in REPO_STATIC with its provenance and the
   basis on which it is published (`test_every_static_file_has_a_declared_licence`).
 - **files**: every asset has a name from ASSETS and a licence/provenance line in `release-manifest.json`.
@@ -46,8 +47,8 @@ BRONZE_EXCLUDED = {
     "reep": "il registro grezzo elenca anche il calcio femminile",
     "statsbomb_open": "licenza non aperta (valutazione)",
     "wikidata_static": "file di data/static: versionati da git",
-    "fjelstul_worldcup": "file di data/static (solo Mondiali, CC BY-SA 4.0): versionato da git con la sua licenza",
-    "uefa_euro_bokamosho98": "licenza non dichiarata: mai ridistribuito (copia privata nel magazzino)",
+    "fjelstul_worldcup": "file di data/static (CC BY-SA 4.0): versionato da git con la sua licenza",
+    "wikipedia_euro": "file di data/static (CC BY-SA 4.0): versionato da git con la sua licenza",
     "openfootball_worldcup": "file di data/static: versionato da git",
     "wikimedia_assets": "file di data/static: versionati da git",
     "football_logos": "licenza non dichiarata",
@@ -61,9 +62,10 @@ REPO_STATIC: dict[str, dict[str, str]] = {
                       "basis": "licenza aperta; nessun nome Transfermarkt (abbinamento in managers.load)"},
     "wd_careers.json": {"provenance": "Wikidata (P54 con P580/P582/P1350, P2446, P7223)", "licence": "CC0 1.0",
                         "basis": "licenza aperta; gli ID Transfermarkt sono identificativi di Wikidata"},
-    "intl_lineups.json": {"provenance": "Fjelstul World Cup Database (Mondiali 2006-2022), adattato",
-                          "licence": "CC BY-SA 4.0", "basis": "attribuzione e stessa licenza (campo `licence` nel file); "
-                          "gli Europei di bokamosho98 non ci sono (intl_store.py)"},
+    "intl_lineups.json": {"provenance": "Fjelstul World Cup Database (Mondiali 2006-2022) e Wikipedia in inglese "
+                                        "(Europei 2008-2024, revisioni in about.euro.pages), adattati",
+                          "licence": "CC BY-SA 4.0", "basis": "attribuzione e stessa licenza per entrambe le fonti "
+                          "(campo `licence` e `about` nel file)"},
     "openfootball_wc2026.json": {"provenance": "openfootball/worldcup (Mondiale 2026)", "licence": "CC0 1.0 / pubblico dominio",
                                  "basis": "licenza aperta"},
     "crests.json": {"provenance": "Wikimedia Commons (metadati e maschere degli stemmi) e luukhopman/football-logos",

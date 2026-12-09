@@ -496,15 +496,9 @@ class TM:
 
     @staticmethod
     def _intl_lineups() -> dict:
-        """The World Cup (public, Fjelstul) and Euro (private, bokamosho98) line-ups (intl_store.py); the private part
-        is rebuilt first when missing or built from another Transfermarkt file, never silently left out."""
+        """The World Cup (Fjelstul) and Euro (Wikipedia) line-ups of data/static/intl_lineups.json (intl_store.py)."""
         from . import intl_store
-        if intl_store.public_only():
-            return intl_store.load(require_private=False)
-        from . import intl
-        digest = intl.tm_db_sha256()
-        intl.ensure_private(digest)
-        return intl_store.load(digest)
+        return intl_store.load()
 
     # ------------------------------------------------------------------ people
     def _people(self) -> None:

@@ -8,8 +8,8 @@ has a place for them, loads them into silver:
 - Wikidata: awards (silver.awards, players by Transfermarkt id), coach birth dates (silver.coaches: the file holds
   Wikidata labels, matched to the Transfermarkt coach names of the crosswalk as the generators do), club spells (silver.player_team_spells: soft evidence, SPEC §0.13); the Transfermarkt id ↔ Wikidata
   QID pairs of the awards corroborate Reep's overlay after ingestion (crosswalk.corroborate);
-- the other files (World Cup line-ups, World Cup 2026 knockouts, asset manifests) are registered only. The Euro
-  line-ups of bokamosho98 are not a file of data/static (no licence to redistribute): adapters/bokamosho.py.
+- the other files (World Cup and Euro line-ups, World Cup 2026 knockouts, asset manifests) are registered only;
+  intl_lineups.json is registered twice, once per source (fjelstul_worldcup, wikipedia_euro), both CC BY-SA 4.0.
 """
 
 from __future__ import annotations
@@ -108,7 +108,8 @@ class StaticFiles(Adapter):
 def static_adapters() -> list[StaticFiles]:
     return [
         StaticFiles("wikidata_static", ("awards.json", "managers.json", "wd_careers.json")),
-        StaticFiles("fjelstul_worldcup", ("intl_lineups.json",)),      # the World Cups only (intl_store.py)
+        StaticFiles("fjelstul_worldcup", ("intl_lineups.json",)),      # the World Cups of intl_lineups.json
+        StaticFiles("wikipedia_euro", ("intl_lineups.json",)),         # the Euros of intl_lineups.json
         StaticFiles("openfootball_worldcup", ("openfootball_wc2026.json",)),
         StaticFiles("wikimedia_assets", ("crests.json", "photos.json", "assets_sources.json")),
         StaticFiles("football_logos", ("logos_map.json",)),

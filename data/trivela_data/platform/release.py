@@ -30,6 +30,7 @@ import io
 import json
 import os
 import shutil
+import subprocess
 import tarfile
 import tempfile
 from pathlib import Path
@@ -198,6 +199,23 @@ def _api() -> ghrelease.GitHubAPI:
     return ghrelease.GitHubAPI()
 
 
+class NotMerged(PackageRefused):
+    """An approved release of a commit that is not on the default branch: only a merge approves (SPEC §0.14)."""
+
+
+DEFAULT_BRANCH = "main"
+
+
+def merged_into_default(sha: str | None, *, run=None) -> bool:
+    """True when `sha` is on origin/<default branch> (the approve job checks out the whole history). A run dispatched
+    by hand on another branch, a pull request or a missing git history all answer False."""
+    if not sha:
+        return False
+    branch = os.environ.get("TRIVELA_DEFAULT_BRANCH", DEFAULT_BRANCH)
+    r = (run or subprocess.run)(["git", "merge-base", "--is-ancestor", sha, f"origin/{branch}"], cwd=ROOT, capture_output=True)
+    return r.returncode == 0
+
+
 def build_target() -> str | None:
     """The commit a release is tagged on: the commit that was built (set by the workflow), never "whatever is newest"."""
     return os.environ.get("TRIVELA_RELEASE_SHA") or os.environ.get("GITHUB_SHA") or None
@@ -219,12 +237,16 @@ def publish(path: Path, tag: str, *, title: str, notes: str, kind: str, target: 
             api: ghrelease.GitHubAPI | None = None) -> ghrelease.Outcome:
     """Check the package (licences, provenance, men-only perimeter), then publish it resumably (ghrelease.publish)."""
     assert kind in KINDS
+    target = target if target is not None else build_target()
+    if kind == "approved" and not merged_into_default(target):
+        raise NotMerged(f"{tag}: commit {target} is not on origin/{os.environ.get('TRIVELA_DEFAULT_BRANCH', DEFAULT_BRANCH)}: "
+                        "an approved release is published only after the merge")
     aw, rp = check_inputs(path) if kind != "bronze" else (None, None)
     problems = licensing.check_package(path, kind=kind, awards_file=aw, reep_entities=rp)
     if problems:
         raise PackageRefused(f"{tag}: not publishable: {problems}")
     return ghrelease.publish(api or _api(), path, tag, kind=kind, title=title, notes=notes,
-                             target=target if target is not None else build_target(), work=EXPORT / "publish")
+                             target=target, work=EXPORT / "publish")
 
 
 def release_state(tag: str, api: ghrelease.GitHubAPI | None = None) -> str:

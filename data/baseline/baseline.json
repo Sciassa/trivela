@@ -1,5 +1,5 @@
 {
- "created_at": "2026-12-07T21:47:11+00:00",
+ "created_at": "2026-12-09T22:33:05+00:00",
  "dataset": {
   "tables": {
    "appearances": {
@@ -763,7 +763,7 @@
   "valuations": 656301,
   "venues_named": 2968
  },
- "note": "Baseline PR 38: dataset Transfermarkt in cache (commit upstream in dataset.upstream_commit) e pacchetti di main",
+ "note": "",
  "outputs": {
   "entities": {
    "count": 7778,
@@ -781,11 +781,11 @@
     "x:p": 45
    },
    "ids_sha256": "328d51834a42aabb60676f53a8555474bb02237ef32ff8140110e1a923a95579",
-   "sha256": "3ceccc6d075a81abb22deb0337fcd3294601faa30872283b7b6d0e9d83524a5e"
+   "sha256": "29b1689992c7d3851160d93d30f0266539edb13b66120eec7b759e369700bf83"
   },
   "games": {
    "asta": {
-    "bytes": 2431279,
+    "bytes": 2431325,
     "fields": {
      "description": 1500,
      "difficulty": 1500,
@@ -842,7 +842,7 @@
     },
     "item_ids_sha256": "d947b7edf5e198b762ed334f99dba503670053575076260f2c79400ac0c3a574",
     "items": 1500,
-    "sha256": "c42d9e8590eae60e6a32b028ff50ae10a2c95167f08af296affefd69067d81c7"
+    "sha256": "c0f652c2ec03307570d5b4689a3813ddbc50a157f71f2386e8fac435f67d0947"
    },
    "bandiere": {
     "bytes": 3221145,
@@ -929,7 +929,7 @@
     "sha256": "af1e9e98259c3c4ef04cfb42883acd1f075bf2cf3ee4f4ea3a301af949faa7f8"
    },
    "dischetto": {
-    "bytes": 2257572,
+    "bytes": 2257574,
     "fields": {
      "definition": 1350,
      "difficulty": 1350,
@@ -1025,7 +1025,7 @@
     },
     "item_ids_sha256": "b82ce6a17c19a0a5043ea6c8f4867fa18064f612ad72d8dae6e0b34328196380",
     "items": 1350,
-    "sha256": "0c52814b56e19661c93bcb2e5fe5d1d12041c45cd0ce3dcdd2b6317eb6f53d75"
+    "sha256": "6e08c3b2a2b1491d9f6d86fbea099c19c8f1b2e438796281d3456fff2220fd97"
    },
    "figurina": {
     "bytes": 671925,
@@ -1054,33 +1054,33 @@
     "sha256": "8ba91da6d2b038de1bbdcdb3e19df45cdf1c5535ef496379a63a2ac2d6a481d6"
    },
    "formazione": {
-    "bytes": 3446712,
+    "bytes": 3462156,
     "fields": {
-     "competition": 1152,
-     "date": 1152,
-     "difficulty": 1152,
-     "entities": 1152,
-     "fame": 1152,
-     "generator": 1152,
-     "id": 1152,
-     "script": 1152,
-     "sources": 1152,
-     "teams": 1152,
-     "title": 1152,
-     "yearMax": 1152,
-     "yearMin": 1152
+     "competition": 1157,
+     "date": 1157,
+     "difficulty": 1157,
+     "entities": 1157,
+     "fame": 1157,
+     "generator": 1157,
+     "id": 1157,
+     "script": 1157,
+     "sources": 1157,
+     "teams": 1157,
+     "title": 1157,
+     "yearMax": 1157,
+     "yearMin": 1157
     },
     "generators": {
      "formazione_coppa": 559,
      "formazione_derby": 284,
-     "formazione_europeo": 57,
+     "formazione_europeo": 62,
      "formazione_mondiale": 79,
      "formazione_punteggio": 150,
      "formazione_vetta": 23
     },
-    "item_ids_sha256": "cef698b32095a95728b0028573d10547397ad20fcf53a60b14b20b704efe4cba",
-    "items": 1152,
-    "sha256": "217fdbcefef3b32547d54acbc875799a0bbeecdf94ea1a1dc044abb1336bc543"
+    "item_ids_sha256": "09b75ad090e0605b735730b124fd6dd35c0c0374eea2552fdebdec92ff677c68",
+    "items": 1157,
+    "sha256": "7f0a40b0b52007281844e06f53f4770683cf1f5c324586f4bea8ef3a8943d8a2"
    },
    "giramondo": {
     "bytes": 1312612,
@@ -1106,7 +1106,7 @@
     "sha256": "189827942d53750b910a8897ac03c620025fd674fa979b70b57e9e0f01bc5bd7"
    },
    "incrocio": {
-    "bytes": 681228,
+    "bytes": 680280,
     "fields": {
      "criteria": 1,
      "difficulty": 1,
@@ -1127,10 +1127,10 @@
     },
     "item_ids_sha256": "6c9d31998e72f351799f37a04c25e38173dcc47b927091090dfe4c194fc81673",
     "items": 1,
-    "sha256": "5158132e155ff71b3afa9fb870407c6e883c9aa3bacb90e1dca368b8c93410c2"
+    "sha256": "a4c330d7495dd2bb349bfb93d21771e5da69f060c8e13e5f8a3b0ed7162547fa"
    },
    "maglia": {
-    "bytes": 1169611,
+    "bytes": 1170188,
     "fields": {
      "answer": 1500,
      "difficulty": 1500,
@@ -1151,17 +1151,17 @@
     "generators": {
      "maglia_anomala": 27,
      "maglia_anomala@estero": 113,
-     "maglia_anomala@nazionale": 22,
+     "maglia_anomala@nazionale": 21,
      "maglia_numero": 280,
-     "maglia_numero@estero": 285,
+     "maglia_numero@estero": 286,
      "maglia_numero@nazionale": 102,
-     "maglia_pesante": 285,
-     "maglia_pesante@estero": 285,
-     "maglia_pesante@nazionale": 101
+     "maglia_pesante": 286,
+     "maglia_pesante@estero": 286,
+     "maglia_pesante@nazionale": 99
     },
-    "item_ids_sha256": "2e69ea011246e22d077c1a83cfff4172644262a8b8d070c48944f60cd7e4ab5b",
+    "item_ids_sha256": "8a774f4c19981649e3a2217bfa70e7df8e751a338f76a9f7cc3692ca7521fe67",
     "items": 1500,
-    "sha256": "12933272d8be685b315091ba4c1e31d21b87e478b58891a7146cce9f7fb087d7"
+    "sha256": "85b08c71e7fb140b3f4d0475680fa3bba49df0ceb73233a5677bca1acbae1ea4"
    },
    "mercato": {
     "bytes": 1175004,
@@ -1255,7 +1255,7 @@
     "sha256": "7d2c1f9d6ee3208c6ff5853704e70ee1b88b73c520f9fa7a47c44c61806e0731"
    },
    "tiro_secco": {
-    "bytes": 5152465,
+    "bytes": 5152466,
     "fields": {
      "activeYears": 17,
      "archetype": 6552,
@@ -1395,7 +1395,7 @@
     },
     "item_ids_sha256": "3ed769f49ae8b041bdebf6450fdf4fdd876c5dc846e17a55dc5536baf31c482d",
     "items": 6552,
-    "sha256": "80b68a6bbde9e799c6404adae26760c5f9499c5d7e462da04ea186208317ad26"
+    "sha256": "73faccb6027877d2275839c368ab093fc0fb87cb7c18a6c75fcbe324b627b458"
    }
   },
   "manifest": {
@@ -1405,7 +1405,7 @@
     "decina": 1097,
     "dischetto": 1350,
     "figurina": 435,
-    "formazione": 1152,
+    "formazione": 1157,
     "giramondo": 1800,
     "incrocio": 167742163,
     "maglia": 1500,
@@ -1425,12 +1425,12 @@
     "version"
    ],
    "snapshot": "2026-07-06",
-   "stable_sha256": "a76173b0e5f9538a152b8e804f8d4b145c2d0f52aff6cc851f53d03a39cdcfbc",
-   "version": "426bcb7d307d"
+   "stable_sha256": "0f011e5001a771b240e69ac4b3ae51f464566363476bae90119baf8eb7e1b6c0",
+   "version": "55b384557518"
   },
   "pack_count": 13,
   "public_ids": {
-   "distinct": 13593,
+   "distinct": 13584,
    "prefixes": {
     "club": 100,
     "coach": 161,
@@ -1439,24 +1439,24 @@
     "nat": 29,
     "tm:c": 594,
     "tm:m": 445,
-    "tm:p": 12123,
+    "tm:p": 12114,
     "tm:r": 58,
     "x:p": 45
    },
-   "sha256": "32882672415330f1ed5236e4c7e8be5838f25c37c6c159eec5876d9563913432"
+   "sha256": "92ebb4a1723353bfe9b8362c171919f3939e6c0671d7f806055906b979befa4c"
   },
-  "questions_total": 20890
+  "questions_total": 20895
  },
  "schema": 1,
  "static_inputs": {
   "assets_sources.json": "b3e9bfc45b199a5f1ba3474a11006e7a3edc06089acdb49732ff320179e25eb2",
-  "awards.json": "b912f4b4980636cfeb15cf02224c7fd43ece2713fe31bf62978fa24188a5fa3c",
+  "awards.json": "7148ffeb6152220c306fc4870f00dd46af903bf3600a84268d217368a9b8ffab",
   "blacklist.json": "a1a431df6f0f2fd2d9d03ce7c5156ffa3799b7ad52987df69065b8019201f1b0",
   "club_short.json": "d0da73734b74a8168a9c1365a4fc017497c2bd037e75406832578e9a1b57efff",
   "crests.json": "d93518e3f6bc10ee5fd8dfbe55acf60ee0b8a98a5479d0c0562c3578f05fac3f",
-  "intl_lineups.json": "c02437cb56f8e760cceae2803a446bf299e2590e52cfecad62672bb77621a34a",
+  "intl_lineups.json": "1434607892bfb9cf68d7585987afeb0995278dcd1fd94375578b7d7585951975",
   "logos_map.json": "de35e7c588f0eb958152d68b33bb1f0d968abe411389f64a7a4ba787ce137c06",
-  "managers.json": "fa5ff2c0713802e45c586e418474f759d99e224637bc1d6a4432926e1e01bbb7",
+  "managers.json": "c414adfeffc4f6f914a6b91069ea81dab5b5dea07e1f9cabe00535bb6ae93c04",
   "openfootball_wc2026.json": "e40ded54a3de56ff26bdb92dcedf4e702693f2c74abb7b2724d4641a89332a01",
   "photos.json": "203545f70ea838f9c7f922164881c62c5ff2aadc4d3d3caecd1ed7399551a25b",
   "wd_careers.json": "a5bd90051f34093dd57083344e43525140a1286d6dd41b7633d38435d2a56efa"
