@@ -31,7 +31,19 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from ..paths import PACKS_OUT
-from . import coverage, ghrelease, parity, perimeter, pipeline, quality, registry, release, state, static_refresh
+from . import (
+    coverage,
+    ghrelease,
+    licensing,
+    parity,
+    perimeter,
+    pipeline,
+    quality,
+    registry,
+    release,
+    state,
+    static_refresh,
+)
 from .baseline import domain_counts, outputs_fingerprint, write_baseline
 from .paths import BASELINE, BASELINE_DIR, BRONZE, DB, EXPORT, GOLD_TM, LEGACY_TM_DB, REPORTS, STAGING, WAREHOUSE
 
@@ -228,7 +240,9 @@ def cmd_candidate(a) -> int:
         state.write(new_state)
         summary = _summary(ctx, approved, tag, changes, rep, proposal, app_changed)
         (ctx.reports / "summary.md").write_text(summary, encoding="utf-8")
-        (ctx.reports / "pr-body.md").write_text(_pr_body(ctx, summary), encoding="utf-8")
+        pr_body = PR_BODY_DIR / f"{ctx.run_id}.md"            # for the pull request only: never inside a release
+        pr_body.parent.mkdir(parents=True, exist_ok=True)
+        pr_body.write_text(_pr_body(ctx, summary), encoding="utf-8")
         _step_summary(summary)
         if a.prepare_release:
             # packaged and checked now, published by `publish` only after the tests of the workflow have passed
@@ -236,7 +250,7 @@ def cmd_candidate(a) -> int:
                                   state=new_state, out=EXPORT / "releases" / tag)
             _write_plan([_entry(out, tag, "candidate", f"Candidate {tag}", summary)])
         _output(changed=True, app_changed=app_changed, needs_approval=bool(proposal), tag=tag,
-                pr_body=str(ctx.reports / "pr-body.md"))
+                pr_body=str(pr_body))
         _finish(ctx, "candidate", {"changes": changes, "app_changed": app_changed, "needs_approval": bool(proposal)})
         return 0
     except (Blocked, release.PackageRefused) as e:
@@ -337,6 +351,7 @@ def cmd_verify(a) -> int:
 
 
 PLAN = EXPORT / "publish-plan.json"
+PR_BODY_DIR = EXPORT / "pr-body"
 
 
 def _entry(path: Path, tag: str, kind: str, title: str, notes: str) -> dict:
@@ -385,7 +400,9 @@ def cmd_publish(a) -> int:
 
 
 def _report_files(ctx: Ctx) -> dict[str, str]:
-    return {f.name: f.read_text(encoding="utf-8") for f in sorted(ctx.reports.glob("*")) if f.suffix in (".md", ".json")}
+    """The reports a release carries: only the ones licensing.REPORTS declares (a working file left in the reports
+    directory, like a pull request body, would make the whole package unpublishable)."""
+    return {f.name: f.read_text(encoding="utf-8") for f in sorted(ctx.reports.glob("*")) if f.name in licensing.REPORTS}
 
 
 def _summary(ctx: Ctx, approved: dict | None, tag: str, changes: dict, rep: dict | None, proposal: dict | None,

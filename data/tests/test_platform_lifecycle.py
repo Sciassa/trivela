@@ -448,7 +448,7 @@ def test_merged_into_default_asks_git_about_origin_main(monkeypatch):
 
 
 def test_the_real_history_of_this_repository_answers(monkeypatch):
-    head = subprocess.run(["git", "rev-parse", "origin/main"], capture_output=True, text=True)
+    head = subprocess.run(["git", "rev-parse", "origin/main"], capture_output=True, text=True, check=False)
     if head.returncode:
         pytest.skip("no origin/main in this checkout")
     assert release.merged_into_default(head.stdout.strip())
@@ -608,3 +608,18 @@ def test_openfootball_marks_incomplete_records(tmp_path, wh):
 
 def test_empty_source_exception_exists():
     assert issubclass(EmptySource, RuntimeError)
+
+
+def test_a_release_carries_only_the_declared_reports_and_never_the_pull_request_body(tmp_path):
+    """Found by the first real candidate run on GitHub: the pull request body was written among the reports, packaged,
+    and the licence gate (rightly) refused the whole candidate."""
+    from types import SimpleNamespace
+
+    from trivela_data.platform import cli, licensing
+    rep = tmp_path / "reports"
+    rep.mkdir()
+    for name in ("summary.md", "parity.json", "pr-body.md", "notes.txt", "scratch.json"):
+        (rep / name).write_text("x", encoding="utf-8")
+    got = cli._report_files(SimpleNamespace(reports=rep))
+    assert set(got) == {"summary.md", "parity.json"} and set(got) <= licensing.REPORTS
+    assert cli.PR_BODY_DIR.parent == cli.EXPORT and "reports" not in cli.PR_BODY_DIR.parts
