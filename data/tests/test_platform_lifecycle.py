@@ -489,10 +489,15 @@ def test_refresh_cadence():
     assert not static_refresh.is_due(weekly, dt.date(2026, 12, 15))
 
 
+def _mg(people: dict[str, str]) -> dict:
+    """A managers.json (Wikidata only): QID -> date of birth and the normalised labels."""
+    return {"source": "Wikidata", "people": {q: {"dob": d, "labels": [q.lower()]} for q, d in people.items()}}
+
+
 def _fake_static(tmp_path, monkeypatch, new_content):
     static = tmp_path / "static"
     static.mkdir()
-    old = {"A": {"qid": "Q1", "dob": "1970-01-02"}, "B": {"qid": "Q2", "dob": "1971-01-02"}}
+    old = _mg({"Q1": "1970-01-02", "Q2": "1971-01-02"})
     (static / "managers.json").write_text(json.dumps(old, indent=0))
     monkeypatch.setattr(static_refresh, "STATIC", static)
 
@@ -512,13 +517,13 @@ def test_a_failed_refresh_keeps_the_previous_file(tmp_path, monkeypatch):
 
 
 def test_a_partial_refresh_is_refused(tmp_path, monkeypatch):
-    path, before = _fake_static(tmp_path, monkeypatch, json.dumps({"A": {"qid": "Q1", "dob": "1970-01-02"}}))
+    path, before = _fake_static(tmp_path, monkeypatch, json.dumps(_mg({"Q1": "1970-01-02"})))
     r = static_refresh.refresh("managers", tm_db=tmp_path / "gold.duckdb", staging=tmp_path / "s")
     assert r["status"] == "failed" and "keeps 1 of 2" in r["error"] and path.read_text() == before
 
 
 def test_a_refresh_with_new_facts_is_kept_and_reported(tmp_path, monkeypatch):
-    new = {"A": {"qid": "Q1", "dob": "1970-01-02"}, "B": {"qid": "Q2", "dob": "1971-01-03"}, "C": {"qid": "Q3", "dob": "1990-05-05"}}
+    new = _mg({"Q1": "1970-01-02", "Q2": "1971-01-03", "Q3": "1990-05-05"})
     path, _before = _fake_static(tmp_path, monkeypatch, json.dumps(new, indent=0))
     r = static_refresh.refresh("managers", tm_db=tmp_path / "gold.duckdb", staging=tmp_path / "s")
     assert (r["status"], r["added"], r["changed"], r["removed"]) == ("changed", 1, 1, 0)
@@ -526,8 +531,9 @@ def test_a_refresh_with_new_facts_is_kept_and_reported(tmp_path, monkeypatch):
 
 
 def test_a_refresh_without_new_facts_leaves_the_file_byte_identical(tmp_path, monkeypatch):
-    path, before = _fake_static(tmp_path, monkeypatch, json.dumps(json.loads(
-        '{"B": {"qid": "Q2", "dob": "1971-01-02"}, "A": {"qid": "Q1", "dob": "1970-01-02"}}')))
+    reordered = _mg({"Q1": "1970-01-02", "Q2": "1971-01-02"})
+    reordered["people"] = dict(reversed(list(reordered["people"].items())))
+    path, before = _fake_static(tmp_path, monkeypatch, json.dumps(reordered))
     r = static_refresh.refresh("managers", tm_db=tmp_path / "gold.duckdb", staging=tmp_path / "s")
     assert r["status"] == "unchanged" and path.read_text() == before
 

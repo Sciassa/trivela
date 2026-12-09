@@ -246,11 +246,67 @@ def test_no_bronze_for_mixed_or_restricted_sources(tmp_path):
     assert set(licensing.BRONZE_EXCLUDED) >= {"fjelstul_worldcup", "reep", "wikidata_static"}
 
 
-def test_intl_lineups_mixes_sources_so_it_is_never_published_raw():
+def test_the_public_lineups_hold_the_world_cups_of_fjelstul_only():
     d = json.loads((STATIC / "intl_lineups.json").read_text(encoding="utf-8"))
-    families = {m["src"] for m in d["matches"]}
-    assert families == {"wc", "euro"} and d.get("tm_names")          # Fjelstul + bokamosho98 + Transfermarkt names
+    assert {m["src"] for m in d["matches"]} == {"wc"} and {m["comp"] for m in d["matches"]} == {"FIWC"}
+    assert "CC BY-SA 4.0" in d["licence"] and "Fjelstul" in d["licence"]
+    assert d["about"]["euro"]["commit"] and len(d["about"]["euro"]["files"]) == 6        # pins the private rebuild
+    wc_ids = {p["id"] for m in d["matches"] for lu in m["lineups"].values() for p in lu}
+    assert set(d["people"]) <= wc_ids                       # nobody known only from the Euros
     assert "intl_lineups.json" not in {n for n in ("intl_lineups.json",) if licensing.allowed_asset(n, "candidate")}
+
+
+def test_the_euros_are_never_in_the_repository_nor_in_a_release():
+    from trivela_data.platform import registry
+    src = registry.SOURCES["uefa_euro_bokamosho98"]
+    assert not src.mirror_public and src.kind != "repo_static" and "uefa_euro_bokamosho98" not in licensing.BRONZE_PUBLIC
+    from trivela_data import intl_store
+    assert intl_store.PRIVATE.is_relative_to(Path(__file__).resolve().parents[1] / "cache")      # git-ignored
+    ignored = subprocess.run(["git", "check-ignore", "-q", str(intl_store.PRIVATE)], cwd=STATIC, check=False).returncode == 0
+    assert ignored
+
+
+def test_intl_store_merges_and_never_uses_a_stale_private_part(tmp_path, monkeypatch):
+    from trivela_data import intl_store
+    pub, priv = tmp_path / "pub.json", tmp_path / "priv.json"
+    monkeypatch.setattr(intl_store, "PUBLIC", pub)
+    monkeypatch.setattr(intl_store, "PRIVATE", priv)
+    pub.write_text(json.dumps({"about": {"euro": {"commit": "c1", "files": {"a.csv": "h"}}},
+                               "tm_names": {"2": {"name": "B", "dob": ""}}, "people": {"x:p:2": {"name": "B"}},
+                               "matches": [{"src": "wc", "id": 1}]}))
+    with pytest.raises(intl_store.PrivateMissing):                     # no Euros: an error, never a silent loss
+        intl_store.load("tm1")
+    body = {"tm_names": {"1": {"name": "A", "dob": ""}}, "people": {"x:p:1": {"name": "A"}}, "matches": [{"src": "euro", "id": 2}]}
+    priv.write_text(json.dumps({"built_from": intl_store.private_key(pub.read_bytes(), "tm1"), **body}))
+    full = intl_store.load("tm1")
+    assert [m["id"] for m in full["matches"]] == [1, 2] and list(full["tm_names"]) == ["1", "2"]
+    with pytest.raises(intl_store.PrivateMissing, match="tm_db_sha256"):     # built from another Transfermarkt file
+        intl_store.load("tm2")
+    pub.write_text(pub.read_text().replace("c1", "c2"))                       # another pinned commit
+    with pytest.raises(intl_store.PrivateMissing, match="euro_commit"):
+        intl_store.load("tm1")
+
+
+def test_managers_file_is_wikidata_only_and_matches_as_before():
+    from trivela_data import managers
+    d = json.loads((STATIC / "managers.json").read_text(encoding="utf-8"))
+    assert set(d) == {"source", "people"} and all(q.startswith("Q") for q in d["people"])
+    assert all(set(v) == {"dob", "labels"} and all(lb == managers.norm(lb) for lb in v["labels"]) for v in d["people"].values())
+    matched = {"José Mourinho": {"qid": "Q1", "dob": "1963-01-26"}, "Jose Mourinho": {"qid": "Q1", "dob": "1963-01-26"},
+               "Carlo Ancelotti": {"qid": "Q2", "dob": "1959-06-10"}}
+    f = managers.to_file(matched)
+    assert "Mourinho" not in json.dumps(f) or "mourinho" in json.dumps(f)            # only normalised Wikidata labels
+    assert managers.from_file(f, ["José Mourinho", "Jose Mourinho", "Carlo Ancelotti", "Unknown"]) == matched
+    # a label shared by two people identifies nobody (the rule of managers.match)
+    f["people"]["Q3"] = {"dob": "1980-01-01", "labels": ["carlo ancelotti"]}
+    assert "Carlo Ancelotti" not in managers.from_file(f, ["Carlo Ancelotti"])
+
+
+def test_every_static_file_has_a_declared_licence():
+    files = sorted(p.name for p in STATIC.iterdir() if p.is_file())
+    assert files == sorted(licensing.REPO_STATIC), set(files) ^ set(licensing.REPO_STATIC)
+    for name, v in licensing.REPO_STATIC.items():
+        assert v["provenance"] and v["licence"] and v["basis"], name
 
 
 def test_a_bronze_bundle_with_a_file_outside_the_perimeter_is_refused(tmp_path, monkeypatch):
@@ -310,3 +366,18 @@ def test_reep_links_men_and_unknown_anchored_entities_never_women(tmp_path, wh):
     assert others == {"f1"}
     assert [a for (a,) in wh.execute("select alias from silver.entity_aliases").fetchall()] == ["Mr M"]
     assert perimeter.check_warehouse(wh, reep_entities=b / "entities.parquet") == []
+
+
+def test_the_private_euros_are_never_rebuilt_from_files_other_than_the_recorded_ones(tmp_path, monkeypatch):
+    from trivela_data import intl, intl_store
+    pub = tmp_path / "pub.json"
+    pub.write_text(json.dumps({"about": {"wc": {"commit": "w", "files": {"a.csv": "1"}},
+                                         "euro": {"commit": "e", "files": {"b.csv": "2"}}}}))
+    monkeypatch.setattr(intl_store, "PUBLIC", pub)
+    monkeypatch.setattr(intl_store, "PRIVATE", tmp_path / "priv.json")
+    monkeypatch.setattr(intl, "STATIC", pub)
+    monkeypatch.setattr(intl, "file_hashes", lambda: {"wc": {"a.csv": "1"}, "euro": {"b.csv": "tampered"}})
+    monkeypatch.setattr(intl, "build", lambda t: pytest.fail("must not build from unverified files"))
+    with pytest.raises(RuntimeError, match="euro source files .* are not the recorded ones"):
+        intl.ensure_private("tm")
+    assert not (tmp_path / "priv.json").exists()

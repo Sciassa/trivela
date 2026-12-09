@@ -8,6 +8,7 @@ from pathlib import Path
 
 def ADAPTERS(*, tm_file: Path | None = None, reep_dir: Path | None = None, of_dirs: dict | None = None,
              evaluation: bool = False) -> list:
+    from .bokamosho import BokamoshoEuro
     from .commercial import ApiFootball, OpenMatchday, Sportmonks
     from .openfootball import OpenFootball
     from .reep import Reep
@@ -16,7 +17,7 @@ def ADAPTERS(*, tm_file: Path | None = None, reep_dir: Path | None = None, of_di
     from .transfermarkt import Transfermarkt
     of_dirs = of_dirs or {}
     from ...paths import CACHE
-    out = [Transfermarkt(local_file=tm_file, cache_dir=CACHE / "tm"), *static_adapters(), Reep(local_dir=reep_dir),
+    out = [Transfermarkt(local_file=tm_file, cache_dir=CACHE / "tm"), *static_adapters(), BokamoshoEuro(), Reep(local_dir=reep_dir),
            OpenFootball("openfootball_leagues", of_dirs.get("openfootball_leagues")),
            OpenFootball("openfootball_world", of_dirs.get("openfootball_world"))]
     if evaluation:

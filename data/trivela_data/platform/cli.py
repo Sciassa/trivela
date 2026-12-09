@@ -125,7 +125,9 @@ def _pipeline(a, *, mode: str, approved: dict | None, refresh_static: bool) -> C
         (ctx.reports / "static.md").write_text(static_refresh.to_markdown(ctx.static_reports), encoding="utf-8")
         if any(r["status"] == "changed" for r in ctx.static_reports):
             # every source registered on a file of data/static (intl_lineups.json belongs to two of them)
-            static_ids = sorted(s.id for s in registry.SOURCES.values() if s.kind == "repo_static")
+            static_ids = {s.id for s in registry.SOURCES.values() if s.kind == "repo_static"}
+            # and the sources pinned by a static file (the Euro line-ups by intl_lineups.json's about.euro)
+            static_ids = sorted(static_ids | {s.id for s in registry.SOURCES.values() if set(s.depends_on) & static_ids})
             outcomes.update(pipeline.ingest_all(con, run_id, approved=approved, mode="latest", only=static_ids,
                                                 **_adapter_kwargs(a)))
     bronze = _latest_tm_bronze(con)

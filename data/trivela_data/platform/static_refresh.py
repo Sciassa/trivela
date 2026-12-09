@@ -65,8 +65,8 @@ def _entries(rid: str, data) -> dict[str, str]:
         return json.dumps(v, sort_keys=True, ensure_ascii=False)
     if rid == "awards":
         return {f"{k}:{r.get('qid')}:{r.get('year')}": dump(r) for k in ("pallone", "scarpa") for r in data.get(k, [])}
-    if rid == "managers":
-        return {k: dump(v) for k, v in data.items()}
+    if rid == "managers":            # Wikidata people (QID -> date of birth, labels): never Transfermarkt names
+        return {k: dump(v) for k, v in data.get("people", {}).items()}
     if rid == "careers":
         return {f"{s[0]}:{s[1]}:{s[2]}": dump(s) for s in data["spells"]}
     if rid == "wc2026":
@@ -78,13 +78,13 @@ def _entries(rid: str, data) -> dict[str, str]:
 
 def _run_child(rid: str) -> None:
     """Executed in a child process: rebuild one file in place with the module's own refresh function."""
-    from .. import awards, careers, intl, managers, openfootball
+    from .. import awards, careers, intl, intl_store, managers, openfootball
     from ..tm_core import TM, TM_DB
     out = STATIC / {r.id: r.file for r in REFRESHERS}[rid]
     if rid == "awards":
         data, kw = awards.refresh(), {"ensure_ascii": False, "indent": 1}
     elif rid == "managers":
-        data, kw = managers.refresh(str(TM_DB)), {"ensure_ascii": False, "indent": 0}
+        data, kw = managers.to_file(managers.refresh(str(TM_DB))), {"ensure_ascii": False, "indent": 0}
     elif rid == "careers":
         careers.RAW.parent.mkdir(parents=True, exist_ok=True)      # resumable batch cache (empty on a fresh runner)
         data, kw = careers.refresh(str(TM_DB)), {"ensure_ascii": False, "separators": (",", ":")}
@@ -100,7 +100,11 @@ def _run_child(rid: str) -> None:
         intl.WC_URL = f"https://raw.githubusercontent.com/jfjelstul/worldcup/{intl.WC_COMMIT}/data-csv/"
         intl.EURO_URL = f"https://raw.githubusercontent.com/bokamosho98/EURO-1960-2024/{intl.EURO_COMMIT}/"
         shutil.rmtree(intl.CACHE, ignore_errors=True)
-        data, kw = intl.build(TM()), {"ensure_ascii": False, "separators": (",", ":")}
+        # always built cold (the Transfermarkt layer sees no line-ups yet): deterministic; written split by licence,
+        # the World Cups to data/static (public), the Euros to data/cache/intl (private, intl_store.py)
+        os.environ[intl_store.PUBLIC_ONLY_ENV] = "1"
+        intl.write(intl.build(TM()), tm_db_sha256=intl.tm_db_sha256())
+        return
     else:
         raise KeyError(rid)
     # same serialisation as the module's own __main__, so an unchanged source leaves the file byte-identical

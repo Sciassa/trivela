@@ -13,7 +13,13 @@ date of birth, the national team and the surname agree, and only one Transfermar
 id of his own, `x:p:<hash>`, the same in both sources for the same name and date of birth. A match is tied to the
 Transfermarkt game of the same day between the same two teams.
 
-    uv run python -m trivela_data.intl            # downloads (cache) and writes data/static/intl_lineups.json
+Licences (PR 38): the two sources are stored apart (intl_store.py). The World Cups (Fjelstul, CC BY-SA 4.0) are the
+public, versioned data/static/intl_lineups.json; the Euros (bokamosho98, no licence declared) are never versioned or
+published: `ensure_private` rebuilds them into data/cache/intl/euro_lineups.json from the pinned commit (files checked
+by sha256) whenever they are missing or were built from other inputs.
+
+    uv run python -m trivela_data.intl            # downloads (cache), writes the public file and the private Euros
+    uv run python -m trivela_data.intl --private  # only (re)builds the private Euros for the current public file
 """
 
 from __future__ import annotations
@@ -27,6 +33,7 @@ import re
 import urllib.request
 from collections import defaultdict
 
+from . import intl_store
 from .paths import ROOT
 from .tm_core import TM, USER_AGENT, norm
 
@@ -37,7 +44,15 @@ EURO_URL = f"https://raw.githubusercontent.com/bokamosho98/EURO-1960-2024/{EURO_
 WC_YEARS = (2006, 2010, 2014, 2018, 2022)
 EURO_YEARS = (2008, 2012, 2016, 2020, 2024)
 CACHE = ROOT / "cache" / "intl"
-STATIC = ROOT / "static" / "intl_lineups.json"
+STATIC = intl_store.PUBLIC
+# the files read from each repository (path in the repository), checked by sha256 against the public file
+WC_FILES = {n: n for n in ("players.csv", "matches.csv", "player_appearances.csv", "goals.csv")}
+EURO_FILES = {"euro_lineups.csv": "ORIGINNAL%20CSV%20FILES/euro_lineups.csv",
+              **{f"{y}.csv": f"matches/matches/euro/{y}.csv" for y in EURO_YEARS}}
+PUBLIC_LICENCE = ("CC BY-SA 4.0. Contiene dati del Fjelstul World Cup Database (© 2023 Joshua C. Fjelstul, Ph.D., "
+                  "https://github.com/jfjelstul/worldcup, CC BY-SA 4.0), adattati da Trivela: abbinamento agli ID "
+                  "Transfermarkt e nomi dei ruoli. Gli Europei (bokamosho98, licenza non dichiarata) non sono in "
+                  "questo file: si ricostruiscono dal commit indicato in about.euro e non si ridistribuiscono.")
 
 SRC_WC = {"family": "fjelstul", "label": "Fjelstul World Cup Database (CC BY-SA 4.0)", "url": "https://github.com/jfjelstul/worldcup"}
 SRC_EURO = {"family": "bokamosho98", "label": "bokamosho98/EURO-1960-2024 (dati UEFA, decisione dell'utente)", "url": "https://github.com/bokamosho98/EURO-1960-2024"}
@@ -67,6 +82,20 @@ def fetch(url: str, path) -> str:
     return path.read_text(encoding="utf-8")
 
 
+def _wc(name: str) -> str:
+    return fetch(WC_URL + WC_FILES[name], CACHE / "wc" / WC_COMMIT[:12] / name)
+
+
+def _euro(name: str) -> str:
+    return fetch(EURO_URL + EURO_FILES[name], CACHE / "euro" / EURO_COMMIT[:12] / name)
+
+
+def file_hashes() -> dict[str, dict[str, str]]:
+    """sha256 of every source file read at the pinned commits (downloaded once into the cache)."""
+    return {"wc": {n: hashlib.sha256(_wc(n).encode("utf-8")).hexdigest() for n in sorted(WC_FILES)},
+            "euro": {n: hashlib.sha256(_euro(n).encode("utf-8")).hexdigest() for n in sorted(EURO_FILES)}}
+
+
 def rows(text: str) -> list[dict]:
     return list(csv.DictReader(io.StringIO(text)))
 
@@ -83,10 +112,10 @@ def person_id(name: str, dob: str) -> str:
 def load_sources() -> list[dict]:
     """Matches with the two starting elevens (and the bench where the source has it), both sources, as plain dicts."""
     out = []
-    wc_players = {r["player_id"]: r for r in rows(fetch(WC_URL + "players.csv", CACHE / "wc" / "players.csv"))}
-    wc_matches = {r["match_id"]: r for r in rows(fetch(WC_URL + "matches.csv", CACHE / "wc" / "matches.csv"))}
+    wc_players = {r["player_id"]: r for r in rows(_wc("players.csv"))}
+    wc_matches = {r["match_id"]: r for r in rows(_wc("matches.csv"))}
     apps = defaultdict(list)
-    for r in rows(fetch(WC_URL + "player_appearances.csv", CACHE / "wc" / "player_appearances.csv")):
+    for r in rows(_wc("player_appearances.csv")):
         if r["tournament_id"] in {f"WC-{y}" for y in WC_YEARS}:
             apps[r["match_id"]].append(r)
     for mid, lst in sorted(apps.items()):
@@ -101,11 +130,11 @@ def load_sources() -> list[dict]:
         out.append({"src": "wc", "comp": "FIWC", "year": int(m["tournament_id"][3:]), "date": m["match_date"], "stage": m["stage_name"],
                     "home": m["home_team_name"], "away": m["away_team_name"], "lineups": lu})
     lineups = defaultdict(list)
-    for r in rows(fetch(EURO_URL + "ORIGINNAL%20CSV%20FILES/euro_lineups.csv", CACHE / "euro" / "euro_lineups.csv")):
+    for r in rows(_euro("euro_lineups.csv")):
         if r["year"] and int(r["year"]) in EURO_YEARS:
             lineups[r["id_match"]].append(r)
     for y in EURO_YEARS:
-        for m in rows(fetch(EURO_URL + f"matches/matches/euro/{y}.csv", CACHE / "euro" / f"{y}.csv")):
+        for m in rows(_euro(f"{y}.csv")):
             lst = lineups.get(m["id_match"], [])
             lu = {"home": [], "away": []}
             for r in lst:
@@ -186,9 +215,9 @@ def source_goals() -> dict[tuple, list[tuple[int, str, str, str]]]:
     import ast
 
     out: dict[tuple, list] = defaultdict(list)
-    wc_players = {r["player_id"]: r for r in rows(fetch(WC_URL + "players.csv", CACHE / "wc" / "players.csv"))}
-    wc_matches = {r["match_id"]: r for r in rows(fetch(WC_URL + "matches.csv", CACHE / "wc" / "matches.csv"))}
-    for r in rows(fetch(WC_URL + "goals.csv", CACHE / "wc" / "goals.csv")):
+    wc_players = {r["player_id"]: r for r in rows(_wc("players.csv"))}
+    wc_matches = {r["match_id"]: r for r in rows(_wc("matches.csv"))}
+    for r in rows(_wc("goals.csv")):
         if r["tournament_id"] not in {f"WC-{y}" for y in WC_YEARS} or r["own_goal"] == "1":
             continue
         m = wc_matches[r["match_id"]]
@@ -197,9 +226,8 @@ def source_goals() -> dict[tuple, list[tuple[int, str, str, str]]]:
         out[("FIWC", m["match_date"], m["home_team_name"], m["away_team_name"])].append(
             (int(r["minute_regulation"]) + int(r["minute_stoppage"] or 0), r["team_name"], f"{given} {p['family_name']}".strip(), p["birth_date"]))
     for y in EURO_YEARS:
-        dob = {(r["name"].strip(), r["country_code"]): r["birth_date"] for r in rows(fetch(EURO_URL + "ORIGINNAL%20CSV%20FILES/euro_lineups.csv",
-                                                                                       CACHE / "euro" / "euro_lineups.csv")) if r["year"] == str(y)}
-        for m in rows(fetch(EURO_URL + f"matches/matches/euro/{y}.csv", CACHE / "euro" / f"{y}.csv")):
+        dob = {(r["name"].strip(), r["country_code"]): r["birth_date"] for r in rows(_euro("euro_lineups.csv")) if r["year"] == str(y)}
+        for m in rows(_euro(f"{y}.csv")):
             for gl in ast.literal_eval(m["goals"]) if m["goals"] else []:
                 if gl.get("goal_type") == "OWN_GOAL":
                     continue
@@ -234,13 +262,102 @@ def name_scorers(t: TM, matches: list[dict]) -> dict[str, dict]:
     return dict(sorted(out.items()))
 
 
+def split(full: dict) -> tuple[dict, dict]:
+    """(public, private) by provenance: public = every record whose content comes from Fjelstul (World Cup matches,
+    the people who appear in them, the names Fjelstul's goals give to Transfermarkt scorers); private = the Euros."""
+    wc_scorers = {(n, d) for k, lst in source_goals().items() if k[0] == "FIWC" for _, _, n, d in lst}
+    wc_ids = {p["id"] for m in full["matches"] if m["src"] == "wc" for lu in m["lineups"].values() for p in lu}
+    public = {"licence": PUBLIC_LICENCE,
+              "tm_names": {k: v for k, v in full["tm_names"].items() if (v["name"], v["dob"]) in wc_scorers},
+              "about": full["about"],
+              "matches": [m for m in full["matches"] if m["src"] == "wc"],
+              "people": {k: v for k, v in full["people"].items() if k in wc_ids}}
+    private = {"tm_names": {k: v for k, v in full["tm_names"].items() if k not in public["tm_names"]},
+               "matches": [m for m in full["matches"] if m["src"] != "wc"],
+               "people": {k: v for k, v in full["people"].items() if k not in public["people"]}}
+    return public, private
+
+
+def _dump(d: dict) -> str:
+    return json.dumps(d, ensure_ascii=False, separators=(",", ":"))
+
+
+def write(full: dict, *, tm_db_sha256: str | None, public: bool = True) -> None:
+    """Write the public file (when `public`) and the private Euros, the latter keyed to the exact inputs."""
+    pub, priv = split(full)
+    if public:
+        hashes = file_hashes()
+        pub["about"] = {k: dict(v) for k, v in pub["about"].items()}
+        pub["about"]["wc"]["files"] = hashes["wc"]
+        pub["about"]["euro"]["files"] = hashes["euro"]
+        STATIC.write_text(_dump(pub), encoding="utf-8")
+    priv = {"built_from": intl_store.private_key(STATIC.read_bytes(), tm_db_sha256), **priv}
+    intl_store.PRIVATE.parent.mkdir(parents=True, exist_ok=True)
+    intl_store.PRIVATE.write_text(_dump(priv), encoding="utf-8")
+
+
+def tm_db_sha256() -> str:
+    from .tm_core import TM_DB
+    h = hashlib.sha256()
+    with open(TM_DB, "rb") as f:
+        while chunk := f.read(1 << 20):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def ensure_private(digest: str | None = None) -> None:
+    """Rebuild the private Euros if missing or built from other inputs: from the commits and the files' sha256 that
+    the public file records, with a Transfermarkt layer that sees the public line-ups only (deterministic)."""
+    import os
+    global EURO_COMMIT, EURO_URL, WC_COMMIT, WC_URL
+    digest = digest or tm_db_sha256()
+    try:
+        intl_store.load(digest)
+        return
+    except intl_store.PrivateMissing:
+        pass
+    about = json.loads(STATIC.read_text(encoding="utf-8"))["about"]
+    WC_COMMIT, EURO_COMMIT = about["wc"]["commit"], about["euro"]["commit"]
+    WC_URL = f"https://raw.githubusercontent.com/jfjelstul/worldcup/{WC_COMMIT}/data-csv/"
+    EURO_URL = f"https://raw.githubusercontent.com/bokamosho98/EURO-1960-2024/{EURO_COMMIT}/"
+    got = file_hashes()
+    for fam in ("wc", "euro"):
+        want = about[fam].get("files")
+        if not want or want != got[fam]:
+            bad = sorted(n for n in (want or got[fam]) if not want or want.get(n) != got[fam].get(n))
+            raise RuntimeError(f"{fam} source files at {about[fam]['commit']} are not the recorded ones: {bad}")
+    old = os.environ.get(intl_store.PUBLIC_ONLY_ENV)
+    os.environ[intl_store.PUBLIC_ONLY_ENV] = "1"
+    try:
+        full = build(TM())
+    finally:
+        if old is None:
+            os.environ.pop(intl_store.PUBLIC_ONLY_ENV, None)
+        else:
+            os.environ[intl_store.PUBLIC_ONLY_ENV] = old
+    write(full, tm_db_sha256=digest, public=False)
+    intl_store.load(digest)                       # the result must now be valid
+
+
 def load() -> dict:
-    return json.loads(STATIC.read_text(encoding="utf-8")) if STATIC.exists() else {"matches": [], "people": {}}
+    """The full line-ups (public World Cups + private Euros), building the private part when needed."""
+    if intl_store.public_only():
+        return intl_store.load(require_private=False)
+    digest = tm_db_sha256()
+    ensure_private(digest)
+    return intl_store.load(digest)
 
 
 if __name__ == "__main__":
+    import os
+    import sys
+    if "--private" in sys.argv:
+        ensure_private()
+        print(intl_store.PRIVATE)
+        raise SystemExit(0)
+    os.environ[intl_store.PUBLIC_ONLY_ENV] = "1"        # a full refresh is always built cold (deterministic)
     data = build(TM())
-    STATIC.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    write(data, tm_db_sha256=tm_db_sha256())
     ms = data["matches"]
     print(len(ms), "partite;", sum(1 for m in ms if m["gid"]), "abbinate a Transfermarkt;",
           sum(1 for m in ms if len(m["lineups"]) == 2), "con le due formazioni;", len(data["people"]), "persone senza Transfermarkt")

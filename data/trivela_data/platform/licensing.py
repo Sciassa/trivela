@@ -10,10 +10,10 @@ licence it declares. The rule is an explicit allowlist, not a filter on what loo
   *name* are never published (`release.PRIVATE_CROSSWALK`).
 - **bronze copies** (`bronze-<source>-<version>`): only for upstream repositories whose every file carries one licence
   and is inside the men's-football perimeter (BRONZE_PUBLIC). Never for files of data/static: they are already
-  versioned by git, and some of them mix sources (`intl_lineups.json` holds Fjelstul's World Cups under CC BY-SA 4.0,
-  the EURO line-ups of bokamosho98, whose licence is not declared, and names and dates of birth from Transfermarkt;
-  `managers.json` is keyed by Transfermarkt names; `openfootball_wc2026.json` is checked on Transfermarkt), so no
-  single licence applies to them. Never for Reep: its register also lists women's football.
+  versioned by git (REPO_STATIC says the provenance and licence of each). Never for Reep: its register also lists
+  women's football. Never for bokamosho98: no licence declared, not even in the repository (intl_store.py).
+- **the repository itself** is public too: every file of data/static is in REPO_STATIC with its provenance and the
+  basis on which it is published (`test_every_static_file_has_a_declared_licence`).
 - **files**: every asset has a name from ASSETS and a licence/provenance line in `release-manifest.json`.
 
 `check_package` verifies a release directory against all of this (and against the men-only perimeter) and is run
@@ -45,12 +45,38 @@ BRONZE_EXCLUDED = {
     "transfermarkt": "licenza: mai ripubblicato",
     "reep": "il registro grezzo elenca anche il calcio femminile",
     "statsbomb_open": "licenza non aperta (valutazione)",
-    "wikidata_static": "file di data/static: versionati da git; managers.json usa i nomi di Transfermarkt",
-    "fjelstul_worldcup": "intl_lineups.json mescola Fjelstul (CC BY-SA), bokamosho98 (licenza non dichiarata) e Transfermarkt",
-    "uefa_euro_bokamosho98": "licenza non dichiarata",
-    "openfootball_worldcup": "file di data/static controllato su Transfermarkt",
+    "wikidata_static": "file di data/static: versionati da git",
+    "fjelstul_worldcup": "file di data/static (solo Mondiali, CC BY-SA 4.0): versionato da git con la sua licenza",
+    "uefa_euro_bokamosho98": "licenza non dichiarata: mai ridistribuito (copia privata nel magazzino)",
+    "openfootball_worldcup": "file di data/static: versionato da git",
     "wikimedia_assets": "file di data/static: versionati da git",
     "football_logos": "licenza non dichiarata",
+}
+
+# every file of data/static (public in the repository): provenance and the basis on which it may be published
+REPO_STATIC: dict[str, dict[str, str]] = {
+    "awards.json": {"provenance": "Wikidata (P166, P585, P2446, P21, etichette)", "licence": "CC0 1.0",
+                    "basis": "licenza aperta; solo uomini (perimeter.py)"},
+    "managers.json": {"provenance": "Wikidata (P2447, P569, etichette en/it normalizzate)", "licence": "CC0 1.0",
+                      "basis": "licenza aperta; nessun nome Transfermarkt (abbinamento in managers.load)"},
+    "wd_careers.json": {"provenance": "Wikidata (P54 con P580/P582/P1350, P2446, P7223)", "licence": "CC0 1.0",
+                        "basis": "licenza aperta; gli ID Transfermarkt sono identificativi di Wikidata"},
+    "intl_lineups.json": {"provenance": "Fjelstul World Cup Database (Mondiali 2006-2022), adattato",
+                          "licence": "CC BY-SA 4.0", "basis": "attribuzione e stessa licenza (campo `licence` nel file); "
+                          "gli Europei di bokamosho98 non ci sono (intl_store.py)"},
+    "openfootball_wc2026.json": {"provenance": "openfootball/worldcup (Mondiale 2026)", "licence": "CC0 1.0 / pubblico dominio",
+                                 "basis": "licenza aperta"},
+    "crests.json": {"provenance": "Wikimedia Commons (metadati e maschere degli stemmi) e luukhopman/football-logos",
+                    "licence": "per file (Commons) / non dichiarata (loghi)",
+                    "basis": "attribuzione per file; i loghi per decisione dell'utente (SPEC §0.8, CLAUDE.md inv. 16)"},
+    "photos.json": {"provenance": "Wikimedia Commons (metadati delle foto)", "licence": "per file (CC0, PD, CC BY, CC BY-SA)",
+                    "basis": "attribuzione per file nel campo `credit`"},
+    "assets_sources.json": {"provenance": "Wikidata e Wikimedia Commons (metadati e licenze dei file)",
+                            "licence": "CC0 (Wikidata) / metadati Commons", "basis": "registro delle licenze degli asset"},
+    "logos_map.json": {"provenance": "luukhopman/football-logos (percorsi dei file) abbinati a ID Transfermarkt",
+                       "licence": "non dichiarata", "basis": "decisione dell'utente (SPEC §0.8, CLAUDE.md inv. 16)"},
+    "club_short.json": {"provenance": "Trivela (nomi corti scritti a mano)", "licence": "progetto", "basis": "contenuto proprio"},
+    "blacklist.json": {"provenance": "Trivela (domande scartate)", "licence": "progetto", "basis": "contenuto proprio"},
 }
 
 APP_DATA_LICENCE = "dati dell'app Trivela, gli stessi pubblicati dal sito (fonti in manifest.json)"

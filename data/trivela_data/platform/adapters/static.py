@@ -5,10 +5,11 @@ They are refreshed automatically by static_refresh.py (first Monday of the month
 previous file kept on any failure); this adapter snapshots them into bronze by checksum and, where the canonical model
 has a place for them, loads them into silver:
 
-- Wikidata: awards (silver.awards, players by Transfermarkt id), coach birth dates (silver.coaches, by name as the
-  generators do), club spells (silver.player_team_spells: soft evidence, SPEC §0.13); the Transfermarkt id ↔ Wikidata
+- Wikidata: awards (silver.awards, players by Transfermarkt id), coach birth dates (silver.coaches: the file holds
+  Wikidata labels, matched to the Transfermarkt coach names of the crosswalk as the generators do), club spells (silver.player_team_spells: soft evidence, SPEC §0.13); the Transfermarkt id ↔ Wikidata
   QID pairs of the awards corroborate Reep's overlay after ingestion (crosswalk.corroborate);
-- the other files (international line-ups, World Cup 2026 knockouts, asset manifests) are registered only.
+- the other files (World Cup line-ups, World Cup 2026 knockouts, asset manifests) are registered only. The Euro
+  line-ups of bokamosho98 are not a file of data/static (no licence to redistribute): adapters/bokamosho.py.
 """
 
 from __future__ import annotations
@@ -77,7 +78,12 @@ class StaticFiles(Adapter):
         con.execute(f"""insert into silver.awards select a.award, a.year, x.canonical_entity_id, a.label, a.qid, '{sid}',
             '{version}', a.n from _aw a left join meta.entity_external_ids x on x.entity_type = 'player'
             and x.provider_id = 'transfermarkt' and x.mapping_status = 'anchor' and x.external_id = a.tm order by a.award, a.n""")
-        managers = json.loads((bronze / "managers.json").read_text(encoding="utf-8"))
+        # managers.json holds Wikidata only (QID, date of birth, normalised labels): the Transfermarkt coach names of
+        # the crosswalk are matched to the labels here, with the rule of managers.from_file
+        from ...managers import from_file
+        tm_names = [n for (n,) in con.execute("""select distinct external_id from meta.entity_external_ids
+            where entity_type = 'coach' and provider_id = 'transfermarkt' order by 1""").fetchall()]
+        managers = from_file(json.loads((bronze / "managers.json").read_text(encoding="utf-8")), tm_names)
         temp_table(con, "_mg", "name varchar, qid varchar, dob date, n bigint",
                    [(k, v.get("qid"), v.get("dob"), i) for i, (k, v) in enumerate(sorted(managers.items()))], STAGING)
         con.execute(f"""insert into silver.coaches select x.canonical_entity_id, m.name, m.dob, '{sid}', '{version}', m.n
@@ -102,8 +108,7 @@ class StaticFiles(Adapter):
 def static_adapters() -> list[StaticFiles]:
     return [
         StaticFiles("wikidata_static", ("awards.json", "managers.json", "wd_careers.json")),
-        StaticFiles("fjelstul_worldcup", ("intl_lineups.json",)),
-        StaticFiles("uefa_euro_bokamosho98", ("intl_lineups.json",)),
+        StaticFiles("fjelstul_worldcup", ("intl_lineups.json",)),      # the World Cups only (intl_store.py)
         StaticFiles("openfootball_worldcup", ("openfootball_wc2026.json",)),
         StaticFiles("wikimedia_assets", ("crests.json", "photos.json", "assets_sources.json")),
         StaticFiles("football_logos", ("logos_map.json",)),

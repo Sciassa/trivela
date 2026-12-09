@@ -472,7 +472,7 @@ class TM:
             return None
         return best[0], best[-1]
 
-    def _nat_from_teams(self, intl: Path) -> None:
+    def _nat_from_teams(self, intl: dict) -> None:
         """v28 (SPEC §0.10): the dataset leaves `country_of_citizenship` empty for a few known players (Quagliarella,
         Handanovic, Nainggolan...). When it does, the national team the player lined up for at a World Cup or a Euro (the
         line-ups of Transfermarkt and of the registered tournament sources) is his nationality, only if it is one team.
@@ -480,12 +480,11 @@ class TM:
         teams: dict[int, set[str]] = defaultdict(set)
         for pid, name in self.q("select gl.player_id, nt.name from game_lineups gl join national_teams nt on nt.national_team_id = gl.club_id"):
             teams[int(pid)].add(name)
-        if intl.exists():
-            for m in json.loads(intl.read_text(encoding="utf-8")).get("matches", []):
-                for side, lst in m["lineups"].items():
-                    for p in lst:
-                        if p["id"].startswith("tm:p:"):
-                            teams[int(p["id"].split(":")[2])].add(m[side])
+        for m in intl.get("matches", []):
+            for side, lst in m["lineups"].items():
+                for p in lst:
+                    if p["id"].startswith("tm:p:"):
+                        teams[int(p["id"].split(":")[2])].add(m[side])
         known = {v["nat"] for v in self.players.values() if v["nat"]}
         self.nat_from_team: set[int] = set()
         for pid, names in teams.items():
@@ -494,6 +493,18 @@ class TM:
             if pl and not pl["nat"] and len(nats) == 1 and next(iter(nats)) in known:
                 pl["nat"] = next(iter(nats))
                 self.nat_from_team.add(pid)
+
+    @staticmethod
+    def _intl_lineups() -> dict:
+        """The World Cup (public, Fjelstul) and Euro (private, bokamosho98) line-ups (intl_store.py); the private part
+        is rebuilt first when missing or built from another Transfermarkt file, never silently left out."""
+        from . import intl_store
+        if intl_store.public_only():
+            return intl_store.load(require_private=False)
+        from . import intl
+        digest = intl.tm_db_sha256()
+        intl.ensure_private(digest)
+        return intl_store.load(digest)
 
     # ------------------------------------------------------------------ people
     def _people(self) -> None:
@@ -505,15 +516,14 @@ class TM:
         self.lu_names = {int(a): b for a, b in self.q("select pid, mode(pname) from lu where pname is not null group by 1")}
         # v19: scorers of the World Cups and the Euros who stopped before 2012, named by the line-up sources (intl.py)
         self.intl_named: set[int] = set()
-        intl = ROOT / "static" / "intl_lineups.json"
-        if intl.exists():
-            for pid, v in json.loads(intl.read_text(encoding="utf-8")).get("tm_names", {}).items():
-                if int(pid) not in self.players:
-                    first, _, last = v["name"].rpartition(" ")
-                    self.players[int(pid)] = {"name": v["name"], "first": first or None, "last": last, "url": None, "nat": None, "pos": None,
-                                              "line": None, "height": None, "mv": 0.0,
-                                              "dob": dt.date.fromisoformat(v["dob"]) if v.get("dob") else None}
-                    self.intl_named.add(int(pid))
+        intl = self._intl_lineups()
+        for pid, v in intl.get("tm_names", {}).items():
+            if int(pid) not in self.players:
+                first, _, last = v["name"].rpartition(" ")
+                self.players[int(pid)] = {"name": v["name"], "first": first or None, "last": last, "url": None, "nat": None, "pos": None,
+                                          "line": None, "height": None, "mv": 0.0,
+                                          "dob": dt.date.fromisoformat(v["dob"]) if v.get("dob") else None}
+                self.intl_named.add(int(pid))
         self._nat_from_teams(intl)
         stats = {int(a): (int(b), int(c or 0)) for a, b, c in self.q(
             # v26: the openfootball games do not change anybody's fame (the other games stay as they were)

@@ -78,11 +78,14 @@ jobs:
       - uses: astral-sh/setup-uv@v5
         with:
           python-version: "3.13"
-      # accelerator only: the Transfermarkt file of the approved version and of the newest one (checked by sha256)
+      # accelerator only (private to the repository, never published): the Transfermarkt file of the approved and of the
+      # newest version, and the World Cup/Euro source files at their pinned commits (all checked by sha256)
       - name: Cache del file Transfermarkt
         uses: actions/cache/restore@v4
         with:
-          path: data/cache/tm/versions
+          path: |
+            data/cache/tm/versions
+            data/cache/intl
           key: tm-${{ github.run_id }}
           restore-keys: tm-
       - name: Candidate (fonti più recenti, controlli, pacchetto)
@@ -95,7 +98,9 @@ jobs:
         if: always()
         uses: actions/cache/save@v4
         with:
-          path: data/cache/tm/versions
+          path: |
+            data/cache/tm/versions
+            data/cache/intl
           key: tm-${{ github.run_id }}
       - name: Bandiere usate dai pacchetti
         if: steps.candidate.outputs.app_changed == 'true'
@@ -161,7 +166,9 @@ jobs:
       - name: Cache del file Transfermarkt
         uses: actions/cache/restore@v4
         with:
-          path: data/cache/tm/versions
+          path: |
+            data/cache/tm/versions
+            data/cache/intl
           key: tm-${{ github.run_id }}
           restore-keys: tm-
       - name: Ricostruisci le versioni approvate e prepara la release
@@ -171,7 +178,9 @@ jobs:
         if: always()
         uses: actions/cache/save@v4
         with:
-          path: data/cache/tm/versions
+          path: |
+            data/cache/tm/versions
+            data/cache/intl
           key: tm-${{ github.run_id }}
       - name: Test dei dati
         working-directory: data
@@ -218,7 +227,9 @@ jobs:
         if: steps.scope.outputs.data == 'true'
         uses: actions/cache/restore@v4
         with:
-          path: data/cache/tm/versions
+          path: |
+            data/cache/tm/versions
+            data/cache/intl
           key: tm-verify-${{ github.run_id }}
           restore-keys: tm-
       - name: Ricostruisci lo stato proposto e confrontalo con main
