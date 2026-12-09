@@ -13,8 +13,8 @@ Il registro sta nel codice, in `data/trivela_data/platform/registry.py`, e a ogn
 | `openfootball_leagues`: openfootball/leagues | repository | CC0 1.0 | aperta | sì | produzione (solo silver) | competizioni (codici, alias) | no |
 | `openfootball_worldcup`: Mondiale 2026, fase finale (`data/static`) | file versionato | CC0 1.0 | aperta | sì | produzione (uso esistente, SPEC §0.12) | partite, formazioni, eventi | tramite i generatori, come prima |
 | `wikidata_static`: premi, date di nascita degli allenatori, carriere (`data/static`) | file versionato | CC0 1.0 | aperta | sì | produzione | premi, allenatori, carriere | tramite i generatori, come prima |
-| `fjelstul_worldcup`: formazioni dei Mondiali (`data/static/intl_lineups.json`) | file versionato | CC BY-SA 4.0 | con attribuzione | sì | produzione | formazioni | tramite i generatori, come prima |
-| `uefa_euro_bokamosho98`: formazioni degli Europei (`data/static/intl_lineups.json`) | file versionato | non dichiarata (decisione dell'utente, SPEC §0.10) | non verificata | no | produzione | formazioni | tramite i generatori, come prima |
+| `fjelstul_worldcup`: formazioni dei Mondiali (`data/static/intl_lineups.json`, solo Mondiali) | file versionato | CC BY-SA 4.0 | con attribuzione | sì | produzione | formazioni | tramite i generatori, come prima |
+| `uefa_euro_bokamosho98`: formazioni degli Europei | repository a un commit fissato (registrato in `intl_lineups.json`), copia privata nel magazzino e in `data/cache/intl` | non dichiarata (decisione dell'utente, SPEC §0.10) | non verificata: **mai ridistribuita**, nemmeno nel repository | no | produzione, **essenziale** | formazioni | tramite i generatori, come prima (ricostruite da `intl.ensure_private`) |
 | `wikimedia_assets`: stemmi e foto (`data/static`) | file versionato | per file (CC0, PD, CC BY, CC BY-SA) | con attribuzione | sì | produzione | asset | — |
 | `football_logos`: luukhopman/football-logos (`data/static/logos_map.json`) | file versionato | non dichiarata (decisione dell'utente, SPEC §0.8) | non verificata | no | produzione | asset | — |
 | `statsbomb_open`: StatsBomb Open Data | repository | StatsBomb Public Data User Agreement | riservata | no | **valutazione** (sandbox) | competizioni, stagioni (partite su richiesta) | no |
@@ -46,7 +46,7 @@ Il contratto comune è in `adapters/base.py`: `discover`, poi `fetch` nel bronze
 | Wikidata | primo lunedì del mese | continuo | SPARQL pubblico, con pause e `Retry-After` | nessuna | CC0 | sì (`data/static`) | sì |
 | openfootball/worldcup | primo lunedì del mese | evento | git | nessuna | CC0 | sì | sì |
 | Fjelstul (Mondiali) | primo lunedì del mese | raro | CSV a un commit fissato, aggiornato quando cambia | nessuna | CC BY-SA 4.0 | sì | sì, con attribuzione |
-| bokamosho98 (Europei) | come Fjelstul | raro | come Fjelstul | nessuna | non dichiarata (decisione dell'utente) | sì (`data/static`, come prima) | no |
+| bokamosho98 (Europei) | come Fjelstul | raro | CSV al commit fissato, verificati per sha256; ricostruiti a ogni generazione su un runner nuovo | nessuna | non dichiarata (decisione dell'utente) | no: solo cache privata (`data/cache/intl`, cache di Actions) | no |
 | GitHub (release, PR, workflow) | — | — | `gh` con il `GITHUB_TOKEN` del workflow | automatica: **nessun segreto da creare o rinnovare** | — | — | — |
 | API-Football, Sportmonks | mai | — | — | API key, più un accordo scritto | commerciale | — | — |
 

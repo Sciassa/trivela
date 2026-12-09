@@ -57,7 +57,7 @@ Se una fonte a monte fosse cambiata tra la PR e il merge, il job approve lo segn
 | openfootball world e leagues | ogni giorno (`git ls-remote`) | `git fetch` del commit esatto | nessuna | come Reep |
 | Wikidata (premi, date di nascita degli allenatori, carriere) | il primo lunedì del mese | query SPARQL pubbliche (`static_refresh.py`) | nessuna | file precedente tenuto, errore nel rapporto |
 | openfootball/worldcup (fase finale del Mondiale 2026) | il primo lunedì del mese | `git clone` | nessuna | file precedente tenuto |
-| Fjelstul, bokamosho98 (formazioni di Mondiali ed Europei) | il primo lunedì del mese (nuovo commit a monte) | CSV da raw.githubusercontent.com | nessuna | file precedente tenuto |
+| Fjelstul, bokamosho98 (formazioni di Mondiali ed Europei) | il primo lunedì del mese (nuovo commit a monte) | CSV da raw.githubusercontent.com a un commit fissato, verificati per sha256 | nessuna | file precedente tenuto. Gli Europei si ricostruiscono a ogni generazione dal commit fissato: se non si possono scaricare la run si ferma (cache di Actions come riserva) |
 | Stemmi e foto (Wikimedia Commons, football-logos) | **non automatizzati**: vedi [source-registry.md](../data-sources/source-registry.md#limiti) | — | — | — |
 | StatsBomb, Open-Matchday | mai: solo valutazione | — | — | — |
 | API-Football, Sportmonks | mai: disattivate | — | API key, più un accordo scritto che non esiste | — |
@@ -152,3 +152,13 @@ Ogni release passa per gli stessi passi (`trivela_data/platform/ghrelease.py`), 
 Un nuovo tentativo riprende la bozza se i suoi asset di contenuto (`app-data.tar.gz`, `approved-state.json`) sono quelli del pacchetto. I rapporti e i metadati con le date della run precedente si sostituiscono. Si blocca invece se trova un asset di contenuto diverso, un asset sconosciuto, una release pubblica diversa dal pacchetto o un tag che punta a un altro commit: in quel caso non cambia nulla e serve una decisione umana. Una release pubblica non si sovrascrive mai; una approvata non diventa «latest» prima che ogni asset sia stato riscaricato e verificato.
 
 Nei tre job la pubblicazione è l'ultimo passo, dopo costruzione, controlli e test: se un passo fallisce non si pubblica nulla.
+
+## Configurazioni di GitHub da fare a mano
+
+Questa sessione di sviluppo non può modificare le impostazioni del repository né cancellare release. La piattaforma non ne ha bisogno per funzionare, ma queste impostazioni la rendono sicura:
+
+1. **Protezione di `main`.** Percorso: *Settings → Branches → Add branch protection rule* (oppure *Rules → Rulesets*). Branch `main`:
+   - attiva «Require status checks to pass before merging» e aggiungi `web`, `data` e `verify`, tutti di *GitHub Actions*. Sono i job di `ci.yml` e `data-platform.yml`; `verify` gira su ogni PR e riporta subito un successo se la PR non tocca i dati, quindi non blocca le altre PR;
+   - attiva «Do not allow bypassing the above settings»;
+   - lascia disattivati «Allow force pushes» e «Allow deletions».
+2. **Actions → General → Workflow permissions:** attiva «Allow GitHub Actions to create and approve pull requests». Serve al job candidate per aprire la PR `dati/aggiornamento` con il `GITHUB_TOKEN`. Senza, la candidate pubblica la prerelease e spinge il branch, ma la creazione della PR fallisce.

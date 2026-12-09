@@ -24,7 +24,7 @@ Questo documento non è un parere legale: riporta cosa dichiarano le fonti, cosa
 |---|---|---|---|
 | Reep Register | CC0 1.0 | nessuno (si cita per cortesia) | solo gli alias e i collegamenti delle entità maschili ancorate a Transfermarkt; **mai il registro grezzo** (elenca anche il calcio femminile) |
 | openfootball (world, leagues) | CC0 1.0 / pubblico dominio | nessuno | silver e bronze, solo per le competizioni maschili dell'elenco rivisto |
-| Wikidata | CC0 1.0 | nessuno | righe del silver: premi (solo uomini), date di nascita, carriere; **mai** il nome Transfermarkt degli allenatori, chiave di `managers.json` (colonna svuotata) |
+| Wikidata | CC0 1.0 | nessuno | righe del silver: premi (solo uomini), date di nascita, carriere; **mai** il nome Transfermarkt degli allenatori, a cui la data è abbinata nel silver (colonna svuotata) |
 | Fjelstul World Cup Database | CC BY-SA 4.0 | attribuzione, stessa licenza per i derivati | nessun bronze: vedi sotto |
 | Wikimedia Commons | per file | attribuzione nel manifest degli asset (SPEC §0.8) | già nel repository |
 
@@ -36,18 +36,42 @@ Una release del repository è pubblica: tutto ciò che contiene deve essere ridi
 - **tabelle silver**: solo le coppie (fonte, tabella) di `PUBLIC_SILVER`, da fonti con `mirror_public`. Le colonne che vengono da una fonte non ridistribuibile si svuotano (`coaches.name` di Wikidata, che è il nome Transfermarkt). Una coppia non dichiarata blocca il pacchetto: una tabella nuova si pubblica solo dopo averne scritto la licenza;
 - **crosswalk**: mai le righe identificate da un nome Transfermarkt (`PRIVATE_CROSSWALK`);
 - **bronze** (`bronze-<fonte>-<versione>`): solo openfootball world e leagues (`BRONZE_PUBLIC`), file per file: testo delle sole competizioni maschili rivedute e licenza. Le ragioni delle esclusioni sono in `BRONZE_EXCLUDED`:
-  - **nessun bronze per i file di `data/static`**: sono già versionati da git (il commit li fissa) e alcuni mescolano fonti;
-  - `intl_lineups.json` contiene i Mondiali di Fjelstul (CC BY-SA 4.0), gli Europei di bokamosho98 (licenza non dichiarata) e i nomi e le date di nascita di Transfermarkt (`tm_names`): nessuna licenza unica vale per tutto il file, quindi non si pubblica come bronze di nessuna fonte;
-  - per lo stesso motivo restano fuori `managers.json` (chiavi = nomi Transfermarkt) e `openfootball_wc2026.json` (controllato su Transfermarkt);
+  - **nessun bronze per i file di `data/static`**: sono già versionati da git, con la licenza dichiarata file per file (vedi sotto);
+  - **nessun bronze per bokamosho98**: licenza non dichiarata, quindi mai ridistribuito;
 - **perimetro maschile**: il pacchetto non passa se contiene dati femminili ([perimeter.md](perimeter.md)).
 
 I test di `test_platform_perimeter.py` impediscono di pubblicare di nuovo un pacchetto con provenienza o licenza incoerenti: file condivisi, tabelle non dichiarate, colonne non svuotate, file senza licenza.
+
+## File del repository (`data/static`)
+
+Anche il repository è pubblico. Ogni file di `data/static` dichiara provenienza, licenza e base di pubblicazione in `licensing.REPO_STATIC`. Un file nuovo senza dichiarazione fa fallire `test_every_static_file_has_a_declared_licence`.
+
+| File | Provenienza | Licenza | Base |
+|---|---|---|---|
+| `intl_lineups.json` | Fjelstul World Cup Database (Mondiali 2006–2022), adattato: ID Transfermarkt, nomi dei ruoli | CC BY-SA 4.0 | attribuzione e licenza nel campo `licence` del file |
+| `managers.json` | Wikidata: QID, data di nascita, etichette en/it normalizzate | CC0 1.0 | nessun nome Transfermarkt: l'abbinamento si fa alla lettura |
+| `awards.json`, `wd_careers.json` | Wikidata | CC0 1.0 | premi solo per gli uomini; gli ID Transfermarkt sono identificativi di Wikidata |
+| `openfootball_wc2026.json` | openfootball/worldcup, file analizzati | CC0 1.0 | licenza aperta |
+| `photos.json`, `assets_sources.json`, parte di `crests.json` | Wikimedia Commons e Wikidata (metadati) | per file | attribuzione per file |
+| `logos_map.json`, loghi in `crests.json` | luukhopman/football-logos | non dichiarata | **decisione dell'utente** (SPEC §0.8, CLAUDE.md inv. 16), invariata |
+| `club_short.json`, `blacklist.json` | Trivela | progetto | contenuto proprio |
+
+**Analisi del dicembre 2026.**
+- `intl_lineups.json` conteneva insieme i Mondiali di Fjelstul (CC BY-SA 4.0, ridistribuibili con attribuzione) e gli **Europei di bokamosho98** (215 partite, 134 persone e 14 nomi di marcatori). bokamosho98 non dichiara alcuna licenza, quindi tutti i diritti restano riservati: quei dati **non si ridistribuiscono**.
+  - Gli Europei ora si ricostruiscono in privato dal commit fissato (`intl_store.py`, `intl.ensure_private`): restano disponibili alla pipeline senza essere pubblicati.
+  - I nomi di `tm_names` vengono dalle fonti delle formazioni, non da Transfermarkt; di Transfermarkt ci sono solo gli ID.
+  - Ogni record pubblico ha contenuto Fjelstul.
+- `managers.json` usava come chiave il nome dell'allenatore scritto come nel dataset Transfermarkt. Ora contiene solo dati Wikidata (QID, data, etichette). L'abbinamento ai nomi dei referti avviene alla lettura, con lo stesso risultato per tutti i 3.841 allenatori. Tutte le 3.813 etichette sono state verificate su Wikidata.
+- Le versioni precedenti dei due file restano nella **storia git** del repository: non si riscrive la storia.
 
 ## Fonti riservate o non verificate
 
 - **StatsBomb Open Data:** l'uso è libero, con attribuzione, sotto il loro accordo d'uso, che non è una licenza aperta. Per ora resta in valutazione: sandbox, mai gold, mai release pubblica. Prima di passare in produzione vanno riletti i termini di ridistribuzione.
 - **Open-Matchday:** licenza non commerciale. Solo valutazione locale, mai nella pipeline programmata.
-- **bokamosho98/EURO-1960-2024, luukhopman/football-logos:** licenza non dichiarata. Si usano per decisione dell'utente già registrata (SPEC §0.8, §0.10) e non vengono ripubblicati.
+- **bokamosho98/EURO-1960-2024:** licenza non dichiarata. Si usa per decisione dell'utente (SPEC §0.10) e non si ridistribuisce: non sta né nel repository né nelle release, solo nelle copie private della pipeline.
+- **luukhopman/football-logos:** licenza non dichiarata. I loghi si usano in Indovina lo Stemma per decisione dell'utente (SPEC §0.8).
+  - Le immagini sono servite dall'app e `logos_map.json` sta nel repository, come deciso: è l'unica eccezione di questo tipo.
+  - Non vanno mai nelle release della piattaforma.
 
 ## API commerciali (API-Football, Sportmonks)
 

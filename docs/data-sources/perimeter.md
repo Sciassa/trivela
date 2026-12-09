@@ -14,7 +14,7 @@ Il criterio è prudente. Un record entra solo se un **dato strutturato** dice ch
 | openfootball world e leagues | la competizione è nell'elenco rivisto `platform/openfootball_men.json` (31 codici di `world`, 403 definizioni di `leagues`) e il suo nome non ha marcatori femminili | ogni altra competizione, **anche nuova**, finché non viene rivista e aggiunta all'elenco | download (bronze), silver, bronze pubblico |
 | StatsBomb (solo valutazione) | `competition_gender == "male"` | `female` e genere mancante | sandbox, elenco delle partite |
 | Reep | entità ancorata al dataset maschile di Transfermarkt e non marcata `women` da Reep | entità marcate `women`, anche se hanno un ID Transfermarkt; il registro grezzo non si ripubblica mai | crosswalk, alias |
-| Formazioni internazionali (`intl_lineups.json`) | solo i tornei `WC-2006…2022` (anni dei Mondiali maschili; i femminili sono negli anni dispari) e gli Europei maschili di bokamosho98 | — | generatori (invariati) |
+| Formazioni internazionali (`intl_lineups.json` per i Mondiali, Europei ricostruiti in privato) | solo i tornei `WC-2006…2022` (anni dei Mondiali maschili; i femminili sono negli anni dispari) e gli Europei maschili di bokamosho98 | — | generatori (invariati) |
 
 Un ID Transfermarkt **non è mai una prova**: anche le calciatrici hanno un ID Transfermarkt. Per i nomi di persona non si usa mai il controllo per parole, perché esistono calciatori di nome «Damen» o «Dames». Il controllo per parole (`WOMEN_MARKERS`) riguarda solo i nomi di competizioni e squadre, come seconda difesa.
 
