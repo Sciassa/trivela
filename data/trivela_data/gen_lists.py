@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections import defaultdict
 
-from .tm_core import (COMP_IT, IN_COMP, L5, OF_COMP, SNAPSHOT, SRC_DATASET, TM, age_label, base, nat_it, ranking,
+from .tm_core import (COMP_IT, IN_COMP, L5, OF_COMP, SNAPSHOT, SNAPSHOT_IT, SRC_DATASET, TM, age_label, base, nat_it, ranking,
                       season_label)
 
 DECINA_RANGE = (14, 17)
@@ -126,7 +126,7 @@ class Lists:
                 name, key = t.club(club), (comp, club)
                 ents = [f"comp:{comp}", t.cid(club)]
                 wg, wp, wl, we = (t.window(comp, club, k) for k in ("goal", "pres", "lu", "ev"))
-                dfn = lambda w: f"{lg}, {scope(w)} · dati Transfermarkt al 6 luglio 2026"  # noqa: E731
+                dfn = lambda w: f"{lg}, {scope(w)} · dati Transfermarkt al {SNAPSHOT_IT}"  # noqa: E731
                 if wg:
                     goals = self.total(self.goals, key, wg)
                     self.add_rank("dis_scorers", key, f"I 10 migliori marcatori {t.di(club)} {inc} ({scope(wg)})", dfn(wg), "gol", goals,

@@ -11,7 +11,7 @@ from collections import Counter, defaultdict
 
 from . import managers as managers_mod
 from .gen_matches import weight
-from .tm_core import COMP_IT, IN_COMP, L5, MONTHS, OF_COMP, SRC_DATASET, TM, WEEKDAYS, base, date_it, opts4, season_label
+from .tm_core import COMP_IT, IN_COMP, L5, LAST_SEASON, MONTHS, OF_COMP, SNAPSHOT_IT, SRC_DATASET, TM, WEEKDAYS, base, date_it, opts4, season_label
 
 QUIZ_COMPS = (*L5, "CL")
 START, END = dt.date(2012, 8, 1), dt.date(2026, 7, 6)
@@ -130,7 +130,7 @@ class Quiz:
         clubs = {"IT1": t.sa_clubs[:16], **{lg: t.top_clubs[lg][:4] for lg in L5 if lg != "IT1"}}
         for comp, cs in clubs.items():
             for club in cs:
-                for season in range(2012, 2026):
+                for season in range(2012, LAST_SEASON + 1):
                     games = self.club_games.get((comp, season, club), [])
                     if len(games) < 30:
                         continue
@@ -236,7 +236,7 @@ class Quiz:
             ds = random.Random(man).sample(sorted(ds), min(12, len(ds)))
             age = g["date"].year - md[man].year
             self.add("ts_allenatore_compleanno", (man, comp),
-                     f"Quale di questi allenatori ha vinto una partita {IN_COMP[comp]} nel giorno del suo compleanno (tra il 2012/13 e il 2025/26)?",
+                     f"Quale di questi allenatori ha vinto una partita {IN_COMP[comp]} nel giorno del suo compleanno (tra il 2012/13 e il {season_label(LAST_SEASON)})?",
                      man, ds, year=g["date"].year, fame=70, comp=comp, archetype=1, entities=[f"comp:{comp}", t.mid(man)],
                      sources=[t.src_game(g), src],
                      script=f"{man}, nato il {date_it(md[man])}, ha vinto {t.label(g)} ({t.ctx(g)}) il {date_it(g['date'])}: compiva {age} anni.")
@@ -408,7 +408,7 @@ class Quiz:
                     opp = g["away"] if club == g["home"] else g["home"]
                     opps = [t.club(o) for o in self.player_opps[(pid, comp, season)] if o != opp]
                     what = {3: "la sua unica tripletta", 4: "un poker", 5: "cinque gol in una partita"}.get(n, f"{n} gol in una partita")
-                    scope = "" if young else " tra il 2012/13 e il 2025/26"
+                    scope = "" if young else f" tra il 2012/13 e il {season_label(LAST_SEASON)}"
                     self.add("ts_tripletta", (pid, comp), f"Contro quale squadra {t.pname(pid)} ha segnato {what} {IN_COMP[comp]}{scope}?",
                              t.club(opp), opps, year=d.year, fame=t.fame(pid), comp=comp, archetype=1,
                              entities=[f"comp:{comp}", t.pid(pid), t.cid(opp)], sources=[t.src_game(g)],
@@ -533,10 +533,10 @@ class Quiz:
                     continue
                 same = [q for q in scorers if t.players[q]["line"] == p["line"]]
                 note = "Champions League (qualificazioni escluse" if comp == "CL" else "Serie A ("
-                self.add("ts_mai_gol", (pid, comp), f"Quale di questi giocatori non ha mai segnato in {note}{', ' if comp == 'CL' else ''}dati al 6 luglio 2026)?",
+                self.add("ts_mai_gol", (pid, comp), f"Quale di questi giocatori non ha mai segnato in {note}{', ' if comp == 'CL' else ''}dati al {SNAPSHOT_IT})?",
                          t.pname(pid), [t.pname(q) for q in t.near_in_fame(t.fame(pid), same, seed=(pid, comp))[:12]], year=2026, fame=t.fame(pid), comp=comp,
                          archetype=5, head=3, entities=[f"comp:{comp}", t.pid(pid)], sources=[t.src_player(pid), SRC_DATASET], active=[2026],
-                         script=f"{t.pname(pid)} ha {n} presenze {IN_COMP[comp]} senza alcun gol (dati al 6 luglio 2026).")
+                         script=f"{t.pname(pid)} ha {n} presenze {IN_COMP[comp]} senza alcun gol (dati al {SNAPSHOT_IT}).")
 
     # ------------------------------------------------------------------ T19 referees of the big nights
     def referees(self) -> None:

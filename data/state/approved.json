@@ -1,0 +1,158 @@
+{
+ "app_data_sha256": "6747ebde4216e924554baad8535652934914d1574d8cbf57e510fcf8043aee12",
+ "approved_at": "2026-12-08T01:50:45+00:00",
+ "baseline_sha256": "5e3a0cae3489ec1677936278fb1c56b9aadaac9056c9ceea386cd1b1b1e3d7e7",
+ "candidate": null,
+ "data_as_of": "2026-07-06",
+ "note": "Stato approvato iniziale (PR 38): versioni delle fonti da cui sono stati costruiti i pacchetti di main; B1 (dicembre 2026): awards.json solo uomini, bronze di openfootball solo nel perimetro; licenze dei file statici (dicembre 2026): intl_lineups.json con i Mondiali di Fjelstul e gli Europei di Wikipedia (CC BY-SA 4.0, revisioni fissate), bokamosho98 tolto; managers.json solo Wikidata",
+ "schema": 1,
+ "sources": {
+  "fjelstul_worldcup": {
+   "checksum": "intl_lineups.json:1434607892bfb9cf68d7585987afeb0995278dcd1fd94375578b7d7585951975",
+   "data_as_of": null,
+   "dataset_id": "data/static",
+   "pin": {
+    "files_sha256": {
+     "intl_lineups.json": "1434607892bfb9cf68d7585987afeb0995278dcd1fd94375578b7d7585951975"
+    },
+    "version": "ebd8480b4e25c950"
+   },
+   "records": 0,
+   "upstream_commit": null,
+   "upstream_ref": "sha256:ebd8480b4e25c950cbe387ffdd1f8f23906fda2d2d4d4bbab16fc15357636758",
+   "version": "ebd8480b4e25c950"
+  },
+  "football_logos": {
+   "checksum": "logos_map.json:de35e7c588f0eb958152d68b33bb1f0d968abe411389f64a7a4ba787ce137c06",
+   "data_as_of": null,
+   "dataset_id": "data/static",
+   "pin": {
+    "files_sha256": {
+     "logos_map.json": "de35e7c588f0eb958152d68b33bb1f0d968abe411389f64a7a4ba787ce137c06"
+    },
+    "version": "b819c493031411e6"
+   },
+   "records": 0,
+   "upstream_commit": null,
+   "upstream_ref": "sha256:b819c493031411e688d44431683ce4ddd1d40e42903a0f9493dc6d528166944e",
+   "version": "b819c493031411e6"
+  },
+  "openfootball_leagues": {
+   "checksum": "LICENSE.md:36ffd9dc085d529a7e60e1276d73ae5a030b020313e6c5408593a6ae2af39673,africa/leagues.txt:5431652ef80684c1f85f1c926adb74bc3002c6692ed9da0a2ce581a7b278ba9d,asia/leagues.txt:9a125efc0a18aff90ccb6c83b32dc1fd78c88f1b462823271d90165faa01bb4d,caribbean/leagues.txt:26276cca79a13af3154c40ddd2f27acbc276b952d70324c10b1f87ee81b2a182,central-america/leagues.txt:23b416b2468ca0af4454c189d08cffae6c148d3db6adca966e742c3fad760b5d,europe/leagues.txt:9aef426162a9d16aee45ef64122341386ab3dc456d2a632d983efbf1aa57d819,leagues.txt:efc7fcb59a3e8a22c5b52aae0c7a067362e0d7ed761693e92db97fde3327448b,middle-east/leagues.txt:54509267c97a3d44d9b9cafa866d24cb6f9ab0a1ffe40509f58c8e9f66f52957,north-america/leagues.txt:49d7943ab71400d5334f1e7cc81f5ed9a8096ea81d4944f607519cbbe44772aa,pacific/leagues.txt:637411c0f00f8bd7faddb2907dfe243e2f0db42efb081c7671c91b7e91debcb2,south-america/leagues.txt:13747bd1ad4472a408f9e0774b0e669c3c5cfc2e0f1c2c19c31d712c3c9dbc9f",
+   "data_as_of": null,
+   "dataset_id": "leagues",
+   "pin": {
+    "commit": "500b3eb4958e57849f93f816261149e0286e25c4"
+   },
+   "records": 403,
+   "upstream_commit": "500b3eb4958e57849f93f816261149e0286e25c4",
+   "upstream_ref": "commit:500b3eb4958e57849f93f816261149e0286e25c4",
+   "version": "500b3eb4958e"
+  },
+  "openfootball_world": {
+   "checksum": "LICENSE.md:36ffd9dc085d529a7e60e1276d73ae5a030b020313e6c5408593a6ae2af39673,africa/african-football-league/2023_afl.txt:a81574de9bc2692e1b3e9b6a8648a472ddf5b6d42525ab2d3e9bb1b75f62011e,africa/algeria/2023-24_dz1.txt:b681a02dcbc4497c2198533de76730f707ae12bf1e2f166b06e59f91073f7875,africa/algeria/2024-25_dz1.txt:6f5e4b70a2a5ce53ef7273812a9fd187e9cfe91b393ba079ea9a892628c3ce43,africa/champions-league/2023-24_cafcl.txt:48d48929d9f9938b89995ab9a447f98ad3f5eb661538439621063393e51073ba,africa/champions-league/2024-25_cafcl.txt:b24149edc50a535c0e4f77419873e6b79443d1145e2d6bb17e913a6de3412a35,africa/egypt/2023-24_eg1.txt:92fb04c7d6d40d9f54f32a52ea85afe4e62d037b683135f478e8ba51bcd80ea9,africa/egypt/2024-25_eg1.txt:d389662a4c6c1e28bdc51f9b40b1facc74f3738b11881fa0999231e2f94ee123,africa/ghana/2017_gh1.txt:58aa70de9da6739b4314f0018798101e927c65c02925b3b9497929c63a278c8a,africa/ghana/2020-21_gh1.txt:ecb9bada0a0d90f61937279a2e9bc10cfea3fe331526b48b9823812c5ce29f22,africa/ghana/2021-22_gh1.txt:88375013ccafe4e360ddf50e9014e57dc2121bf8111ce55e65f5bb8258dd2c74,africa/ghana/2022-23_gh1.txt:f28369405c40d40aa8e2444bca0e02e5a7fcf711671a6cc5fa1e830de18aff9f,africa/ghana/2023-24_gh1.txt:b999a5bd98c334cc09832ed1eaf3fa2735b9cafd8dbc61f0910ce0b2d22929e4,africa/ghana/2024-25_gh1.txt:ab2325c08deebe7d3a50a388e8f6cb61b02191a471cc521f6559553bf1f4baf3,africa/kenya/2022-23_ke1.txt:cbd4ad7b3e55b327a8f00c9a789e706733dec66b4767595bd8408203ca5ddaec,africa/kenya/2023-24_ke1.txt:76f739509093a2732a4545e499841888ba597878a63a3a60ecad1d21d139e67d,africa/kenya/2024-25_ke1.txt:31ab2cd79e4395c66a3593a276c81160b1ac13063687bc1364251dbcb5703833,africa/kenya/2025-26_ke1.txt:4426a0686faa702a383b14df90850314eb2a8635d52686e74356722776be4879,africa/malawi/2023_mw1.txt:4fc1ba78f3a8c6bb743139b515eaff233f5bb89a3ec7e4c0e5ce56734c1f1741,africa/malawi/2024_mw1.txt:d4300932f6efacf14ac1b446b1a0b9094892d41c91b35d0d647d52dc76c01324,africa/malawi/2025_mw1.txt:6a2c444d8af15d6520fb1b3354fedc3929fdec9cab0ee719b05335c27bb0b9fe,africa/morocco/2023-24_ma1.txt:d5be96e50eec2d4e27c6295bebdcca7074d3afd9e662084e0b82dcd2d23971fc,africa/morocco/2024-25_ma1.txt:21976b1c6ecdbd5aa9bf0fb1b10b9e784750c06f8ce558babd94f8c2aa7df7d9,africa/nigeria/2009-10_ng1.txt:0d31e2b02e2024bd253bb3b7e108b05283a1e6ce3cad4bf29d6b126e4f475deb,africa/nigeria/2010-11_ng1.txt:443d9324d3eaa6a4970137446e1fc7691d000e8e05bc13c7fdc6bc15a5b4915a,africa/nigeria/2011-12_ng1.txt:7331c139815c589201997833b1b074e694170893337a53969d3e57d965fa13f3,africa/nigeria/2012-13_ng1.txt:98a527d42f5b033197dadddb314f4448ca1d9a19037e4f68091f06ff38990b6d,africa/nigeria/2013-14_ng1.txt:9fedf091b42dea021a67c25b834e9478caaa74a2a49852b5e602d87b27b81c7b,africa/nigeria/2014-15_ng1.txt:547d4733327e3bce3340467eccb8fb89c65a396afec7cd77d3ca55a33935115a,africa/nigeria/2015-16_ng1.txt:a291742fe4853c08dd094a49ddaaf4c7c98c386ef32ca81f6f070defc66ceda1,africa/nigeria/2016-17_ng1.txt:4590350f21cdfd82f1a7bd8bbda1f2a694dd7ec037a1bc7304ffc6f26f363ae1,africa/nigeria/2017-18_ng1.txt:12279e7889c3bb20f0eeffd0d8337f7aef23d291f55eec8511c4be0a4dd57a4c,africa/nigeria/2017-18_ng2.txt:754861b5b6d8e3bb51b52800a8f72b6aafa4cf679817b97547e41dff9d5d7952,africa/nigeria/2018-19_ng1.txt:dd61c50441351d36b6ba7642b9c0d845a300773ffc5c36137a0afd59f798bb95,africa/nigeria/2018-19_ng2.txt:774f920a047ead501b55710b35a12871aa73814d9089e6ce42709f4b4b50a6d0,africa/nigeria/2020-21_ng1.txt:158ffcf1ea4889d5085c9ab281a7c8aafc40abf46b32c8e2e3eb1030b7819747,africa/nigeria/2020-21_ng2.txt:6cbc080d534b1ac049163585e84398659131be7d9a485d46e3154dbb33bbaa13,africa/nigeria/2021-22_ng1.txt:237b02edf6b39f242038223b13e71b3fd2a249fb6e000f00e1e2b71a40bdf741,africa/nigeria/2021-22_ng2.txt:399a9334c89b106d8deb22e332ff7d80a12fec9eb0e0b97019681ed88a0fda38,africa/nigeria/2022-23_ng1.txt:ea763b2c33119646274797ab0811a69d37b84bf741ebd8fafc8b0e4706c4b72c,africa/nigeria/2022-23_ng2.txt:eba681604311c92481557331282222a33601da540f045a9377f1c1c2aa01bd0d,africa/nigeria/2023-24_ng1.txt:540bfd0138b971936efc0cca94ef8190d88c1cdb691e1248b421e6122c9a4008,africa/nigeria/2023-24_ng2.txt:ed573766e35edaabaa497b42178edff4efe5bd0969ff628d48997027b758fd81,africa/nigeria/2024-25_ng1.txt:a5d9f1595699144f2e137ab0ec8d87ae4fc84a77e3412e89193e92d51cd1d14e,africa/nigeria/2024-25_ng2.txt:67897eae23b457fbe29de50a73245dd45792ee87fdf7ecd95853fd77149b6f7b,africa/nigeria/2025-26_ng1.txt:210f8102a96cc2356637398947e2804c0eb19e1fc6b492417ec3d85fe2495656,africa/nigeria/2025-26_ng2.txt:f17bbd88fdbeecc4e5357527c2011010c57b72061a1ca47c0cec7fdbf8bd20af,africa/rwanda/2021-22_rw1.txt:7e69a33b88ed93124fb938b7718993bb7127d3646df5a08588dbeb3a17563ab1,africa/rwanda/2022-23_rw1.txt:7dc73d1e9f47227d40b6f2784fcd36958285d68cf8d1b81f3592770754b138cc,africa/rwanda/2023-24_rw1.txt:1f139a51fad24456fae902bdaf28d475309321025209dc54716b9a05ed20fb9f,africa/rwanda/2024-25_rw1.txt:ddfaf2dceacd975c939998ca4db93597e21dc82c12cdbe6373796afd8426de98,africa/rwanda/2025-26_rw1.txt:bfddf7e015b218b162568a2032597120d99d397377da3896bf731776d6db7b82,africa/senegal/2020-21_sn1.txt:e66145a823318cd88134b1c0de26c0c31c119adf27fd40fb10c1f7e14e88c2a4,africa/senegal/2021-22_sn1.txt:68359fad652595d646feb7545fdeff7d6e2e8761f77af884fd4db2991d7b2b2d,africa/senegal/2022-23_sn1.txt:f583935b3ad75609fe908ed9cfc7bc66d10b7f36a515a7d19805878b81409da4,africa/senegal/2024-25_sn1.txt:a1d1e0467af931d515fb094c3cfab1b56491c88c734aff23ea5adb74f77a125b,africa/senegal/2025-26_sn1.txt:1e30dd790d43ebb2225af73e7be4f7d960d88f992518f6ffca240a69fed84c27,africa/south-africa/2024-25_za1.txt:f99f4ab6f2377ce51d1ffd23b398f4f3c68ac1696664b99de9e873e82bc5e722,africa/tanzania/2020-21_tz1.txt:09d1d3cec591cce1a499af2608512f9b6ecded9b507a0c567fa51ffd383de7d5,africa/tanzania/2021-22_tz1.txt:011e91fb67d4b75dd2b970adddf3c4750cfbed79d6116b08c488d1acd17bd2a3,africa/tanzania/2023-24_tz1.txt:9c8db637d552c871e8c95308f0f443f30e6831b9d7896b5f0d224b05c0ce7404,africa/tanzania/2024-25_tz1.txt:9a4582e2b5bb8db148a8b79fb252e4573bf096bff355ffb679f1a9a47702d7ab,africa/tanzania/2025-26_tz1.txt:c12b85f79e6cbeaf4715076d25d0d18e930c6efe4a5b8fac7f3e38201978e23e,africa/uganda/2023-24_ug1.txt:1ce8ef4bad094fc71f5078c9bade16f78c435d8b1aec98f6fa40be10478806a5,africa/uganda/2024-25_ug1.txt:d6bbe0c0ab871e698a185fd965355531c3a976c0a177a8b2cf4f00b9893184e6,africa/uganda/2025-26_ug1.txt:c41565fcdc1693d701ea617afce76a8a101ce5932272c17358a68e4b20953942,africa/zambia/2021-22_zm1.txt:8d8ef1403c83125ee3222565cadd8d2a4ca2eb27a3bae60d982c0b6d478e3352,africa/zambia/2023-24_zm1.txt:c9671f59b301e2e6183c294da9690337843323ecd181ce93619427a4eed00f32,africa/zambia/2024-25_zm1.txt:002e8b145fe805ea138312b18ae5175985cf374a0c3132732c6edd3d18bfade4,africa/zambia/2025-26_zm1.txt:b6dc9483acc33b762c99575faac0ab9ef149b69cf8f4c43e0119fa9a0b48ee52,africa/zimbabwe/2021-22_zw1.txt:bf4b369403eb1afd4cc2cc71e551cb8bc8f8aa7e15a06b043d35ef9be4f9344d,africa/zimbabwe/2023_zw1.txt:e740265f1430c9bc45db26d4f5139d2ca62d80190c162d24b871060baf3fcfec,africa/zimbabwe/2024_zw1.txt:34e4dc0a92fdafb5a360f79343857912903ca556c169cf859d30f7f18234ad73,africa/zimbabwe/2025_zw1.txt:e1a70c397eb068adf1f0ae28f3e88f7524b2cd46e187a8c85189a592b7d2914e,asia/china/2018_cn1.txt:5198d1345e1c33032ae1192996934da0a73cf7da25da00e8a962ae7d47999517,asia/china/2019_cn1.txt:c06cbb9a5fadd40d8416b0fd748b7e74dee918c900f5f1bc820da4f6179051bd,asia/china/2020_cn1.txt:7da5028bd2bc0c4fff636af540d4048c1bd44d3d27f30a4ce5cb035979475ec9,asia/china/2021_cn1.txt:c7aa031c9232a3522bd9956973a548204cd891eaea005f6a517ba58ebebeda0f,asia/china/2022_cn1.txt:88b1bde6f7db8fdf345369f22f4a148f9827bd4265f27f57e7eb84a4bc0c5ad2,asia/china/2023_cn1.txt:e02e9cdd12b247a0985910865a3b69bdb2db036c947f1b9cc95c5816518b25e8,asia/china/2024_cn1.txt:5e9b238c2ee01aadb7f604813cdf877feb80a053e3ebfc1341c113affb1d1991,asia/china/2025_cn1.txt:24752c890ee6b45657f5f59f14f94ea6f46948e41a6407536b1625ded7b29c2c,asia/japan/2019_jp1.txt:b00966b274d194ad3ef639db2ce0c2584abdf7e85b7ad68a99e04d4fdaf16095,asia/japan/2020_jp1.txt:5fb650d7401e211e87172cf61f94bd0a0a038bf44e0bac675785593ac65db687,asia/japan/2021_jp1.txt:e1aabe5f5a5a0710e54bed067ae94b862e797fd429af1d220b60b38488010666,asia/japan/2022_jp1.txt:ec63a964100d2f91875fff0621815036109c8468b0f34a669105f876be3b9770,asia/japan/2023_jp1.txt:68d9689e60e493b37d0bf9bde2a8342d8101093f269da1b6140ae2c0a1c41f65,asia/japan/2024_jp1.txt:a2416e65670f90cc435fa4f7d3dd1eb488fa321ce05901bc50849434e794a6ad,asia/japan/2025_jp1.txt:0644ecfde6260e4f0072be8666fd80f90ea0851cd8b857b08c4090b8271db6a1,asia/kazakhstan/2023_kz1.txt:d04205cdc05fc0d72fb59199df49630d72aab4c2eaa9505480712f3278e64753,asia/kazakhstan/2024_kz1.txt:ea9db1f999a060cfa787ed5f497935cd442f4d3f25ca5eba3c6e1a6671f84946,asia/kazakhstan/2025_kz1.txt:76eeddc0dcafd73fc3835b7e7869fd5a066bd76feba0defed1260175188a5bf1,central-america/costa-rica/2024-25_cr1.txt:4033e7c05268efe22d98822dd37469843d30e9a64bf6b52a7ae4518005f6c86f,middle-east/israel/2023-24_il1.txt:4d62a12a95c1d77f806dae0f2bec282d9e84e161796d551743b6087c558cab66,middle-east/israel/2024-25_il1.txt:466df0ac4d36b21ebcfe2d971760d4766af580b53610945311a63b5e94acfb02,middle-east/israel/2024-25_il2.txt:415b452aa3b83a6dc4f344c1f92d2179546178cb129a661c9e644d734d74dd55,middle-east/israel/2024-25_ilcup.txt:fed6ec51dd08aabb43dde8fefc1c5e1925507eaa40dca23e3e65a4c55c5db3b2,middle-east/saudi-arabia/2024-25_sa1.txt:5e55fe9d55d5a43a3e6084d0359c60891d44eea424b1a186b63f8fa8eb65d851,north-america/champions-league/2010-11_concacafcl.txt:329e5b05ab1c1c5e40c31a44a70e88953d767da4010c31df65618fa651b46dde,north-america/champions-league/2011-12_concacafcl.txt:01e90308235a264cedce9fe63a0d001d732745f9566c4365749918ef0d93fa3a,north-america/champions-league/2012-13_concacafcl.txt:3a29472ae588caddf699b102739597ef71050e5878dfd895f93ed7284de76e10,north-america/champions-league/2013-14_concacafcl.txt:8ec487ee40dbd3313a48bcfef2223a52a14b38b43818d77e0e13703da960ee11,north-america/champions-league/2014-15_concacafcl.txt:195ed7db2c2911e603ff5cce608599c56f5ebb6c66680307c6a4be6571147943,north-america/champions-league/2015-16_concacafcl.txt:fcd0b4dae3c3472ede123e29818c9cc4700ab136dde3eea044a75b5085b86cde,north-america/champions-league/2016-17_concacafcl.txt:990a0c7780c13fb755c6c7321a1c7a81fddcf73b8ad6f8cdade15b3c133b8fbf,north-america/champions-league/2018_concacafcl.txt:158d04acb8c037fdc9b1dce5d73b9f475c3f17cefa621ded0a848ab9c3fe8f49,north-america/champions-league/2019_concacafcl.txt:14457d4ed6be9fdf20a6bdcc9b0b6305fb08f878716664b60657c00f9176b74c,north-america/champions-league/2020_concacafcl.txt:7da71482d99dca52839c06e0da494615f67422c7fbe47ac47489334dc00b3208,north-america/champions-league/2021_concacafcl.txt:6c460308c42305b910df449da48b7363ba22a0548b808ab0c34ca83e2ee91775,north-america/champions-league/2022_concacafcl.txt:3e5fd376facf2b506dafbf64ad30fc8d7c0afe4e651d12ec010b2e11a3d0187a,north-america/champions-league/2023_concacafcl.txt:fe174f670cbcd89ba7e4860bcac84cd134f6e75d23719b1785ab628fabe9dd38,north-america/champions-league/2024_concacafcl.txt:674d077e47fef555f46ba322bd00d9a3672899fdf7a18cc1608d21a7adf9d5a7,north-america/champions-league/2025_concacafcl.txt:31b48db3eaa8244fbc8a4e207fc2debe465f82c6105de5154d87f1c0cbcecdbc,north-america/major-league-soccer/2005_mls.txt:8766d4f3dfe2a80cd0f349d37bd4288887a0559ce6dc4fe6044dce1d185d99e9,north-america/major-league-soccer/2006_mls.txt:38f1dbac4a1002f2a23b770c4dfb246d23f1edca04d06885337c377d695d3672,north-america/major-league-soccer/2007_mls.txt:00bee2395b0dadadb4f84f5ccbd1c545cfb7aedf7150e63ed7b421e2f42e02f9,north-america/major-league-soccer/2008_mls.txt:14fb37092c9794014e476d8a88c345ba87ebdd31ba2cf5923b4914a4e3ba4933,north-america/major-league-soccer/2009_mls.txt:a38b1e4d96ec3f13bb2feca3ba2263826dab81428e4b0173b54925f102dd2f15,north-america/major-league-soccer/2010_mls.txt:6e0e75d71272463a8e9ec8695471e6a1f4609fec3745a07e52dcbb24426cffba,north-america/major-league-soccer/2011_mls.txt:d3ab61c3ead06546d69192b88878acd25f0d9c0b52eab5e83f77574a83951a5f,north-america/major-league-soccer/2012_mls.txt:e8392aa09ecbda6a40ed57039fad9bebf92187635637658dca28d17e426e2cd7,north-america/major-league-soccer/2013_mls.txt:a667fda7e0ba4792a83f571cdf8dd7c16b112bca5c7fcf4e33e57ad1adbbbc33,north-america/major-league-soccer/2014_mls.txt:d04be7394f89449696aa4d6dd7c9b7c106b74465827820d44cd134d712aa2055,north-america/major-league-soccer/2015_mls.txt:42d42bef71222e0c0e6b766d2aebcffedf80cd768f7f79395bd62e628d312413,north-america/major-league-soccer/2016_mls.txt:f4a020218aa248ba8f60651c70130d67f0fe4e91fcb312e41fa53222a6583cc7,north-america/major-league-soccer/2017_mls.txt:34a925f4ab9d113e8bcdacab9738562c29927720c82ad05e02f47995fbd74df6,north-america/major-league-soccer/2018_mls.txt:3d861800527e692259e7159218f747f3c3ff9df28025a25768d792e2c2056b1e,north-america/major-league-soccer/2019_mls.txt:7a7f264a7dc33f294a1a6be1fba4a9eea0a90bfd724db885cc3b5555dfdbdfab,north-america/major-league-soccer/2020_mls.txt:1530f55b6ed4e0035bdf745231be824ddddb8ee3028b0bc23e47c9235fa6cf60,north-america/major-league-soccer/2021_mls.txt:c2bea09f3b92bc80f8972133d5198fbe94808e8ce4804bd0745b6db4292f86c0,north-america/major-league-soccer/2022_mls.txt:4bbbf66e0e9a8d94fa6aecd269148ce87aecf7b143fd306bf3c5df9ad09e672f,north-america/major-league-soccer/2023_mls.txt:f754d0d5413be8259211cc17e5dfa87e4a58e4123474688f679aaa640b108eed,north-america/major-league-soccer/2024_mls.txt:1bce23f76d178536361856b45828d9aad8df236fdcbb7da55067647f4ca294cd,north-america/major-league-soccer/2025_mls.txt:865b2d74df180bd2c81f63b7100d0abbfd45042e9798d06cebed7c0726fe4fb3,north-america/mexico/2010-11_mx1.txt:bba5e7667fe5cb08ded0215c41c06170d07bb0e69cbcc36556135771aa21b6f6,north-america/mexico/2010-11_mx2ascenso.txt:fbebc38de1af5c292482b2b3242ff800f8e9036bbdf95191a2600a8e57289bd9,north-america/mexico/2011-12_mx1.txt:ad5fd76426996618dcfdb46b45b7dc7f3e28f466497edbeb2bce926a5c5377ac,north-america/mexico/2011-12_mx2ascenso.txt:49f4b61bd3969df35b55563a3f3fdb3ac629b9551eb54875ad93cfa00d599311,north-america/mexico/2012-13_mx1.txt:015e4e68c435f370f343f350ab07e58f9e44d4a0766e339d68761d89cea864e4,north-america/mexico/2012-13_mx2ascenso.txt:8527b2600a55cae3a2bc31b45088e7a97c5f8bebd0586a4311497367c7c33102,north-america/mexico/2013-14_mx1.txt:e52803eb86e774c06ab53839a176fe100ce12385aa10eea5578fcc3e84161586,north-america/mexico/2013-14_mx2ascenso.txt:7de73fb029b404165cf141a9d66cffdb02a1779c3bab49222fb9713929acf45f,north-america/mexico/2014-15_mx1.txt:f8eda04606d8f448b3c8c2a2fad48cd3efb8a1d8b238e3d55a9edd1cb20086e9,north-america/mexico/2014-15_mx2ascenso.txt:fd5d9af35f862ddd21d71f4e3d6ff18a025f5fb76b90396d87563d2023c81d4c,north-america/mexico/2015-16_mx1.txt:ebdee1ce468c1a47bb52258b8bf91fb1c2d6ef03a6bc82791225b9154546dc30,north-america/mexico/2015-16_mx2ascenso.txt:c0662debe90cc9b00f2fc30bb795762942962b3dbdbc1bc5587fb94332f381c7,north-america/mexico/2016-17_mx1.txt:290b322387205c04333aeb2073c119d94bb249dea4ee19c5091922568d19bfa7,north-america/mexico/2016-17_mx2ascenso.txt:7afd5c313c0375ebf112120e284b3ba6d7a7cf3233dc1914cae4ffd142a7413e,north-america/mexico/2017-18_mx1.txt:a5a77766f02f6edfa14746a4782fcef2ac653dc0a31631971f0883bd8b64c17b,north-america/mexico/2017-18_mx2ascenso.txt:fc0b2110fac5b130a9690646f121de7411283fafbc781dfbf377465acdeaea2f,north-america/mexico/2018-19_mx1.txt:32abf61429bc01c84e97d32287edee9620763f2e14b1d9b91e1967135271f398,north-america/mexico/2018-19_mx2ascenso.txt:404e32d843458249a926b780996579da1fb4250a4b82ab2f680798311ba29351,north-america/mexico/2019-20_mx1.txt:d61d4214095b2d234e7afd50ca9fceadb078903a42d9730c00ff5e2cb090ecdd,north-america/mexico/2019-20_mx2ascenso.txt:f28f290353adc67c0520ef39b490342daf01b94be66066b63d347637f59ab8dc,north-america/mexico/2020-21_mx1.txt:958663037270a7c1561ce8b1ab71417cfd8ae61b817652edeb48c1bf565ddbb7,north-america/mexico/2020-21_mx2expansion.txt:895966d647a8c108fe315137edf85baee49550a0d2562cb211b192c1c711754d,north-america/mexico/2021-22_mx1.txt:59929a80310f28b6cd37bc30ee900f5157e02ca20e34dbd468939b9be2241113,north-america/mexico/2021-22_mx2expansion.txt:f97a1eed9f4026ef44a3a18805ccc63555f72e61a1870ea28faab64cb6234fc4,north-america/mexico/2022-23_mx1.txt:814c82451542267c056a57fae36c34e5a89b9f4cb682a7a21d652c6d35cbfd4f,north-america/mexico/2022-23_mx2expansion.txt:8f2a4f7b03eccc3abd3fb7e9ecc2d569859c7d180be88aab3cf9a1131d2fbf8d,north-america/mexico/2023-24_mx1.txt:0c3986cfa8cff971c84aae90fde13eaea3f2e554bc7d6ceacaca95d692db60c6,north-america/mexico/2023-24_mx2expansion.txt:e4f2cd1bb79503720ecd9829d9ca2b6439144eff21a40d8a2d5d7106556d6dae,north-america/mexico/2024-25_mx1.txt:97c2acd4c419f5d4d20ab717fb7de5e1a1659c07b9baf5535cc1e898392cebf9,north-america/mexico/2024-25_mx2expansion.txt:6953071015f292e3cada3e1f5ece1584ffca5cb63c4498fb986ea0e99d2285b7,pacific/australia/2018-19_au1.txt:6b4fc5873262c463056a69566b4580a4d3264c655d4c13e122deea520084166b,pacific/australia/2019-20_au1.txt:93b1f788fe0f0cd2bab1260dac09b587cebfee78a50e8aeae9643c7936797c81,pacific/australia/2020-21_au1.txt:4082af005df2a5afb3ad2534b776bac4980f282e775b6b4b66b1daf3beea9eb3,pacific/australia/2021-22_au1.txt:f1221cfc27e055010e44bd078e64db14c5c8875752d9f0ea3a6a4b3972430ab8,pacific/australia/2022-23_au1.txt:43eb67db62da41b9641507590745a901a409001d92f62ea069b70c3ca3489377,pacific/australia/2023-24_au1.txt:1dc466008906550324bbb68dc5fc7e24dfa91d0e360a2937dfc3e89fc263a494,pacific/australia/2024-25_au1.txt:c48123fccecff545efc7db2af3b6a9c6a87443aebcf23fed3eef9c6c56b7159a",
+   "data_as_of": "2026-06-30",
+   "dataset_id": "world",
+   "pin": {
+    "commit": "779121b5fadcdafa20430444c88dac6ce20afe81"
+   },
+   "records": 45023,
+   "upstream_commit": "779121b5fadcdafa20430444c88dac6ce20afe81",
+   "upstream_ref": "commit:779121b5fadcdafa20430444c88dac6ce20afe81",
+   "version": "779121b5fadc"
+  },
+  "openfootball_worldcup": {
+   "checksum": "openfootball_wc2026.json:e40ded54a3de56ff26bdb92dcedf4e702693f2c74abb7b2724d4641a89332a01",
+   "data_as_of": null,
+   "dataset_id": "data/static",
+   "pin": {
+    "files_sha256": {
+     "openfootball_wc2026.json": "e40ded54a3de56ff26bdb92dcedf4e702693f2c74abb7b2724d4641a89332a01"
+    },
+    "version": "84aeb2659c9fb865"
+   },
+   "records": 0,
+   "upstream_commit": null,
+   "upstream_ref": "sha256:84aeb2659c9fb8655c0ff7747603b3be67eb5baa88674b2cfc8e8cdc16e6cbd2",
+   "version": "84aeb2659c9fb865"
+  },
+  "reep": {
+   "checksum": "LICENSE.txt:2fb5e423d614313817097977094bac11ac8996498e210175c9470f96b272d55a,bridges.parquet:77cbcd51e69a5a1b62580428f8c0c062aa8f5dde54e7c3a37213bf5f05946fe4,entities.parquet:21b679750b3f20b7a7b6897fa9ac80fbfa6eb10452fe8f97083d88c6e375a4fc,overlay_aliases.parquet:744896cd93fc4d28bb95c00c674d519ab02c995a0e1e30c29e63dbc8a4d5b2f5,overlay_links.parquet:00313cdb1625467ac991403e6741ada92ce138feee4f6763ca3ae6681b195840,provider_aliases.parquet:5c80474567cb30d0438c3223694540be68dc3ba4146ce0102354ebbc2f075b9d,redirects.parquet:b61cf70cd23004846fa8aaac3d7b13f516f7e42ff238ee63eb4acd54f16fe31d,schema.json:694c2075eddae2cc7de2732ed6252308ecd5d884f6382dac96c3725c9c2dd694",
+   "data_as_of": "2026-11-23T04:36:19.989530+00:00",
+   "dataset_id": "register",
+   "pin": {
+    "generated_at": "2026-11-23T04:36:19.989530+00:00",
+    "release_key": "releases/2026-11-23.1/release.json",
+    "release_sha256": "7ca74fef0fad78304cd2aeaa1f6e7230e0cccc9001de217ca65427f7eaf85271",
+    "stamp": "2026-11-23.1"
+   },
+   "records": 3055835,
+   "upstream_commit": null,
+   "upstream_ref": "stamp:2026-11-23.1",
+   "version": "2026-11-23.1"
+  },
+  "transfermarkt": {
+   "checksum": "transfermarkt-datasets.duckdb:ba1eff7337b8ca78cb533df0b6eba0d6fc58218e0767460f6770e0b37f5a2113",
+   "data_as_of": "2026-07-06",
+   "dataset_id": "transfermarkt-datasets.duckdb",
+   "pin": {
+    "commit": "e44f186d6f06dd8452aaf54c7921ba66c961f637",
+    "sha256": "ba1eff7337b8ca78cb533df0b6eba0d6fc58218e0767460f6770e0b37f5a2113",
+    "upstream_ref": "etag:4037c0a1e71ea019e2ce1b05916a38d9-26"
+   },
+   "records": 7529383,
+   "upstream_commit": "e44f186d6f06dd8452aaf54c7921ba66c961f637",
+   "upstream_ref": "etag:4037c0a1e71ea019e2ce1b05916a38d9-26",
+   "version": "e44f186d6f06-ba1eff7337b8"
+  },
+  "wikidata_static": {
+   "checksum": "awards.json:7148ffeb6152220c306fc4870f00dd46af903bf3600a84268d217368a9b8ffab,managers.json:c414adfeffc4f6f914a6b91069ea81dab5b5dea07e1f9cabe00535bb6ae93c04,wd_careers.json:a5bd90051f34093dd57083344e43525140a1286d6dd41b7633d38435d2a56efa",
+   "data_as_of": "2026-12-03",
+   "dataset_id": "data/static",
+   "pin": {
+    "files_sha256": {
+     "awards.json": "7148ffeb6152220c306fc4870f00dd46af903bf3600a84268d217368a9b8ffab",
+     "managers.json": "c414adfeffc4f6f914a6b91069ea81dab5b5dea07e1f9cabe00535bb6ae93c04",
+     "wd_careers.json": "a5bd90051f34093dd57083344e43525140a1286d6dd41b7633d38435d2a56efa"
+    },
+    "version": "bf5cbd6a36eb07ca"
+   },
+   "records": 101477,
+   "upstream_commit": null,
+   "upstream_ref": "sha256:bf5cbd6a36eb07cafafc59f7b88794c2df445487627b666daac8ba925befb33e",
+   "version": "bf5cbd6a36eb07ca"
+  },
+  "wikimedia_assets": {
+   "checksum": "assets_sources.json:b3e9bfc45b199a5f1ba3474a11006e7a3edc06089acdb49732ff320179e25eb2,crests.json:d93518e3f6bc10ee5fd8dfbe55acf60ee0b8a98a5479d0c0562c3578f05fac3f,photos.json:203545f70ea838f9c7f922164881c62c5ff2aadc4d3d3caecd1ed7399551a25b",
+   "data_as_of": null,
+   "dataset_id": "data/static",
+   "pin": {
+    "files_sha256": {
+     "assets_sources.json": "b3e9bfc45b199a5f1ba3474a11006e7a3edc06089acdb49732ff320179e25eb2",
+     "crests.json": "d93518e3f6bc10ee5fd8dfbe55acf60ee0b8a98a5479d0c0562c3578f05fac3f",
+     "photos.json": "203545f70ea838f9c7f922164881c62c5ff2aadc4d3d3caecd1ed7399551a25b"
+    },
+    "version": "3fdab1229a02238b"
+   },
+   "records": 0,
+   "upstream_commit": null,
+   "upstream_ref": "sha256:3fdab1229a02238bcf009e89d170c9ee690c724981beefc7c89bc0849f9b443d",
+   "version": "3fdab1229a02238b"
+  },
+  "wikipedia_euro": {
+   "checksum": "intl_lineups.json:1434607892bfb9cf68d7585987afeb0995278dcd1fd94375578b7d7585951975",
+   "data_as_of": null,
+   "dataset_id": "data/static",
+   "pin": {
+    "files_sha256": {
+     "intl_lineups.json": "1434607892bfb9cf68d7585987afeb0995278dcd1fd94375578b7d7585951975"
+    },
+    "version": "ebd8480b4e25c950"
+   },
+   "records": 0,
+   "upstream_commit": null,
+   "upstream_ref": "sha256:ebd8480b4e25c950cbe387ffdd1f8f23906fda2d2d4d4bbab16fc15357636758",
+   "version": "ebd8480b4e25c950"
+  }
+ }
+}

@@ -1,11 +1,11 @@
 """Line-ups of the World Cups and the Euros (SPEC §0.10, v19): the starting elevens that the Transfermarkt dataset
 does not have before 2026.
 
-Sources (decisions of the user, recorded in the SPEC):
-- World Cups 2006–2022: the Fjelstul World Cup Database, `jfjelstul/worldcup` (CC BY-SA 4.0, © 2023 Joshua C.
-  Fjelstul, Ph.D.), pinned commit WC_COMMIT;
-- Euros 2008–2024: `bokamosho98/EURO-1960-2024` (no licence declared, data from UEFA): used by decision of the user,
-  under their responsibility, like the logos of football-logos (SPEC §0.8). Pinned commit EURO_COMMIT.
+Sources (decisions of the user, recorded in the SPEC), both CC BY-SA 4.0:
+- World Cups 2006–2022: the Fjelstul World Cup Database, `jfjelstul/worldcup` (© 2023 Joshua C. Fjelstul, Ph.D.),
+  pinned commit WC_COMMIT;
+- Euros 2008–2024: the English Wikipedia (articles of the groups, knockout stage, final and squads), pinned revisions
+  about.euro.pages (PR 38: it replaced bokamosho98/EURO-1960-2024, which declares no licence and copies UEFA's data).
 
 Every player is imported with the name the source gives, whether Transfermarkt knows him or not (decision of the
 user: no half measures). A player is tied to his Transfermarkt id only when name and date of birth agree (or the
@@ -13,34 +13,43 @@ date of birth, the national team and the surname agree, and only one Transfermar
 id of his own, `x:p:<hash>`, the same in both sources for the same name and date of birth. A match is tied to the
 Transfermarkt game of the same day between the same two teams.
 
-    uv run python -m trivela_data.intl            # downloads (cache) and writes data/static/intl_lineups.json
+Everything is public: data/static/intl_lineups.json (intl_store.py), with the licence and the exact version of every
+input in `about`. It is rebuilt from a Transfermarkt layer that sees only its World Cup part (deterministic).
+
+    uv run python -m trivela_data.intl            # downloads (cache) and rewrites data/static/intl_lineups.json
 """
 
 from __future__ import annotations
 
 import csv
 import datetime as dt
+import difflib
 import hashlib
 import io
 import json
-import re
 import urllib.request
 from collections import defaultdict
 
+from . import intl_store, wp_euro
 from .paths import ROOT
 from .tm_core import TM, USER_AGENT, norm
 
 WC_COMMIT = "35a8667f518b07469182ae16d35574dd0e7a00fb"
-EURO_COMMIT = "558e532a3da756e717eb35c2d53509863241b3b6"
 WC_URL = f"https://raw.githubusercontent.com/jfjelstul/worldcup/{WC_COMMIT}/data-csv/"
-EURO_URL = f"https://raw.githubusercontent.com/bokamosho98/EURO-1960-2024/{EURO_COMMIT}/"
 WC_YEARS = (2006, 2010, 2014, 2018, 2022)
-EURO_YEARS = (2008, 2012, 2016, 2020, 2024)
+EURO_YEARS = wp_euro.YEARS
 CACHE = ROOT / "cache" / "intl"
-STATIC = ROOT / "static" / "intl_lineups.json"
+STATIC = intl_store.PUBLIC
+# the files read from the World Cup repository, checked by sha256 against the public file
+WC_FILES = {n: n for n in ("players.csv", "matches.csv", "player_appearances.csv", "goals.csv")}
+PUBLIC_LICENCE = ("CC BY-SA 4.0. Mondiali 2006-2022: dati del Fjelstul World Cup Database (© 2023 Joshua C. Fjelstul, "
+                  "Ph.D., https://github.com/jfjelstul/worldcup, CC BY-SA 4.0). Europei 2008-2024: dati tratti dalle voci "
+                  "della Wikipedia in inglese (contributori di en.wikipedia.org, CC BY-SA 4.0), revisioni in about.euro.pages. "
+                  "Adattati da Trivela: abbinamento agli ID Transfermarkt e nomi dei ruoli.")
 
 SRC_WC = {"family": "fjelstul", "label": "Fjelstul World Cup Database (CC BY-SA 4.0)", "url": "https://github.com/jfjelstul/worldcup"}
-SRC_EURO = {"family": "bokamosho98", "label": "bokamosho98/EURO-1960-2024 (dati UEFA, decisione dell'utente)", "url": "https://github.com/bokamosho98/EURO-1960-2024"}
+SRC_EURO = {"family": "wikipedia", "label": "Wikipedia, voci degli Europei 2008-2024 (CC BY-SA 4.0)",
+            "url": "https://en.wikipedia.org/wiki/UEFA_European_Championship"}
 
 # source team names -> Transfermarkt national team names (only the ones that differ)
 TEAM_ALIASES = {
@@ -67,6 +76,38 @@ def fetch(url: str, path) -> str:
     return path.read_text(encoding="utf-8")
 
 
+def _wc(name: str) -> str:
+    return fetch(WC_URL + WC_FILES[name], CACHE / "wc" / WC_COMMIT[:12] / name)
+
+
+# the Wikipedia revisions read for the Euros: those recorded in the file (a rebuild reads the same pages), or the
+# current ones when the file is refreshed (static_refresh sets EURO_PAGES from wp_euro.pin())
+EURO_PAGES: dict[str, dict] | None = None
+_EURO_CACHE: dict[str, tuple] = {}
+
+
+def euro_pages() -> dict[str, dict]:
+    if EURO_PAGES is not None:
+        return EURO_PAGES
+    about = json.loads(STATIC.read_text(encoding="utf-8")).get("about", {}).get("euro", {})
+    if not about.get("pages"):
+        raise RuntimeError("data/static/intl_lineups.json records no Wikipedia revision for the Euros (about.euro.pages)")
+    return about["pages"]
+
+
+def _euro() -> tuple[list[dict], dict]:
+    pages = euro_pages()
+    key = json.dumps(pages, sort_keys=True)
+    if key not in _EURO_CACHE:
+        _EURO_CACHE[key] = wp_euro.all_tournaments(pages)
+    return _EURO_CACHE[key]
+
+
+def file_hashes() -> dict[str, str]:
+    """sha256 of every World Cup file read at the pinned commit (downloaded once into the cache)."""
+    return {n: hashlib.sha256(_wc(n).encode("utf-8")).hexdigest() for n in sorted(WC_FILES)}
+
+
 def rows(text: str) -> list[dict]:
     return list(csv.DictReader(io.StringIO(text)))
 
@@ -81,12 +122,12 @@ def person_id(name: str, dob: str) -> str:
 
 
 def load_sources() -> list[dict]:
-    """Matches with the two starting elevens (and the bench where the source has it), both sources, as plain dicts."""
+    """Matches with the two starting elevens and the substitutes who came on, both sources, as plain dicts."""
     out = []
-    wc_players = {r["player_id"]: r for r in rows(fetch(WC_URL + "players.csv", CACHE / "wc" / "players.csv"))}
-    wc_matches = {r["match_id"]: r for r in rows(fetch(WC_URL + "matches.csv", CACHE / "wc" / "matches.csv"))}
+    wc_players = {r["player_id"]: r for r in rows(_wc("players.csv"))}
+    wc_matches = {r["match_id"]: r for r in rows(_wc("matches.csv"))}
     apps = defaultdict(list)
-    for r in rows(fetch(WC_URL + "player_appearances.csv", CACHE / "wc" / "player_appearances.csv")):
+    for r in rows(_wc("player_appearances.csv")):
         if r["tournament_id"] in {f"WC-{y}" for y in WC_YEARS}:
             apps[r["match_id"]].append(r)
     for mid, lst in sorted(apps.items()):
@@ -100,23 +141,7 @@ def load_sources() -> list[dict]:
                                            "pos": POS.get(r["position_code"], ""), "start": r["starter"] == "1"})
         out.append({"src": "wc", "comp": "FIWC", "year": int(m["tournament_id"][3:]), "date": m["match_date"], "stage": m["stage_name"],
                     "home": m["home_team_name"], "away": m["away_team_name"], "lineups": lu})
-    lineups = defaultdict(list)
-    for r in rows(fetch(EURO_URL + "ORIGINNAL%20CSV%20FILES/euro_lineups.csv", CACHE / "euro" / "euro_lineups.csv")):
-        if r["year"] and int(r["year"]) in EURO_YEARS:
-            lineups[r["id_match"]].append(r)
-    for y in EURO_YEARS:
-        for m in rows(fetch(EURO_URL + f"matches/matches/euro/{y}.csv", CACHE / "euro" / f"{y}.csv")):
-            lst = lineups.get(m["id_match"], [])
-            lu = {"home": [], "away": []}
-            for r in lst:
-                s = "home" if r["country_code"] == m["home_team_code"] else "away" if r["country_code"] == m["away_team_code"] else None
-                if not s:
-                    continue
-                num = re.sub(r"\.0$", "", r["jersey_namber"] or "")
-                lu[s].append({"name": r["name"].strip(), "dob": r["birth_date"], "num": int(num) if num.isdigit() else None,
-                              "pos": POS.get(r["position_field"] or r["position_national"], ""), "start": r["start"] == "field"})
-            out.append({"src": "euro", "comp": "EURO", "year": y, "date": m["date"], "stage": (m["round"] or "").lower(),
-                        "home": m["home_team"], "away": m["away_team"], "lineups": lu})
+    out += _euro()[0]
     return out
 
 
@@ -139,6 +164,19 @@ def build(t: TM) -> dict:
             toks = set(norm(name).split())
             cands = {pid for pid in by_dob.get(dob, ()) if toks & set(norm(t.players[pid]["name"]).split())
                      and team_key(t.players[pid]["nat"] or "") == team_key(team)}
+        if not cands and dob:
+            # the two sources disagree on the day of birth (Yann Sommer 7 or 17 December 1988): the only player of
+            # that country with the same surname born within a month of it
+            last = norm(name).split()[-1:]
+            d = dt.date.fromisoformat(dob)
+            cands = {pid for k in range(-31, 32) for pid in by_dob.get(str(d + dt.timedelta(days=k)), ())
+                     if set(last) <= set(norm(t.players[pid]["name"]).split()) and team_key(t.players[pid]["nat"] or "") == team_key(team)}
+        if not cands and dob:
+            # the same day of birth and country, the surname spelt another way (Husiev / Gusev, Semyonov / Semenov)
+            last = (norm(name).split() or [""])[-1]
+            cands = {pid for pid in by_dob.get(dob, ()) if team_key(t.players[pid]["nat"] or "") == team_key(team)
+                     and max(difflib.SequenceMatcher(None, last, (norm(t.players[pid]["name"]).split() or [""])[-1]).ratio(),
+                             difflib.SequenceMatcher(None, norm(name), norm(t.players[pid]["name"])).ratio()) >= 0.75}
         if len(cands) == 1:
             pid = next(iter(cands))
             return t.pid(pid)
@@ -176,19 +214,21 @@ def build(t: TM) -> dict:
                 if pl["id"] in by_key:
                     pl["id"] = by_key[pl["id"]]
     people = {k: v for k, v in people.items() if k not in by_key}
-    return {"tm_names": tm_names, "about": {"wc": {**SRC_WC, "commit": WC_COMMIT, "licence": "CC BY-SA 4.0", "author": "© 2023 Joshua C. Fjelstul, Ph.D."},
-                      "euro": {**SRC_EURO, "commit": EURO_COMMIT, "licence": "non dichiarata: usata per decisione dell'utente (SPEC §0.10)"}},
+    return {"licence": PUBLIC_LICENCE, "tm_names": tm_names,
+            "about": {"wc": {**SRC_WC, "commit": WC_COMMIT, "licence": "CC BY-SA 4.0", "author": "© 2023 Joshua C. Fjelstul, Ph.D.",
+                             "files": file_hashes()},
+                      "euro": {**SRC_EURO, "licence": wp_euro.LICENCE, "author": wp_euro.ATTRIBUTION,
+                               "pages": {t: dict(v) for t, v in sorted(euro_pages().items())}}},
             "matches": matches, "people": dict(sorted(people.items()))}
 
 
 def source_goals() -> dict[tuple, list[tuple[int, str, str, str]]]:
     """(competition, date, home, away) -> [(minute, scoring team, name, date of birth)], own goals left out."""
-    import ast
 
     out: dict[tuple, list] = defaultdict(list)
-    wc_players = {r["player_id"]: r for r in rows(fetch(WC_URL + "players.csv", CACHE / "wc" / "players.csv"))}
-    wc_matches = {r["match_id"]: r for r in rows(fetch(WC_URL + "matches.csv", CACHE / "wc" / "matches.csv"))}
-    for r in rows(fetch(WC_URL + "goals.csv", CACHE / "wc" / "goals.csv")):
+    wc_players = {r["player_id"]: r for r in rows(_wc("players.csv"))}
+    wc_matches = {r["match_id"]: r for r in rows(_wc("matches.csv"))}
+    for r in rows(_wc("goals.csv")):
         if r["tournament_id"] not in {f"WC-{y}" for y in WC_YEARS} or r["own_goal"] == "1":
             continue
         m = wc_matches[r["match_id"]]
@@ -196,16 +236,8 @@ def source_goals() -> dict[tuple, list[tuple[int, str, str, str]]]:
         given = "" if p["given_name"] == "not applicable" else p["given_name"]
         out[("FIWC", m["match_date"], m["home_team_name"], m["away_team_name"])].append(
             (int(r["minute_regulation"]) + int(r["minute_stoppage"] or 0), r["team_name"], f"{given} {p['family_name']}".strip(), p["birth_date"]))
-    for y in EURO_YEARS:
-        dob = {(r["name"].strip(), r["country_code"]): r["birth_date"] for r in rows(fetch(EURO_URL + "ORIGINNAL%20CSV%20FILES/euro_lineups.csv",
-                                                                                       CACHE / "euro" / "euro_lineups.csv")) if r["year"] == str(y)}
-        for m in rows(fetch(EURO_URL + f"matches/matches/euro/{y}.csv", CACHE / "euro" / f"{y}.csv")):
-            for gl in ast.literal_eval(m["goals"]) if m["goals"] else []:
-                if gl.get("goal_type") == "OWN_GOAL":
-                    continue
-                team = m["home_team"] if gl["country_code"] == m["home_team_code"] else m["away_team"]
-                name = gl["international_name"].strip()
-                out[("EURO", m["date"], m["home_team"], m["away_team"])].append((int(gl["time"]["minute"]), team, name, dob.get((name, gl["country_code"]), "")))
+    for k, lst in _euro()[1].items():
+        out[k].extend(lst)
     return out
 
 
@@ -215,6 +247,7 @@ def name_scorers(t: TM, matches: list[dict]) -> dict[str, dict]:
     matches: a Transfermarkt id gets a name when every one of its goals points to the same source player."""
     goals = source_goals()
     votes: dict[int, set] = defaultdict(set)
+    src_of: dict[int, str] = {}
     for m in matches:
         if not m["gid"]:
             continue
@@ -224,23 +257,51 @@ def name_scorers(t: TM, matches: list[dict]) -> dict[str, dict]:
             if t.known(pid) and int(pid) not in t.intl_named:
                 continue  # the dataset knows him (the ones named here last time are named again, the same way)
             team = tm_side.get(int(club))
+            # the same minute (give or take two); failing that, a stoppage-time goal that Transfermarkt files at 45/90/105/120
             cands = {(n, d) for mm, tm, n, d in src if tm == team and abs(mm - int(minute)) <= 2}
+            if not cands and int(minute) in (45, 90, 105, 120):
+                cands = {(n, d) for mm, tm, n, d in src if tm == team and 0 < mm - int(minute) <= 15}
             votes[int(pid)].add(next(iter(cands)) if len(cands) == 1 else None)
+            src_of.setdefault(int(pid), m["src"])
     out = {}
     for pid, v in votes.items():
         if len(v) == 1 and None not in v:
             name, dob = next(iter(v))
-            out[str(pid)] = {"name": name, "dob": dob}
+            out[str(pid)] = {"name": name, "dob": dob, "src": src_of[pid]}
     return dict(sorted(out.items()))
 
 
+def _dump(d: dict) -> str:
+    return json.dumps(d, ensure_ascii=False, separators=(",", ":"))
+
+
+def write(full: dict) -> None:
+    STATIC.write_text(_dump(full), encoding="utf-8")
+
+
+def build_cold() -> dict:
+    """The whole file from its pinned inputs, with a Transfermarkt layer that sees only the World Cup part of the
+    current file (intl_store.SCOPE_ENV): the same inputs give the same file on every runner."""
+    import os
+    old = os.environ.get(intl_store.SCOPE_ENV)
+    os.environ[intl_store.SCOPE_ENV] = "wc"
+    try:
+        return build(TM())
+    finally:
+        if old is None:
+            os.environ.pop(intl_store.SCOPE_ENV, None)
+        else:
+            os.environ[intl_store.SCOPE_ENV] = old
+
+
 def load() -> dict:
-    return json.loads(STATIC.read_text(encoding="utf-8")) if STATIC.exists() else {"matches": [], "people": {}}
+    """The line-ups of the World Cups and the Euros (data/static/intl_lineups.json)."""
+    return intl_store.load()
 
 
 if __name__ == "__main__":
-    data = build(TM())
-    STATIC.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    data = build_cold()
+    write(data)
     ms = data["matches"]
     print(len(ms), "partite;", sum(1 for m in ms if m["gid"]), "abbinate a Transfermarkt;",
           sum(1 for m in ms if len(m["lineups"]) == 2), "con le due formazioni;", len(data["people"]), "persone senza Transfermarkt")

@@ -11,6 +11,7 @@ import json
 from collections import Counter
 
 from . import (
+    approved,
     gen_anomalie,
     gen_bandiere,
     gen_figurina,
@@ -28,7 +29,7 @@ from . import (
 )
 from .paths import PACKS_OUT
 from .postprocess import finalize
-from .tm_core import SNAPSHOT, TM, TM_DATASET, norm, surname_of
+from .tm_core import SEASONS_IT, SNAPSHOT, TM, TM_DATASET, norm, surname_of
 
 GAMES = ["tiro_secco", "mercato", "decina", "dischetto", "formazione", "giramondo", "asta", "maglia", "testa_a_testa", "bandiere", "stemma", "figurina",
          "incrocio"]
@@ -88,8 +89,31 @@ def eligibility(game: str, items: list[dict]) -> dict[str, int]:
 GEN_SHARE = {"decina": 0.3}
 
 
+# v29, zero loss (SPEC §0.14, approved.py): where a pack is full, the approved questions come before new ones
+APPROVED: frozenset[str] = frozenset()
+
+
+def rank(it: dict) -> tuple:
+    """Order of the caps: approved questions first, then the most famous; the id breaks ties."""
+    return (it["id"] not in APPROVED, -it["fame"], it["id"])
+
+
+def _round_robin(groups: dict[str, list[dict]], n: int) -> list[dict]:
+    groups = {g: list(v) for g, v in groups.items()}
+    out: list[dict] = []
+    while len(out) < n and any(groups.values()):
+        for g in sorted(groups):
+            if groups[g] and len(out) < n:
+                out.append(groups[g].pop(0))
+    return out
+
+
 def cap(items: list[dict], n: int, share: float | None = None) -> list[dict]:
-    """Keep at most n items, round-robin across generators (most famous first) so that variety is preserved."""
+    """Keep at most n items, round-robin across generators (most famous first) so that variety is preserved.
+
+    v29: the approved questions are chosen first (round-robin among them if they alone exceed n), the new ones fill the
+    room that is left; the kept items come out in the plain round-robin order, which does not depend on what was
+    approved (the same set gives the same file)."""
     groups: dict[str, list[dict]] = {}
     for it in sorted(items, key=lambda x: (-x["fame"], x["id"])):
         groups.setdefault(it["generator"], []).append(it)
@@ -103,14 +127,14 @@ def cap(items: list[dict], n: int, share: float | None = None) -> list[dict]:
             variants = [h for h in groups if h.split("@")[0] == kind]
             total = sum(len(groups[h]) for h in variants)
             room = round(limit * len(groups[g]) / total) if total > limit else len(groups[g])
-            groups[g] = groups[g][:min(room, keep)]
+            kept = {it["id"] for it in sorted(groups[g], key=rank)[:min(room, keep)]}
+            groups[g] = [it for it in groups[g] if it["id"] in kept]
             per_kind[kind] = per_kind.get(kind, 0) + len(groups[g])
-    out: list[dict] = []
-    while len(out) < n and any(groups.values()):
-        for g in sorted(groups):
-            if groups[g] and len(out) < n:
-                out.append(groups[g].pop(0))
-    return out
+    first = {g: [it for it in v if it["id"] in APPROVED] for g, v in groups.items()}
+    chosen = {it["id"] for it in _round_robin(first, n)}
+    rest = {g: [it for it in v if it["id"] not in chosen] for g, v in groups.items()}
+    chosen |= {it["id"] for it in _round_robin(rest, n - len(chosen))}
+    return _round_robin({g: [it for it in v if it["id"] in chosen] for g, v in groups.items()}, n)
 
 
 def dump(path, obj) -> None:
@@ -164,6 +188,8 @@ TM_TOTALS = {"ts_naz_gol", "ts_naz_presenze", "testa_gol_naz", "testa_presenze_n
 def main(only: list[str] | None = None) -> None:
     """All the packs; with `only`, the same computation but only those packs (and their counts in the manifest) are
     written: after new photos or logos, `--only figurina,stemma` leaves the other games' questions as they are."""
+    global APPROVED
+    APPROVED = approved.ids()
     t = TM()
     packs: dict[str, list[dict]] = {g: [] for g in GAMES}
     for mod in (gen_quiz, gen_anomalie, gen_valore, gen_matches, gen_lists, gen_players, gen_testa, gen_seasons, gen_bandiere, gen_stemma, gen_figurina,
@@ -198,7 +224,7 @@ def main(only: list[str] | None = None) -> None:
                 # at most two shirts per player (SPEC §4.10): a national shirt only for who has room left
                 per = Counter(next(e for e in it["entities"] if e.startswith(("tm:p:", "x:p:"))) for it in club)
                 kept = []
-                for it in sorted(nat, key=lambda x: (-x["fame"], x["id"])):
+                for it in sorted(nat, key=rank):
                     who = next(e for e in it["entities"] if e.startswith(("tm:p:", "x:p:")))
                     if per[who] < 2:
                         per[who] += 1
@@ -237,7 +263,7 @@ def main(only: list[str] | None = None) -> None:
         "counts": {k: size(k, v) for k, v in packs.items()},
         "generators": {k: len({it["generator"] for it in v}) for k, v in packs.items()},
         "sources": [
-            {"family": "transfermarkt", "label": "Transfermarkt (dataset dcaribou/transfermarkt-datasets, stagioni 2012/13–2025/26)",
+            {"family": "transfermarkt", "label": f"Transfermarkt (dataset dcaribou/transfermarkt-datasets, stagioni {SEASONS_IT})",
              "url": TM_DATASET, "licence": "Dati © Transfermarkt; dataset pubblico, uso non commerciale"},
             {"family": "wikidata", "label": "Wikidata (date di nascita degli allenatori; albo d'oro di Pallone d'oro e Scarpa d'oro; ID Transfermarkt per stemmi e foto)", "url": "https://www.wikidata.org", "licence": "CC0"},
             {"family": "wikimedia", "label": "Wikimedia Commons (stemmi e foto con licenza libera, vedi assets-manifest.json)", "url": "https://commons.wikimedia.org",
@@ -246,8 +272,9 @@ def main(only: list[str] | None = None) -> None:
              "url": "https://github.com/openfootball", "licence": "CC0 1.0 (pubblico dominio)"},
             {"family": "fjelstul", "label": "Fjelstul World Cup Database (formazioni dei Mondiali 2006–2022)", "url": "https://github.com/jfjelstul/worldcup",
              "licence": "CC BY-SA 4.0, © 2023 Joshua C. Fjelstul, Ph.D. (dati modificati: abbinati a Transfermarkt); le domande che li usano sono CC BY-SA 4.0"},
-            {"family": "bokamosho98", "label": "bokamosho98/EURO-1960-2024 (formazioni degli Europei 2008–2024, dati UEFA)", "url": "https://github.com/bokamosho98/EURO-1960-2024",
-             "licence": "non dichiarata: usata per decisione dell'utente (SPEC §0.10)"},
+            {"family": "wikipedia", "label": "Wikipedia in inglese (formazioni degli Europei 2008–2024, revisioni fissate)",
+             "url": "https://en.wikipedia.org/wiki/UEFA_European_Championship",
+             "licence": "CC BY-SA 4.0, autori delle voci di Wikipedia (dati modificati: abbinati a Transfermarkt); le domande che li usano sono CC BY-SA 4.0"},
             {"family": "football-logos", "label": "luukhopman/football-logos (loghi delle squadre, vedi assets-manifest.json)",
              "url": "https://github.com/luukhopman/football-logos", "licence": "non dichiarata: usati per decisione dell'utente (SPEC §0.8)"},
         ],

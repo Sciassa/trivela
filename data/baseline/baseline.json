@@ -1,0 +1,1464 @@
+{
+ "created_at": "2026-12-09T22:33:05+00:00",
+ "dataset": {
+  "tables": {
+   "appearances": {
+    "columns": [
+     [
+      "appearance_id",
+      "VARCHAR"
+     ],
+     [
+      "game_id",
+      "INTEGER"
+     ],
+     [
+      "player_id",
+      "INTEGER"
+     ],
+     [
+      "player_club_id",
+      "INTEGER"
+     ],
+     [
+      "player_current_club_id",
+      "VARCHAR"
+     ],
+     [
+      "date",
+      "DATE"
+     ],
+     [
+      "player_name",
+      "VARCHAR"
+     ],
+     [
+      "competition_id",
+      "VARCHAR"
+     ],
+     [
+      "yellow_cards",
+      "INTEGER"
+     ],
+     [
+      "red_cards",
+      "INTEGER"
+     ],
+     [
+      "goals",
+      "INTEGER"
+     ],
+     [
+      "assists",
+      "INTEGER"
+     ],
+     [
+      "minutes_played",
+      "INTEGER"
+     ]
+    ],
+    "content_hash": "17480544815643228563676869",
+    "rows": 1894350
+   },
+   "club_games": {
+    "columns": [
+     [
+      "game_id",
+      "VARCHAR"
+     ],
+     [
+      "club_id",
+      "INTEGER"
+     ],
+     [
+      "own_goals",
+      "INTEGER"
+     ],
+     [
+      "own_position",
+      "INTEGER"
+     ],
+     [
+      "own_manager_name",
+      "VARCHAR"
+     ],
+     [
+      "opponent_id",
+      "INTEGER"
+     ],
+     [
+      "opponent_goals",
+      "INTEGER"
+     ],
+     [
+      "opponent_position",
+      "INTEGER"
+     ],
+     [
+      "opponent_manager_name",
+      "VARCHAR"
+     ],
+     [
+      "hosting",
+      "VARCHAR"
+     ],
+     [
+      "is_win",
+      "INTEGER"
+     ]
+    ],
+    "content_hash": "1640923249477034192192001",
+    "rows": 177916
+   },
+   "clubs": {
+    "columns": [
+     [
+      "club_id",
+      "VARCHAR"
+     ],
+     [
+      "club_code",
+      "VARCHAR"
+     ],
+     [
+      "name",
+      "VARCHAR"
+     ],
+     [
+      "domestic_competition_id",
+      "VARCHAR"
+     ],
+     [
+      "total_market_value",
+      "FLOAT"
+     ],
+     [
+      "squad_size",
+      "INTEGER"
+     ],
+     [
+      "average_age",
+      "FLOAT"
+     ],
+     [
+      "foreigners_number",
+      "INTEGER"
+     ],
+     [
+      "foreigners_percentage",
+      "FLOAT"
+     ],
+     [
+      "national_team_players",
+      "INTEGER"
+     ],
+     [
+      "stadium_name",
+      "VARCHAR"
+     ],
+     [
+      "stadium_seats",
+      "INTEGER"
+     ],
+     [
+      "net_transfer_record",
+      "VARCHAR"
+     ],
+     [
+      "coach_name",
+      "VARCHAR"
+     ],
+     [
+      "last_season",
+      "VARCHAR"
+     ],
+     [
+      "filename",
+      "VARCHAR"
+     ],
+     [
+      "url",
+      "VARCHAR"
+     ]
+    ],
+    "content_hash": "7111671803526015850894",
+    "rows": 796
+   },
+   "competitions": {
+    "columns": [
+     [
+      "competition_id",
+      "VARCHAR"
+     ],
+     [
+      "competition_code",
+      "VARCHAR"
+     ],
+     [
+      "name",
+      "VARCHAR"
+     ],
+     [
+      "sub_type",
+      "VARCHAR"
+     ],
+     [
+      "type",
+      "VARCHAR"
+     ],
+     [
+      "country_id",
+      "INTEGER"
+     ],
+     [
+      "country_name",
+      "VARCHAR"
+     ],
+     [
+      "domestic_league_code",
+      "VARCHAR"
+     ],
+     [
+      "confederation",
+      "VARCHAR"
+     ],
+     [
+      "total_clubs",
+      "INTEGER"
+     ],
+     [
+      "url",
+      "VARCHAR"
+     ]
+    ],
+    "content_hash": "572711491236354468526",
+    "rows": 65
+   },
+   "countries": {
+    "columns": [
+     [
+      "country_id",
+      "VARCHAR"
+     ],
+     [
+      "country_name",
+      "VARCHAR"
+     ],
+     [
+      "country_code",
+      "VARCHAR"
+     ],
+     [
+      "confederation",
+      "VARCHAR"
+     ],
+     [
+      "total_clubs",
+      "INTEGER"
+     ],
+     [
+      "total_players",
+      "INTEGER"
+     ],
+     [
+      "average_age",
+      "FLOAT"
+     ],
+     [
+      "url",
+      "VARCHAR"
+     ]
+    ],
+    "content_hash": "1116716865897649590902",
+    "rows": 124
+   },
+   "game_events": {
+    "columns": [
+     [
+      "game_event_id",
+      "VARCHAR"
+     ],
+     [
+      "date",
+      "DATE"
+     ],
+     [
+      "game_id",
+      "VARCHAR"
+     ],
+     [
+      "minute",
+      "INTEGER"
+     ],
+     [
+      "type",
+      "VARCHAR"
+     ],
+     [
+      "club_id",
+      "INTEGER"
+     ],
+     [
+      "club_name",
+      "VARCHAR"
+     ],
+     [
+      "player_id",
+      "INTEGER"
+     ],
+     [
+      "description",
+      "VARCHAR"
+     ],
+     [
+      "player_in_id",
+      "INTEGER"
+     ],
+     [
+      "player_assist_id",
+      "INTEGER"
+     ]
+    ],
+    "content_hash": "11748035361121100984192858",
+    "rows": 1274469
+   },
+   "game_lineups": {
+    "columns": [
+     [
+      "game_lineups_id",
+      "VARCHAR"
+     ],
+     [
+      "date",
+      "DATE"
+     ],
+     [
+      "game_id",
+      "INTEGER"
+     ],
+     [
+      "player_id",
+      "INTEGER"
+     ],
+     [
+      "club_id",
+      "INTEGER"
+     ],
+     [
+      "player_name",
+      "VARCHAR"
+     ],
+     [
+      "type",
+      "VARCHAR"
+     ],
+     [
+      "position",
+      "VARCHAR"
+     ],
+     [
+      "number",
+      "VARCHAR"
+     ],
+     [
+      "team_captain",
+      "INTEGER"
+     ]
+    ],
+    "content_hash": "29325054267640552515200274",
+    "rows": 3179016
+   },
+   "games": {
+    "columns": [
+     [
+      "game_id",
+      "VARCHAR"
+     ],
+     [
+      "competition_id",
+      "VARCHAR"
+     ],
+     [
+      "season",
+      "VARCHAR"
+     ],
+     [
+      "round",
+      "VARCHAR"
+     ],
+     [
+      "date",
+      "DATE"
+     ],
+     [
+      "home_club_id",
+      "INTEGER"
+     ],
+     [
+      "away_club_id",
+      "INTEGER"
+     ],
+     [
+      "home_club_goals",
+      "INTEGER"
+     ],
+     [
+      "away_club_goals",
+      "INTEGER"
+     ],
+     [
+      "home_club_position",
+      "INTEGER"
+     ],
+     [
+      "away_club_position",
+      "INTEGER"
+     ],
+     [
+      "home_club_manager_name",
+      "VARCHAR"
+     ],
+     [
+      "away_club_manager_name",
+      "VARCHAR"
+     ],
+     [
+      "stadium",
+      "VARCHAR"
+     ],
+     [
+      "attendance",
+      "INTEGER"
+     ],
+     [
+      "referee",
+      "VARCHAR"
+     ],
+     [
+      "url",
+      "VARCHAR"
+     ],
+     [
+      "home_club_formation",
+      "VARCHAR"
+     ],
+     [
+      "away_club_formation",
+      "VARCHAR"
+     ],
+     [
+      "home_club_name",
+      "VARCHAR"
+     ],
+     [
+      "away_club_name",
+      "VARCHAR"
+     ],
+     [
+      "aggregate",
+      "VARCHAR"
+     ],
+     [
+      "competition_type",
+      "VARCHAR"
+     ]
+    ],
+    "content_hash": "821567417107450708292700",
+    "rows": 88958
+   },
+   "national_teams": {
+    "columns": [
+     [
+      "national_team_id",
+      "VARCHAR"
+     ],
+     [
+      "name",
+      "VARCHAR"
+     ],
+     [
+      "team_code",
+      "VARCHAR"
+     ],
+     [
+      "country_id",
+      "VARCHAR"
+     ],
+     [
+      "country_name",
+      "VARCHAR"
+     ],
+     [
+      "country_code",
+      "VARCHAR"
+     ],
+     [
+      "confederation",
+      "VARCHAR"
+     ],
+     [
+      "team_image_url",
+      "VARCHAR"
+     ],
+     [
+      "squad_size",
+      "INTEGER"
+     ],
+     [
+      "average_age",
+      "FLOAT"
+     ],
+     [
+      "foreigners_number",
+      "INTEGER"
+     ],
+     [
+      "foreigners_percentage",
+      "FLOAT"
+     ],
+     [
+      "total_market_value",
+      "INTEGER"
+     ],
+     [
+      "coach_name",
+      "VARCHAR"
+     ],
+     [
+      "fifa_ranking",
+      "INTEGER"
+     ],
+     [
+      "last_season",
+      "VARCHAR"
+     ],
+     [
+      "url",
+      "VARCHAR"
+     ]
+    ],
+    "content_hash": "1107492468662403782137",
+    "rows": 124
+   },
+   "player_valuations": {
+    "columns": [
+     [
+      "player_id",
+      "INTEGER"
+     ],
+     [
+      "date",
+      "DATE"
+     ],
+     [
+      "market_value_in_eur",
+      "INTEGER"
+     ],
+     [
+      "current_club_name",
+      "VARCHAR"
+     ],
+     [
+      "current_club_id",
+      "INTEGER"
+     ],
+     [
+      "player_club_domestic_competition_id",
+      "VARCHAR"
+     ]
+    ],
+    "content_hash": "6052760144944108691386026",
+    "rows": 656301
+   },
+   "players": {
+    "columns": [
+     [
+      "player_id",
+      "INTEGER"
+     ],
+     [
+      "first_name",
+      "VARCHAR"
+     ],
+     [
+      "last_name",
+      "VARCHAR"
+     ],
+     [
+      "name",
+      "VARCHAR"
+     ],
+     [
+      "last_season",
+      "VARCHAR"
+     ],
+     [
+      "current_club_id",
+      "VARCHAR"
+     ],
+     [
+      "player_code",
+      "VARCHAR"
+     ],
+     [
+      "country_of_birth",
+      "VARCHAR"
+     ],
+     [
+      "city_of_birth",
+      "VARCHAR"
+     ],
+     [
+      "country_of_citizenship",
+      "VARCHAR"
+     ],
+     [
+      "date_of_birth",
+      "TIMESTAMP"
+     ],
+     [
+      "sub_position",
+      "VARCHAR"
+     ],
+     [
+      "position",
+      "VARCHAR"
+     ],
+     [
+      "foot",
+      "VARCHAR"
+     ],
+     [
+      "height_in_cm",
+      "INTEGER"
+     ],
+     [
+      "contract_expiration_date",
+      "TIMESTAMP"
+     ],
+     [
+      "agent_name",
+      "VARCHAR"
+     ],
+     [
+      "image_url",
+      "VARCHAR"
+     ],
+     [
+      "international_caps",
+      "INTEGER"
+     ],
+     [
+      "international_goals",
+      "INTEGER"
+     ],
+     [
+      "current_national_team_id",
+      "VARCHAR"
+     ],
+     [
+      "url",
+      "VARCHAR"
+     ],
+     [
+      "current_club_domestic_competition_id",
+      "VARCHAR"
+     ],
+     [
+      "current_club_name",
+      "VARCHAR"
+     ],
+     [
+      "market_value_in_eur",
+      "INTEGER"
+     ],
+     [
+      "highest_market_value_in_eur",
+      "INTEGER"
+     ]
+    ],
+    "content_hash": "463749898420225608135606",
+    "rows": 50149
+   },
+   "transfers": {
+    "columns": [
+     [
+      "player_id",
+      "INTEGER"
+     ],
+     [
+      "transfer_date",
+      "DATE"
+     ],
+     [
+      "transfer_season",
+      "VARCHAR"
+     ],
+     [
+      "from_club_id",
+      "INTEGER"
+     ],
+     [
+      "to_club_id",
+      "INTEGER"
+     ],
+     [
+      "from_club_name",
+      "VARCHAR"
+     ],
+     [
+      "to_club_name",
+      "VARCHAR"
+     ],
+     [
+      "transfer_fee",
+      "DECIMAL(18,3)"
+     ],
+     [
+      "market_value_in_eur",
+      "DECIMAL(18,3)"
+     ],
+     [
+      "player_name",
+      "VARCHAR"
+     ]
+    ],
+    "content_hash": "1615098947827269181131271",
+    "rows": 175165
+   },
+   "version": {
+    "columns": [
+     [
+      "commit_hash",
+      "VARCHAR"
+     ]
+    ],
+    "content_hash": "15759175540013708533",
+    "rows": 1
+   }
+  },
+  "upstream_commit": "e44f186d6f06dd8452aaf54c7921ba66c961f637"
+ },
+ "domains": {
+  "appearances": 1894350,
+  "cards": 381753,
+  "club_match_rows": 177916,
+  "clubs": 796,
+  "coaches_named": 7050,
+  "competition_seasons": 630,
+  "competitions": 65,
+  "countries": 124,
+  "goals": 247803,
+  "lineup_rows": 3179016,
+  "match_events": 1274469,
+  "matches": 88958,
+  "matches_with_lineups": 81197,
+  "national_teams": 124,
+  "players": 50149,
+  "referees_named": 3135,
+  "seasons": 18,
+  "substitutions": 631339,
+  "teams_referenced": 3317,
+  "transfers_career_records": 175165,
+  "valuations": 656301,
+  "venues_named": 2968
+ },
+ "note": "",
+ "outputs": {
+  "entities": {
+   "count": 7778,
+   "fields": {
+    "aliases": 7778,
+    "fame": 7778,
+    "family": 7778,
+    "id": 7778,
+    "kind": 7778,
+    "name": 7778
+   },
+   "id_prefixes": {
+    "tm:m": 402,
+    "tm:p": 7331,
+    "x:p": 45
+   },
+   "ids_sha256": "328d51834a42aabb60676f53a8555474bb02237ef32ff8140110e1a923a95579",
+   "sha256": "29b1689992c7d3851160d93d30f0266539edb13b66120eec7b759e369700bf83"
+  },
+  "games": {
+   "asta": {
+    "bytes": 2431325,
+    "fields": {
+     "description": 1500,
+     "difficulty": 1500,
+     "entities": 1500,
+     "fame": 1500,
+     "generator": 1500,
+     "id": 1500,
+     "members": 1500,
+     "script": 1500,
+     "sources": 1500,
+     "title": 1500,
+     "yearMax": 1500,
+     "yearMin": 1500
+    },
+    "generators": {
+     "set_100": 16,
+     "set_100@estero": 46,
+     "set_apps_n": 9,
+     "set_apps_n@estero": 14,
+     "set_caps": 41,
+     "set_caps@estero": 44,
+     "set_cl_squad": 78,
+     "set_doppi_ex": 77,
+     "set_doppi_ex@estero": 64,
+     "set_doppi_ex_europa": 17,
+     "set_fixture": 8,
+     "set_fixture@estero": 27,
+     "set_gk": 28,
+     "set_gk@estero": 42,
+     "set_goals_n": 8,
+     "set_goals_n@estero": 29,
+     "set_managers": 17,
+     "set_managers@estero": 39,
+     "set_nat_club": 77,
+     "set_nat_club@estero": 71,
+     "set_naz_doppietta": 8,
+     "set_naz_eliminazione": 5,
+     "set_naz_espulsi": 1,
+     "set_naz_marcatori": 77,
+     "set_naz_rigori": 3,
+     "set_naz_titolari": 49,
+     "set_red": 21,
+     "set_red@estero": 27,
+     "set_regulars": 77,
+     "set_regulars@estero": 77,
+     "set_season_against": 28,
+     "set_season_against@estero": 77,
+     "set_season_nat_scorers": 62,
+     "set_season_nat_scorers@estero": 77,
+     "set_season_scorers": 77,
+     "set_season_scorers@estero": 77,
+     "set_shirts": 2,
+     "set_shirts@estero": 3
+    },
+    "item_ids_sha256": "d947b7edf5e198b762ed334f99dba503670053575076260f2c79400ac0c3a574",
+    "items": 1500,
+    "sha256": "c0f652c2ec03307570d5b4689a3813ddbc50a157f71f2386e8fac435f67d0947"
+   },
+   "bandiere": {
+    "bytes": 3221145,
+    "fields": {
+     "competition": 1500,
+     "correct": 1500,
+     "date": 1500,
+     "difficulty": 1500,
+     "entities": 1500,
+     "fame": 1500,
+     "formation": 1500,
+     "generator": 1500,
+     "id": 1500,
+     "league": 1500,
+     "options": 1500,
+     "players": 1500,
+     "script": 1500,
+     "season": 1500,
+     "sources": 1500,
+     "team": 1500,
+     "title": 1500,
+     "yearMax": 1500,
+     "yearMin": 1500
+    },
+    "generators": {
+     "bandiere": 669,
+     "bandiere@estero": 831
+    },
+    "item_ids_sha256": "193df71816850cac49cc361c604adc78d49966e4f71b71f07535f012cb9a9f52",
+    "items": 1500,
+    "sha256": "0c0524f074a5232cc9c31fc86a9db04f2e4856533e237ff7eacdf178325d2c50"
+   },
+   "decina": {
+    "bytes": 1753835,
+    "fields": {
+     "description": 1097,
+     "difficulty": 1097,
+     "entities": 1097,
+     "fame": 1097,
+     "generator": 1097,
+     "id": 1097,
+     "members": 1097,
+     "script": 1097,
+     "sources": 1097,
+     "title": 1097,
+     "yearMax": 1097,
+     "yearMin": 1097
+    },
+    "generators": {
+     "set_100": 3,
+     "set_100@estero": 9,
+     "set_apps_n": 9,
+     "set_apps_n@estero": 14,
+     "set_caps": 7,
+     "set_caps@estero": 22,
+     "set_cl_squad": 3,
+     "set_doppi_ex": 20,
+     "set_doppi_ex@estero": 2,
+     "set_doppi_ex_europa": 1,
+     "set_gk": 4,
+     "set_gk@estero": 4,
+     "set_goals_n": 8,
+     "set_goals_n@estero": 29,
+     "set_managers": 2,
+     "set_managers@estero": 7,
+     "set_nat_club": 8,
+     "set_nat_club@estero": 7,
+     "set_naz_doppietta": 2,
+     "set_naz_eliminazione": 2,
+     "set_naz_espulsi": 1,
+     "set_naz_marcatori": 28,
+     "set_red": 2,
+     "set_red@estero": 2,
+     "set_regulars": 115,
+     "set_regulars@estero": 305,
+     "set_season_against@estero": 5,
+     "set_season_nat_scorers": 8,
+     "set_season_nat_scorers@estero": 48,
+     "set_season_scorers": 113,
+     "set_season_scorers@estero": 307
+    },
+    "item_ids_sha256": "5e15d6e062c52404899efa2ac2d09f087045df4c490233975059bb0b46f0b3c9",
+    "items": 1097,
+    "sha256": "af1e9e98259c3c4ef04cfb42883acd1f075bf2cf3ee4f4ea3a301af949faa7f8"
+   },
+   "dischetto": {
+    "bytes": 2257574,
+    "fields": {
+     "definition": 1350,
+     "difficulty": 1350,
+     "entities": 1350,
+     "fame": 1350,
+     "generator": 1350,
+     "hint": 1350,
+     "id": 1350,
+     "ranking": 1350,
+     "script": 1350,
+     "snapshot": 1350,
+     "sources": 1350,
+     "title": 1350,
+     "unit": 1350,
+     "yearMax": 1350,
+     "yearMin": 1350
+    },
+    "generators": {
+     "dis_apps": 38,
+     "dis_apps@estero": 47,
+     "dis_away": 27,
+     "dis_away@estero": 46,
+     "dis_caps": 21,
+     "dis_caps@estero": 37,
+     "dis_headers": 10,
+     "dis_headers@estero": 36,
+     "dis_home": 26,
+     "dis_home@estero": 46,
+     "dis_late": 14,
+     "dis_late@estero": 35,
+     "dis_league_apps": 1,
+     "dis_league_apps@estero": 2,
+     "dis_league_headers": 2,
+     "dis_league_headers@estero": 3,
+     "dis_league_late": 2,
+     "dis_league_late@estero": 4,
+     "dis_league_left": 1,
+     "dis_league_left@estero": 4,
+     "dis_league_nogoal": 1,
+     "dis_league_nogoal@estero": 2,
+     "dis_league_old": 1,
+     "dis_league_old@estero": 1,
+     "dis_league_pens": 2,
+     "dis_league_pens@estero": 4,
+     "dis_league_reds": 1,
+     "dis_league_reds@estero": 1,
+     "dis_league_shirts": 1,
+     "dis_league_shirts@estero": 1,
+     "dis_league_subapps": 2,
+     "dis_league_subapps@estero": 4,
+     "dis_league_subgoals": 1,
+     "dis_league_subgoals@estero": 3,
+     "dis_league_young": 1,
+     "dis_league_young@estero": 1,
+     "dis_left": 13,
+     "dis_left@estero": 38,
+     "dis_nat_apps": 32,
+     "dis_nat_scorers": 6,
+     "dis_nat_scorers@estero": 46,
+     "dis_naz_assist": 1,
+     "dis_naz_gialli": 1,
+     "dis_naz_marcatori": 5,
+     "dis_naz_squadra": 26,
+     "dis_naz_testa": 1,
+     "dis_nogoal": 37,
+     "dis_nogoal@estero": 39,
+     "dis_old": 46,
+     "dis_old@estero": 40,
+     "dis_scorers": 28,
+     "dis_scorers@estero": 46,
+     "dis_season_old": 13,
+     "dis_season_old@estero": 43,
+     "dis_season_subapps": 12,
+     "dis_season_subapps@estero": 44,
+     "dis_season_top": 18,
+     "dis_season_top@estero": 46,
+     "dis_season_young": 13,
+     "dis_season_young@estero": 43,
+     "dis_subapps": 38,
+     "dis_subapps@estero": 46,
+     "dis_subgoals": 6,
+     "dis_subgoals@estero": 28,
+     "dis_tall": 11,
+     "dis_tall@estero": 5,
+     "dis_tournament_edition@estero": 9,
+     "dis_tournament_old@estero": 1,
+     "dis_tournament_scorers@estero": 2,
+     "dis_tournament_young@estero": 1,
+     "dis_vs": 16,
+     "dis_vs@estero": 35,
+     "dis_young": 46,
+     "dis_young@estero": 40
+    },
+    "item_ids_sha256": "b82ce6a17c19a0a5043ea6c8f4867fa18064f612ad72d8dae6e0b34328196380",
+    "items": 1350,
+    "sha256": "6e08c3b2a2b1491d9f6d86fbea099c19c8f1b2e438796281d3456fff2220fd97"
+   },
+   "figurina": {
+    "bytes": 671925,
+    "fields": {
+     "activeYears": 435,
+     "answer": 435,
+     "card": 435,
+     "clues": 435,
+     "difficulty": 435,
+     "entities": 435,
+     "fame": 435,
+     "flag": 435,
+     "frames": 435,
+     "generator": 435,
+     "id": 435,
+     "script": 435,
+     "sources": 435,
+     "yearMax": 435,
+     "yearMin": 435
+    },
+    "generators": {
+     "figurina": 435
+    },
+    "item_ids_sha256": "8943d3b2609811c31ece6a7fa8acd7b54792ecee811bfaca64f2c5143b32ef81",
+    "items": 435,
+    "sha256": "8ba91da6d2b038de1bbdcdb3e19df45cdf1c5535ef496379a63a2ac2d6a481d6"
+   },
+   "formazione": {
+    "bytes": 3462156,
+    "fields": {
+     "competition": 1157,
+     "date": 1157,
+     "difficulty": 1157,
+     "entities": 1157,
+     "fame": 1157,
+     "generator": 1157,
+     "id": 1157,
+     "script": 1157,
+     "sources": 1157,
+     "teams": 1157,
+     "title": 1157,
+     "yearMax": 1157,
+     "yearMin": 1157
+    },
+    "generators": {
+     "formazione_coppa": 559,
+     "formazione_derby": 284,
+     "formazione_europeo": 62,
+     "formazione_mondiale": 79,
+     "formazione_punteggio": 150,
+     "formazione_vetta": 23
+    },
+    "item_ids_sha256": "09b75ad090e0605b735730b124fd6dd35c0c0374eea2552fdebdec92ff677c68",
+    "items": 1157,
+    "sha256": "7f0a40b0b52007281844e06f53f4770683cf1f5c324586f4bea8ef3a8943d8a2"
+   },
+   "giramondo": {
+    "bytes": 1312612,
+    "fields": {
+     "activeYears": 1800,
+     "answer": 1800,
+     "clues": 1800,
+     "difficulty": 1800,
+     "entities": 1800,
+     "fame": 1800,
+     "generator": 1800,
+     "id": 1800,
+     "script": 1800,
+     "sources": 1800,
+     "yearMax": 1800,
+     "yearMin": 1800
+    },
+    "generators": {
+     "giramondo": 1800
+    },
+    "item_ids_sha256": "778375e845c694a376e614f7ce526d7756ef1ec7f046905355af866ba676f30c",
+    "items": 1800,
+    "sha256": "189827942d53750b910a8897ac03c620025fd674fa979b70b57e9e0f01bc5bd7"
+   },
+   "incrocio": {
+    "bytes": 680280,
+    "fields": {
+     "criteria": 1,
+     "difficulty": 1,
+     "entities": 1,
+     "fame": 1,
+     "generator": 1,
+     "id": 1,
+     "leagueNames": 1,
+     "leagues": 1,
+     "players": 1,
+     "script": 1,
+     "sources": 1,
+     "yearMax": 1,
+     "yearMin": 1
+    },
+    "generators": {
+     "incrocio": 1
+    },
+    "item_ids_sha256": "6c9d31998e72f351799f37a04c25e38173dcc47b927091090dfe4c194fc81673",
+    "items": 1,
+    "sha256": "a4c330d7495dd2bb349bfb93d21771e5da69f060c8e13e5f8a3b0ed7162547fa"
+   },
+   "maglia": {
+    "bytes": 1170188,
+    "fields": {
+     "answer": 1500,
+     "difficulty": 1500,
+     "entities": 1500,
+     "fame": 1500,
+     "generator": 1500,
+     "id": 1500,
+     "player": 1500,
+     "question": 1500,
+     "role": 1500,
+     "script": 1500,
+     "season": 1500,
+     "sources": 1500,
+     "team": 1500,
+     "yearMax": 1500,
+     "yearMin": 1500
+    },
+    "generators": {
+     "maglia_anomala": 27,
+     "maglia_anomala@estero": 113,
+     "maglia_anomala@nazionale": 21,
+     "maglia_numero": 280,
+     "maglia_numero@estero": 286,
+     "maglia_numero@nazionale": 102,
+     "maglia_pesante": 286,
+     "maglia_pesante@estero": 286,
+     "maglia_pesante@nazionale": 99
+    },
+    "item_ids_sha256": "8a774f4c19981649e3a2217bfa70e7df8e751a338f76a9f7cc3692ca7521fe67",
+    "items": 1500,
+    "sha256": "85b08c71e7fb140b3f4d0475680fa3bba49df0ceb73233a5677bca1acbae1ea4"
+   },
+   "mercato": {
+    "bytes": 1175004,
+    "fields": {
+     "answer": 1857,
+     "clues": 1857,
+     "difficulty": 1857,
+     "entities": 1857,
+     "fame": 1857,
+     "flag": 1857,
+     "generator": 1857,
+     "id": 1857,
+     "script": 1857,
+     "sources": 1857,
+     "yearMax": 1857,
+     "yearMin": 1857
+    },
+    "generators": {
+     "mercato": 957,
+     "mercato_minore": 900
+    },
+    "item_ids_sha256": "1dda576bb64fa479f48475ee22150d8b3a59872df8c4ae5ee9571d17e732128f",
+    "items": 1857,
+    "sha256": "74c7b789a8c823aba76b5c784ff3e288e12134dce8185d2665d6442aac6b7570"
+   },
+   "stemma": {
+    "bytes": 582346,
+    "fields": {
+     "correct": 539,
+     "credit": 539,
+     "difficulty": 539,
+     "entities": 539,
+     "fame": 539,
+     "generator": 539,
+     "id": 539,
+     "image": 539,
+     "options": 539,
+     "original": 539,
+     "question": 539,
+     "script": 539,
+     "sources": 539,
+     "team": 539,
+     "variant": 539,
+     "yearMax": 539,
+     "yearMin": 539
+    },
+    "generators": {
+     "stemma_blur": 493,
+     "stemma_silhouette": 46
+    },
+    "item_ids_sha256": "ea36ae6364a61faf25b9e9d5338c9adce266a276692fdcaac1a44e230e2dc08f",
+    "items": 539,
+    "sha256": "b49aaeb4b96a64cc95c90a391fd4cb8dd36a27f7ca51391a938824b1ca84ac42"
+   },
+   "testa_a_testa": {
+    "bytes": 2645621,
+    "fields": {
+     "chain": 1607,
+     "definition": 1607,
+     "difficulty": 1607,
+     "entities": 1607,
+     "fame": 1607,
+     "generator": 1607,
+     "id": 1607,
+     "script": 1607,
+     "sources": 1607,
+     "title": 1607,
+     "unit": 1607,
+     "yearMax": 1607,
+     "yearMin": 1607
+    },
+    "generators": {
+     "testa_altezza": 90,
+     "testa_altezza@estero": 160,
+     "testa_cartellino": 90,
+     "testa_cartellino@estero": 160,
+     "testa_eta": 90,
+     "testa_eta@estero": 160,
+     "testa_gol": 61,
+     "testa_gol@estero": 160,
+     "testa_gol_naz": 60,
+     "testa_gol_tornei": 16,
+     "testa_presenze": 90,
+     "testa_presenze@estero": 160,
+     "testa_presenze_naz": 60,
+     "testa_valore": 90,
+     "testa_valore@estero": 160
+    },
+    "item_ids_sha256": "4705aaecd10c5e71e4036b2e58a570423c2754dc055361d09fdc60a6b5454997",
+    "items": 1607,
+    "sha256": "7d2c1f9d6ee3208c6ff5853704e70ee1b88b73c520f9fa7a47c44c61806e0731"
+   },
+   "tiro_secco": {
+    "bytes": 5152466,
+    "fields": {
+     "activeYears": 17,
+     "archetype": 6552,
+     "card": 542,
+     "correct": 6552,
+     "difficulty": 6552,
+     "entities": 6552,
+     "fame": 6552,
+     "generator": 6552,
+     "id": 6552,
+     "options": 6552,
+     "question": 6552,
+     "script": 6552,
+     "sources": 6552,
+     "tag": 3966,
+     "yearMax": 6552,
+     "yearMin": 6552
+    },
+    "generators": {
+     "an_andata_ritorno": 84,
+     "an_andata_ritorno@estero": 105,
+     "an_autogol_e_gol": 25,
+     "an_autogol_e_gol@estero": 64,
+     "an_difensore_doppietta": 29,
+     "an_difensore_doppietta@estero": 84,
+     "an_difensore_tripletta": 1,
+     "an_espulso_presto_10": 7,
+     "an_espulso_presto_10@estero": 29,
+     "an_espulso_presto_5": 4,
+     "an_espulso_presto_5@estero": 17,
+     "an_gol_lampo_2": 158,
+     "an_gol_lampo_2@estero": 158,
+     "an_panchina_tripletta": 8,
+     "an_panchina_tripletta@estero": 15,
+     "an_poker": 19,
+     "an_poker@estero": 35,
+     "an_portiere_assist": 17,
+     "an_portiere_assist@estero": 51,
+     "an_portiere_gol": 2,
+     "an_portiere_gol@estero": 5,
+     "an_subentrato_espulso_10": 13,
+     "an_subentrato_espulso_10@estero": 39,
+     "an_subentrato_espulso_5": 5,
+     "an_subentrato_espulso_5@estero": 32,
+     "an_tre_espulsi": 3,
+     "an_tre_espulsi@estero": 5,
+     "stg_assist": 5,
+     "stg_assist@estero": 28,
+     "stg_attacco": 14,
+     "stg_attacco@estero": 55,
+     "stg_campione": 13,
+     "stg_campione@estero": 54,
+     "stg_capocannoniere": 10,
+     "stg_capocannoniere@estero": 48,
+     "stg_club_assist": 109,
+     "stg_club_assist@estero": 113,
+     "stg_club_marcatore": 112,
+     "stg_club_marcatore@estero": 112,
+     "stg_club_posizione": 112,
+     "stg_club_posizione@estero": 112,
+     "stg_club_presenze": 98,
+     "stg_club_presenze@estero": 112,
+     "stg_difesa": 13,
+     "stg_difesa@estero": 49,
+     "stg_portiere": 7,
+     "stg_portiere@estero": 24,
+     "ts_allenatore_compleanno": 6,
+     "ts_allenatore_compleanno@estero": 37,
+     "ts_allenatori_gemelli": 8,
+     "ts_allenatori_gemelli@estero": 37,
+     "ts_arbitro": 158,
+     "ts_arbitro@estero": 63,
+     "ts_compleanno": 36,
+     "ts_compleanno@estero": 123,
+     "ts_confronto_assist": 35,
+     "ts_confronto_assist@estero": 107,
+     "ts_confronto_gialli": 38,
+     "ts_confronto_gialli@estero": 137,
+     "ts_confronto_gol": 31,
+     "ts_confronto_gol@estero": 89,
+     "ts_due_maglie": 55,
+     "ts_due_maglie@estero": 98,
+     "ts_festa": 88,
+     "ts_festa@estero": 158,
+     "ts_gemelli": 73,
+     "ts_gemelli@estero": 148,
+     "ts_giorno": 158,
+     "ts_giorno@estero": 157,
+     "ts_gol_autogol": 26,
+     "ts_gol_autogol@estero": 69,
+     "ts_mai_gol": 17,
+     "ts_naz_attacco": 9,
+     "ts_naz_campione": 10,
+     "ts_naz_capocannoniere": 7,
+     "ts_naz_ct": 33,
+     "ts_naz_eliminata": 33,
+     "ts_naz_espulso": 33,
+     "ts_naz_finalista": 10,
+     "ts_naz_giovane": 8,
+     "ts_naz_gol": 33,
+     "ts_naz_gol_finale": 21,
+     "ts_naz_marcatore": 33,
+     "ts_naz_marcatore_gironi": 33,
+     "ts_naz_marcatore_italia": 33,
+     "ts_naz_percorso": 33,
+     "ts_naz_presenze": 33,
+     "ts_naz_rigori": 33,
+     "ts_naz_risultato": 32,
+     "ts_naz_risultato_gironi": 32,
+     "ts_naz_risultato_italia": 32,
+     "ts_naz_stadio": 10,
+     "ts_naz_terzo": 6,
+     "ts_naz_titolare": 32,
+     "ts_naz_tripletta": 12,
+     "ts_naz_vittima": 32,
+     "ts_omonimi": 31,
+     "ts_omonimi@estero": 157,
+     "ts_pallone_oro": 14,
+     "ts_panchina": 15,
+     "ts_panchina@estero": 32,
+     "ts_panchinari": 23,
+     "ts_panchinari@estero": 61,
+     "ts_primo_gol": 157,
+     "ts_primo_gol@estero": 157,
+     "ts_rimonta": 59,
+     "ts_rimonta@estero": 57,
+     "ts_rosso_lampo": 18,
+     "ts_rosso_lampo@estero": 75,
+     "ts_scarpa_oro": 3,
+     "ts_scheda": 104,
+     "ts_scheda@estero": 438,
+     "ts_stadio": 20,
+     "ts_stadio@estero": 7,
+     "ts_tripletta": 45,
+     "ts_tripletta@estero": 157,
+     "ts_valore_rosa": 173
+    },
+    "item_ids_sha256": "3ed769f49ae8b041bdebf6450fdf4fdd876c5dc846e17a55dc5536baf31c482d",
+    "items": 6552,
+    "sha256": "73faccb6027877d2275839c368ab093fc0fb87cb7c18a6c75fcbe324b627b458"
+   }
+  },
+  "manifest": {
+   "counts": {
+    "asta": 1500,
+    "bandiere": 1500,
+    "decina": 1097,
+    "dischetto": 1350,
+    "figurina": 435,
+    "formazione": 1157,
+    "giramondo": 1800,
+    "incrocio": 167742163,
+    "maglia": 1500,
+    "mercato": 1857,
+    "stemma": 539,
+    "testa_a_testa": 1607,
+    "tiro_secco": 6552
+   },
+   "keys": [
+    "counts",
+    "eligibility",
+    "filters",
+    "generatedAt",
+    "generators",
+    "snapshot",
+    "sources",
+    "version"
+   ],
+   "snapshot": "2026-07-06",
+   "stable_sha256": "0f011e5001a771b240e69ac4b3ae51f464566363476bae90119baf8eb7e1b6c0",
+   "version": "55b384557518"
+  },
+  "pack_count": 13,
+  "public_ids": {
+   "distinct": 13584,
+   "prefixes": {
+    "club": 100,
+    "coach": 161,
+    "comp": 32,
+    "flag": 6,
+    "nat": 29,
+    "tm:c": 594,
+    "tm:m": 445,
+    "tm:p": 12114,
+    "tm:r": 58,
+    "x:p": 45
+   },
+   "sha256": "92ebb4a1723353bfe9b8362c171919f3939e6c0671d7f806055906b979befa4c"
+  },
+  "questions_total": 20895
+ },
+ "schema": 1,
+ "static_inputs": {
+  "assets_sources.json": "b3e9bfc45b199a5f1ba3474a11006e7a3edc06089acdb49732ff320179e25eb2",
+  "awards.json": "7148ffeb6152220c306fc4870f00dd46af903bf3600a84268d217368a9b8ffab",
+  "blacklist.json": "a1a431df6f0f2fd2d9d03ce7c5156ffa3799b7ad52987df69065b8019201f1b0",
+  "club_short.json": "d0da73734b74a8168a9c1365a4fc017497c2bd037e75406832578e9a1b57efff",
+  "crests.json": "d93518e3f6bc10ee5fd8dfbe55acf60ee0b8a98a5479d0c0562c3578f05fac3f",
+  "intl_lineups.json": "1434607892bfb9cf68d7585987afeb0995278dcd1fd94375578b7d7585951975",
+  "logos_map.json": "de35e7c588f0eb958152d68b33bb1f0d968abe411389f64a7a4ba787ce137c06",
+  "managers.json": "c414adfeffc4f6f914a6b91069ea81dab5b5dea07e1f9cabe00535bb6ae93c04",
+  "openfootball_wc2026.json": "e40ded54a3de56ff26bdb92dcedf4e702693f2c74abb7b2724d4641a89332a01",
+  "photos.json": "203545f70ea838f9c7f922164881c62c5ff2aadc4d3d3caecd1ed7399551a25b",
+  "wd_careers.json": "a5bd90051f34093dd57083344e43525140a1286d6dd41b7633d38435d2a56efa"
+ }
+}

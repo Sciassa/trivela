@@ -148,7 +148,7 @@ Contenuti dopo la v2:
 
 Decisione del committente (novembre 2026): semplificazione radicale. **Tutti i giochi usano solo il dataset Transfermarkt** `dcaribou/transfermarkt-datasets`. Le fonti di §0.3–§0.4 (openfootball, Wikipedia/Wikidata, StatsBomb, martj42, open-matchday, engsoccerdata, Fjelstul, ewenme, salimt) e l'archivio redazionale `content/` sono stati rimossi. Questa sezione prevale su §0.1–§0.4.
 
-- **Aggiornamento mensile** (v18): il workflow `.github/workflows/data-update.yml` riscarica il dataset il 3 di ogni mese, rigenera i pacchetti, fa girare i test dei dati e, se qualcosa è cambiato, apre una pull request `dati/aggiornamento-mensile` da rileggere e unire (mai un push diretto su `main`). Con la generazione riproducibile (§16) un mese senza dati nuovi non propone nulla.
+- **Aggiornamento automatico**: dalla v18 il workflow `data-update.yml` riscaricava il dataset il 3 di ogni mese, rigenerava i pacchetti e apriva una pull request. Dalla v29 lo sostituisce l'aggiornamento **quotidiano** della piattaforma dati (§0.14): fonti versionate, controlli, release verificate, pull request `dati/aggiornamento` da rileggere e unire (mai un push diretto su `main`). Con la generazione riproducibile (§16) un giorno senza dati nuovi non propone nulla.
 - **Copertura:** stagioni 2012/13–2025/26 di Serie A, Premier League, LaLiga, Bundesliga, Ligue 1, Champions, Europa e Conference League, Coppa Italia e Supercoppe; Mondiali 2006–2026 (gironi 2026); Europei 2008–2024; trasferimenti con cifra (quasi tutti dal 2004). Si perdono gli anni precedenti, la Serie B, le amichevoli e qualificazioni delle Nazionali e la stagione 2026/27 (il dataset si ferma al 6 luglio 2026).
 - **Coerenza:** si scartano le partite in cui gli eventi-gol non tornano con il risultato (nel dataset i rigori delle serie finali sono sommati ai gol).
 - **Il Mappamondo** è vuoto: Transfermarkt non fornisce coordinate. Il gioco è escluso dal sorteggio finché non si decide una fonte geografica.
@@ -222,7 +222,7 @@ Decisione del committente (novembre 2026): semplificazione radicale. **Tutti i g
 > **v20** (novembre 2026): **il telefono come un'app, in ogni verso** (§12.11). Le partite si giocano anche con il telefono in verticale (niente più avviso «ruota»), con un'impaginazione pensata per lui; in orizzontale testi e pulsanti un po' più grandi. L'Incrocio rifatto in rilievo: pali e traversa tridimensionali, rete arretrata, le caselle prese diventano tessere piene del colore del giocatore (§4.18).
 
 > **v19** (novembre 2026):
-> - **Formazioni di Mondiali ed Europei** dal 2006 (§0.10): Fjelstul World Cup Database per i Mondiali 2006–2022 (CC BY-SA 4.0) e `bokamosho98/EURO-1960-2024` per gli Europei 2008–2024 (decisione dell'utente). La Formazione su **partite a eliminazione diretta** (fino al 2012 solo tra grandi nazionali), via i gironi del 2026; le stesse formazioni danno numeri di maglia, titolari delle finali e semifinali, e un nome a 104 marcatori di Transfermarkt rimasti anonimi (classifiche e insiemi del 2006–2010).
+> - **Formazioni di Mondiali ed Europei** dal 2006 (§0.10): Fjelstul World Cup Database per i Mondiali 2006–2022 (CC BY-SA 4.0) e `bokamosho98/EURO-1960-2024` per gli Europei 2008–2024 (decisione dell'utente; sostituito nella PR 38 dalle voci di Wikipedia, CC BY-SA 4.0, §0.10). La Formazione su **partite a eliminazione diretta** (fino al 2012 solo tra grandi nazionali), via i gironi del 2026; le stesse formazioni danno numeri di maglia, titolari delle finali e semifinali, e un nome a 104 marcatori di Transfermarkt rimasti anonimi (classifiche e insiemi del 2006–2010).
 > - **Formazioni bilanciate** (§4.6): in ogni formazione, anche di club, i cinque da trovare delle due squadre sono noti più o meno uguale; le partite troppo squilibrate («Spagna–Burundi») non escono.
 > - **Nuovo gioco: L'Incrocio** (§4.18), il tris del calcio su una porta 3×3: le griglie si generano al momento dal motore (circa 332 milioni di combinazioni con tutti i campionati) e seguono il filtro campionati.
 
@@ -231,7 +231,7 @@ Decisione del committente (novembre 2026): semplificazione radicale. **Tutti i g
 > - **Più nazionali** (§4.17): l'Italia in tutte le sue partite, i gironi delle grandi, «fin dove è arrivata», «chi l'ha eliminata», «contro chi ha segnato»; La Formazione su tutto il Mondiale 2026 (43 invece di 10); più insiemi, classifiche e catene. Quota per gioco fino al 15%.
 > - **Ripetizioni** (§5.3): le domande già viste tornano dalle più vecchie; un gioco quasi esaurito sul dispositivo esce meno; i protagonisti riposano 12 partite; la memoria passa da un dispositivo all'altro (stanze e account).
 > - **Equità**: nei giochi a due domande a testa ognuno riceve una domanda più facile e una più difficile (§5.3).
-> - **Qualità e manutenzione**: generazione riproducibile (§16), lista nera dell'autore e strumento di revisione (§16), avviso sui filtri (§3.4), aggiornamento mensile automatico dei dati (§0.5), pacchetti in cache per versione (§12.7).
+> - **Qualità e manutenzione**: generazione riproducibile (§16), lista nera dell'autore e strumento di revisione (§16), avviso sui filtri (§3.4), aggiornamento automatico dei dati (§0.5; quotidiano con la piattaforma dati dalla v29, §0.14), pacchetti in cache per versione (§12.7).
 
 > **v17** (novembre 2026): **nazionali e grandi premi** dentro i giochi.
 > - Domande su **Mondiali ed Europei** (solo questi: niente Coppa America) in ogni gioco dove hanno senso (§4.17): famiglia «nazionali» del Tiro Secco, classifiche di Dal Dischetto, insiemi di La Decina e L'Asta, catene di Testa a Testa, numeri di maglia e formazioni del Mondiale 2026. Non in Mercato, Giramondo, Le Bandiere, Indovina lo Stemma e Indovina la Figurina. Sono una parte piccola di ogni gioco (al più il 12%), mai la maggioranza.
@@ -311,7 +311,7 @@ Decisione del committente (novembre 2026). Questa sezione prevale su tutte le pr
 
 - Almeno **1000 istanze per gioco** (verificato dai test: `data/tests/test_packs.py`). Stato v7: tiro_secco 3600, mercato 1300, decina 1400, dischetto 1336, formazione 1400, giramondo 1400, asta 1500, maglia 1500 (13.436 in tutto).
 - Fonte unica Transfermarkt (§0.5) con uno **strato di fatti verificati**: una partita entra nelle statistiche solo se gli eventi-gol tornano con il risultato (rigori delle serie finali ricalcolati a parte) e, dove serve, se presenze e formazioni sono complete (11 + 11). Classifiche ed elenchi si calcolano solo su finestre (competizione, squadra, stagioni) interamente coperte, e le dichiarano nel titolo.
-- **Unica eccezione alla fonte unica**: le **date di nascita degli allenatori**, che Transfermarkt non fornisce nel dataset, vengono da **Wikidata** (CC0; allenatori con identificativo Transfermarkt P2447, abbinati solo per nome esatto e univoco). File versionato: `data/static/managers.json`. Servono alle curiosità del tipo «quale allenatore ha vinto nel giorno del suo compleanno?» e «quali due allenatori nati lo stesso giorno si sono affrontati?».
+- **Unica eccezione alla fonte unica**: le **date di nascita degli allenatori**, che Transfermarkt non fornisce nel dataset, vengono da **Wikidata** (CC0; allenatori con identificativo Transfermarkt P2447, abbinati solo per nome esatto e univoco). File versionato: `data/static/managers.json`. Dalla chiusura della PR 38 il file contiene **solo dati Wikidata**: QID, data di nascita ed etichette inglesi e italiane normalizzate. L'abbinamento ai nomi dei referti Transfermarkt si fa alla lettura (`managers.load`), con la stessa regola: identico prima e dopo per 3.841 allenatori. Servono alle curiosità del tipo «quale allenatore ha vinto nel giorno del suo compleanno?» e «quali due allenatori nati lo stesso giorno si sono affrontati?».
 - 18 tipi di curiosità per il Tiro Secco (compleanni, gemelli di data di nascita, gol e autogol nella stessa partita, rossi lampo, rimonte, gol dalla panchina, omonimi, doppie maglie…), ognuno con distrattori verificati come errati.
 - **Un solo nome per persona**: l'indice dei nomi contiene solo persone (giocatori, allenatori, arbitri) con l'identificativo della fonte; i profili doppi (stesso nome e data di nascita) sono fusi. Due persone con nome identico restano distinte e la risposta è accettata se coincide con una qualsiasi di loro.
 
@@ -335,6 +335,65 @@ Decisione del committente (novembre 2026). Questa sezione prevale su tutte le pr
 - Grafica: stadio notturno animato (stelle, riflettori, pubblico, prato), sprite pixel-art per ogni gioco, tabellone a LED con punteggi animati, sorteggio a carte, coriandoli, lampi verde/rosso, transizioni a scatti. Sempre nel rispetto di `prefers-reduced-motion`.
 - I moduli (nuova sfida, sala d'attesa, torneo) sono pagine a scorrimento normale, a due colonne sugli schermi larghi; le schermate dei telefoni seguono §12.5.
 - Identità visiva «tramonto pixel» (§0.7) e menu principale rifatto.
+
+## 0.14 Decisione v29: piattaforma dati (PR 38)
+
+Richiesta dell'utente (dicembre 2026): una piattaforma dati gratuita, indipendente dai fornitori, con aggiornamento quotidiano, provenienza e controlli. **Non cambia nessuna domanda.** I documenti di riferimento sono in `docs/`:
+
+- [architettura](docs/architecture/data-platform.md);
+- [modello canonico](docs/architecture/canonical-data-model.md);
+- [registro delle fonti](docs/data-sources/source-registry.md) e [licenze](docs/data-sources/licensing.md);
+- [operazioni](docs/data-pipeline/operations.md), [rollback](docs/data-pipeline/rollback.md) e [baseline](docs/data-pipeline/baseline.md);
+- [validazione](docs/data-quality/validation.md).
+
+- **Strati**:
+  - bronze: copie immutabili di ogni versione delle fonti, con checksum;
+  - silver: modello canonico con ID `trv:<tipo>:<hash>` e provenienza per riga; gli ID dei fornitori stanno solo nel crosswalk `meta.entity_external_ids`;
+  - gold: `gold/transfermarkt_compat.duckdb`, le 13 tabelle che i generatori leggono, ricostruite con nomi, tipi, valori e ordine originali.
+
+  Il codice è in `data/trivela_data/platform/`; il magazzino in `data/warehouse/`, mai versionato.
+- **Generatori invariati**: leggono il gold attraverso `TRIVELA_TM_DB` e scrivono in una copia di lavoro attraverso `TRIVELA_PACKS_OUT`. Senza le variabili tutto è come prima. Il gold è identico al file Transfermarkt (hash ordinato, tabella per tabella) e i pacchetti generati dal gold sono **identici byte per byte** a quelli di prima. I contratti JSON (manifest, `entities.json`, pacchetti) e gli ID pubblici (`tm:p:`, `x:p:`, `comp:`…) non cambiano.
+- **Fonti** (registro in `platform/registry.py`, regole applicate dal codice):
+  - **Transfermarkt** resta l'unica fonte del gold e delle domande (§0.5): i `gold_domains` sono una decisione di prodotto;
+  - **Reep** (CC0) collega gli ID dei fornitori: 2,15 milioni di collegamenti `bridged`, 3 `ambiguous` registrati come conflitti e mai fusi;
+  - **openfootball world/leagues** (CC0) entra solo nel silver e nella copertura (45.023 partite di 31 competizioni fuori dal dataset), senza toccare i filtri dei 5 campionati;
+  - i **file statici** (Wikidata, formazioni internazionali, asset) sono registrati con checksum;
+  - **StatsBomb** solo in valutazione (sandbox);
+  - **Open-Matchday** (non commerciale) fuori dalla pipeline;
+  - **API-Football e Sportmonks** pronti ma disattivati finché non c'è un accordo scritto (niente acquisti);
+  - **Sofascore, Flashscore, Diretta e OneFootball** vietati.
+- **Automazione completa** (hardening della PR 38, decisione dell'utente: l'unico compito ordinario è rivedere e unire le PR). `.github/workflows/data-platform.yml` sostituisce l'aggiornamento mensile e ha due job, più un workflow a parte per la verifica delle PR:
+  - **candidate**, ogni giorno: versioni più recenti delle fonti (solo quelle cambiate; quelle aperte invariate si riprendono dall'ultima release approvata) e, il primo lunedì del mese, i file di `data/static` (premi, date degli allenatori e carriere da Wikidata, fase finale del Mondiale 2026, formazioni internazionali), che il file precedente sostituisce in caso di errore o risposta parziale. Poi controlli, una **prerelease** `candidate-…` e, solo se qualcosa cambia, la PR `dati/aggiornamento`;
+  - **approve**, dopo ogni merge che tocca i dati (compresa questa PR): ricostruisce le versioni fissate in `data/state/approved.json` (commit, stamp, ETag con sha256), richiede i pacchetti committati byte per byte e pubblica la **release approvata** `data-…`, l'unica «latest», più il bronze delle fonti aperte;
+  - **verify** (`data-verify.yml`), su ogni PR: se la PR tocca i dati, la stessa ricostruzione e la parità a perdita zero contro `main`; altrimenti risulta superato subito. Sta in un workflow suo perché è un controllo obbligatorio di `main`: un job saltato conta come superato, quindi nessun altro evento deve poterlo segnare (test `test_workflows.py`). Le PR del bot non avviano workflow da sole (limite del `GITHUB_TOKEN`): il job candidate fa partire `ci.yml` e `data-verify.yml` sul branch della PR e aspetta che i tre controlli finiscano (`prchecks.py`).
+- **Stato approvato:** `data/state/approved.json` è l'unico watermark. Avanza solo con il merge: una PR chiusa non fa avanzare nulla e la novità viene riproposta. Una release approvata si pubblica solo per un commit già su `main` (job approve limitato a `main` e controllo `release.merged_into_default` prima di ogni pubblicazione).
+- **Perdita zero:** nessuna domanda, entità, campo, famiglia di ID o conteggio di dominio della baseline approvata (su `main`) può sparire. Una rimozione richiede un'eccezione esplicita in `data/baseline/exceptions.json`, legata alla baseline e approvata con il merge; la candidate la propone da sola e lo dichiara nel titolo della PR.
+- **Prima le approvate:** quando i tetti di un pacchetto (`generate.cap`) o una deduplica (una domanda per giocatore, squadra e numero nella Maglia) devono scegliere, le domande della baseline approvata (`data/baseline/ids.json.gz`, `approved.py`) passano davanti alle nuove; le nuove riempiono lo spazio che resta. L'ordine del file non dipende da cosa è approvato, e dopo `baseline --accept` la rigenerazione dà file identici. Così un dato nuovo non fa uscire per caso una domanda già pubblicata.
+- **Date dai dati:** la data che le domande dichiarano («dati al …»), la fine delle finestre delle stagioni, il limite dei trasferimenti e gli ultimi anni di premi e carriere si ricavano dall'ultima partita del dataset (`tm_core.data_dates`), mai dall'orologio. Una data dichiarata diversa da quella dei dati blocca la pubblicazione. Con il dataset attuale i testi sono identici a prima.
+- **Fonti in errore:**
+  - una fonte essenziale (Transfermarkt, i file statici) che non si ottiene blocca tutto;
+  - una opzionale (Reep, openfootball) torna alla versione approvata;
+  - un file vuoto, illeggibile o con meno record della versione approvata è un errore, mai «una fonte senza dati».
+- **Record incompleti:** le partite senza risultato, non giocate o datate fuori dalla propria stagione sono marcate in `silver.matches.record_status`. Non si correggono e non alimentano domande.
+- **Archiviazione gratuita:** GitHub Releases. Le approvate e i bronze delle fonti aperte si conservano sempre; le candidate per 30 giorni. `trivela-open.duckdb` e i Parquet si consultano senza ricostruire nulla. Transfermarkt e StatsBomb **non vengono ripubblicati** (solo versione e checksum; il file Transfermarkt resta nella cache di Actions, privata, come acceleratore). Niente Git LFS, niente database nella storia di git.
+- **Accesso alle fonti:** nessuna fonte attiva richiede account o chiavi; l'unico segreto è il `GITHUB_TOKEN` creato da GitHub. Restano fuori dall'automazione:
+  - gli asset grafici: la build richiede gli originali Commons in cache e i loghi senza licenza non si possono depositare in una release;
+  - le API commerciali: serve un accordo scritto, non una chiave.
+- **Baseline:** `data/baseline/` (fotografia del dataset e dei pacchetti, elenco degli ID). I pacchetti committati cambiano solo insieme alla baseline (`test_committed_app_data_matches_the_baseline`).
+- **Solo calcio maschile** (requisito tassativo dell'utente, correzione B1 della revisione finale): una riga entra nel silver o in una release solo se un dato strutturato dice che è calcio maschile; la mancanza di informazione non basta mai ([perimetro](docs/data-sources/perimeter.md), `platform/perimeter.py`):
+  - premi: il vincitore ha come unico P21 «maschio» su Wikidata e il premio non è classificato come calcio femminile. Mai l'ID Transfermarkt come prova. `data/static/awards.json` tiene solo gli uomini e il numero degli esclusi (2 nel dicembre 2026), mai chi sono;
+  - openfootball: solo le competizioni dell'elenco rivisto `platform/openfootball_men.json`; una competizione nuova resta fuori (anche dal bronze) finché non viene rivista;
+  - StatsBomb: solo `competition_gender == "male"`;
+  - Reep: mai un'entità che Reep marca `women`; il registro grezzo non si ripubblica.
+
+  Il controllo `perimeter.men_only` blocca la run se il silver contiene qualcosa fuori perimetro, e lo stesso controllo gira su ogni asset di una release prima del caricamento.
+- **Licenze di ciò che si pubblica** (correzione B2): una release contiene solo ciò che `platform/licensing.py` dichiara, file per file e colonna per colonna, con licenza e provenienza nel manifest. Bronze pubblici solo per openfootball world e leagues; nessun bronze per i file di `data/static`, che sono versionati da git (`intl_lineups.json` è CC BY-SA 4.0, Fjelstul e Wikipedia, ma si distribuisce dal repository). Il nome Transfermarkt degli allenatori non esce mai dal magazzino ([licenze](docs/data-sources/licensing.md)).
+- **Pubblicazione riprendibile** (correzione C1): bozza, caricamento, verifica di ogni asset riscaricato e solo dopo pubblicazione, sempre come ultimo passo del job, dopo i test. Un nuovo tentativo riprende senza duplicati; un contenuto diverso sotto lo stesso tag blocca tutto ([operazioni](docs/data-pipeline/operations.md)).
+- **File del repository** (chiusura della PR 38): ogni file di `data/static` dichiara provenienza, licenza e base di pubblicazione in `licensing.REPO_STATIC` (test bloccante):
+  - `intl_lineups.json` contiene i Mondiali di Fjelstul e gli Europei di Wikipedia, entrambi CC BY-SA 4.0; bokamosho98 non è più una fonte (§0.10);
+  - `managers.json` contiene solo Wikidata;
+  - i loghi di luukhopman restano un'eccezione decisa dall'utente (§0.8).
+- **Motivi delle eccezioni** (C3): un'eccezione di parità vale solo con un motivo scritto a mano e specifico; il segnaposto proposto dalla candidate fa fallire la verifica.
 
 ## 0.13 Decisione v26: carriere dei giocatori da Wikidata
 
@@ -390,11 +449,18 @@ Richiesta dell'utente: un accesso «anche banale» con username e password, perc
 
 ## 0.10 Decisione v19: formazioni dei Mondiali e degli Europei
 
-Il dataset Transfermarkt ha le formazioni titolari delle nazionali solo per i gironi del Mondiale 2026. Per le edizioni precedenti l'utente ha deciso due fonti, versionate in `data/static/intl_lineups.json` (`uv run python -m trivela_data.intl`, commit fissati nel codice):
-- **Mondiali 2006–2022**: *Fjelstul World Cup Database* (`jfjelstul/worldcup`), **CC BY-SA 4.0**, © 2023 Joshua C. Fjelstul, Ph.D. Attribuzione nelle fonti dell'app; i dati sono modificati (abbinati a Transfermarkt) e le domande che li usano sono anch'esse CC BY-SA 4.0. Titolari completi in tutte le 320 partite.
-- **Europei 2008–2024**: `bokamosho98/EURO-1960-2024`, **nessuna licenza dichiarata**, dati che vengono dal sito UEFA. Usata **per decisione dell'utente, sotto la sua responsabilità** (come i loghi di §0.8); si tengono solo le squadre con undici titolari registrati. StatsBomb Open Data è stato scartato: i suoi termini vietano di ridistribuire i dati.
-- **Abbinamento**: una partita va alla partita Transfermarkt dello stesso giorno (o del giorno accanto) tra le stesse squadre (535 su 535). Un giocatore va al suo ID Transfermarkt quando nome e data di nascita coincidono, o data di nascita, nazionale e cognome indicano un solo giocatore; altrimenti è **importato con il nome della fonte** e un ID suo (`x:p:…`), uguale nelle due fonti, e vale come ogni altro giocatore: può essere tra i cinque da trovare e il correttore lo riconosce (decisione dell'utente: niente oscuramenti né mezze misure). 760 persone senza Transfermarkt.
-- **Marcatori senza nome**: chi ha smesso prima del 2012 è nel dataset senza nome; il gol della fonte allo stesso minuto, per la stessa squadra e nella stessa partita gli dà nome e data di nascita (104 giocatori).
+Il dataset Transfermarkt ha le formazioni titolari delle nazionali solo per i gironi del Mondiale 2026. Per le edizioni precedenti servono due fonti, entrambe **CC BY-SA 4.0** e **pubbliche nel repository**: `data/static/intl_lineups.json` (`uv run python -m trivela_data.intl`, `intl_store.py`), con licenza, attribuzione e versione esatta di ogni input nel file (`about`).
+
+**PR 38, dicembre 2026 (decisione dell'utente: «individua una fonte alternativa compatibile, evitando perdite informative»).** `bokamosho98/EURO-1960-2024` non dichiara licenza né provenienza e copia i dati di UEFA.com: usarlo, anche in privato con un commit fissato, non dava il diritto di pubblicare ciò che se ne ricava. È stato tolto del tutto e sostituito dalle voci della **Wikipedia in inglese**.
+
+Le due fonti:
+- **Mondiali 2006–2022**: *Fjelstul World Cup Database* (`jfjelstul/worldcup`), **CC BY-SA 4.0**, © 2023 Joshua C. Fjelstul, Ph.D. Attribuzione nelle fonti dell'app; i dati sono modificati (abbinati a Transfermarkt) e le domande che li usano sono anch'esse CC BY-SA 4.0. Titolari completi in tutte le 320 partite. Commit e sha256 dei file in `about.wc`.
+- **Europei 2008–2024**: voci della **Wikipedia in inglese** (*UEFA Euro AAAA Group X*, *knockout stage*, *final*, *squads*: 41 voci), **CC BY-SA 4.0**, contributori di en.wikipedia.org. Ogni voce è fissata a una revisione (`about.euro.pages`: revid e sha256 del testo). Si legge solo con `index.php?action=raw&oldid=…`, poche pagine al mese, con un User-Agent dichiarato e i limiti di `assets.polite_get` (nessuno scraping di pagine HTML). `wp_euro.py` legge le tabelle delle formazioni: titolari e **sostituti entrati** (`{{subon}}`), come Fjelstul. Le riserve non entrate restano fuori: la vecchia fonte le contava come presenze. Numero di maglia, ruolo (GK/DF/MF/FW) e data di nascita vengono dalla voce della rosa, i marcatori da `{{goal}}`; gli autogol restano fuori, il recupero si somma (45+2 → 47). Una voce incoerente ferma la ricostruzione (`SourceError`): un giocatore fuori rosa, una squadra senza undici titolari o un numero diverso dalla rosa. Tutte le 215 partite hanno le due formazioni (prima 185).
+- Il rinnovo mensile (`platform/static_refresh.py`) riprende l'ultimo commit di Fjelstul e le revisioni correnti delle 41 voci e ricostruisce il file a freddo. Il livello Transfermarkt vede solo i Mondiali del file (`TRIVELA_INTL_SCOPE=wc`): gli stessi input danno lo stesso file su ogni runner. Il file cambia solo con una PR, che passa dalla parità.
+- **Effetto sui pacchetti** (perdita zero, §0.14): nessuna domanda né entità persa per errore. Le 169 domande che citavano bokamosho98 ora citano Wikipedia, e lo stesso fanno quelle nuove: 171 in tutto, in Maglia, Formazione, Asta, Tiro Secco e L'Incrocio. Arrivano 5 formazioni dell'Europeo 2020 e 5 domande della Maglia: 2 degli Europei (2008 e 2020) e 3 di club, che entrano nei posti lasciati liberi sotto i tetti del pacchetto. Cinque domande della Maglia escono con un'eccezione motivata una per una (`data/baseline/exceptions.json`). Quattro contavano come partite le panchine senza ingresso: Trossard 2020, Veloso 2008, El Shaarawy 2024, Piatek 2024. L'ultima, Forsberg 2016, è centrocampista nella rosa di Wikipedia, quindi il 6 non è più un numero anomalo. Quando i tetti dei pacchetti o la regola «una domanda per fatto» devono scegliere, le domande approvate vengono prima delle nuove (`approved.py`, §0.14): per questo nessun'altra domanda approvata esce. L'universo di L'Incrocio perde 9 giocatori che agli Europei erano solo in panchina, quindi «ha giocato un Europeo» non era vero.
+- StatsBomb Open Data è stato scartato: i suoi termini vietano di ridistribuire i dati.
+- **Abbinamento**: una partita va alla partita Transfermarkt dello stesso giorno (o del giorno accanto) tra le stesse squadre (535 su 535). Un giocatore va al suo ID Transfermarkt quando nome e data di nascita coincidono, o data di nascita, nazionale e cognome indicano un solo giocatore; altrimenti è **importato con il nome della fonte** e un ID suo (`x:p:…`), uguale nelle due fonti, e vale come ogni altro giocatore: può essere tra i cinque da trovare e il correttore lo riconosce (decisione dell'utente: niente oscuramenti né mezze misure). Quando le due fonti scrivono in modo diverso la data o il cognome valgono anche, sempre con un solo candidato della stessa nazionale, lo stesso cognome con la data di nascita entro un mese (Sommer: 7 o 17 dicembre 1988) e la stessa data con il cognome traslitterato in un altro modo (Husiev/Gusev). 707 persone senza Transfermarkt.
+- **Marcatori senza nome**: chi ha smesso prima del 2012 è nel dataset senza nome; il gol della fonte allo stesso minuto, per la stessa squadra e nella stessa partita gli dà nome e data di nascita (104 giocatori). Un gol nel recupero che Transfermarkt segna al 45' o al 90' vale per il minuto della fonte, solo se nessun gol coincide già (Vastić, 90+3 di Austria-Polonia 2008).
 - **Nazionalità mancanti (v28)**: per alcuni giocatori noti il dataset lascia vuoto `country_of_citizenship` (Quagliarella, Handanovic, Nainggolan, Seferovic…). In quel caso la nazionale per cui il giocatore è sceso in campo a un Mondiale o a un Europeo (formazioni di Transfermarkt e di queste fonti) è la sua nazionalità, **solo se è una sola**; una nazionalità data dal dataset non si cambia mai (`TM._nat_from_teams`, nomi dei Paesi allineati con `TEAM_NAT`). Oggi 114 giocatori. Effetti: «Italia × Sampdoria» accetta Quagliarella in L'Incrocio, Handanovic guida gli sloveni della Serie A, Seferovic entra tra gli svizzeri.
 
 ## 0.9 Decisione v17: albo d'oro di Pallone d'oro e Scarpa d'oro da Wikidata
@@ -1412,6 +1478,8 @@ trivela/
 │  └─ audio/               # musica ed effetti sintetizzati
 ├─ data/
 │  ├─ trivela_data/        # tm_core (strato dei fatti), gen_lists, gen_matches, gen_players, gen_quiz, managers, postprocess, generate, sync
+│  │  └─ platform/         # piattaforma dati v29 (§0.14): registro, adattatori, bronze/silver/gold, qualità, parità, release
+│  ├─ baseline/            # baseline di dati e pacchetti (v29)
 │  ├─ static/managers.json # date di nascita degli allenatori (Wikidata)
 │  └─ tests/               # invarianti dei pacchetti (≥ 1000 domande per gioco, ecc.)
 └─ tools/                  # e2e.mjs (stanze con relay locale), shots.mjs (controllo visivo)
@@ -1427,6 +1495,7 @@ trivela/
 - **Dati**: test sui generatori (ogni istanza usa solo campi `concordant`), report di copertura per anno e per competizione, validatore dell'archivio redazionale.
 - **UI**: screenshot di riferimento per Prima Pagina e schermate principali; overlay di orientamento.
 - **Generazione riproducibile** (v18): lo stesso dataset dà sempre gli stessi pacchetti, byte per byte (DuckDB a un thread, seme fisso per l'ordine degli insiemi in Python, ID delle catene di Testa a Testa legati ai giocatori della catena). Serve alla cronologia delle domande viste: un ID indica sempre la stessa domanda. Il passaggio alla v18 ha cambiato una volta sola il contenuto di 681 domande su 21.744 (quasi sempre le opzioni sbagliate della stessa domanda).
+- **Piattaforma dati** (v29, §0.14): gold identico al bronze, pacchetti identici alla baseline o classificati (`identical`, `additive`, `new_information`, `suspect`, `regression`), controlli di qualità con soglie esplicite (`docs/data-quality/validation.md`), test in `data/tests/test_platform.py`.
 - **Revisione dell'autore** (v18): `uv run python -m trivela_data.review --game <id>` scrive in `data/review/` un campione di ogni generatore; `--ban <id> --why "…"` mette la domanda nella lista nera `data/static/blacklist.json`, tolta alla generazione successiva (`test_editorial_blacklist_is_applied`). È uno strumento dell'autore: per i giocatori niente pulsanti «contesta» (invariante 3).
 
 ---
@@ -1436,7 +1505,8 @@ trivela/
 - openfootball (v26, §0.12): pubblico dominio (CC0); citato comunque nelle fonti delle domande che lo usano.
 - Wikidata: CC0 (date degli allenatori, premi, carriere dei giocatori dalla v26, §0.13; citata nelle fonti di L'Incrocio). Wikipedia: CC BY-SA — salvare solo brevi citazioni + URL; pagina "Crediti" con attribuzioni.
 - Stemmi e foto (v16, §0.8): solo file di Wikimedia Commons con licenza CC0, pubblico dominio, CC BY o CC BY-SA; ogni file è elencato con autore, licenza e pagina in `apps/web/public/data/assets-manifest.json` e nella pagina «Fonti dei dati» (sezione «Autori e licenze di stemmi e foto», caricata a richiesta). L'attribuzione compare anche alla rivelazione dello stemma e della figurina. Le versioni trasformate restano sotto la licenza dell'originale.
-- StatsBomb Open Data: attribuzione secondo i loro termini.
+- StatsBomb Open Data: attribuzione secondo i loro termini; dalla v29 solo in valutazione e mai ripubblicato (§0.14).
+- Piattaforma dati (v29): licenze, rischi e cosa si ripubblica nelle release sono in `docs/data-sources/licensing.md`. Transfermarkt non viene ripubblicato: la CC0 dichiarata dall'autore del dataset non è considerata sufficiente.
 - Dataset di terzi e API di livello B: usare solo secondo licenza; documentare la licenza di ogni connettore in `data/ingest/<fonte>/LICENSE.md`.
 - Font e campioni audio: solo licenze aperte (OFL, CC0) o produzione propria.
 - I fatti calcistici non sono oggetto di diritto d'autore, ma le banche dati sì (diritto *sui generis* UE): niente estrazioni sostanziali da fonti che non lo consentono.

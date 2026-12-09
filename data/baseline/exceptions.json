@@ -1,0 +1,15 @@
+{
+ "base_baseline_sha256": "3432c2961c54bcadac284795efdfc1160d667474f5a8323e080aa284004df398",
+ "candidate": "pr-38-wikipedia-euro",
+ "note": "Rimozioni del passaggio delle formazioni degli Europei da bokamosho98 (licenza non verificabile) a Wikipedia (CC BY-SA 4.0): correzioni della fonte, non fatti persi per errore.",
+ "items": {
+  "maglia": {
+   "05987a5c5080": "Trossard agli Europei 2020 giocò una sola partita (Belgio-Finlandia, titolare); la vecchia fonte bokamosho98 contava anche le quattro panchine senza ingresso, e la Maglia chiede lo stesso numero in almeno due partite giocate.",
+   "6b200cfba4f2": "Miguel Veloso agli Europei 2008 giocò una sola partita (Svizzera-Portogallo); bokamosho98 contava anche tre panchine senza ingresso, e la Maglia chiede lo stesso numero in almeno due partite giocate.",
+   "a9742665728c": "El Shaarawy agli Europei 2024 giocò una sola partita (Svizzera-Italia, ottavi); bokamosho98 contava anche tre panchine senza ingresso, e la Maglia chiede lo stesso numero in almeno due partite giocate.",
+   "c795b7c61836": "Piatek agli Europei 2024 giocò una sola partita (Polonia-Austria); bokamosho98 contava anche due panchine senza ingresso, e la Maglia chiede lo stesso numero in almeno due partite giocate.",
+   "f4466e14bf4d": "Forsberg agli Europei 2016 è centrocampista nella rosa di Wikipedia (MF) mentre bokamosho98 lo dava attaccante: il 6 di un centrocampista è un numero classico, non più anomalo, e la Maglia scarta i numeri classici."
+  }
+ },
+ "entities": {}
+}

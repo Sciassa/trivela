@@ -14,3 +14,6 @@ data/build/
 __pycache__/
 *.pyc
 .DS_Store
+
+# PR 38: local warehouse of the data platform (bronze/silver/gold, never committed)
+data/warehouse/
