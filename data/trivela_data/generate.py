@@ -255,6 +255,8 @@ def main(only: list[str] | None = None) -> None:
     for game, items in packs.items():
         dump(PACKS_OUT / "games" / f"{game}.json", items)
     dump(PACKS_OUT / "entities.json", entities)
+    # CC BY-SA 4.0 §3(a)(1)(C): the notice must carry the URI of the licence
+    CC_BY_SA = "https://creativecommons.org/licenses/by-sa/4.0/"
     manifest = {
         # the version is the fingerprint of the packs (v18): the app asks for games/<id>.json?v=<version>, cached once per update
         "version": hashlib.sha1(json.dumps(packs, ensure_ascii=False, sort_keys=True).encode()).hexdigest()[:12],
@@ -271,10 +273,12 @@ def main(only: list[str] | None = None) -> None:
             {"family": "openfootball", "label": "openfootball (fase a eliminazione diretta dei Mondiali 2026, verificata su Transfermarkt; controllo dei risultati dei campionati)",
              "url": "https://github.com/openfootball", "licence": "CC0 1.0 (pubblico dominio)"},
             {"family": "fjelstul", "label": "Fjelstul World Cup Database (formazioni dei Mondiali 2006–2022)", "url": "https://github.com/jfjelstul/worldcup",
-             "licence": "CC BY-SA 4.0, © 2023 Joshua C. Fjelstul, Ph.D. (dati modificati: abbinati a Transfermarkt); le domande che li usano sono CC BY-SA 4.0"},
+             "licence": f"CC BY-SA 4.0 ({CC_BY_SA}), © 2023 Joshua C. Fjelstul, Ph.D. (dati modificati: abbinati a Transfermarkt); le domande che li usano sono CC BY-SA 4.0"},
             {"family": "wikipedia", "label": "Wikipedia in inglese (formazioni degli Europei 2008–2024, revisioni fissate)",
              "url": "https://en.wikipedia.org/wiki/UEFA_European_Championship",
-             "licence": "CC BY-SA 4.0, autori delle voci di Wikipedia (dati modificati: abbinati a Transfermarkt); le domande che li usano sono CC BY-SA 4.0"},
+             "licence": (f"CC BY-SA 4.0 ({CC_BY_SA}), autori delle voci di Wikipedia (dati modificati: abbinati a Transfermarkt); "
+                         "le domande che li usano sono CC BY-SA 4.0. Voci e revisioni usate: data/static/intl_lineups.json (about.euro.pages) "
+                         "nel repository del progetto")},
             {"family": "football-logos", "label": "luukhopman/football-logos (loghi delle squadre, vedi assets-manifest.json)",
              "url": "https://github.com/luukhopman/football-logos", "licence": "non dichiarata: usati per decisione dell'utente (SPEC §0.8)"},
         ],

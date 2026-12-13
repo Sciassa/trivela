@@ -1,6 +1,6 @@
 {
-  "version": "55b384557518",
-  "generatedAt": "2026-12-09T22:33:54+00:00",
+  "version": "a97a7e43d774",
+  "generatedAt": "2026-12-13T09:21:23+00:00",
   "snapshot": "2026-07-06",
   "counts": {
     "tiro_secco": 6552,
@@ -61,13 +61,13 @@
       "family": "fjelstul",
       "label": "Fjelstul World Cup Database (formazioni dei Mondiali 2006–2022)",
       "url": "https://github.com/jfjelstul/worldcup",
-      "licence": "CC BY-SA 4.0, © 2023 Joshua C. Fjelstul, Ph.D. (dati modificati: abbinati a Transfermarkt); le domande che li usano sono CC BY-SA 4.0"
+      "licence": "CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/), © 2023 Joshua C. Fjelstul, Ph.D. (dati modificati: abbinati a Transfermarkt); le domande che li usano sono CC BY-SA 4.0"
     },
     {
       "family": "wikipedia",
       "label": "Wikipedia in inglese (formazioni degli Europei 2008–2024, revisioni fissate)",
       "url": "https://en.wikipedia.org/wiki/UEFA_European_Championship",
-      "licence": "CC BY-SA 4.0, autori delle voci di Wikipedia (dati modificati: abbinati a Transfermarkt); le domande che li usano sono CC BY-SA 4.0"
+      "licence": "CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/), autori delle voci di Wikipedia (dati modificati: abbinati a Transfermarkt); le domande che li usano sono CC BY-SA 4.0. Voci e revisioni usate: data/static/intl_lineups.json (about.euro.pages) nel repository del progetto"
     },
     {
       "family": "football-logos",
@@ -120,7 +120,7 @@
       "excluded_blacklist": 0
     },
     "maglia": {
-      "kept": 5432,
+      "kept": 5434,
       "excluded_show": 0,
       "excluded_not_notable": 0,
       "excluded_blacklist": 0
@@ -865,13 +865,13 @@
       "0:2006": 7,
       "0:2008": 12,
       "0:2010": 8,
-      "0:2012": 5,
+      "0:2012": 6,
       "0:2014": 20,
       "0:2016": 12,
       "0:2018": 20,
       "0:2021": 14,
       "0:2022": 38,
-      "0:2024": 29,
+      "0:2024": 27,
       "0:2026": 57,
       "16:2013": 11,
       "16:2014": 4,
@@ -918,7 +918,7 @@
       "4:2017": 20,
       "4:2018": 10,
       "4:2019": 18,
-      "4:2020": 12,
+      "4:2020": 13,
       "4:2021": 16,
       "4:2022": 17,
       "4:2023": 18,

@@ -218,7 +218,8 @@ def cmd_candidate(a) -> int:
             (ctx.reports / "parity.json").write_text(json.dumps(rep, indent=1, ensure_ascii=False), encoding="utf-8")
             structural = (ctx.dataset["status"] == "regression" or rep["public_ids"]["lost_prefixes"]
                           or rep["manifest"]["status"] == "regression" or rep["entities"]["lost_fields"]
-                          or any(g.get("lost_fields") or g.get("why") for g in rep["games"].values()))
+                          or any(g.get("lost_fields") or g.get("why") for g in rep["games"].values())
+                          or any(g.get("why") for g in rep["content"]["games"].values()))
             if structural:
                 raise Blocked("structural regression (missing pack, field or id family, or gold differs from bronze)")
         tag = f"candidate-{dt.date.today():%Y%m%d}-{ctx.run_id[-6:]}"
@@ -323,8 +324,18 @@ def cmd_verify(a) -> int:
         lines = [f"# Verifica della pull request {ctx.run_id}", "",
                  ("Le fonti alle versioni dello stato proposto (`data/state/approved.json`) ricostruiscono i dati "
                  "dell'app committati **byte per byte**."), "", _sources_md(ctx, approved)]
-        if base is None:
-            lines.append(f"Nessuna baseline approvata su `{ref}`: questa PR crea la prima.")
+        if base is None and ref:
+            # no baseline on the default branch yet (the pull request that creates it): its committed packs are the
+            # approved content, compared question by question and fact by fact
+            rep = parity.content_report(PACKS_OUT, ref)
+            (ctx.reports / "parity.md").write_text("# Rapporto di parità\n" + "\n".join(parity.content_markdown(rep)) + "\n",
+                                                   encoding="utf-8")
+            lines.append(f"Nessuna baseline approvata su `{ref}`: questa PR crea la prima. Contenuto contro i pacchetti "
+                         f"di `{ref}`, domanda per domanda e fatto per fatto: **{rep['status']}**.")
+            if rep["status"] == "regression":
+                raise Blocked(f"content parity against the packs of {ref}: regression (see parity.md)")
+        elif base is None:
+            lines.append("Nessuna baseline approvata: questa PR crea la prima.")
         else:
             rep = parity.output_parity(PACKS_OUT, approved=base)
             (ctx.reports / "parity.md").write_text(parity.to_markdown(rep), encoding="utf-8")

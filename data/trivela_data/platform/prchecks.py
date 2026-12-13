@@ -9,6 +9,12 @@ the required app on the pull request's head commit, waits for them to finish and
 pull request's merge state. A required check that never starts is an error of the automation (the job fails, so the
 owner is told); a check that runs and fails is the pull request's verdict, reported as such.
 
+Only `success` passes. GitHub's rulesets accept a `skipped` or `neutral` required check as satisfied, but nothing was
+verified: such a check (or a cancelled or timed-out one) is treated like a check that never ran, an error of the
+automation even with --allow-failed. Only check runs of the head commit itself count (`head_sha`), and the pull
+request must still point at that commit when the checks finish, so an old run or a superseded head is never read as
+the verdict of the current one.
+
     python -m trivela_data.platform pr-checks --sha <head sha> --pr <number> [--allow-failed]
 """
 
@@ -23,7 +29,9 @@ from .ghrelease import GitHubAPI
 
 DEFAULT_REQUIRED = ("web", "data", "verify")
 GITHUB_ACTIONS_APP = 15368
-OK = {"success", "neutral", "skipped"}
+OK = {"success"}
+FAILED = {"failure"}          # the check ran and found a problem: the pull request's verdict
+# every other conclusion (skipped, neutral, cancelled, timed_out, action_required, stale) verified nothing
 
 
 def required_checks(api: GitHubAPI, branch: str = "main") -> list[tuple[str, int | None]]:
@@ -43,6 +51,8 @@ def latest_runs(api: GitHubAPI, sha: str) -> dict[tuple[str, int], dict]:
     runs = api._json("GET", f"commits/{sha}/check-runs?per_page=100&filter=latest") or {}
     out: dict[tuple[str, int], dict] = {}
     for r in runs.get("check_runs", []):
+        if r.get("head_sha", sha) != sha:
+            continue
         key = (r["name"], (r.get("app") or {}).get("id"))
         if key not in out or r["id"] > out[key]["id"]:
             out[key] = r
@@ -83,7 +93,14 @@ def verdict(res: dict, *, allow_failed: bool) -> tuple[int, str]:
         state = ("NON PARTITO" if n in res["missing"] else "ancora in corso" if n in res["pending"]
                  else res["conclusions"].get(n, "?"))
         lines.append(f"- {n}: {state}" + (f" ({res['urls'][n]})" if res["urls"].get(n) else ""))
-    failed = sorted(n for n, c in res["conclusions"].items() if c not in OK)
+    failed = sorted(n for n, c in res["conclusions"].items() if c in FAILED)
+    unverified = sorted(n for n, c in res["conclusions"].items() if c not in OK and c not in FAILED)
+    if res.get("head_moved"):
+        return 1, "\n".join(lines + [(f"La PR non punta più al commit controllato ({res['head_moved']}): "
+                                      "i controlli non valgono per la sua testa attuale.")])
+    if unverified:
+        return 1, "\n".join(lines + [(f"Controlli obbligatori conclusi senza verificare nulla: {', '.join(unverified)} "
+                                      "(saltati, neutri o annullati non bastano).")])
     if res["missing"]:
         return 1, "\n".join([*lines, ("Un controllo obbligatorio non è partito: la PR non si potrebbe unire. "
                                       "Controlla che ci.yml e data-verify.yml accettino workflow_dispatch.")])
@@ -97,13 +114,18 @@ def verdict(res: dict, *, allow_failed: bool) -> tuple[int, str]:
 def main(sha: str, pr: int | None, *, allow_failed: bool) -> int:
     api = GitHubAPI()
     res = wait(api, sha)
-    code, text = verdict(res, allow_failed=allow_failed)
+    info = None
     if pr:
         try:
             info = api._json("GET", f"pulls/{pr}")
-            text += f"\nStato di unione della PR #{pr}: {info.get('mergeable_state')}"
         except urllib.error.HTTPError:
             pass
+        head = ((info or {}).get("head") or {}).get("sha")
+        if head and head != sha:
+            res["head_moved"] = head
+    code, text = verdict(res, allow_failed=allow_failed)
+    if info:
+        text += f"\nStato di unione della PR #{pr}: {info.get('mergeable_state')}"
     print(text)
     summary = os.environ.get("GITHUB_STEP_SUMMARY")
     if summary:

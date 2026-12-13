@@ -1,26 +1,26 @@
 {
- "app_data_sha256": "6747ebde4216e924554baad8535652934914d1574d8cbf57e510fcf8043aee12",
+ "app_data_sha256": "1ea40ee8e2e02efd769a5da8c3b4fe5e038f3bd02eb0dc3e7fae26f731d234bc",
  "approved_at": "2026-12-08T01:50:45+00:00",
- "baseline_sha256": "5e3a0cae3489ec1677936278fb1c56b9aadaac9056c9ceea386cd1b1b1e3d7e7",
+ "baseline_sha256": "ed07a7f7b7226b087e5d6bdc415702d1055759ef12a1abff80733f64b4c04a4c",
  "candidate": null,
  "data_as_of": "2026-07-06",
- "note": "Stato approvato iniziale (PR 38): versioni delle fonti da cui sono stati costruiti i pacchetti di main; B1 (dicembre 2026): awards.json solo uomini, bronze di openfootball solo nel perimetro; licenze dei file statici (dicembre 2026): intl_lineups.json con i Mondiali di Fjelstul e gli Europei di Wikipedia (CC BY-SA 4.0, revisioni fissate), bokamosho98 tolto; managers.json solo Wikidata",
+ "note": "Stato approvato iniziale (PR 38): versioni delle fonti da cui sono stati costruiti i pacchetti di main; B1 (dicembre 2026): awards.json solo uomini, bronze di openfootball solo nel perimetro; licenze dei file statici (dicembre 2026): intl_lineups.json con i Mondiali di Fjelstul e gli Europei di Wikipedia (CC BY-SA 4.0, revisioni fissate), bokamosho98 tolto; managers.json solo Wikidata; posizioni degli Europei per partita (riga della formazione di Wikipedia, come i Mondiali); URI della licenza CC BY-SA 4.0 nelle fonti del manifest",
  "schema": 1,
  "sources": {
   "fjelstul_worldcup": {
-   "checksum": "intl_lineups.json:1434607892bfb9cf68d7585987afeb0995278dcd1fd94375578b7d7585951975",
+   "checksum": "intl_lineups.json:be10b97a936c7ce9722b17fb9edb3e66d80648d657c288e0798f38976a73b862",
    "data_as_of": null,
    "dataset_id": "data/static",
    "pin": {
     "files_sha256": {
-     "intl_lineups.json": "1434607892bfb9cf68d7585987afeb0995278dcd1fd94375578b7d7585951975"
+     "intl_lineups.json": "be10b97a936c7ce9722b17fb9edb3e66d80648d657c288e0798f38976a73b862"
     },
-    "version": "ebd8480b4e25c950"
+    "version": "e43743b46452a111"
    },
    "records": 0,
    "upstream_commit": null,
-   "upstream_ref": "sha256:ebd8480b4e25c950cbe387ffdd1f8f23906fda2d2d4d4bbab16fc15357636758",
-   "version": "ebd8480b4e25c950"
+   "upstream_ref": "sha256:e43743b46452a1112b82fd7cb61ecef1d89279a334e6ad23dd9dd8ac8a0a4ac7",
+   "version": "e43743b46452a111"
   },
   "football_logos": {
    "checksum": "logos_map.json:de35e7c588f0eb958152d68b33bb1f0d968abe411389f64a7a4ba787ce137c06",
@@ -140,19 +140,19 @@
    "version": "3fdab1229a02238b"
   },
   "wikipedia_euro": {
-   "checksum": "intl_lineups.json:1434607892bfb9cf68d7585987afeb0995278dcd1fd94375578b7d7585951975",
+   "checksum": "intl_lineups.json:be10b97a936c7ce9722b17fb9edb3e66d80648d657c288e0798f38976a73b862",
    "data_as_of": null,
    "dataset_id": "data/static",
    "pin": {
     "files_sha256": {
-     "intl_lineups.json": "1434607892bfb9cf68d7585987afeb0995278dcd1fd94375578b7d7585951975"
+     "intl_lineups.json": "be10b97a936c7ce9722b17fb9edb3e66d80648d657c288e0798f38976a73b862"
     },
-    "version": "ebd8480b4e25c950"
+    "version": "e43743b46452a111"
    },
    "records": 0,
    "upstream_commit": null,
-   "upstream_ref": "sha256:ebd8480b4e25c950cbe387ffdd1f8f23906fda2d2d4d4bbab16fc15357636758",
-   "version": "ebd8480b4e25c950"
+   "upstream_ref": "sha256:e43743b46452a1112b82fd7cb61ecef1d89279a334e6ad23dd9dd8ac8a0a4ac7",
+   "version": "e43743b46452a111"
   }
  }
 }

@@ -1,5 +1,5 @@
 {
- "created_at": "2026-12-09T22:33:05+00:00",
+ "created_at": "2026-12-13T09:19:08+00:00",
  "dataset": {
   "tables": {
    "appearances": {
@@ -763,7 +763,7 @@
   "valuations": 656301,
   "venues_named": 2968
  },
- "note": "",
+ "note": "Europei: ruolo di ogni partita dalla riga della formazione di Wikipedia; URI della licenza CC BY-SA 4.0 nelle fonti",
  "outputs": {
   "entities": {
    "count": 7778,
@@ -1054,7 +1054,7 @@
     "sha256": "8ba91da6d2b038de1bbdcdb3e19df45cdf1c5535ef496379a63a2ac2d6a481d6"
    },
    "formazione": {
-    "bytes": 3462156,
+    "bytes": 3462388,
     "fields": {
      "competition": 1157,
      "date": 1157,
@@ -1080,7 +1080,7 @@
     },
     "item_ids_sha256": "09b75ad090e0605b735730b124fd6dd35c0c0374eea2552fdebdec92ff677c68",
     "items": 1157,
-    "sha256": "7f0a40b0b52007281844e06f53f4770683cf1f5c324586f4bea8ef3a8943d8a2"
+    "sha256": "ccf27a5cc0341999e6353a44ce12b19b919824c36cc6eaa1269a5d79d94fab2f"
    },
    "giramondo": {
     "bytes": 1312612,
@@ -1130,7 +1130,7 @@
     "sha256": "a4c330d7495dd2bb349bfb93d21771e5da69f060c8e13e5f8a3b0ed7162547fa"
    },
    "maglia": {
-    "bytes": 1170188,
+    "bytes": 1170290,
     "fields": {
      "answer": 1500,
      "difficulty": 1500,
@@ -1151,17 +1151,17 @@
     "generators": {
      "maglia_anomala": 27,
      "maglia_anomala@estero": 113,
-     "maglia_anomala@nazionale": 21,
+     "maglia_anomala@nazionale": 20,
      "maglia_numero": 280,
-     "maglia_numero@estero": 286,
+     "maglia_numero@estero": 287,
      "maglia_numero@nazionale": 102,
      "maglia_pesante": 286,
      "maglia_pesante@estero": 286,
      "maglia_pesante@nazionale": 99
     },
-    "item_ids_sha256": "8a774f4c19981649e3a2217bfa70e7df8e751a338f76a9f7cc3692ca7521fe67",
+    "item_ids_sha256": "fb0880bd1e31dc9994b6c32800d85b27ff7c1e2f1add18a8bd84440cc679ce06",
     "items": 1500,
-    "sha256": "85b08c71e7fb140b3f4d0475680fa3bba49df0ceb73233a5677bca1acbae1ea4"
+    "sha256": "9847b331cc217b2ffe551a08ae50f082c421dad70082802053f4494fd6f0154a"
    },
    "mercato": {
     "bytes": 1175004,
@@ -1425,8 +1425,8 @@
     "version"
    ],
    "snapshot": "2026-07-06",
-   "stable_sha256": "0f011e5001a771b240e69ac4b3ae51f464566363476bae90119baf8eb7e1b6c0",
-   "version": "55b384557518"
+   "stable_sha256": "81985c54b4d5c57b7256dacf20e4523de4b826ce05efc91fde4d6a2498063b74",
+   "version": "a97a7e43d774"
   },
   "pack_count": 13,
   "public_ids": {
@@ -1454,7 +1454,7 @@
   "blacklist.json": "a1a431df6f0f2fd2d9d03ce7c5156ffa3799b7ad52987df69065b8019201f1b0",
   "club_short.json": "d0da73734b74a8168a9c1365a4fc017497c2bd037e75406832578e9a1b57efff",
   "crests.json": "d93518e3f6bc10ee5fd8dfbe55acf60ee0b8a98a5479d0c0562c3578f05fac3f",
-  "intl_lineups.json": "1434607892bfb9cf68d7585987afeb0995278dcd1fd94375578b7d7585951975",
+  "intl_lineups.json": "8454bc2fc5f5d695e8e69aba710730165cd992cf42022b6910cd5c212fddd938",
   "logos_map.json": "de35e7c588f0eb958152d68b33bb1f0d968abe411389f64a7a4ba787ce137c06",
   "managers.json": "c414adfeffc4f6f914a6b91069ea81dab5b5dea07e1f9cabe00535bb6ae93c04",
   "openfootball_wc2026.json": "e40ded54a3de56ff26bdb92dcedf4e702693f2c74abb7b2724d4641a89332a01",

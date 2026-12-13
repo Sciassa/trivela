@@ -317,6 +317,162 @@ def test_no_question_lost_against_the_approved_baseline_of_the_default_branch():
     assert not parity.blocking(rep), (rep["removed_unapproved"], rep["entities"]["removed_unapproved"])
 
 
+# ---- content parity: facts inside the questions --------------------------------------------------------------------
+def _edit_pack(packs, game, fn):
+    f = packs / "games" / f"{game}.json"
+    items = json.loads(f.read_text(encoding="utf-8"))
+    fn(items)
+    f.write_text(json.dumps(items, ensure_ascii=False), encoding="utf-8")
+    return items
+
+
+def _content(packs, tmp_path, exc=None):
+    return parity.output_parity(packs, approved=LOCAL, exceptions_path=exc or tmp_path / "none.json")
+
+
+def test_a_lost_player_criterion_link_inside_the_incrocio_universe_blocks(tmp_path):
+    """One association player-criterion of L'Incrocio's universe (a single question) disappears: same item ids, same
+    counts, but a fact is gone."""
+    packs = _packs_copy(tmp_path)
+    holder = {}
+
+    def drop(items):
+        u = items[0]
+        p = next(p for p in u["players"] if len(p[4]) > 1)
+        holder["fact"] = f"{u['id']} players[{p[0]}].crit[]=\"{u['criteria'][p[4][-1]]['id']}\""
+        p[4] = p[4][:-1]
+    _edit_pack(packs, "incrocio", drop)
+    rep = _content(packs, tmp_path)
+    inc = rep["content"]["games"]["incrocio"]
+    assert rep["games"]["incrocio"]["removed_unapproved"] == 0           # the id-level parity cannot see it
+    assert inc["status"] == "regression" and parity.blocking(rep)
+    assert rep["content"]["facts_unapproved"] == {"incrocio": [holder["fact"]]}
+
+
+def test_a_player_lost_from_the_incrocio_universe_blocks_as_one_fact(tmp_path):
+    packs = _packs_copy(tmp_path)
+    gone = {}
+    _edit_pack(packs, "incrocio", lambda items: gone.setdefault("p", items[0]["players"].pop()))
+    rep = _content(packs, tmp_path)
+    assert rep["content"]["facts_unapproved"] == {"incrocio": [f"incrocio-universo players[{gone['p'][0]}]"]}
+
+
+def test_reordering_the_incrocio_criteria_is_not_a_change_of_content(tmp_path):
+    packs = _packs_copy(tmp_path)
+
+    def shuffle(items):
+        u = items[0]
+        n = len(u["criteria"])
+        perm = list(reversed(range(n)))                      # new position of old index i: n-1-i
+        u["criteria"] = [u["criteria"][perm[j]] for j in range(n)]
+        for p in u["players"]:
+            p[4] = sorted(n - 1 - i for i in p[4])
+            if len(p) > 5:
+                p[5] = sorted(n - 1 - i for i in p[5])
+    _edit_pack(packs, "incrocio", shuffle)
+    inc = _content(packs, tmp_path)["content"]["games"]["incrocio"]
+    assert inc["status"] == "normalization" and inc["lost_facts"] == 0 and inc["gained_facts"] == 0
+
+
+def test_a_lost_member_of_a_list_or_a_changed_right_answer_blocks(tmp_path):
+    packs = _packs_copy(tmp_path)
+    _edit_pack(packs, "decina", lambda items: items[0]["members"].pop())
+    rep = _content(packs, tmp_path)
+    assert rep["content"]["games"]["decina"]["status"] == "regression" and parity.blocking(rep)
+
+    packs = _packs_copy(tmp_path / "b")
+
+    def other_answer(items):
+        it = next(i for i in items if isinstance(i.get("correct"), int) and len(i.get("options", [])) > 1)
+        it["correct"] = (it["correct"] + 1) % len(it["options"])
+    _edit_pack(packs, "tiro_secco", other_answer)
+    rep = _content(packs, tmp_path)
+    assert rep["content"]["games"]["tiro_secco"]["status"] == "regression" and parity.blocking(rep)
+
+
+def test_a_new_wrong_option_or_an_accent_is_reported_but_not_a_loss(tmp_path):
+    packs = _packs_copy(tmp_path)
+
+    def wrong_option(items):
+        it = next(i for i in items if isinstance(i.get("correct"), int) and len(i.get("options", [])) > 1)
+        w = (it["correct"] + 1) % len(it["options"])
+        it["options"][w] = it["options"][w] + " Bis"
+    _edit_pack(packs, "tiro_secco", wrong_option)
+    rep = _content(packs, tmp_path)
+    ts = rep["content"]["games"]["tiro_secco"]
+    assert ts["lost_facts"] == 0 and ts["changed_items"] == 1 and not parity.blocking(rep)
+
+    packs = _packs_copy(tmp_path / "b")
+
+    def accent(items):
+        m = items[0]["members"][0]
+        m["name"] = m["name"].replace("a", "á", 1) if "a" in m["name"] else m["name"] + "é"
+    _edit_pack(packs, "decina", accent)
+    rep = _content(packs, tmp_path)
+    assert rep["content"]["games"]["decina"]["lost_facts"] == 0 and not parity.blocking(rep)
+
+
+def test_a_lost_fact_passes_only_with_a_specific_reason_bound_to_the_approved_packs(tmp_path):
+    packs = _packs_copy(tmp_path)
+    _edit_pack(packs, "decina", lambda items: items[0]["members"].pop())
+    rep = _content(packs, tmp_path)
+    proposal = parity.propose_exceptions(rep, candidate="candidate-test")
+    (fact,) = proposal["facts"]["decina"]
+    exc = tmp_path / "exceptions.json"
+    exc.write_text(json.dumps(proposal), encoding="utf-8")
+    assert parity.blocking(_content(packs, tmp_path, exc))                  # the placeholder approves nothing
+    why = "Transfermarkt ha corretto le presenze di questo giocatore, che scende sotto la soglia della lista"
+    reviewed = dict(proposal, facts={"decina": {fact: why}})
+    exc.write_text(json.dumps(reviewed), encoding="utf-8")
+    ok = _content(packs, tmp_path, exc)
+    assert ok["content"]["games"]["decina"]["status"] == "approved_removal" and not parity.blocking(ok)
+    for reason in ("ok", "fatto cambiato", "DA COMPILARE: " + why):
+        exc.write_text(json.dumps(dict(reviewed, facts={"decina": {fact: reason}})), encoding="utf-8")
+        assert parity.blocking(_content(packs, tmp_path, exc)), reason
+    other = dict(reviewed, base_baseline_sha256="0" * 64)                   # written for another baseline
+    exc.write_text(json.dumps(other), encoding="utf-8")
+    assert parity.blocking(_content(packs, tmp_path, exc))
+
+
+def test_exceptions_bind_to_the_packs_only_where_the_default_branch_has_no_baseline(tmp_path):
+    exc = tmp_path / "exceptions.json"
+    exc.write_text(json.dumps({"base_baseline_sha256": "b" * 64, "base_packs_sha256": "p" * 64, "facts": {}}), encoding="utf-8")
+    assert parity.load_exceptions("b" * 64, exc, "x" * 64)              # the baseline it names
+    assert not parity.load_exceptions("c" * 64, exc, "p" * 64)          # a baseline exists: the packs do not suffice
+    assert parity.load_exceptions(None, exc, "p" * 64)                  # first pull request: the packs of main
+    assert not parity.load_exceptions(None, exc, "q" * 64)
+    assert not parity.load_exceptions(None, exc, None)
+
+
+def test_a_lost_alias_of_an_entity_is_a_lost_alternative_answer(tmp_path):
+    (tmp_path / "entities.json").write_text(json.dumps(
+        [{"id": "tm:p:1", "kind": "person", "name": "Ivica Vastić", "aliases": ["Vastic"]}]), encoding="utf-8")
+    approved = json.dumps([{"id": "tm:p:1", "kind": "person", "name": "Ivica Vastic",
+                            "aliases": ["Vastic", "Vasti", "Ivo Vastic"]}]).encode()
+    rep = parity.entity_content(tmp_path, approved, {})
+    assert rep["status"] == "regression" and rep["lost_unapproved"] == ["tm:p:1 aliases[]=Vasti", "tm:p:1 aliases[]=Ivo Vastic"]
+    why = {"facts": {"entities": {k: "la fonte ha tolto questo alias, che non era il nome di nessun giocatore"
+                                  for k in rep["lost_unapproved"]}}}
+    assert parity.entity_content(tmp_path, approved, why)["status"] == "approved_removal"
+    same = json.dumps([{"id": "tm:p:1", "kind": "person", "name": "Ivica Vastic", "aliases": ["Vastic"]}]).encode()
+    assert parity.entity_content(tmp_path, same, {})["status"] == "new_information"      # only a new spelling
+
+
+def test_no_fact_lost_against_the_packs_of_the_default_branch_without_an_approved_exception():
+    """The first pull request of the platform: the default branch has packs but no baseline. Every question and every
+    fact inside them is compared, and each loss needs a reasoned entry of data/baseline/exceptions.json."""
+    import os
+    import subprocess
+    ref = os.environ.get("TRIVELA_APPROVED_REF", "origin/main")
+    if parity.load_baseline(ref) is not None:
+        pytest.skip(f"{ref} has an approved baseline: test_no_question_lost_against_the_approved_baseline covers it")
+    if subprocess.run(["git", "rev-parse", "--verify", "-q", f"{ref}^{{commit}}"], cwd=BASELINE_DIR.parent.parent,
+                      capture_output=True, check=False).returncode != 0:
+        pytest.skip(f"{ref} is not fetched")
+    rep = parity.content_report(PACKS_OUT, ref)
+    assert rep["status"] != "regression", (rep.get("why"), rep["facts_unapproved"], rep["removed_unapproved"])
+
+
 # ---- release packaging ---------------------------------------------------------------------------------------------
 def test_release_archives_are_deterministic_and_verified(tmp_path):
     src = tmp_path / "src"

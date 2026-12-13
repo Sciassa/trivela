@@ -41,11 +41,18 @@ Ogni controllo scrive una riga in `meta.data_quality_results` e nel rapporto `qu
 
 Il confronto avviene sempre contro la baseline **approvata**: quella su `main` (`TRIVELA_APPROVED_REF`), mai quella che la candidate stessa propone. Una baseline candidata viaggia nella PR e diventa approvata solo con il merge.
 
-Ci sono tre livelli di confronto:
+Ci sono quattro livelli di confronto:
 
 - `parity.dataset_parity` confronta il gold con il bronze, tabella per tabella;
 - `parity.domain_parity` confronta i conteggi di dominio della nuova versione di Transfermarkt con quelli approvati: possono crescere, mai calare;
 - `parity.output_parity` confronta i pacchetti con la baseline e, domanda per domanda, con i pacchetti committati.
+- `parity.content_parity` e `parity.entity_content` guardano **dentro** le domande approvate e le entità. Ogni domanda si scompone in fatti `percorso=valore`:
+  - le liste sono insiemi (l'ordine non conta);
+  - un elemento con `id` (membro di una lista, giocatore dell'universo di L'Incrocio) è un fatto da solo, insieme ai suoi campi;
+  - la risposta giusta conta per il suo testo, non per la sua posizione tra le opzioni;
+  - le associazioni giocatore-criterio di L'Incrocio contano per l'id del criterio, non per l'indice.
+
+  Un fatto perso dentro una lista, una risposta o un'associazione è una `regression`, come una domanda persa; lo stesso vale per un alias perso di un'entità, cioè una risposta alternativa. Non sono perdite, e si riportano soltanto: un testo riformulato (titolo, copione), lo stesso nome con altri accenti, le opzioni sbagliate, i giocatori da trovare (`hidden`), le fonti, le coordinate e gli altri metadati tecnici. Finché `main` non ha una baseline (la PR 38), il confronto si fa con i pacchetti committati su `main` (`parity.content_report`).
 
 | Classe | Quando | Effetto |
 |---|---|---|
@@ -59,7 +66,8 @@ Ci sono tre livelli di confronto:
 **Eccezioni** (`data/baseline/exceptions.json`):
 
 - elencano ogni ID tolto con il motivo;
-- valgono solo per la baseline indicata in `base_baseline_sha256`: non si riusano per rimozioni future;
+- elencano anche ogni fatto perso, gioco per gioco (`facts`: `"<id domanda> <percorso>=<valore>"`, e `facts.entities` per gli alias), ognuno con il suo motivo;
+- valgono solo per la baseline indicata in `base_baseline_sha256`: non si riusano per rimozioni future. Solo quando `main` non ha ancora una baseline si legano invece all'hash dei suoi pacchetti (`base_packs_sha256`);
 - la candidate le propone con il segnaposto «DA COMPILARE» e intitola la PR «[RICHIEDE MOTIVAZIONI]»;
 - un motivo vale solo se è scritto a mano e documenta la perdita: almeno cinque parole, mai il segnaposto, mai una frase generica (`parity.valid_reason`, `GENERIC_REASONS`);
 - diventano valide solo con il merge.
@@ -85,6 +93,12 @@ Il test `test_no_question_lost_against_the_approved_baseline_of_the_default_bran
 | `test_removal_passes_only_with_an_exception_bound_to_the_approved_baseline` | eccezioni esplicite, legate alla baseline, con motivo |
 | `test_changed_questions_are_reported_not_silent`, `test_a_new_question_is_additive` | modifiche riportate, aggiunte libere |
 | `test_a_shrinking_domain_blocks_unless_approved` | conteggi di dominio |
+| `test_a_lost_player_criterion_link_inside_the_incrocio_universe_blocks`, `test_a_player_lost_from_the_incrocio_universe_blocks_as_one_fact` | una sola associazione o un solo giocatore in meno nell'universo di L'Incrocio blocca, anche con gli stessi ID |
+| `test_reordering_the_incrocio_criteria_is_not_a_change_of_content` | riordinare i criteri non è un cambiamento |
+| `test_a_lost_member_of_a_list_or_a_changed_right_answer_blocks`, `test_a_new_wrong_option_or_an_accent_is_reported_but_not_a_loss` | membri e risposte giuste bloccano; opzioni sbagliate e accenti si riportano |
+| `test_a_lost_fact_passes_only_with_a_specific_reason_bound_to_the_approved_packs`, `test_exceptions_bind_to_the_packs_only_where_the_default_branch_has_no_baseline` | eccezioni per fatto, motivate e legate allo stato approvato |
+| `test_a_lost_alias_of_an_entity_is_a_lost_alternative_answer` | alias delle entità |
+| `test_no_fact_lost_against_the_packs_of_the_default_branch_without_an_approved_exception` | i dati committati contro i pacchetti di `main`, fatto per fatto |
 | `test_no_question_lost_against_the_approved_baseline_of_the_default_branch` | i dati committati contro la baseline di `main` |
 | `test_platform_lifecycle.py` | watermark che non avanzano su errore, fonti vuote rifiutate, fallback e riuso, versioni fissate, stato approvato, candidate solo prerelease, release approvata «latest», upload corrotto cancellato, pulizia delle sole candidate, round trip del pacchetto, date ricavate dai dati, aggiornamento dei file statici (errore, risposta parziale, fatti nuovi, nessuna novità), record incompleti marcati |
 | `test_release_archives_are_deterministic_and_verified` | archivi deterministici, checksum, Transfermarkt mai nel bronze pubblico |

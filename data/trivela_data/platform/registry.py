@@ -108,7 +108,7 @@ SOURCES: dict[str, Source] = {s.id: s for s in (
            "attribution", True, "production", "static", ("lineups", "international_matches"),
            datasets=("data/static/intl_lineups.json",), essential=True,
            attribution="Wikipedia, contributori di en.wikipedia.org (CC BY-SA 4.0)",
-           licence_notes=("Formazioni, numeri, ruoli in rosa, date di nascita e marcatori letti dalle voci a revisioni "
+           licence_notes=("Formazioni, numeri, ruoli della partita, date di nascita e marcatori letti dalle voci a revisioni "
                           "fissate (about.euro.pages di intl_lineups.json, sha256 di ogni pagina). Sostituisce "
                           "bokamosho98/EURO-1960-2024 (nessuna licenza, dati copiati da UEFA.com), tolto nella PR 38.")),
     Source("wikimedia_assets", "Wikimedia Commons (crests and photos)", "repo_static", "https://commons.wikimedia.org",

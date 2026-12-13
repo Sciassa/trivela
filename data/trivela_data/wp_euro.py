@@ -8,7 +8,8 @@ What is read, and nothing else:
 - the match box (`{{#invoke:Football box}}`): date, the two teams (FIFA codes), the goals of each side (own goals are
   left out, as in the World Cup source);
 - the line-up table after it: the starting eleven of each side and the substitutes who came on (`{{subon}}`), with
-  their shirt numbers. Unused substitutes are not players of the match (the same as the World Cup source);
+  their shirt numbers and their position in that match (CB, RWB, DM, LW…; the role used by La Formazione and La Maglia,
+  per match as in the World Cup source). Unused substitutes are not players of the match (the same as the World Cup source);
 - the squads article: number, position (GK/DF/MF/FW) and date of birth of every player of the tournament.
 
 A player of a match is the squad player linked to the same article (or, when the line-up does not link him, the one
@@ -288,6 +289,13 @@ def parse_squads(text: str) -> dict[str, list[dict]]:
 # ------------------------------------------------------------------ the tournaments
 STAGE = {"round of 16": "round_of_16", "quarter-finals": "quarter_finals", "semi-finals": "semifinal"}
 POS = {"GK": "Goalkeeper", "DF": "Defender", "MF": "Midfield", "FW": "Attack"}
+# the position of the line-up row, i.e. of that match (the World Cup source and the old Euro source are per match too):
+# the same Transfermarkt names as intl.POS. The squad's GK/DF/MF/FW only when a row has no position.
+ROW_POS = {"GK": "Goalkeeper", "CB": "Centre-Back", "RB": "Right-Back", "LB": "Left-Back", "RWB": "Right-Back",
+           "LWB": "Left-Back", "SW": "Sweeper", "DM": "Defensive Midfield", "CM": "Central Midfield",
+           "AM": "Attacking Midfield", "RM": "Right Midfield", "LM": "Left Midfield", "RW": "Right Winger",
+           "LW": "Left Winger", "RF": "Right Winger", "LF": "Left Winger", "CF": "Centre-Forward", "SS": "Second Striker",
+           "DF": "Defender", "MF": "Midfield", "FW": "Attack"}
 
 
 class SourceError(RuntimeError):
@@ -352,7 +360,8 @@ def tournament(year: int, pages: dict[str, dict]) -> tuple[list[dict], dict[tupl
                             continue
                         if p["num"] is not None and p["num"] != e["num"]:
                             errors.append(f"{year} {m['date']} {team}: {e['name']} numero {p['num']} ≠ rosa {e['num']}")
-                        players.append({"name": e["name"], "dob": e["dob"], "num": e["num"], "pos": POS.get(e["pos"], ""),
+                        players.append({"name": e["name"], "dob": e["dob"], "num": e["num"],
+                                        "pos": ROW_POS.get(p["pos"]) or POS.get(e["pos"], ""),
                                         "start": start})
                 if sum(1 for p in players if p["start"]) != 11:
                     errors.append(f"{year} {m['date']} {team}: {sum(1 for p in players if p['start'])} titolari")

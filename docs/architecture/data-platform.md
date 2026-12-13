@@ -88,4 +88,20 @@ Valutati e scartati:
 
 - Il gold copre solo i domini di Transfermarkt. Le altre fonti (openfootball world, Reep) arricchiscono silver, crosswalk e copertura, ma **non entrano nelle domande**: farle entrare è una decisione di prodotto (SPEC §0.5, filtri dei 5 campionati invariati).
 - Il dataset Transfermarkt pubblico è fermo al **6 luglio 2026**: è la data dell'ultima partita nel file, e il file a monte non cambia dal 5 settembre 2026. Le domande dichiarano la data dei dati, che si ricava dai dati stessi (`tm_core.data_dates()`): quando arriverà un dataset più recente, date e finestre delle stagioni si aggiorneranno da sole, e la PR della candidate lo mostrerà.
-- Le carriere Wikidata, i premi e le date di nascita degli allenatori restano file versionati in `data/static/`. La piattaforma li registra con checksum e provenienza e li carica nel silver, ma il loro aggiornamento resta manuale, con i comandi di sempre.
+- Le carriere Wikidata, i premi, le date di nascita degli allenatori, la fase finale del Mondiale 2026 e le formazioni internazionali restano file versionati in `data/static/`. La piattaforma li registra con checksum e provenienza, li carica nel silver e li rinnova da sola il primo lunedì del mese (`static_refresh.py`), proponendo il cambio nella PR della candidate.
+- Il modulo della Formazione per Mondiali ed Europei si conta dalle sigle di ruolo per partita delle tabelle di Wikipedia (direttamente o tramite Fjelstul): un esterno segnato RW/LW conta come attaccante, quindi alcuni moduli sono insoliti (3-3-4, 4-2-4). Serve una fonte dei moduli o una regola del gioco (P2).
+
+## Punti di estensione (per le prossime fasi)
+
+Cosa esiste già nel codice per allargare i dati, e cosa resta da fare. Nessuno di questi punti è usato oggi oltre le fonti attive.
+
+| Bisogno | Dove si aggiunge | Già pronto | Da fare quando servirà |
+|---|---|---|---|
+| Una fonte nuova (storica pre-2012, stagione corrente, nuovi campionati) | voce in `registry.py` (licenza, `mirror_public`, `essential`), adattatore in `adapters/` (`discover`, `fetch`, `pin`, `load_silver`, interfaccia di `adapters/base.py`), regola di perimetro in `perimeter.py`, dichiarazione in `licensing.py` | bronze con checksum, versione fissata e ripresa della versione approvata, fonti opzionali con ripiego, test di perimetro e licenza bloccanti | l'adattatore e il caricamento nel silver della fonte scelta |
+| Formazioni, risultati, eventi, presenze, gol, assist, trasferimenti, classifiche | tabelle del silver (`sql/silver_schema.sql`: `matches`, `match_events`, `lineups`, `appearances`, `player_transfers`, `competition_seasons`; `trophies` è modellata e vuota) | modello canonico indipendente dal fornitore, con `_source` e `_version` su ogni riga | colonne nuove solo se una fonte le porta davvero |
+| Riconciliare gli ID | `ids.py` (ID `trv:`), `crosswalk.py`, `meta.entity_external_ids` con `mapping_status` | collegamenti solo per ID esterni condivisi, mai per somiglianza di nome; disaccordi in `meta.data_conflicts` senza cambiare nulla | regole di collegamento per ogni fonte nuova (ID Transfermarkt o Wikidata) |
+| Conflitti tra fornitori e provenienza | `registry.gold_source(domain)`: ogni dominio del gold viene da una sola fonte; `meta.data_conflicts`; provenienza per riga nel silver | registrazione dei conflitti e provenienza | una politica di precedenza tra fonti per dominio, cioè una decisione dell'utente (oggi il gold è solo Transfermarkt) |
+| Più domande dai generatori esistenti, giochi nuovi | i generatori leggono il gold di compatibilità (`TRIVELA_TM_DB`) | gold identico alle tabelle Transfermarkt, quindi i generatori non cambiano | per usare dati di altre fonti nelle domande, una vista gold nuova o un generatore che legge il silver: è una decisione di prodotto (SPEC §0.5) |
+| API commerciali | `adapters/commercial.py` (API-Football, Sportmonks, OpenMatchday: disattivate, `SourceNotAllowed`) | stessa interfaccia degli altri adattatori; mai nelle release pubbliche (`mirror_public=False`) | un accordo di licenza scritto e un segreto nei secret della piattaforma |
+| Nessuna perdita durante l'espansione | `parity.py` (ID, conteggi di dominio, fatti dentro le domande e le entità), `approved.py` | ogni perdita blocca finché non ha un'eccezione motivata | niente: vale per ogni PR |
+

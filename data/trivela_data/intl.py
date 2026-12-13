@@ -42,7 +42,7 @@ CACHE = ROOT / "cache" / "intl"
 STATIC = intl_store.PUBLIC
 # the files read from the World Cup repository, checked by sha256 against the public file
 WC_FILES = {n: n for n in ("players.csv", "matches.csv", "player_appearances.csv", "goals.csv")}
-PUBLIC_LICENCE = ("CC BY-SA 4.0. Mondiali 2006-2022: dati del Fjelstul World Cup Database (© 2023 Joshua C. Fjelstul, "
+PUBLIC_LICENCE = ("CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Mondiali 2006-2022: dati del Fjelstul World Cup Database (© 2023 Joshua C. Fjelstul, "
                   "Ph.D., https://github.com/jfjelstul/worldcup, CC BY-SA 4.0). Europei 2008-2024: dati tratti dalle voci "
                   "della Wikipedia in inglese (contributori di en.wikipedia.org, CC BY-SA 4.0), revisioni in about.euro.pages. "
                   "Adattati da Trivela: abbinamento agli ID Transfermarkt e nomi dei ruoli.")

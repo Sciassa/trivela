@@ -26,6 +26,7 @@ Questo documento non è un parere legale: riporta cosa dichiarano le fonti, cosa
 | openfootball (world, leagues) | CC0 1.0 / pubblico dominio | nessuno | silver e bronze, solo per le competizioni maschili dell'elenco rivisto |
 | Wikidata | CC0 1.0 | nessuno | righe del silver: premi (solo uomini), date di nascita, carriere; **mai** il nome Transfermarkt degli allenatori, a cui la data è abbinata nel silver (colonna svuotata) |
 | Fjelstul World Cup Database | CC BY-SA 4.0 | attribuzione, stessa licenza per i derivati | nessun bronze: vedi sotto |
+| Wikipedia in inglese (voci degli Europei) | CC BY-SA 4.0 | attribuzione, stessa licenza per i derivati | nessun bronze: il file adattato è nel repository |
 | Wikimedia Commons | per file | attribuzione nel manifest degli asset (SPEC §0.8) | già nel repository |
 
 ## Cosa va in una release pubblica (B2, `trivela_data/platform/licensing.py`)
@@ -61,7 +62,15 @@ Anche il repository è pubblico. Ogni file di `data/static` dichiara provenienza
   - Una prima correzione li ricostruiva in privato dal commit fissato. Non bastava: usare una fonte senza licenza, anche in privato, non dà il diritto di pubblicare le domande che se ne ricavano.
   - **Soluzione definitiva (PR 38, decisione dell'utente):** bokamosho98 è tolto del tutto. Gli Europei vengono dalle voci della Wikipedia in inglese (CC BY-SA 4.0, come Fjelstul), lette a revisioni fissate (`wp_euro.py`). Il file torna unico e interamente pubblico, con le due attribuzioni.
   - I nomi e le date di nascita vengono dalle due fonti, non da Transfermarkt; di Transfermarkt ci sono solo gli ID (partite, club, giocatori), usati come riferimenti.
-  - Dati: 215 partite degli Europei, tutte con le due formazioni (prima 185); nessuna domanda persa per errore, 5 domande della Maglia tolte con un'eccezione motivata (SPEC §0.10).
+  - Dati: 215 partite degli Europei, tutte con le due formazioni (prima 185). Ogni differenza dei contenuti rispetto a `main` è elencata con le prove in [pr38-differenze.md](../data-pipeline/reports/pr38-differenze.md), e ogni perdita ha un'eccezione motivata (SPEC §0.10).
+
+**Come si rispettano gli obblighi di CC BY-SA 4.0 (Fjelstul e Wikipedia)** nei dati che l'app e il repository distribuiscono:
+- **attribuzione:** autore (Joshua C. Fjelstul; gli autori delle voci di Wikipedia), titolo e link della fonte, nome e URI della licenza (`https://creativecommons.org/licenses/by-sa/4.0/`), dichiarazione delle modifiche («dati modificati: abbinati a Transfermarkt»). Stanno nelle fonti del manifest dei pacchetti, mostrate nella pagina «Fonti e verifica» dell'app, e nelle fonti di ogni domanda che li usa;
+- **versione esatta:** commit di Fjelstul, titolo, revid e sha256 di ognuna delle 41 voci di Wikipedia in `intl_lineups.json` (`about`), pubblico nel repository;
+- **stessa licenza:** `intl_lineups.json` e le domande che ne derivano sono dichiarati CC BY-SA 4.0 (`licence` del file, manifest);
+- **nessun vincolo aggiunto:** il file e i pacchetti sono pubblici, senza DRM e senza condizioni ulteriori.
+
+Le altre fonti delle stesse domande (gli ID e i tabellini di Transfermarkt) non diventano CC BY-SA: restano citate come fonti separate, e nessun loro contenuto viene ripubblicato in `intl_lineups.json`.
 - `managers.json` usava come chiave il nome dell'allenatore scritto come nel dataset Transfermarkt. Ora contiene solo dati Wikidata (QID, data, etichette). L'abbinamento ai nomi dei referti avviene alla lettura, con lo stesso risultato per tutti i 3.841 allenatori. Tutte le 3.813 etichette sono state verificate su Wikidata.
 - Le versioni precedenti dei due file restano nella **storia git** del repository: non si riscrive la storia.
 

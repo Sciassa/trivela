@@ -48,6 +48,25 @@ Il rapporto è nel riepilogo del job e negli artifact. La mattina dopo parte la 
 
 Se una fonte a monte fosse cambiata tra la PR e il merge, il job approve lo segnala e si ferma. Una sola eccezione: Transfermarkt, se la versione approvata è ancora nella cache di Actions, viene presa da lì. La candidate del giorno dopo propone la versione nuova in una PR.
 
+### Verifica dopo il merge (una volta sola)
+
+Le prove che si possono fare solo da `main`. Ogni punto si controlla dalla pagina Actions e dalla pagina Releases del repository:
+
+1. **approve**: la run di `data-platform.yml` partita dal merge finisce verde. Nel riepilogo: «dati dell'app identici», nessuna violazione di licenza o di perimetro.
+2. **Release approvata**: in Releases c'è `data-…` marcata «Latest», non prerelease, con il tag sul commit del merge. Gli asset sono `manifest.json`, `SHA256SUMS`, l'archivio dei pacchetti e i database aperti, e il riepilogo del job dice che ogni asset riscaricato ha il checksum del manifest.
+3. **Bronze pubblici**: le release `bronze-openfootball-…` esistono e sono pubbliche.
+4. **Cron**: il giorno dopo, alle 03:23 UTC, parte da solo `data-platform.yml` (evento `schedule`). Se nessuna fonte è cambiata, finisce verde senza aprire PR, con una prerelease `candidate-…` che si cancellerà dopo 30 giorni.
+5. **Prima PR automatica verso `main`**: quando una fonte cambia, compare la PR `dati/aggiornamento` con base `main`. Nella PR `web`, `data` e `verify` risultano eseguiti e verdi, e il riepilogo del job candidate elenca i tre controlli con esito `success`. La PR si unisce con il solo merge, senza approvare run a mano.
+
+Se uno di questi punti fallisce, il job lo segnala con un errore e i dati pubblicati restano quelli approvati prima: nessuna release viene sovrascritta.
+
+### Dipendenze inevitabili dalle fonti esterne
+
+- **Transfermarkt** non si può ripubblicare: di una versione si conservano solo l'ETag e lo sha256. Ricostruirla esattamente richiede che quella versione sia ancora online (il dataset pubblicato) o nella cache di Actions (ultime 2 versioni, `KEEP_CACHED`). La cache è solo un acceleratore. Quando la versione approvata non si trova più, i **dati dell'app restano ripristinabili** dalla release approvata (`restore --tag … --app-data`); la prossima candidate costruisce sulla versione corrente e la propone in una PR. Approve e verify si fermano con un errore chiaro invece di pubblicare dati ricostruiti da una versione diversa.
+- **Fjelstul e Wikipedia** sono fissati a commit e revisioni che restano consultabili (`about` di `intl_lineups.json`); il file risultante è versionato in git, quindi non serve riscaricarli per ricostruire.
+- **Reep e openfootball** sono opzionali: se non rispondono, si usa la versione approvata. Reep conserva ogni sua release sotto il suo stamp, verificata con lo sha256 registrato; openfootball si riprende dal commit fissato o dal bronze pubblico. Se la versione approvata non si ottiene più, la ricostruzione si ferma con un errore invece di usare un'altra versione.
+- **Wikidata** (premi, allenatori, carriere): si aggiorna una volta al mese; un errore lascia il file precedente.
+
 ## Aggiornamenti ordinari
 
 | Fonte | Controllo | Metodo di acquisizione | Autenticazione | Se non risponde |
@@ -166,8 +185,14 @@ Verificate da qui con l'API (`rulesets`, controlli dei commit) e con prove reali
 1. avvia `ci.yml` e `data-verify.yml` sul branch `dati/aggiornamento` con `workflow_dispatch`, l'unico evento che un `GITHUB_TOKEN` può far partire. I loro controlli si attaccano al commit della PR, ed è quello che la ruleset guarda;
 2. aspetta che `web`, `data` e `verify` partano e finiscano su quel commit (`python -m trivela_data.platform pr-checks`, `prchecks.py`), legge le regole di `main` dall'API e scrive l'esito nel riepilogo del job. Se un controllo obbligatorio non parte, il job fallisce e GitHub te lo segnala: non resta una PR che non si può unire senza che nessuno lo sappia.
 
+**Esiti contati da `prchecks.py`.** Conta solo un esito `success` di una run di GitHub Actions (app 15368) sul commit di testa della PR. La ruleset di GitHub tratta come superato anche un controllo `skipped` o `neutral`; `prchecks` no: un controllo saltato, neutro, annullato o scaduto non ha verificato nulla e fa fallire il job, anche quando la candidate chiede motivazioni (`--allow-failed`, che tollera solo un `failure` vero). Non contano nemmeno le run di un altro commit, e se la PR cambia testa mentre si aspetta, il job fallisce invece di riportare l'esito del commit vecchio.
+
+**Run in attesa di approvazione** (`action_required`). Quando il bot apre o aggiorna la PR, GitHub può registrare run `pull_request` in attesa di approvazione. Non sono controlli obbligatori e non bloccano il merge: i controlli obbligatori vengono dalle run `workflow_dispatch` del passo 1. Non serve approvarle.
+
 Se `main` va avanti mentre la PR del bot è aperta, la ruleset chiede di aggiornare il branch: il pulsante «Update branch» è un'azione tua, quindi fa partire i controlli normalmente. In alternativa basta aspettare la candidate del giorno dopo, che ricrea il branch da `main`.
 
 **Perché `verify` ha un workflow suo.** Per GitHub un job saltato dalla sua condizione `if:` risulta «superato». Se `verify` stesse in `data-platform.yml`, ogni esecuzione di candidate o approve lascerebbe sul commit un `verify` saltato, cioè superato. `data-verify.yml` contiene solo `verify`, senza condizioni, e gira su ogni PR senza filtri di percorso. Lo stesso vale per `web` e `data` in `ci.yml`. `data/tests/test_workflows.py` impedisce di tornare indietro.
+
+**Branch di prova.** La prova reale del job candidate (run 48427363973, PR #39 chiusa) ha lasciato il branch `dati/aggiornamento`, che questa sessione non può cancellare. È innocuo, perché la candidate lo ricrea da `main` a ogni esecuzione, ma si può cancellare dalla pagina Branches.
 
 **Prima del merge della PR 38** `main` non ha ancora `data-verify.yml`: una PR diversa dalla 38 aperta adesso non riceverebbe il controllo `verify` e resterebbe bloccata. Dopo il merge ogni PR lo riceve, perché i workflow `pull_request` girano sul commit di unione con `main`.

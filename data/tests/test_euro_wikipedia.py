@@ -159,8 +159,8 @@ class FakeGitHub:
         raise AssertionError(path)
 
 
-def run(name, status="completed", conclusion="success", app=15368, rid=1):
-    return {"id": rid, "name": name, "status": status, "conclusion": conclusion if status == "completed" else None,
+def run(name, status="completed", conclusion="success", app=15368, rid=1, sha="sha"):
+    return {"id": rid, "head_sha": sha, "name": name, "status": status, "conclusion": conclusion if status == "completed" else None,
             "app": {"id": app}, "html_url": f"https://x/{name}"}
 
 
@@ -204,3 +204,22 @@ def test_a_failed_check_is_reported_and_tolerated_only_when_the_candidate_asks_f
 
 def test_without_readable_rules_the_three_checks_of_main_are_required():
     assert [n for n, _ in prchecks.required_checks(FakeGitHub([[]], None))] == ["web", "data", "verify"]
+
+
+def test_a_skipped_or_neutral_required_check_verified_nothing_and_fails_even_when_failures_are_allowed():
+    for c in ("skipped", "neutral", "cancelled", "timed_out", "action_required"):
+        api = FakeGitHub([[run("web"), run("data"), run("verify", conclusion=c)]], RULES)
+        res = _wait(api)
+        code, text = prchecks.verdict(res, allow_failed=True)
+        assert code == 1 and "senza verificare nulla" in text, c
+
+
+def test_a_check_run_of_another_commit_is_not_read_as_the_verdict_of_the_head():
+    api = FakeGitHub([[run("web"), run("data"), run("verify", sha="older")]], RULES)
+    assert _wait(api, appear_s=60)["missing"] == ["verify"]
+
+
+def test_checks_of_a_superseded_head_are_not_the_verdict_of_the_pull_request():
+    res = {"required": ["web"], "missing": [], "pending": [], "conclusions": {"web": "success"}, "urls": {},
+           "head_moved": "newer"}
+    assert prchecks.verdict(res, allow_failed=True)[0] == 1
