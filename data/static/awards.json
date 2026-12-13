@@ -4,367 +4,421 @@
    "qid": "Q153463",
    "year": null,
    "tm": 8026,
-   "label": "Allan Simonsen"
+   "label": "Allan Simonsen",
+   "sex": "male"
   },
   {
    "qid": "Q162043",
    "year": null,
    "tm": 89230,
-   "label": "Eusébio"
+   "label": "Eusébio",
+   "sex": "male"
   },
   {
    "qid": "Q164521",
    "year": null,
    "tm": 174986,
-   "label": "George Best"
+   "label": "George Best",
+   "sex": "male"
   },
   {
    "qid": "Q167828",
    "year": null,
    "tm": 174987,
-   "label": "Lev Yashin"
+   "label": "Lev Yashin",
+   "sex": "male"
   },
   {
    "qid": "Q173139",
    "year": null,
    "tm": 8542,
-   "label": "George Weah"
+   "label": "George Weah",
+   "sex": "male"
   },
   {
    "qid": "Q178628",
    "year": null,
    "tm": 116757,
-   "label": "Paolo Rossi"
+   "label": "Paolo Rossi",
+   "sex": "male"
   },
   {
    "qid": "Q216140",
    "year": null,
    "tm": 212779,
-   "label": "Stanley Matthews"
+   "label": "Stanley Matthews",
+   "sex": "male"
   },
   {
    "qid": "Q223158",
    "year": null,
    "tm": 197629,
-   "label": "Josef Masopust"
+   "label": "Josef Masopust",
+   "sex": "male"
   },
   {
    "qid": "Q230046",
    "year": null,
    "tm": 145347,
-   "label": "Gianni Rivera"
+   "label": "Gianni Rivera",
+   "sex": "male"
   },
   {
    "qid": "Q233565",
    "year": null,
    "tm": 174867,
-   "label": "Denis Law"
+   "label": "Denis Law",
+   "sex": "male"
   },
   {
    "qid": "Q311410",
    "year": null,
    "tm": 85752,
-   "label": "Igor Belanov"
+   "label": "Igor Belanov",
+   "sex": "male"
   },
   {
    "qid": "Q36386",
    "year": null,
    "tm": 1527,
-   "label": "Lothar Matthäus"
+   "label": "Lothar Matthäus",
+   "sex": "male"
   },
   {
    "qid": "Q43744",
    "year": null,
    "tm": 35604,
-   "label": "Gerd Müller"
+   "label": "Gerd Müller",
+   "sex": "male"
   },
   {
    "qid": "Q4457",
    "year": null,
    "tm": 72347,
-   "label": "Franz Beckenbauer"
+   "label": "Franz Beckenbauer",
+   "sex": "male"
   },
   {
    "qid": "Q164546",
    "year": 1957,
    "tm": 135778,
-   "label": "Alfredo Di Stéfano"
+   "label": "Alfredo Di Stéfano",
+   "sex": "male"
   },
   {
    "qid": "Q123118",
    "year": 1958,
    "tm": 170730,
-   "label": "Raymond Kopa"
+   "label": "Raymond Kopa",
+   "sex": "male"
   },
   {
    "qid": "Q164546",
    "year": 1959,
    "tm": 135778,
-   "label": "Alfredo Di Stéfano"
+   "label": "Alfredo Di Stéfano",
+   "sex": "male"
   },
   {
    "qid": "Q220700",
    "year": 1961,
    "tm": 50816,
-   "label": "Omar Sívori"
+   "label": "Omar Sívori",
+   "sex": "male"
   },
   {
    "qid": "Q171583",
    "year": 1966,
    "tm": 174874,
-   "label": "Bobby Charlton"
+   "label": "Bobby Charlton",
+   "sex": "male"
   },
   {
    "qid": "Q201534",
    "year": 1967,
    "tm": 151244,
-   "label": "Flórián Albert"
+   "label": "Flórián Albert",
+   "sex": "male"
   },
   {
    "qid": "Q17163",
    "year": 1971,
    "tm": 8021,
-   "label": "Johan Cruyff"
+   "label": "Johan Cruyff",
+   "sex": "male"
   },
   {
    "qid": "Q17163",
    "year": 1973,
    "tm": 8021,
-   "label": "Johan Cruyff"
+   "label": "Johan Cruyff",
+   "sex": "male"
   },
   {
    "qid": "Q17163",
    "year": 1974,
    "tm": 8021,
-   "label": "Johan Cruyff"
+   "label": "Johan Cruyff",
+   "sex": "male"
   },
   {
    "qid": "Q186691",
    "year": 1975,
    "tm": 117372,
-   "label": "Oleh Blokhin"
+   "label": "Oleh Blokhin",
+   "sex": "male"
   },
   {
    "qid": "Q152832",
    "year": 1978,
    "tm": 85458,
-   "label": "Kevin Keegan"
+   "label": "Kevin Keegan",
+   "sex": "male"
   },
   {
    "qid": "Q152832",
    "year": 1979,
    "tm": 85458,
-   "label": "Kevin Keegan"
+   "label": "Kevin Keegan",
+   "sex": "male"
   },
   {
    "qid": "Q152871",
    "year": 1980,
    "tm": 72343,
-   "label": "Karl-Heinz Rummenigge"
+   "label": "Karl-Heinz Rummenigge",
+   "sex": "male"
   },
   {
    "qid": "Q152871",
    "year": 1981,
    "tm": 72343,
-   "label": "Karl-Heinz Rummenigge"
+   "label": "Karl-Heinz Rummenigge",
+   "sex": "male"
   },
   {
    "qid": "Q4261",
    "year": 1983,
    "tm": 88994,
-   "label": "Michel Platini"
+   "label": "Michel Platini",
+   "sex": "male"
   },
   {
    "qid": "Q4261",
    "year": 1984,
    "tm": 88994,
-   "label": "Michel Platini"
+   "label": "Michel Platini",
+   "sex": "male"
   },
   {
    "qid": "Q4261",
    "year": 1985,
    "tm": 88994,
-   "label": "Michel Platini"
+   "label": "Michel Platini",
+   "sex": "male"
   },
   {
    "qid": "Q173972",
    "year": 1987,
    "tm": 101045,
-   "label": "Ruud Gullit"
+   "label": "Ruud Gullit",
+   "sex": "male"
   },
   {
    "qid": "Q483629",
    "year": 1988,
    "tm": 74471,
-   "label": "Marco van Basten"
+   "label": "Marco van Basten",
+   "sex": "male"
   },
   {
    "qid": "Q483629",
    "year": 1989,
    "tm": 74471,
-   "label": "Marco van Basten"
+   "label": "Marco van Basten",
+   "sex": "male"
   },
   {
    "qid": "Q13494",
    "year": 1991,
    "tm": 17168,
-   "label": "Jean-Pierre Papin"
+   "label": "Jean-Pierre Papin",
+   "sex": "male"
   },
   {
    "qid": "Q483629",
    "year": 1992,
    "tm": 74471,
-   "label": "Marco van Basten"
+   "label": "Marco van Basten",
+   "sex": "male"
   },
   {
    "qid": "Q67964",
    "year": 1993,
    "tm": 4153,
-   "label": "Roberto Baggio"
+   "label": "Roberto Baggio",
+   "sex": "male"
   },
   {
    "qid": "Q187125",
    "year": 1994,
    "tm": 7938,
-   "label": "Hristo Stoichkov"
+   "label": "Hristo Stoichkov",
+   "sex": "male"
   },
   {
    "qid": "Q57183",
    "year": 1996,
    "tm": 77010,
-   "label": "Matthias Sammer"
+   "label": "Matthias Sammer",
+   "sex": "male"
   },
   {
    "qid": "Q529207",
    "year": 1997,
    "tm": 3140,
-   "label": "Ronaldo"
+   "label": "Ronaldo",
+   "sex": "male"
   },
   {
    "qid": "Q1835",
    "year": 1998,
    "tm": 3111,
-   "label": "Zinedine Zidane"
+   "label": "Zinedine Zidane",
+   "sex": "male"
   },
   {
    "qid": "Q483577",
    "year": 1999,
    "tm": 3372,
-   "label": "Rivaldo"
+   "label": "Rivaldo",
+   "sex": "male"
   },
   {
    "qid": "Q483145",
    "year": 2000,
    "tm": 3446,
-   "label": "Luís Figo"
+   "label": "Luís Figo",
+   "sex": "male"
   },
   {
    "qid": "Q128829",
    "year": 2001,
    "tm": 1397,
-   "label": "Michael Owen"
+   "label": "Michael Owen",
+   "sex": "male"
   },
   {
    "qid": "Q529207",
    "year": 2002,
    "tm": 3140,
-   "label": "Ronaldo"
+   "label": "Ronaldo",
+   "sex": "male"
   },
   {
    "qid": "Q171295",
    "year": 2003,
    "tm": 3603,
-   "label": "Pavel Nedvěd"
+   "label": "Pavel Nedvěd",
+   "sex": "male"
   },
   {
    "qid": "Q41244",
    "year": 2004,
    "tm": 3522,
-   "label": "Andriy Shevchenko"
+   "label": "Andriy Shevchenko",
+   "sex": "male"
   },
   {
    "qid": "Q39444",
    "year": 2005,
    "tm": 3373,
-   "label": "Ronaldinho"
+   "label": "Ronaldinho",
+   "sex": "male"
   },
   {
    "qid": "Q102027",
    "year": 2006,
    "tm": 5775,
-   "label": "Fabio Cannavaro"
+   "label": "Fabio Cannavaro",
+   "sex": "male"
   },
   {
    "qid": "Q531814",
    "year": 2007,
    "tm": 3366,
-   "label": "Kaká"
+   "label": "Kaká",
+   "sex": "male"
   },
   {
    "qid": "Q11571",
    "year": 2008,
    "tm": 8198,
-   "label": "Cristiano Ronaldo"
+   "label": "Cristiano Ronaldo",
+   "sex": "male"
   },
   {
    "qid": "Q615",
    "year": 2009,
    "tm": 28003,
-   "label": "Lionel Messi"
+   "label": "Lionel Messi",
+   "sex": "male"
   },
   {
    "qid": "Q483837",
    "year": 2018,
    "tm": 27992,
-   "label": "Luka Modrić"
+   "label": "Luka Modrić",
+   "sex": "male"
   },
   {
    "qid": "Q615",
    "year": 2019,
    "tm": 28003,
-   "label": "Lionel Messi"
+   "label": "Lionel Messi",
+   "sex": "male"
   },
   {
    "qid": "Q615",
    "year": 2021,
    "tm": 28003,
-   "label": "Lionel Messi"
+   "label": "Lionel Messi",
+   "sex": "male"
   },
   {
    "qid": "Q1912",
    "year": 2022,
    "tm": 18922,
-   "label": "Karim Benzema"
+   "label": "Karim Benzema",
+   "sex": "male"
   },
   {
    "qid": "Q615",
    "year": 2023,
    "tm": 28003,
-   "label": "Lionel Messi"
+   "label": "Lionel Messi",
+   "sex": "male"
   },
   {
    "qid": "Q20994118",
    "year": 2024,
    "tm": 357565,
-   "label": "Rodri"
-  },
-  {
-   "qid": "Q27995553",
-   "year": 2024,
-   "tm": null,
-   "label": "Aitana Bonmatí"
+   "label": "Rodri",
+   "sex": "male"
   },
   {
    "qid": "Q20851003",
    "year": 2025,
    "tm": 288230,
-   "label": "Ousmane Dembélé"
+   "label": "Ousmane Dembélé",
+   "sex": "male"
   },
   {
    "qid": "Q969725",
    "year": 2026,
    "tm": 132098,
-   "label": "Harry Kane"
+   "label": "Harry Kane",
+   "sex": "male"
   }
  ],
  "scarpa": [
@@ -372,211 +426,261 @@
    "qid": "Q21621995",
    "year": null,
    "tm": 342229,
-   "label": "Kylian Mbappé"
-  },
-  {
-   "qid": "Q2754626",
-   "year": null,
-   "tm": null,
-   "label": "Vivianne Miedema"
+   "label": "Kylian Mbappé",
+   "sex": "male"
   },
   {
    "qid": "Q28967995",
    "year": null,
    "tm": 418560,
-   "label": "Erling Haaland"
+   "label": "Erling Haaland",
+   "sex": "male"
   },
   {
    "qid": "Q311362",
    "year": null,
    "tm": 100098,
-   "label": "Darko Pančev"
+   "label": "Darko Pančev",
+   "sex": "male"
   },
   {
    "qid": "Q315114",
    "year": null,
    "tm": 102785,
-   "label": "Josip Skoblar"
+   "label": "Josip Skoblar",
+   "sex": "male"
   },
   {
    "qid": "Q440417",
    "year": null,
    "tm": 150618,
-   "label": "Kees Kist"
+   "label": "Kees Kist",
+   "sex": "male"
   },
   {
    "qid": "Q458101",
    "year": null,
    "tm": 105521,
-   "label": "Ciro Immobile"
+   "label": "Ciro Immobile",
+   "sex": "male"
   },
   {
    "qid": "Q969725",
    "year": null,
    "tm": 132098,
-   "label": "Harry Kane"
+   "label": "Harry Kane",
+   "sex": "male"
   },
   {
    "qid": "Q351862",
    "year": 1976,
    "tm": 266561,
-   "label": "Sotiris Kaiafas"
+   "label": "Sotiris Kaiafas",
+   "sex": "male"
   },
   {
    "qid": "Q187125",
    "year": 1990,
    "tm": 7938,
-   "label": "Hristo Stoichkov"
+   "label": "Hristo Stoichkov",
+   "sex": "male"
   },
   {
    "qid": "Q487155",
    "year": 1990,
    "tm": 84528,
-   "label": "Hugo Sánchez"
+   "label": "Hugo Sánchez",
+   "sex": "male"
   },
   {
    "qid": "Q529207",
    "year": 1997,
    "tm": 3140,
-   "label": "Ronaldo"
+   "label": "Ronaldo",
+   "sex": "male"
   },
   {
    "qid": "Q317863",
    "year": 1999,
    "tm": 3625,
-   "label": "Mário Jardel"
+   "label": "Mário Jardel",
+   "sex": "male"
   },
   {
    "qid": "Q179334",
    "year": 2001,
    "tm": 3514,
-   "label": "Henrik Larsson"
+   "label": "Henrik Larsson",
+   "sex": "male"
   },
   {
    "qid": "Q317863",
    "year": 2002,
    "tm": 3625,
-   "label": "Mário Jardel"
+   "label": "Mário Jardel",
+   "sex": "male"
   },
   {
    "qid": "Q152725",
    "year": 2003,
    "tm": 3994,
-   "label": "Roy Makaay"
+   "label": "Roy Makaay",
+   "sex": "male"
   },
   {
    "qid": "Q45901",
    "year": 2004,
    "tm": 3207,
-   "label": "Thierry Henry"
+   "label": "Thierry Henry",
+   "sex": "male"
   },
   {
    "qid": "Q261534",
    "year": 2005,
    "tm": 3408,
-   "label": "Diego Forlán"
+   "label": "Diego Forlán",
+   "sex": "male"
   },
   {
    "qid": "Q45901",
    "year": 2005,
    "tm": 3207,
-   "label": "Thierry Henry"
+   "label": "Thierry Henry",
+   "sex": "male"
   },
   {
    "qid": "Q186478",
    "year": 2006,
    "tm": 5980,
-   "label": "Luca Toni"
+   "label": "Luca Toni",
+   "sex": "male"
   },
   {
    "qid": "Q80471",
    "year": 2006,
    "tm": 10,
-   "label": "Miroslav Klose"
+   "label": "Miroslav Klose",
+   "sex": "male"
   },
   {
    "qid": "Q20110",
    "year": 2007,
    "tm": 5958,
-   "label": "Francesco Totti"
+   "label": "Francesco Totti",
+   "sex": "male"
   },
   {
    "qid": "Q11571",
    "year": 2008,
    "tm": 8198,
-   "label": "Cristiano Ronaldo"
+   "label": "Cristiano Ronaldo",
+   "sex": "male"
   },
   {
    "qid": "Q261534",
    "year": 2009,
    "tm": 3408,
-   "label": "Diego Forlán"
+   "label": "Diego Forlán",
+   "sex": "male"
   },
   {
    "qid": "Q43666",
    "year": 2010,
    "tm": 58358,
-   "label": "Thomas Müller"
+   "label": "Thomas Müller",
+   "sex": "male"
   },
   {
    "qid": "Q615",
    "year": 2010,
    "tm": 28003,
-   "label": "Lionel Messi"
+   "label": "Lionel Messi",
+   "sex": "male"
   },
   {
    "qid": "Q11571",
    "year": 2011,
    "tm": 8198,
-   "label": "Cristiano Ronaldo"
+   "label": "Cristiano Ronaldo",
+   "sex": "male"
   },
   {
    "qid": "Q615",
    "year": 2012,
    "tm": 28003,
-   "label": "Lionel Messi"
+   "label": "Lionel Messi",
+   "sex": "male"
   },
   {
    "qid": "Q615",
    "year": 2013,
    "tm": 28003,
-   "label": "Lionel Messi"
+   "label": "Lionel Messi",
+   "sex": "male"
   },
   {
    "qid": "Q26517",
    "year": 2014,
    "tm": 44352,
-   "label": "Luis Suárez"
+   "label": "Luis Suárez",
+   "sex": "male"
   },
   {
    "qid": "Q26517",
    "year": 2016,
    "tm": 44352,
-   "label": "Luis Suárez"
+   "label": "Luis Suárez",
+   "sex": "male"
   },
   {
    "qid": "Q615",
    "year": 2017,
    "tm": 28003,
-   "label": "Lionel Messi"
+   "label": "Lionel Messi",
+   "sex": "male"
   },
   {
    "qid": "Q615",
    "year": 2018,
    "tm": 28003,
-   "label": "Lionel Messi"
+   "label": "Lionel Messi",
+   "sex": "male"
   },
   {
    "qid": "Q615",
    "year": 2019,
    "tm": 28003,
-   "label": "Lionel Messi"
+   "label": "Lionel Messi",
+   "sex": "male"
   },
   {
    "qid": "Q151269",
    "year": 2021,
    "tm": 38253,
-   "label": "Robert Lewandowski"
+   "label": "Robert Lewandowski",
+   "sex": "male"
   }
- ]
+ ],
+ "perimeter": {
+  "rule": "uomini soli: P21 = Q6581097 (male) come unico valore e premio non classificato P2094 = Q606060",
+  "award_classes": {
+   "pallone": [],
+   "scarpa": [
+    "Q2111991",
+    "Q31930761"
+   ]
+  },
+  "excluded": {
+   "pallone": {
+    "female": 1,
+    "unknown": 0,
+    "womens_award": 0
+   },
+   "scarpa": {
+    "female": 1,
+    "unknown": 0,
+    "womens_award": 0
+   }
+  }
+ }
 }

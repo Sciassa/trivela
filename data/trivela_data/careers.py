@@ -33,12 +33,13 @@ import duckdb
 
 from .managers import sparql
 from .paths import CACHE, ROOT
+from .tm_core import SNAPSHOT
 
 STATIC = ROOT / "static" / "wd_careers.json"
 RAW = CACHE / "wd_careers_raw.json"
 SRC_WD = {"family": "wikidata", "label": "Wikidata: carriere dei giocatori (CC0)", "url": "https://www.wikidata.org"}
 MIN_AGREE = 0.88
-LAST_START = 2025
+LAST_START = int(SNAPSHOT[:4]) - 1   # spells started before the year of the data snapshot
 
 
 def _int(x) -> int | None:

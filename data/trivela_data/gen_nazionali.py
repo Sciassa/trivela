@@ -23,13 +23,29 @@ from __future__ import annotations
 import random
 from collections import Counter, defaultdict
 
-from . import awards, intl
+from . import approved, awards, intl
 from .gen_lists import ASTA_RANGE, DECINA_RANGE
 from .gen_matches import lineup_item
-from .intl import SRC_EURO, SRC_WC
 from .gen_players import CLASSIC, GROUP, ROLE_IT, maglia_kind
 from .gen_testa import Testa
-from .tm_core import GID_OF, MASC_NATIONS, PLURALS, SNAPSHOT, SRC_DATASET, TM, age_label, base, date_it, nat_it, opts4, ranking, round_it, season_label
+from .intl import SRC_EURO, SRC_WC
+from .tm_core import (
+    GID_OF,
+    MASC_NATIONS,
+    PLURALS,
+    SNAPSHOT,
+    SNAPSHOT_IT,
+    SRC_DATASET,
+    TM,
+    age_label,
+    base,
+    date_it,
+    nat_it,
+    opts4,
+    ranking,
+    round_it,
+    season_label,
+)
 
 NAT = ("FIWC", "EURO")
 NAME = {"FIWC": "Mondiali", "EURO": "Europei"}
@@ -435,7 +451,7 @@ class Nazionali:
                         continue
                     made += 1
                     q = "più presenze" if what == "presenze" else "segnato più gol"
-                    self.ask(f"ts_naz_{what}", (nat, p, what), None, f"Chi ha {q} con la propria nazionale? (Transfermarkt, dati al 6 luglio 2026)",
+                    self.ask(f"ts_naz_{what}", (nat, p, what), None, f"Chi ha {q} con la propria nazionale? (Transfermarkt, dati al {SNAPSHOT_IT})",
                              t.pname(p), [t.pname(x) for x in pick], fame=t.fame(p), year=2026, head=None,
                              script="; ".join(f"{t.pname(x)} {val[x]} {unit}" for x in sorted([p, *pick], key=lambda x: -val[x])) + " in nazionale.",
                              entities=["comp:FIWC", "comp:EURO", t.pid(p), *(t.pid(x) for x in pick)])
@@ -621,9 +637,9 @@ class Nazionali:
             for g in e.games:
                 tour.update(p for p in self.scorers(g) if t.known(p) and t.is_notable(p) and t.fame(p) >= 70)
         stats = [
-            ("presenze_naz", "Presenze in nazionale (al 6 luglio 2026)", "Partite giocate con la nazionale maggiore, secondo Transfermarkt (dati al 6 luglio 2026).",
+            ("presenze_naz", f"Presenze in nazionale (al {SNAPSHOT_IT})", f"Partite giocate con la nazionale maggiore, secondo Transfermarkt (dati al {SNAPSHOT_IT}).",
              "presenze", caps, lambda n: f"{n} presenze", 60),
-            ("gol_naz", "Gol in nazionale (al 6 luglio 2026)", "Gol segnati con la nazionale maggiore, secondo Transfermarkt (dati al 6 luglio 2026).",
+            ("gol_naz", f"Gol in nazionale (al {SNAPSHOT_IT})", f"Gol segnati con la nazionale maggiore, secondo Transfermarkt (dati al {SNAPSHOT_IT}).",
              "gol", goals, lambda n: f"{n} gol", 60),
             ("gol_tornei", f"Gol ai Mondiali e agli Europei ({min(e.year for e in self.eds)}–{max(e.year for e in self.eds)})",
              (f"Gol nelle fasi finali dei Mondiali 2006–{max(e.real_year for e in self.eds if e.comp == 'FIWC')} e degli Europei "
@@ -745,7 +761,9 @@ class Nazionali:
                 team_name = m[side]
                 mates = {p["id"] for mm in self.ilu["matches"] if mm["year"] == m["year"] and mm["comp"] == m["comp"]
                          for s2, lu in mm["lineups"].items() if mm[s2] == team_name for p in lu if p["id"] not in starters}
-                for p in sorted(xi, key=lambda x: -x["fame"])[:3]:
+                # the three most famous starters, and whoever ties with the third (never the order of the source)
+                ranked = sorted(xi, key=lambda x: -x["fame"])
+                for p in [x for x in ranked if x["fame"] >= ranked[min(2, len(ranked) - 1)]["fame"]]:
                     wrong = sorted(mates, key=lambda x: (abs(self.ifame[x] - p["fame"]), x))
                     self.ask("ts_naz_titolare", (g["gid"], p["id"]), e, f"Quale di questi giocatori era titolare {t.di(club)} nella finale {e.dei}?",
                              p["name"], [self.iname[x] for x in wrong], fame=p["fame"], head=5,
@@ -788,9 +806,9 @@ class Nazionali:
             it.update({"player": name, "team": t.club(club), "season": ed, "question": f"Che numero di maglia aveva {name} {t.con(club)} {ai}?",
                        "answer": {"kind": "number", "value": num, "display": str(num)}, "role": group})
             out.append(it)
-        # the same player with the same number at several tournaments is one question: the latest one
+        # the same player with the same number at several tournaments is one question: the approved one, else the latest
         best = {}
-        for it in sorted(out, key=lambda x: -x["yearMin"]):
+        for it in sorted(out, key=lambda x: (x["id"] not in approved.ids(), -x["yearMin"], x["id"])):
             best.setdefault((it["player"], it["team"], it["answer"]["value"]), it)
         return list(best.values())
 
@@ -851,9 +869,10 @@ class Nazionali:
             fn()
         self.intl_more()
         formazione, maglia = self.wc2026()
-        # the same player with the same number at several tournaments (2026 included) is one question: the latest one
+        # the same player with the same number at several tournaments (2026 included) is one question: the approved one
+        # if there is one (zero loss, approved.py), else the latest one
         best: dict[tuple, dict] = {}
-        for it in sorted(maglia + self.intl_maglia(), key=lambda x: (-x["yearMin"], x["id"])):
+        for it in sorted(maglia + self.intl_maglia(), key=lambda x: (x["id"] not in approved.ids(), -x["yearMin"], x["id"])):
             best.setdefault((it["player"], it["team"], it["answer"]["value"]), it)
         maglia = sorted(best.values(), key=lambda x: (-x["fame"], x["id"]))
         decina = [dict(it, id=it["id"] + "d") for it in self.sets if DECINA_RANGE[0] <= len(it["members"]) <= DECINA_RANGE[1]]

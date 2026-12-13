@@ -1,0 +1,76 @@
+name: Verifica dati
+# PR 38: the «verify» required check of main, alone in its workflow so that no other event can report it as skipped
+# (a skipped job counts as passed for a required check). Every pull request runs it; the data platform dispatches it
+# on the candidate's pull request (dati/aggiornamento), whose GITHUB_TOKEN events start no workflow by themselves.
+#
+# The same rebuild as approve, without publishing an approved release, plus zero-loss parity against the base branch;
+# same-repository PRs also publish a candidate prerelease and download it back (publication round trip). On a pull
+# request that does not touch the data it only reports success.
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: write        # the candidate prerelease of the round trip (read-only on pull requests from forks)
+concurrency:
+  group: data-verify-${{ github.ref }}
+  cancel-in-progress: false
+env:
+  GH_TOKEN: ${{ github.token }}
+  PYTHONHASHSEED: "0"
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      # the commit of the pull request itself (not GitHub's temporary merge commit)
+      TRIVELA_RELEASE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+      TRIVELA_APPROVED_REF: origin/${{ github.base_ref || 'main' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: La PR tocca i dati?
+        id: scope
+        run: |
+          if [ "${{ github.event_name }}" != "pull_request" ]; then echo "data=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          if git diff --name-only "origin/${{ github.base_ref }}...${{ github.event.pull_request.head.sha }}" \
+               | grep -qE '^(data/|apps/web/public/data/|\.github/workflows/data-(platform|verify)\.yml$)'; then
+            echo "data=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "data=false" >> "$GITHUB_OUTPUT"
+            echo "Questa pull request non tocca i dati: nessuna verifica della piattaforma necessaria." >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - uses: astral-sh/setup-uv@v5
+        if: steps.scope.outputs.data == 'true'
+        with:
+          python-version: "3.13"
+      - name: Cache del file Transfermarkt
+        if: steps.scope.outputs.data == 'true'
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            data/cache/tm/versions
+            data/cache/intl
+          key: tm-verify-${{ github.run_id }}
+          restore-keys: tm-
+      - name: Ricostruisci lo stato proposto e confrontalo con main
+        if: steps.scope.outputs.data == 'true'
+        working-directory: data
+        run: >-
+          uv run python -m trivela_data.platform verify
+          ${{ (github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository) && '--prepare-candidate' || '' }}
+      - name: Test dei dati
+        if: steps.scope.outputs.data == 'true'
+        working-directory: data
+        run: uv run pytest
+      - name: Pubblica la candidate e riscaricala (dopo i test)
+        if: steps.scope.outputs.data == 'true' && (github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository)
+        working-directory: data
+        run: uv run python -m trivela_data.platform publish
+      - name: Rapporti
+        if: always() && steps.scope.outputs.data == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: verify-reports
+          path: data/warehouse/reports
+          retention-days: 30

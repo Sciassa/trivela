@@ -21,7 +21,7 @@ from pathlib import Path
 
 from . import careers, intl
 from .gen_bandiere import flag_of
-from .tm_core import IN_COMP, L5, SRC_DATASET, TM, nat_it, surname_of
+from .tm_core import IN_COMP, L5, SNAPSHOT, SRC_DATASET, TM, nat_it, surname_of
 
 LEAGUE_BIT = {lg: 1 << i for i, lg in enumerate(L5)}  # the order of protocol LEAGUES: IT1, GB1, ES1, L1, FR1
 MIN_CLUB = 40     # well-known players a club needs to be a criterion
@@ -65,7 +65,7 @@ def generate(t: TM) -> dict[str, list[dict]]:
         clubs[int(pid)].add(int(club))
         if comp in LEAGUE_BIT:
             lmask[int(pid)] |= LEAGUE_BIT[comp]
-    for pid, a, b in t.q("select player_id, from_club_id, to_club_id from transfers where transfer_date <= date '2026-07-06'"):
+    for pid, a, b in t.q(f"select player_id, from_club_id, to_club_id from transfers where transfer_date <= date '{SNAPSHOT}'"):
         for c in (a, b):
             if c is not None and int(c) in club_league:
                 clubs[int(pid)].add(int(c))

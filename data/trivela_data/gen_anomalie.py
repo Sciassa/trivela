@@ -20,7 +20,7 @@ import datetime as dt
 from collections import defaultdict
 
 from .gen_quiz import END, Quiz
-from .tm_core import IN_COMP, L5, SRC_DATASET, base, date_it, opts4, season_label
+from .tm_core import IN_COMP, L5, SEASONS_IT, SRC_DATASET, base, date_it, opts4, season_label
 
 COMPS = (*L5, "CL")
 POS_LINE = {"Goalkeeper": "Goalkeeper", "Centre-Back": "Defender", "Left-Back": "Defender", "Right-Back": "Defender", "Sweeper": "Defender",
@@ -201,7 +201,7 @@ class Anomalie(Quiz):
         for (pid, comp), (d, season, gid, n) in sorted(best.items(), key=lambda kv: (-t.fame(kv[0][0]), kv[0])):
             ds = self.distractors(pid, comp, season, owners[comp], clean, line, near=near[comp])
             g = self.G[gid]
-            who = f"Quale di questi {subject} {what} {IN_COMP[comp]} (stagioni 2012/13–2025/26)?"
+            who = f"Quale di questi {subject} {what} {IN_COMP[comp]} (stagioni {SEASONS_IT})?"
             self.emit(gen, (pid, comp), who, t.pname(pid), ds, v, year=d.year, fame=t.fame(pid), entities=[t.pid(pid)], comp=comp,
                       sources=[t.src_game(g), t.src_player(pid)], kind=kind,
                       script=f"{t.pname(pid)} ({SING.get(self.line.get(pid), 'giocatore')}) ha segnato {WORD.get(n, f'{n} gol')} in {t.label(g)} ({t.ctx(g)}, {d.day}/{d.month}/{d.year}).")
@@ -229,7 +229,7 @@ class Anomalie(Quiz):
         for (pid, comp), (gid, gmin, omin) in sorted(events.items(), key=lambda kv: (-t.fame(kv[0][0]), kv[0])):
             g = self.G[gid]
             ds = self.distractors(pid, comp, g["season"], owners[comp], clean, near=near[comp])
-            q = f"Quale di questi giocatori ha segnato un autogol e un gol per la propria squadra nella stessa partita {IN_COMP[comp]} (stagioni 2012/13–2025/26)?"
+            q = f"Quale di questi giocatori ha segnato un autogol e un gol per la propria squadra nella stessa partita {IN_COMP[comp]} (stagioni {SEASONS_IT})?"
             self.emit("an_autogol_e_gol", (pid, comp), q, t.pname(pid), ds, v, year=g["date"].year, fame=t.fame(pid), entities=[t.pid(pid)], comp=comp,
                       sources=[t.src_game(g), t.src_player(pid)], kind="autogol",
                       script=f"{t.pname(pid)} in {t.label(g)} ({t.ctx(g)}, {date_it(g['date'])}): "
@@ -258,7 +258,7 @@ class Anomalie(Quiz):
         for (pid, comp), (gid, sm, gmin) in sorted(events.items(), key=lambda kv: (-t.fame(kv[0][0]), kv[0])):
             g = self.G[gid]
             ds = self.distractors(pid, comp, g["season"], everyone[comp], clean, near=near[comp])
-            q = f"Quale di questi giocatori è entrato dalla panchina e ha segnato entro {limit} minuti dal suo ingresso {IN_COMP[comp]} (stagioni 2012/13–2025/26)?"
+            q = f"Quale di questi giocatori è entrato dalla panchina e ha segnato entro {limit} minuti dal suo ingresso {IN_COMP[comp]} (stagioni {SEASONS_IT})?"
             when = "nello stesso minuto" if gmin == sm else f"{gmin - sm} minut{'o' if gmin - sm == 1 else 'i'} dopo"
             self.emit(f"an_gol_lampo_{limit}", (pid, comp), q, t.pname(pid), ds, v, year=g["date"].year, fame=t.fame(pid), entities=[t.pid(pid)], comp=comp,
                       sources=[t.src_game(g), t.src_player(pid)], kind="panchina",
@@ -287,7 +287,7 @@ class Anomalie(Quiz):
         for (pid, comp), (gid, sm, rm) in sorted(events.items(), key=lambda kv: (-t.fame(kv[0][0]), kv[0])):
             g = self.G[gid]
             ds = self.distractors(pid, comp, g["season"], everyone[comp], check, near=near[comp])
-            q = f"Quale di questi giocatori è stato espulso meno di {limit} minuti dopo essere entrato dalla panchina {IN_COMP[comp]} (stagioni 2012/13–2025/26)?"
+            q = f"Quale di questi giocatori è stato espulso meno di {limit} minuti dopo essere entrato dalla panchina {IN_COMP[comp]} (stagioni {SEASONS_IT})?"
             self.emit(f"an_subentrato_espulso_{limit}", (pid, comp), q, t.pname(pid), ds, v, year=g["date"].year, fame=t.fame(pid), entities=[t.pid(pid)], comp=comp,
                       sources=[t.src_game(g), t.src_player(pid)], kind="disciplina",
                       script=f"{t.pname(pid)} in {t.label(g)} ({t.ctx(g)}, {date_it(g['date'])}): entrato al {sm}', espulso al {rm}' ({rm - sm} minuti dopo).")
@@ -312,7 +312,7 @@ class Anomalie(Quiz):
         for (pid, comp), (gid, m) in sorted(events.items(), key=lambda kv: (-t.fame(kv[0][0]), kv[0])):
             g = self.G[gid]
             ds = self.distractors(pid, comp, g["season"], everyone[comp], check, near=near[comp])
-            q = f"Quale di questi giocatori è stato espulso nei primi {limit} minuti di una partita {IN_COMP[comp]}, da titolare (stagioni 2012/13–2025/26)?"
+            q = f"Quale di questi giocatori è stato espulso nei primi {limit} minuti di una partita {IN_COMP[comp]}, da titolare (stagioni {SEASONS_IT})?"
             self.emit(f"an_espulso_presto_{limit}", (pid, comp), q, t.pname(pid), ds, v, year=g["date"].year, fame=t.fame(pid), entities=[t.pid(pid)], comp=comp,
                       sources=[t.src_game(g), t.src_player(pid)], kind="disciplina",
                       script=f"{t.pname(pid)} in {t.label(g)} ({t.ctx(g)}, {date_it(g['date'])}): espulso al {m}' di gioco, scendendo in campo dall'inizio.")
@@ -382,7 +382,7 @@ class Anomalie(Quiz):
             ds = self.distractors(pid, comp, season, owners[comp], check, near=near[comp])
             ga, gb = self.G[g1], self.G[g2]
             q = (f"Quale di questi giocatori ha giocato per una squadra all'andata e per l'avversaria al ritorno, nelle due partite della stessa stagione "
-                 f"tra le stesse due squadre {IN_COMP[comp]} (stagioni 2012/13–2025/26)?")
+                 f"tra le stesse due squadre {IN_COMP[comp]} (stagioni {SEASONS_IT})?")
             self.emit("an_andata_ritorno", (pid, comp), q, t.pname(pid), ds, v, year=season, fame=t.fame(pid), entities=[t.pid(pid)], comp=comp,
                       sources=[t.src_game(ga), t.src_game(gb), t.src_player(pid)], kind="mercato",
                       script=f"{t.pname(pid)} ha giocato {t.con(c1)} in {t.teams(ga)} ({date_it(d1)}) e {t.con(c2)} nel ritorno {t.teams(gb)} ({date_it(d2)}): "

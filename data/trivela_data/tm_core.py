@@ -17,11 +17,13 @@ from __future__ import annotations
 import datetime as dt
 import hashlib
 import math
+import os
 import random
 import re
 import unicodedata
 import urllib.request
 from collections import Counter, defaultdict
+from pathlib import Path
 
 import json
 
@@ -29,11 +31,15 @@ import duckdb
 
 from .paths import CACHE, ROOT
 
-TM_DB = CACHE / "tm" / "transfermarkt-datasets.duckdb"
+# PR 38: the data platform points the generators at its game-ready layer (gold/transfermarkt_compat.duckdb, the same
+# tables, types and row order) through TRIVELA_TM_DB; without it nothing changes.
+TM_DB_OVERRIDE = os.environ.get("TRIVELA_TM_DB")
+TM_DB = Path(TM_DB_OVERRIDE) if TM_DB_OVERRIDE else CACHE / "tm" / "transfermarkt-datasets.duckdb"
 TM_DB_URL = "https://pub-e682421888d945d684bcae8890b0ec20.r2.dev/data/transfermarkt-datasets.duckdb"
 TM_DATASET = "https://github.com/dcaribou/transfermarkt-datasets"
 USER_AGENT = "TrivelaQuizBot/0.5 (non-commercial football quiz pipeline)"
-SNAPSHOT = "2026-07-06"
+# SNAPSHOT (the date of the latest match in the data), LAST_SEASON and their Italian labels are derived from the
+# data at import (data_dates() below, PR 38 hardening): a newer dataset moves every "dati al …" by itself.
 GID_OF = 2_000_000_000  # game ids from openfootball (openfootball.GID_BASE)
 
 L5 = ("IT1", "GB1", "ES1", "L1", "FR1")
@@ -182,6 +188,34 @@ def date_it(d: dt.date) -> str:
     return f"{d.day} {MONTHS[d.month - 1]} {d.year}"
 
 
+def data_dates() -> tuple[str, int]:
+    """(date of the latest match, start year of the latest season of the five leagues) of the Transfermarkt file the
+    generators read. Never the current date: the date the questions declare is the date of the data.
+    Without the file (tests, CI without data) the dates of the committed packs are used: nothing is generated then."""
+    env = os.environ.get("TRIVELA_SNAPSHOT")
+    if env:
+        d = dt.date.fromisoformat(env)
+        return env, d.year - (1 if d.month < 8 else 0)
+    if TM_DB.exists():
+        con = duckdb.connect(str(TM_DB), read_only=True)
+        try:
+            last = con.execute("select max(date) from games").fetchone()[0]
+            season = con.execute(f"select max(cast(season as int)) from games where competition_id in "
+                                 f"({', '.join(repr(c) for c in L5)})").fetchone()[0]
+        finally:
+            con.close()
+        return last.isoformat(), int(season)
+    manifest = ROOT.parent / "apps" / "web" / "public" / "data" / "manifest.json"
+    snap = json.loads(manifest.read_text(encoding="utf-8"))["snapshot"]
+    d = dt.date.fromisoformat(snap)
+    return snap, d.year - (1 if d.month < 8 else 0)
+
+
+SNAPSHOT, LAST_SEASON = data_dates()
+SNAPSHOT_IT = date_it(dt.date.fromisoformat(SNAPSHOT))          # "6 luglio 2026"
+SEASONS_IT = f"2012/13–{season_label(LAST_SEASON)}"            # "2012/13–2025/26"
+
+
 def fee_label(eur: float) -> str:
     if eur >= 1_000_000:
         v = eur / 1_000_000
@@ -277,6 +311,9 @@ def clean_club(name: str) -> str:
 def ensure_db() -> None:
     if TM_DB.exists():
         return
+    if TM_DB_OVERRIDE:
+        # never download over a file the platform was supposed to build
+        raise FileNotFoundError(f"TRIVELA_TM_DB={TM_DB_OVERRIDE} does not exist: run `python -m trivela_data.platform build`")
     TM_DB.parent.mkdir(parents=True, exist_ok=True)
     req = urllib.request.Request(TM_DB_URL, headers={"User-Agent": USER_AGENT})
     with urllib.request.urlopen(req, timeout=600) as r, open(TM_DB, "wb") as f:
@@ -314,7 +351,7 @@ def base(gen: str, params, *, year: int, year_max: int | None = None, fame: int,
     return d
 
 
-SRC_DATASET = {"family": "transfermarkt", "label": "Transfermarkt (dataset pubblico, dati al 6 luglio 2026)", "url": TM_DATASET}
+SRC_DATASET = {"family": "transfermarkt", "label": f"Transfermarkt (dataset pubblico, dati al {SNAPSHOT_IT})", "url": TM_DATASET}
 
 
 class TM:
@@ -435,7 +472,7 @@ class TM:
             return None
         return best[0], best[-1]
 
-    def _nat_from_teams(self, intl: Path) -> None:
+    def _nat_from_teams(self, intl: dict) -> None:
         """v28 (SPEC §0.10): the dataset leaves `country_of_citizenship` empty for a few known players (Quagliarella,
         Handanovic, Nainggolan...). When it does, the national team the player lined up for at a World Cup or a Euro (the
         line-ups of Transfermarkt and of the registered tournament sources) is his nationality, only if it is one team.
@@ -443,12 +480,11 @@ class TM:
         teams: dict[int, set[str]] = defaultdict(set)
         for pid, name in self.q("select gl.player_id, nt.name from game_lineups gl join national_teams nt on nt.national_team_id = gl.club_id"):
             teams[int(pid)].add(name)
-        if intl.exists():
-            for m in json.loads(intl.read_text(encoding="utf-8")).get("matches", []):
-                for side, lst in m["lineups"].items():
-                    for p in lst:
-                        if p["id"].startswith("tm:p:"):
-                            teams[int(p["id"].split(":")[2])].add(m[side])
+        for m in intl.get("matches", []):
+            for side, lst in m["lineups"].items():
+                for p in lst:
+                    if p["id"].startswith("tm:p:"):
+                        teams[int(p["id"].split(":")[2])].add(m[side])
         known = {v["nat"] for v in self.players.values() if v["nat"]}
         self.nat_from_team: set[int] = set()
         for pid, names in teams.items():
@@ -457,6 +493,12 @@ class TM:
             if pl and not pl["nat"] and len(nats) == 1 and next(iter(nats)) in known:
                 pl["nat"] = next(iter(nats))
                 self.nat_from_team.add(pid)
+
+    @staticmethod
+    def _intl_lineups() -> dict:
+        """The World Cup (Fjelstul) and Euro (Wikipedia) line-ups of data/static/intl_lineups.json (intl_store.py)."""
+        from . import intl_store
+        return intl_store.load()
 
     # ------------------------------------------------------------------ people
     def _people(self) -> None:
@@ -468,15 +510,14 @@ class TM:
         self.lu_names = {int(a): b for a, b in self.q("select pid, mode(pname) from lu where pname is not null group by 1")}
         # v19: scorers of the World Cups and the Euros who stopped before 2012, named by the line-up sources (intl.py)
         self.intl_named: set[int] = set()
-        intl = ROOT / "static" / "intl_lineups.json"
-        if intl.exists():
-            for pid, v in json.loads(intl.read_text(encoding="utf-8")).get("tm_names", {}).items():
-                if int(pid) not in self.players:
-                    first, _, last = v["name"].rpartition(" ")
-                    self.players[int(pid)] = {"name": v["name"], "first": first or None, "last": last, "url": None, "nat": None, "pos": None,
-                                              "line": None, "height": None, "mv": 0.0,
-                                              "dob": dt.date.fromisoformat(v["dob"]) if v.get("dob") else None}
-                    self.intl_named.add(int(pid))
+        intl = self._intl_lineups()
+        for pid, v in intl.get("tm_names", {}).items():
+            if int(pid) not in self.players:
+                first, _, last = v["name"].rpartition(" ")
+                self.players[int(pid)] = {"name": v["name"], "first": first or None, "last": last, "url": None, "nat": None, "pos": None,
+                                          "line": None, "height": None, "mv": 0.0,
+                                          "dob": dt.date.fromisoformat(v["dob"]) if v.get("dob") else None}
+                self.intl_named.add(int(pid))
         self._nat_from_teams(intl)
         stats = {int(a): (int(b), int(c or 0)) for a, b, c in self.q(
             # v26: the openfootball games do not change anybody's fame (the other games stay as they were)

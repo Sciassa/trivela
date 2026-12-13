@@ -14,7 +14,7 @@ import random
 from collections import defaultdict
 
 from .gen_lists import scope
-from .tm_core import IN_COMP, L5, SNAPSHOT, SRC_DATASET, TM, base, fee_label
+from .tm_core import IN_COMP, L5, SNAPSHOT, SNAPSHOT_IT, SRC_DATASET, TM, base, fee_label
 
 CHAIN = 9  # the first player is shown with his value, then eight comparisons
 # how far apart two neighbours are at each step, from easy to hard: (at least, less than) the share of the larger value
@@ -48,7 +48,7 @@ class Testa:
         for comp, by in self.apps_s.items():
             self.played[comp] = set(by)
         self.top_fee: dict[int, float] = {}
-        for pid, fee in t.q("select player_id, max(transfer_fee) from transfers where transfer_fee > 0 and transfer_date <= date '2026-07-06' group by 1"):
+        for pid, fee in t.q(f"select player_id, max(transfer_fee) from transfers where transfer_fee > 0 and transfer_date <= date '{SNAPSHOT}' group by 1"):
             self.top_fee[int(pid)] = float(fee)
         self.snapshot = dt.date.fromisoformat(SNAPSHOT)
 
@@ -61,24 +61,24 @@ class Testa:
         wg = t.window(comp, None, "goal")
         if wg:
             v = {p: sum(n for s, n in self.goals_s[comp][p].items() if wg[0] <= s <= wg[1]) for p in known}
-            yield ("gol", f"Gol {lg} ({scope(wg)})", f"Gol segnati {lg}, rigori compresi, autogol esclusi; stagioni con tutti i gol registrati. Dati Transfermarkt al 6 luglio 2026.",
+            yield ("gol", f"Gol {lg} ({scope(wg)})", f"Gol segnati {lg}, rigori compresi, autogol esclusi; stagioni con tutti i gol registrati. Dati Transfermarkt al {SNAPSHOT_IT}.",
                    "gol", {p: n for p, n in v.items() if n >= 5}, lambda n: f"{n} gol", rel)
         wp = t.window(comp, None, "pres")
         if wp:
             v = {p: sum(n for s, n in self.apps_s[comp][p].items() if wp[0] <= s <= wp[1]) for p in known}
-            yield ("presenze", f"Presenze {lg} ({scope(wp)})", f"Partite giocate {lg}, anche da subentrato; stagioni con tutte le presenze registrate. Dati Transfermarkt al 6 luglio 2026.",
+            yield ("presenze", f"Presenze {lg} ({scope(wp)})", f"Partite giocate {lg}, anche da subentrato; stagioni con tutte le presenze registrate. Dati Transfermarkt al {SNAPSHOT_IT}.",
                    "presenze", {p: n for p, n in v.items() if n >= 20}, lambda n: f"{n} presenze", rel)
         h = {p: t.players[p]["height"] for p in known if t.players[p]["height"]}
-        yield ("altezza", f"Altezza dei giocatori scesi in campo {lg}", "Altezza in centimetri secondo Transfermarkt (dati al 6 luglio 2026).",
+        yield ("altezza", f"Altezza dei giocatori scesi in campo {lg}", f"Altezza in centimetri secondo Transfermarkt (dati al {SNAPSHOT_IT}).",
                "cm", h, lambda n: f"{n} cm", "cm")
         mv = {p: t.players[p]["mv"] for p in known if t.players[p]["mv"] >= 1_000_000}
         yield ("valore", f"Valore di mercato più alto in carriera, giocatori scesi in campo {lg}",
-               "Il valore più alto mai stimato da Transfermarkt per il giocatore (dati al 6 luglio 2026).", "€", mv, fee_label, rel)
+               f"Il valore più alto mai stimato da Transfermarkt per il giocatore (dati al {SNAPSHOT_IT}).", "€", mv, fee_label, rel)
         fee = {p: self.top_fee[p] for p in known if self.top_fee.get(p, 0) >= 1_000_000}
         yield ("cartellino", f"Trasferimento più caro della carriera, giocatori scesi in campo {lg}",
-               "La cifra più alta pagata per il suo cartellino, secondo Transfermarkt (trasferimenti fino al 6 luglio 2026).", "€", fee, fee_label, rel)
+               f"La cifra più alta pagata per il suo cartellino, secondo Transfermarkt (trasferimenti fino al {SNAPSHOT_IT}).", "€", fee, fee_label, rel)
         age = {p: (self.snapshot - t.players[p]["dob"]).days for p in known if t.players[p]["dob"]}
-        yield ("eta", f"Età al 6 luglio 2026, giocatori scesi in campo {lg}", "Età in anni compiuti al 6 luglio 2026 (data di nascita Transfermarkt). PIÙ vuol dire più anziano.",
+        yield ("eta", f"Età al {SNAPSHOT_IT}, giocatori scesi in campo {lg}", f"Età in anni compiuti al {SNAPSHOT_IT} (data di nascita Transfermarkt). PIÙ vuol dire più anziano.",
                "anni", age, lambda n: f"{n // 365} anni", "years")
 
     # ------------------------------------------------------------------ chains
