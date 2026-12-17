@@ -1,4 +1,6 @@
-# TRIVELA — Specifica di prodotto e architettura
+# MANITA — Specifica di prodotto e architettura
+
+> Dalla v30 il gioco si chiama **MANITA** (§0.15). Il repository, i pacchetti e gli identificatori tecnici restano `trivela`.
 
 > Documento di riferimento del progetto. Ogni decisione di design o architettura che cambia va aggiornata qui **prima** di essere implementata.
 > Stato: **v21 — account con username e password (online, §0.11), avatar in pixel art e 3D con sei trofei, nuova Home in stile gioco per telefono, squadre 1 contro 2 e 2 contro 2 anche con quattro telefoni in sala d'attesa, chiave separata per la Regia, animazioni più fluide (§14.4–14.6). Restano valide le decisioni della v20: 13 giochi, partite anche in verticale, Serie A al centro, nazionali e premi, domande che non si ripetono, stanze senza server, tastiera di gioco, timer a scelta (vedi §0.6, che prevale sulle sezioni precedenti). Vincolo: tutto gratuito.**
@@ -336,6 +338,18 @@ Decisione del committente (novembre 2026). Questa sezione prevale su tutte le pr
 - I moduli (nuova sfida, sala d'attesa, torneo) sono pagine a scorrimento normale, a due colonne sugli schermi larghi; le schermate dei telefoni seguono §12.5.
 - Identità visiva «tramonto pixel» (§0.7) e menu principale rifatto.
 
+## 0.15 Decisione v30: il nome MANITA, il logo ufficiale e la UX in verticale
+
+- **Nome (decisione del proprietario)**: il gioco si chiama **MANITA**, motto invariato «Il quiz per maniaci del calcio». Il nome cambia in tutto ciò che si vede: schermata START, Home, novità, aggiornamento, installazione, link condivisi, titolo della pagina, descrizioni, manifest dell'app (`name`, `short_name`), icone.
+- **Cosa non cambia**: tutto ciò che è un identificatore tecnico resta `trivela`, perché cambiarlo romperebbe account, stanze e app installate: il dominio delle email di login `trivela.invalid`, le chiavi `localStorage`/`sessionStorage` `trivela.*`, il canale `trivela-rooms`, i topic MQTT `trivela/v1` e `trivela/p` e le derivazioni `trivela-key:`/`trivela-topic:`, i pacchetti `@trivela/*`, `trivela_data`, gli ID `trv:`, il progetto Firebase, le release, il percorso di Pages `/trivela/`, la `base` di Vite e `id`, `start_url`, `scope` del manifest. Nessuna migrazione: stessi account, statistiche (`STATS_VERSION` invariato), trofei e avatar.
+- **Logo ufficiale**: `apps/web/public/brand/MANITA_01_duello_quiz.png`, consegnato dal proprietario e conservato byte per byte. Non si ridisegna: la schermata START lo mostra nella sua cornice arrotondata (gli angoli neri del file restano fuori), e `tools/icons.mjs` ne ricava **solo ritagli e ridimensionamenti**: il simbolo del «5» con l'alloro (`brand/manita-mark.png`, testate e favicon) e le icone dell'app (192, 512, maskable a tutto campo, apple-touch). Mai come sfondo ripetuto. È un asset del progetto, non un marchio di terzi (invariante 8 di CLAUDE.md).
+- **Palette** dai colori del logo, come token di `:root` (`--brand-*`): fondo stadio `#010D25`, superfici `#01153E`, riflettori e interazioni `#24B2FD`, oro `#FDE23D` (azione principale, trofei; non per ogni elemento), avorio `#FCF2DD` (testo), rosso squadra `#C21814`, campo `#36AE4A`, segnali `#70FBBC`. I vecchi viola sono diventati blu notte. Testo 4,5:1, controlli e testo grande 3:1.
+- **Colori dei lati**: la tavolozza (`components/kits.ts`) aggiunge BLU (`#24B2FD`) e mette per primi BLU e ROSSO, i due giocatori del logo, che sono i lati predefiniti; gli id già salvati (ciano, magenta, …) restano validi e si vedono come prima. Un dispositivo vecchio che riceve un id nuovo ripiega sul suo predefinito (`sideColors`).
+- **Scenografia**: uno stadio di notte in tutte le schermate (§0.7 sostituito): cielo a fasce blu, due torri di riflettori con l'alone che respira, fasci che oscillano, foschia leggera, tribune e campo con la linea luminosa. Animazioni solo `transform`/`opacity`, ferme con «riduci movimento» e durante la partita.
+- **Avatar**: stesso codice e stesse parti; nella figura piatta un contorno pixel scuro, e sopracciglia decise come i due giocatori del logo (alzate quando è contento, preoccupate quando sbaglia).
+- **Verticale (priorità)**: nei giochi a risposta scritta il campo sta in basso, vicino al pollice, con la tastiera chiusa (la tavola cresce fino allo spazio misurato da `Fit`, `--fit-h`); con la tastiera aperta resta tutto sopra la tastiera come nella v28. Il sorteggio in verticale ha carte più piccole, così moneta e «SI PARTE» restano a schermo.
+- **Novità**: un nuovo giro (`NEWS_ID` `v30`) presenta il nome nuovo e dice che account, statistiche e trofei restano.
+
 ## 0.14 Decisione v29: piattaforma dati (PR 38)
 
 Richiesta dell'utente (dicembre 2026): una piattaforma dati gratuita, indipendente dai fornitori, con aggiornamento quotidiano, provenienza e controlli. **Non cambia nessuna domanda.** I documenti di riferimento sono in `docs/`:
@@ -512,7 +526,7 @@ L'utente ha autorizzato fonti esterne gratuite **solo per asset grafici** (stemm
 - «PREMI START» reagisce al clic e non al primo contatto: sugli schermi touch lo stesso tocco premeva anche la carta del menu che compariva sotto il dito.
 - **Schermata START in verticale (v28)**: in alto il logo, con il corpo calcolato sulla larghezza e sul numero di lettere (`Logo fit`: non esce mai dai bordi, ed è pronto per il nome futuro), le lettere che entrano una dopo l'altra, e il motto su una riga; al centro il pallone voxel che rimbalza con la sua ombra; in basso «PREMI START» grande su una targa scura e, in colonna, il numero di domande e la data dei dati. In orizzontale resta com'era. Tutto fermo con «riduci movimento».
 - **Home in verticale (v28)**: l'arena prende lo spazio libero e l'avatar si misura su di essa (tra 150 e 400 px, in base ad altezza e larghezza disponibili), con il record (partite, vittorie, trofei) attaccato sotto la targhetta del nome. Le modalità sono un **carosello di carte** sempre in vista (icona, nome, una riga) sopra GIOCA, che porta il nome della modalità scelta; via il foglio delle modalità. Sui telefoni bassi (query sull'altezza) carte e pulsante si compattano.
-- Nessun nome, logo o voce di terzi: tutto il pixel art è disegnato nel codice (invariante 8).
+- Nessun nome, logo o voce di terzi: tutto il pixel art è disegnato nel codice (invariante 8). Dalla v30 lo stile «tramonto pixel» è sostituito dallo stadio di notte e dal logo ufficiale MANITA (§0.15).
 
 ---
 
@@ -1282,7 +1296,7 @@ La Regia mostra risposta ufficiale, varianti accettate e fonti; il conduttore va
 ### 12.7 App installabile (v8)
 
 - `vite-plugin-pwa` genera il manifest e il service worker. Aggiunta alla schermata Home, TRIVELA si apre **a tutto schermo** (`display: "fullscreen"`, con `standalone` come ripiego), senza barra degli indirizzi né gesti del browser. Orientamento libero: lo Schermo si usa in orizzontale, Regia e pulsantiere in verticale.
-- Icone PNG 192/512, una «maskable» per Android e una per iOS (`tools/icons.mjs` le ridisegna da `icon.svg`); meta tag per iOS (`apple-mobile-web-app-capable`, barra di stato traslucida).
+- Icone PNG 192/512, una «maskable» per Android e una per iOS (`tools/icons.mjs` le ricava, solo ritagliando e ridimensionando, dal logo ufficiale `brand/MANITA_01_duello_quiz.png`, §0.15; le icone da 512 non vanno nella precache); meta tag per iOS (`apple-mobile-web-app-capable`, barra di stato traslucida).
 - **Aggiornamenti (v21)**: il service worker scarica da solo i file nuovi, ma una pagina già aperta (soprattutto l'app aggiunta alla Home su iPhone o installata da Chrome su Android, che restano aperte a lungo) continua a usare il codice vecchio. Ogni build ha un identificativo, scritto nell'app e in `version.json` (mai in cache); l'app lo confronta all'avvio, ogni 15 minuti e quando torna in primo piano (`runtime/update.ts`). Se online c'è una versione più nuova, o il service worker ne ha installata una, compare in alto la barra **«NUOVA VERSIONE · AGGIORNA ▶»**: il tocco attiva il nuovo service worker e ricarica. Niente si ricarica da solo; durante una partita (o sulla pulsantiera) chiede prima conferma. Si può chiudere («più tardi»).
 - Il service worker mette in cache l'app; i pacchetti delle domande restano a richiesta (§0.4) e vengono conservati solo dopo essere stati usati (rete prima, cache senza rete). I telefoni continuano a non scaricarli.
 - (v14) Le bandiere di *Le Bandiere* (`flags/`) non entrano nella precache: si scaricano quando il gioco è sorteggiato e restano in cache (`trivela-flags`, prima la cache).
@@ -1387,7 +1401,7 @@ Richiesta dell'utente: ognuno sul proprio dispositivo (telefono, tablet o PC), o
 
 - Arcade anni '80: pixel art, colori neon su fondo scuro, scanline opzionali (disattivabili).
 - Font pixel con licenza OFL (es. "Press Start 2P" per titoli/punteggi, "VT323" per testi lunghi).
-- Token colore come variabili CSS: fondo, testo, neon P1, neon P2, accento, successo, errore, avviso.
+- Token colore come variabili CSS: fondo, testo, neon P1, neon P2, accento, successo, errore, avviso. Dalla v30 derivano dalla palette del logo MANITA (`--brand-*`, §0.15).
 - `image-rendering: pixelated` per gli sprite; animazioni a scatti (`steps()`).
 - Accessibilità: contrasto AA sui testi, `prefers-reduced-motion` (niente flash e scanline), dimensioni minime dei target touch 48 px.
 - Box **Copione**: riquadro "terminale" che scrive il testo carattere per carattere (salto immediato al tocco).

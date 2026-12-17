@@ -201,7 +201,7 @@ try {
       const chunk = games.slice(k, k + 5);
       while (chunk.length < 5) chunk.push(ALL.find((g) => !chunk.includes(g)));
       const ctx = await browser.newContext(ctxOf(vp));
-      await ctx.addInitScript(() => localStorage.setItem("trivela.news", "v21"));
+      await ctx.addInitScript(() => localStorage.setItem("trivela.news", "v30"));
       // upright like an iPhone with a Dynamic Island: the safe areas at the top and at the bottom (v22)
       if (notched(vp)) await ctx.addInitScript(SAFE_AREAS);
       if (touch(vp)) await ctx.addInitScript(PHONE_KB);
@@ -298,8 +298,9 @@ try {
             await p.keyboard.type("Martin");
             await p.keyboard.press("Enter");
           }
-          else if (touch(vp) && (await p.locator(".vk-field:visible").count())) {
-            // a touch screen with the 8-bit keyboard (KB=pixel): the field opens it
+          else if (process.env.KB === "pixel" && touch(vp) && (await p.locator(".vk-field:visible").count())) {
+            // a touch screen with the 8-bit keyboard (KB=pixel): the field opens it (with the phone's keyboard a field
+            // seen for a moment without its native mirror is not the 8-bit one: the loop waits for the next state)
             if (!(await p.locator(".vk-layer").count())) await p.locator(".vk-field:visible").first().dispatchEvent("pointerdown");
             await p.locator(".vk-layer").waitFor();
             for (const k of "MARTIN") await p.locator(`.vk-key[data-key="${k}"]`).dispatchEvent("pointerdown");

@@ -95,7 +95,7 @@ export function VoxelView({
       ctx.clearRect(0, 0, res, res);
       const quads = frame(model, faces, spin, tilt, light, scale, res / 2, cy);
       if (sh) paintShadow(ctx, quads, sh * 0.35, sh + up, `rgba(0,0,0,${(0.38 - (lift ? (up / lift) * 0.14 : 0)).toFixed(3)})`);
-      if (rim) paintOutline(ctx, quads, rim, "#0b0820");
+      if (rim) paintOutline(ctx, quads, rim, "#050f23");
       paint(ctx, quads, Math.max(0.6, k * 0.6));
     };
     // reduced motion, or a model that does not move (a locked trophy): one frame

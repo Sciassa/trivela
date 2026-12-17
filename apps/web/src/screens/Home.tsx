@@ -3,6 +3,7 @@ import { audio } from "@trivela/audio";
 import { Fit, FitLine } from "../components/ui";
 import { Sprite, type SpriteName } from "../components/sprites";
 import { Avatar, AvatarBust } from "../components/Avatar";
+import { BrandMark } from "../components/scenery";
 import { decode, DEFAULT_AVATAR, fromName, TROPHIES, type Mood } from "../components/avatar";
 import { bestGame, accuracy } from "../runtime/stats";
 import { useAccount } from "../runtime/account";
@@ -190,6 +191,7 @@ export function Home({ go, tourney, total, snapshot }: { go: (t: HomeTarget) => 
       <div className="h-portrait">
         <header className="h-top">
           {accountChip}
+          <BrandMark className="h-top-brand" />
           <button className="h-gear" onClick={() => go("settings")} aria-label="Impostazioni">
             ⚙
           </button>
@@ -218,7 +220,7 @@ export function Home({ go, tourney, total, snapshot }: { go: (t: HomeTarget) => 
       {/* ---------------- sideways phone, tablet, computer */}
       <div className="h-wide">
         <nav className="h-rail" aria-label="Sezioni">
-          <div className="h-brand">TRIVELA</div>
+          <BrandMark className="h-brand" />
           {accountChip}
           <div className="h-rail-nav">
             {tabs.map((t) => (
@@ -331,7 +333,7 @@ export function Home({ go, tourney, total, snapshot }: { go: (t: HomeTarget) => 
 
 /* ------------------------------------------------------------ what's new (v21) */
 
-const NEWS_ID = "v21";
+const NEWS_ID = "v30";
 const NEWS_KEY = "trivela.news";
 function newsSeen(): boolean {
   try {
@@ -349,10 +351,10 @@ function markNewsSeen(): void {
 }
 
 const NEWS: { icon: SpriteName; color: string; title: string; text: string }[] = [
-  { icon: "face", color: "#ffd23f", title: "IL TUO ACCOUNT", text: "Nome e password, niente email: avatar, statistiche, trofei e domande già viste ti seguono su ogni telefono e PC. Si può sempre giocare da ospite." },
-  { icon: "maglia", color: "#7fd8ff", title: "IL TUO AVATAR", text: "Scegline uno a tema o crealo nello Spogliatoio. In partita reagisce alle risposte; qui in Home toccalo!" },
-  { icon: "testa_a_testa", color: "#ff8a3d", title: "SQUADRE", text: "1 contro 2 e 2 contro 2, anche su un solo schermo. Con i telefoni entrano fino a 4 giocatori e ognuno sceglie la sua squadra." },
-  { icon: "trophy", color: "#ff5a5a", title: "6 TROFEI", text: "Si sbloccano giocando (un torneo vinto, un tris all'Incrocio…) e danno accessori d'oro al tuo avatar." },
+  { icon: "trophy", color: "#fde23d", title: "ORA SI CHIAMA MANITA", text: "Stesso quiz, stesse domande verificate. Account, avatar, statistiche e trofei restano tutti dove li hai lasciati." },
+  { icon: "screen", color: "#24b2fd", title: "STADIO DI NOTTE", text: "Riflettori, tribune e campo: un look nuovo su telefono, tablet e PC, con lo stesso spirito arcade." },
+  { icon: "face", color: "#70fbbc", title: "IL TUO ACCOUNT", text: "Nome e password, niente email: avatar, statistiche, trofei e domande già viste ti seguono su ogni telefono e PC. Si può sempre giocare da ospite." },
+  { icon: "testa_a_testa", color: "#ff5a5a", title: "SQUADRE E TROFEI", text: "1 contro 2 e 2 contro 2, anche su un solo schermo. I trofei si sbloccano giocando e danno accessori d'oro al tuo avatar." },
 ];
 
 /** The what's-new card: four short items, one tap to the account or straight to play. */
@@ -362,7 +364,7 @@ function News({ loggedIn, onAccount, onClose }: { loggedIn: boolean; onAccount: 
       <div className="news" role="dialog" aria-modal="true" aria-label="Novità">
         <div className="news-head">
           <span className="news-badge">NOVITÀ</span>
-          <h3>TRIVELA SI RINNOVA</h3>
+          <h3>BENVENUTI A MANITA</h3>
           <button className="h-close" onClick={onClose} aria-label="Chiudi">
             ✕
           </button>

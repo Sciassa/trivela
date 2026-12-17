@@ -14,14 +14,16 @@ export interface Kit {
 }
 
 export const KITS: Kit[] = [
+  // v30 (MANITA): the blue and the red of the two players of the logo come first and are the default sides
+  { id: "blu", name: "BLU", main: "#24b2fd" },
+  { id: "rosso", name: "ROSSO", main: "#ff5a5a" },
   { id: "ciano", name: "CIANO", main: "#00e5ff" },
   { id: "magenta", name: "MAGENTA", main: "#ff2bd6" },
   { id: "oro", name: "ORO", main: "#ffd23f" },
   { id: "verde", name: "VERDE", main: "#5ee06a" },
   { id: "arancio", name: "ARANCIO", main: "#ff8a3d" },
-  { id: "rosso", name: "ROSSO", main: "#ff5a5a" },
   { id: "viola", name: "VIOLA", main: "#b58cff" },
-  { id: "bianco", name: "BIANCO", main: "#eef0ff" },
+  { id: "bianco", name: "BIANCO", main: "#fcf2dd" },
   { id: "azzurro", name: "AZZURRO", main: "#5b8cff" },
   { id: "lime", name: "LIME", main: "#c6f432" },
 ];
@@ -30,8 +32,8 @@ export const KITS: Kit[] = [
 export type SideColors = [string, string];
 
 export const DEFAULT_COLORS: [SideColors, SideColors] = [
-  ["ciano", "bianco"],
-  ["magenta", "bianco"],
+  ["blu", "bianco"],
+  ["rosso", "bianco"],
 ];
 
 /** The look of a side (v23): its colours, and its name when two people play on it (alone, the name is the person's). */
@@ -66,7 +68,7 @@ export function colorVars(colors: [SideColors, SideColors] | undefined): Record<
 
 /**
  * The colours of a match on the whole document while it is on screen (the keyboard and the dialogs live outside the
- * stage), back to cyan and magenta when it is over.
+ * stage), back to the blue and red of the brand when it is over.
  */
 export function useSideColors(colors: [SideColors, SideColors] | undefined): void {
   const key = colors ? colors.flat().join(",") : "";

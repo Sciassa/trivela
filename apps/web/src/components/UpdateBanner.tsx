@@ -22,7 +22,7 @@ export function UpdateBanner() {
       <div className="update-bar" role="status">
         <span className="update-dot" aria-hidden />
         <span className="update-text">
-          <b>NUOVA VERSIONE</b> di TRIVELA
+          <b>NUOVA VERSIONE</b> di MANITA
         </span>
         <button className="update-go" disabled={busy} onClick={() => (document.querySelector(".arena, .phone-shell") ? setAsking(true) : go())}>
           {busy ? "AGGIORNO…" : "AGGIORNA ▶"}

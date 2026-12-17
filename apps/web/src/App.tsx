@@ -10,7 +10,7 @@ import { isRoomCode } from "./runtime/roomCore";
 import { initNav, popEntries, pushEntry, transition } from "./runtime/nav";
 import { Fit, FitLine, keyboardKind, Page, setKeyboardKind, setSpeller, spellerOn, Stage } from "./components/ui";
 import { Sprite } from "./components/sprites";
-import { Logo } from "./components/scenery";
+import { BrandLogo } from "./components/scenery";
 import { VoxelBall, VoxelTrophy } from "./components/Voxel3D";
 import { Setup } from "./screens/Setup";
 import { LocalMatch } from "./screens/LocalMatch";
@@ -189,7 +189,7 @@ export function App() {
           >
             {/* v28: three bands when upright (logo, ball, START); one centred column when wide, as before */}
             <div className="start-top">
-              <Logo size={150} fit drop />
+              <BrandLogo size={380} drop />
               <div className="tagline">
                 <FitLine text="IL QUIZ PER MANIACI DEL CALCIO" />
               </div>
@@ -453,12 +453,12 @@ function AudioSettings({ onBack, onCredits }: { onBack: () => void; onCredits: (
       <div className="field">
         <label>APP A TUTTO SCHERMO</label>
         {isInstalled() ? (
-          <span className="note">TRIVELA è installata: si apre a tutto schermo, senza le barre del browser.</span>
+          <span className="note">MANITA è installata: si apre a tutto schermo, senza le barre del browser.</span>
         ) : (
           <span className="note">
             {isIOS()
-              ? "Su iPhone e iPad: tocca Condividi (il quadrato con la freccia) in Safari, poi «Aggiungi alla schermata Home». Da lì TRIVELA si apre a tutto schermo, senza barre e senza gesti del browser."
-              : "Su Android: menu del browser (⋮), poi «Installa app» o «Aggiungi a schermata Home». Da lì TRIVELA si apre a tutto schermo, senza barre e senza gesti del browser."}
+              ? "Su iPhone e iPad: tocca Condividi (il quadrato con la freccia) in Safari, poi «Aggiungi alla schermata Home». Da lì MANITA si apre a tutto schermo, senza barre e senza gesti del browser."
+              : "Su Android: menu del browser (⋮), poi «Installa app» o «Aggiungi a schermata Home». Da lì MANITA si apre a tutto schermo, senza barre e senza gesti del browser."}
           </span>
         )}
       </div>

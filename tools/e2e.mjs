@@ -40,7 +40,7 @@ const open = async (ctxOpts = {}, { news = false, keyboard = "pixel" } = {}) => 
   if (keyboard === "pixel") await ctx.addInitScript(() => localStorage.setItem("trivela.keyboard", "pixel"));
   else await ctx.addInitScript(PHONE_KB);
   // the what's-new card shows once per device (v21): already seen, except where a test looks at it
-  if (!news) await ctx.addInitScript(() => localStorage.setItem("trivela.news", "v21"));
+  if (!news) await ctx.addInitScript(() => localStorage.setItem("trivela.news", "v30"));
   // record the vibrations asked by the app (SPEC §12.9)
   await ctx.addInitScript(() => {
     window.__vib = [];
@@ -194,7 +194,7 @@ try {
       const text = await said.innerText();
       check(text.includes(tried), `the wrong option is shown on the Screen (${text.replace(/\n/g, " ")})`);
       const color = await said.evaluate((el) => getComputedStyle(el).color);
-      check(color === "rgb(255, 59, 59)", `... and it is red (${color})`);
+      check(color === "rgb(255, 75, 62)", `... and it is red (${color})`);
       sawWrong = true;
       break;
     }
@@ -603,8 +603,8 @@ try {
     await guest.locator(".pad-team.s1").tap();
     await guest.locator(".pad-team.s1.on").waitFor({ timeout: 10000 });
     await host.getByText(/INIZIA LA SFIDA ▶ 1 CONTRO 1/).waitFor({ timeout: 10000 });
-    check(true, "host on cyan, the other device on magenta: the match can start, 1 against 1");
-    // a third device joins the magenta side: 1 against 2
+    check(true, "host on blue, the other device on red: the match can start, 1 against 1");
+    // a third device joins the red side: 1 against 2
     const mate = await open(PHONE);
     await mate.goto(`${BASE}/?relay=${encodeURIComponent(RELAY)}#/join/${code}?r=pad`);
     await mate.getByText("COLLEGATO", { exact: true }).waitFor();
@@ -612,7 +612,7 @@ try {
     await host.getByText(/INIZIA LA SFIDA ▶ 1 CONTRO 2/).waitFor({ timeout: 10000 });
     check(true, "a third device on the same side: 1 against 2");
     // v23: the side picks its colours (the main colour of the other side is taken) and, being two, a team name
-    check(await guest.locator('.side-style .kit[aria-label^="CIANO"]').first().isDisabled(), "the main colour of the other side cannot be taken");
+    check(await guest.locator('.side-style .kit[aria-label^="BLU"]').first().isDisabled(), "the main colour of the other side cannot be taken");
     await guest.locator('.side-style .kit[aria-label^="VERDE"]').first().tap();
     await mate.locator(".side-style .team-name").fill("I Falchi");
     await host.locator(".lobby-team.s1 h3", { hasText: "I FALCHI" }).waitFor({ timeout: 10000 });

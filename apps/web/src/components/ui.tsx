@@ -501,7 +501,7 @@ export const Scoreboard = memo(function Scoreboard({ state }: { state: MatchStat
       <div className="hud-mid" style={{ "--game": g ? GAME_COLORS[g] : "var(--accent)" } as CSSProperties}>
         <div className="hud-game">
           {g ? <GameIcon game={g} size={40} /> : <Sprite name="ball" size={40} />}
-          <span>{g ? GAME_SHORT[g] : "TRIVELA"}</span>
+          <span>{g ? GAME_SHORT[g] : "MANITA"}</span>
         </div>
         <div className="hud-pips">
           {state.order.map((x, k) => (

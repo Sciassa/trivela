@@ -1,4 +1,6 @@
-# TRIVELA
+# MANITA
+
+> Il quiz per maniaci del calcio. Fino alla v29 si chiamava TRIVELA: il repository e gli identificatori tecnici mantengono quel nome (SPEC §0.15).
 
 Quiz calcistico arcade **1 contro 1** per veri maniaci del calcio: pixel art anni '80, musica chiptune generata in tempo reale, 13 mini-giochi (due visivi: Indovina lo Stemma e Indovina la Figurina, con le figurine pixel dei giocatori), tornei tra amici.
 

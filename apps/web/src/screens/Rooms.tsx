@@ -35,7 +35,7 @@ function QrCard({ code, role, joined, label, hostKey = "" }: { code: string; rol
   // the friend sits next to you: scan the code; or not: send the link with the phone's share sheet (SPEC §12.10)
   const [sent, setSent] = useState("");
   useEffect(() => {
-    void QRCode.toDataURL(joinUrl(code, role, hostKey), { margin: 1, width: 380, color: { dark: "#0b0b1a", light: "#f2f2ff" } }).then(setSrc);
+    void QRCode.toDataURL(joinUrl(code, role, hostKey), { margin: 1, width: 380, color: { dark: "#010d25", light: "#fcf2dd" } }).then(setSrc);
   }, [code, role, hostKey]);
   return (
     <div className={`qr-card ${joined ? "joined" : ""}`} style={{ color: ROLE_COLOR[role] }} data-role={role} data-link={joinUrl(code, role, hostKey)}>
@@ -45,7 +45,7 @@ function QrCard({ code, role, joined, label, hostKey = "" }: { code: string; rol
         <button
           className="btn ghost small qr-share"
           onClick={async () => {
-            const r = await shareLink(joinUrl(code, role, hostKey), `TRIVELA · ${label}`);
+            const r = await shareLink(joinUrl(code, role, hostKey), `MANITA · ${label}`);
             setSent(r === "copied" ? "LINK COPIATO" : r === "shared" ? "INVIATO" : "");
           }}
         >

@@ -182,7 +182,7 @@ function shade(hex: string, f: number): string {
   return "#" + c.map((v) => v.toString(16).padStart(2, "0")).join("");
 }
 
-const INK = "#0b0b1a";
+const INK = "#010d25";
 const WHITE = "#ffffff";
 const MOUTH = "#5a1a24";
 
@@ -306,11 +306,22 @@ export function compose(av: Avatar, mood: Mood = "neutral"): Grid {
   };
   eye(6, true);
   eye(9, false);
+  // v30 (MANITA): the determined brows of the two players of the logo, lower at the inner end; raised when happy
+  if (mood === "neutral" && a.eyes !== 1 && a.eyes !== 4) {
+    set(5, 4, hairDark);
+    set(6, 5, hairDark);
+    set(10, 4, hairDark);
+    set(9, 5, hairDark);
+  } else if (mood === "happy" && a.eyes !== 4) {
+    rect(5, 4, 2, 1, hairDark);
+    rect(9, 4, 2, 1, hairDark);
+  }
   if (mood === "sad") {
-    set(5, 4, INK);
-    set(6, 5, INK);
-    set(10, 4, INK);
-    set(9, 5, INK);
+    // worried: the brows rise at the inner end
+    set(5, 5, INK);
+    set(6, 4, INK);
+    set(10, 5, INK);
+    set(9, 4, INK);
   }
   if (mood === "cheer") {
     // eyes shut tight: ^ ^
@@ -552,6 +563,18 @@ export function compose(av: Avatar, mood: Mood = "neutral"): Grid {
 }
 
 /** Horizontal runs of the same colour (fewer SVG rects). */
+/**
+ * v30 (MANITA): the dark pixel outline of the flat avatar, like the figures of the logo: the empty cells that touch the
+ * bust on a side (the bottom edge of the shirt is the frame's, it gets none).
+ */
+export function outline(g: Grid): { x: number; y: number }[] {
+  const out: { x: number; y: number }[] = [];
+  const on = (x: number, y: number) => x >= 0 && x < 16 && y >= 0 && y < 16 && !!g[y]![x];
+  for (let y = 0; y < 16; y++)
+    for (let x = 0; x < 16; x++) if (!on(x, y) && (on(x - 1, y) || on(x + 1, y) || on(x, y - 1) || on(x, y + 1))) out.push({ x, y });
+  return out;
+}
+
 export function runs(g: Grid): { x: number; y: number; w: number; c: string }[] {
   const out: { x: number; y: number; w: number; c: string }[] = [];
   g.forEach((row, y) => {
