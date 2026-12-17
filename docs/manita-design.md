@@ -58,13 +58,18 @@ Reazioni dell'avatar, VS, sorteggio e moneta, carte, giusto/sbagliato, punti vol
 - Identificatori tecnici `trivela` (SPEC §0.15): login, chiavi locali, stanze, relay, pacchetti, Pages, manifest `id`/`start_url`/`scope`.
 - Account: stesso formato dell'avatar, `STATS_VERSION` invariato, nessuna migrazione.
 
-## Storico delle partite: doppioni già salvati
+## Storico delle partite: doppioni già salvati (attività separata, non fatta)
 
-Dalla v30 una partita si scrive una volta sola (SPEC §0.15). I doppioni salvati prima restano: senza un identificatore non si distinguono con certezza da due partite vere con lo stesso risultato. Proposta di bonifica, **da approvare prima di farla**:
+Dalla v30 una partita si scrive una volta sola (SPEC §0.15); lo verifica `tools/e2e-history.mjs` in una stanza vera con un account di prova locale. **Non esiste uno strumento di bonifica** e questa PR non tocca i doppioni salvati prima.
 
-1. solo dal proprio profilo, mai in blocco su Firebase;
-2. l'app mostra le coppie sospette (stesso avversario, stesso punteggio, stessi giochi, a pochi minuti di distanza) e chiede conferma voce per voce;
-3. togliendo una voce si scala anche il conteggio corrispondente; prima di salvare si conserva una copia del profilo sul dispositivo, per poter tornare indietro.
+Limiti attuali della deduplicazione:
+
+- riconosce solo le voci che hanno l'identità della partita (`id`), cioè quelle scritte dalla v30 in poi;
+- le voci precedenti non hanno `id`: un doppione vecchio non si distingue con certezza da due partite vere con lo stesso avversario e lo stesso punteggio, quindi resta, insieme al conteggio in più nelle statistiche;
+- lo storico tiene le ultime 10 partite: una partita più vecchia di così non è più riconoscibile (in pratica non può ripresentarsi, la stanza non esiste più);
+- un dispositivo con la versione precedente dell'app, salvando il profilo, toglie gli `id` che non conosce: per quelle voci la protezione non vale più.
+
+Se servirà una bonifica, andrà proposta e approvata a parte: solo dal proprio profilo, con anteprima e conferma voce per voce, con una copia del profilo per tornare indietro, mai in blocco su Firebase.
 
 ## Provare il branch dal telefono prima del merge
 
