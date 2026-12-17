@@ -52,7 +52,7 @@ const PHONE_KB = () => {
 };
 const open = async (opts) => {
   const ctx = await browser.newContext(opts);
-  await ctx.addInitScript(() => localStorage.setItem("trivela.news", "v21"));
+  await ctx.addInitScript(() => localStorage.setItem("trivela.news", "v30"));
   if (opts.hasTouch) await ctx.addInitScript(PHONE_KB);
   if (process.env.KB === "pixel") await ctx.addInitScript(() => localStorage.setItem("trivela.keyboard", "pixel"));
   const p = await ctx.newPage();

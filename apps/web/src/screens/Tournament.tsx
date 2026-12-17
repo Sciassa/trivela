@@ -580,7 +580,7 @@ function Hub({
                 const blob = new Blob([JSON.stringify(t, null, 2)], { type: "application/json" });
                 const a = document.createElement("a");
                 a.href = URL.createObjectURL(blob);
-                a.download = "trivela-torneo.json";
+                a.download = "manita-torneo.json";
                 a.click();
                 setSheet(null);
               }}

@@ -32,8 +32,8 @@ export default defineConfig({
       injectRegister: false, // registered by runtime/update.ts, which shows the «AGGIORNA» button
       manifest: {
         id: "./",
-        name: "TRIVELA — il quiz per maniaci del calcio",
-        short_name: "TRIVELA",
+        name: "MANITA — il quiz per maniaci del calcio",
+        short_name: "MANITA",
         description: "Quiz calcistico arcade 1 contro 1, su uno schermo o con i telefoni.",
         lang: "it",
         start_url: "./",
@@ -42,20 +42,19 @@ export default defineConfig({
         display_override: ["fullscreen", "standalone"],
         // the Screen is played sideways, the Regia and the controllers upright: the app follows the phone
         orientation: "any",
-        background_color: "#0b0b1a",
-        theme_color: "#0b0b1a",
+        background_color: "#010d25",
+        theme_color: "#010d25",
         categories: ["games", "sports", "entertainment"],
         icons: [
           { src: "icons/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
           { src: "icons/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
           { src: "icons/maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
-          { src: "icon.svg", sizes: "any", type: "image/svg+xml", purpose: "any" },
         ],
       },
       workbox: {
         globPatterns: ["**/*.{js,css,html,svg,png,webmanifest}"],
         // question packs and flags are fetched when a game needs them, never precached (SPEC §12.7)
-        globIgnores: ["data/**", "flags/**", "crests/**", "photos/**", "assets/firebase-*.js"], // the accounts SDK is loaded only when used (SPEC §16)
+        globIgnores: ["data/**", "flags/**", "crests/**", "photos/**", "assets/firebase-*.js", "icons/*-512.png"], // the accounts SDK is loaded only when used (SPEC §16); the large icons only at install (v30)
         navigateFallback: "index.html",
         cleanupOutdatedCaches: true,
         clientsClaim: true,

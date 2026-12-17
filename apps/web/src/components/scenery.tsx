@@ -1,9 +1,9 @@
 import { memo, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { Sprite } from "./sprites";
 
-/** Pixel scenery drawn from character maps: clouds, sparkles, moon and the logo. */
+/** Pixel scenery drawn from character maps: clouds, sparkles, floodlights and the logo. */
 
-const COLORS: Record<string, string> = { w: "#ffffff", L: "#bfe0ff", B: "#82b6ea", k: "#1b0a3f", c: "#e9edf6", d: "#c9d3e6", y: "#ffe27a" };
+const COLORS: Record<string, string> = { w: "#ffffff", L: "#bfe0ff", B: "#5f9fe0", k: "#021a48", c: "#e9edf6", d: "#c9d3e6", y: "#ffe27a" };
 
 function Grid({ rows, size, className = "", style }: { rows: string[]; size: number; className?: string; style?: CSSProperties }) {
   const w = Math.max(...rows.map((r) => r.length));
@@ -46,28 +46,55 @@ export function Sparkle({ size = 28, style }: { size?: number; style?: CSSProper
   return <Grid rows={SPARKLE} size={size} className="sparkle" style={style} />;
 }
 
-/** A pixel moon: a disc on a 17×17 grid with a shaded edge and a few craters. */
-function moonRows(): string[] {
-  const n = 17;
-  const c = 8;
-  const craters = new Set(["5,4", "6,4", "5,5", "10,9", "11,9", "10,10", "11,10", "7,12", "8,12", "4,9"]);
-  return Array.from({ length: n }, (_, y) =>
-    Array.from({ length: n }, (_, x) => {
-      const d = Math.hypot(x - c, y - c);
-      if (d > 8.2) return ".";
-      if (d > 7.1) return "k"; // outline
-      if (craters.has(`${x},${y}`)) return "d";
-      return x - c + (y - c) > 4 ? "d" : "c"; // the lower right is in shade
-    }).join(""),
-  );
-}
-const MOON = moonRows();
-export function PixelMoon({ size = 150 }: { size?: number }) {
-  return <Grid rows={MOON} size={size} className="moon" />;
+/** A floodlight tower of the stadium, as in the logo: two rows of three lamps on a frame, on a pole. */
+const FLOODLIGHT = [
+  "kkkkkkkkkkkkk",
+  "kwwLkwwLkwwLk",
+  "kwwLkwwLkwwLk",
+  "kLLBkLLBkLLBk",
+  "kkkkkkkkkkkkk",
+  "kwwLkwwLkwwLk",
+  "kwwLkwwLkwwLk",
+  "kLLBkLLBkLLBk",
+  "kkkkkkkkkkkkk",
+  ".....kkk.....",
+  ".....kBk.....",
+  ".....kBk.....",
+  ".....kBk.....",
+];
+export function Floodlight({ size = 90 }: { size?: number }) {
+  return <Grid rows={FLOODLIGHT} size={size} className="flood" />;
 }
 
 /** The name of the game, in one place (the logo and the start screen read it). */
-export const GAME_TITLE = "TRIVELA";
+export const GAME_TITLE = "MANITA";
+
+/** The brand images (v30, SPEC §14.6): the official logo as delivered, and the «5» with its laurel cut from it. */
+const BRAND = `${import.meta.env.BASE_URL}brand/`;
+export const BRAND_LOGO = `${BRAND}MANITA_01_duello_quiz.png`;
+export const BRAND_MARK = `${BRAND}manita-mark.png`;
+
+/**
+ * The official MANITA logo, the original file and never redrawn: the frame shows its rounded square and hides the black
+ * corners of the file. `drop` lets it land with a small bounce, then it floats (transform and opacity only).
+ */
+export function BrandLogo({ size = 360, drop = false, className = "" }: { size?: number; drop?: boolean; className?: string }) {
+  return (
+    <h1 className={`brand-logo ${drop ? "drop" : ""} ${className}`} style={{ "--logo": `${size}px` } as CSSProperties} aria-label={GAME_TITLE}>
+      <img src={BRAND_LOGO} alt="" width={1254} height={1254} decoding="async" draggable={false} />
+    </h1>
+  );
+}
+
+/** The compact brand for headers and rails: the «5» of the logo and the name in pixel letters. */
+export function BrandMark({ className = "" }: { className?: string }) {
+  return (
+    <div className={`brand-mark ${className}`} aria-label={GAME_TITLE} role="img">
+      <img src={BRAND_MARK} alt="" width={256} height={256} decoding="async" draggable={false} />
+      <span aria-hidden>{GAME_TITLE}</span>
+    </div>
+  );
+}
 
 /**
  * The game's logo: chunky lavender pixel letters with a dark outline and a stepped extrusion (two stacked layers).
@@ -100,7 +127,10 @@ export function Logo({ size = 110, bob = true, drop = false, fit = false, text =
   );
 }
 
-/** Sky, sparkles, moon and slow clouds. `sunset` for the menu and the forms, `dusk` (darker, with stands and pitch) during the games. */
+/**
+ * A stadium at night (v30, MANITA): sky, sparkles, the two floodlights with their beams, a faint haze, the stands and the
+ * pitch. `sunset` for the menu and the forms (the brighter bowl), `dusk` (darker, with the drifting ball) during the games.
+ */
 export const Backdrop = memo(function Backdrop({ variant = "dusk" }: { variant?: "dusk" | "sunset" }) {
   return (
     <div className={`backdrop ${variant}`} aria-hidden>
@@ -119,25 +149,25 @@ export const Backdrop = memo(function Backdrop({ variant = "dusk" }: { variant?:
       ].map(([x, y, d], k) => (
         <Sparkle key={k} size={k % 3 === 0 ? 30 : 20} style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${d}s` }} />
       ))}
-      <div className="moon-wrap">
-        <PixelMoon size={variant === "sunset" ? 170 : 110} />
+      <div className="bd-flood left">
+        <Floodlight size={variant === "sunset" ? 96 : 70} />
+      </div>
+      <div className="bd-flood right">
+        <Floodlight size={variant === "sunset" ? 96 : 70} />
       </div>
       <PixelCloud className="cloud c1" size={86} />
       <PixelCloud variant="b" className="cloud c2" size={64} />
       <PixelCloud className="cloud c3" size={110} />
       <PixelCloud variant="b" className="cloud c4" size={52} />
+      <div className="bd-beam left" />
+      <div className="bd-beam right" />
+      <div className="bd-crowd" />
+      <div className="bd-pitch" />
       {variant === "dusk" && (
-        <>
-          <div className="bd-beam left" />
-          <div className="bd-beam right" />
-          <div className="bd-crowd" />
-          <div className="bd-pitch" />
-          <div className="drift-ball">
-            <Sprite name="ball" size={44} />
-          </div>
-        </>
+        <div className="drift-ball">
+          <Sprite name="ball" size={44} />
+        </div>
       )}
-      {variant === "sunset" && <div className="bd-hills" />}
     </div>
   );
 });

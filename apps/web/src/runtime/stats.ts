@@ -50,6 +50,12 @@ export interface MatchEntry {
   r: "w" | "d" | "l";
   kind: "classic" | "quick" | "training";
   games: GameId[];
+  /**
+   * The identity of the match (v30, `matchId`): the same finished match processed again (a phone that reloads or
+   * comes back into the room while the result is still on the Screen) is recognised and written once. Entries saved
+   * before v30 have none and are never taken for a repetition.
+   */
+  id?: string;
 }
 
 /** A person of a team, as seen the last time the team played. */
@@ -168,6 +174,7 @@ function cleanHistory(raw: unknown): MatchEntry[] {
       r: x.r === "w" || x.r === "l" ? x.r : "d",
       kind: x.kind === "quick" || x.kind === "training" ? x.kind : "classic",
       games: Array.isArray(x.games) ? x.games.filter((g): g is GameId => typeof g === "string" && isGame(g)).slice(0, 13) : [],
+      ...(typeof x.id === "string" && /^[0-9a-z.-]{3,40}$/.test(x.id) ? { id: x.id } : {}),
     }))
     .slice(0, HISTORY_CAP);
 }
@@ -330,12 +337,23 @@ export interface Applied {
 }
 
 /**
+ * The identity of a finished match (v30, SPEC §16): its seed (drawn once when the match is created and the same on
+ * every device of a room), with the games played and the final score. Never the names, the day or the result alone:
+ * two different matches between the same people with the same score have different seeds and both stay.
+ */
+export function matchId(s: MatchState): string {
+  return `${(s.config.seed >>> 0).toString(36)}.${s.order.length}.${s.scores[0]}-${s.scores[1]}`;
+}
+
+/**
  * A finished match seen by one account on `side` (v23, SPEC §16):
  *  - alone on its side (1 against 1, the one of 1 against 2, training): the personal statistics, rivalries,
  *    history and the six personal trophies;
  *  - in a pair with another account: the statistics, history and trophies of that team, never the personal ones;
  *  - in a pair with a guest: nothing (decision of the user).
  * The seen questions are remembered in any case.
+ * Idempotent (v30): a match already in the history it belongs to (same `matchId`) changes nothing but the seen
+ * questions: no second entry, no second count in statistics, rivalries or trophies.
  */
 export function applyMatch(p0: Profile, s: MatchState, side: PlayerIdx, seenIds: string[], now: number): Applied {
   const p: Profile = structuredClone(p0);
@@ -350,8 +368,15 @@ export function applyMatch(p0: Profile, s: MatchState, side: PlayerIdx, seenIds:
     r: o.r,
     kind: s.config.solo ? "training" : s.config.rounds ? "quick" : "classic",
     games: o.played,
+    id: matchId(s),
   };
   const freshTeam: Applied["freshTeam"] = [];
+  const pair = team.length === 2 && team.every((m) => m.account) ? teamKey(team[0]!.account!, team[1]!.account!) : null;
+  const written = team.length <= 1 ? p.history : pair ? (p.teams[pair]?.history ?? []) : [];
+  if (written.some((e) => e.id === entry.id)) {
+    p.seen = add(p.seen, seenIds, PROFILE_SEEN_CAP);
+    return { profile: p, fresh: [], freshTeam };
+  }
   if (team.length <= 1) {
     const wrongHere = count(p.stats, s, side, o);
     if (!s.config.solo) {

@@ -963,7 +963,7 @@ function Maglia({ state, g, dispatch, start }: GameProps) {
           <svg viewBox="0 0 43 47" shapeRendering="crispEdges" aria-hidden>
             <path fill="currentColor" d="M10 0h8v3h7V0h8l10 9-6 8-5-3v33H11V14l-5 3-6-8z" />
             <path fill="rgba(0,0,0,.25)" d="M11 43h21v4H11z" />
-            <path fill="#f2f2ff" d="M18 0h7v3h-7z" />
+            <path fill="#fcf2dd" d="M18 0h7v3h-7z" />
           </svg>
           <div className="back">
             <FitLine className="surname" text={surname.toUpperCase()} min={0.5} />

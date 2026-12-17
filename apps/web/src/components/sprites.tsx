@@ -2,16 +2,16 @@ import type { GameId } from "@trivela/protocol";
 
 /** Pixel-art sprites drawn from character maps (no image assets). */
 const PALETTE: Record<string, string> = {
-  w: "#f2f2ff",
-  k: "#0b0b1a",
+  w: "#fcf2dd",
+  k: "#010d25",
   y: "var(--accent)",
-  r: "#ff3b3b",
-  g: "#2fbf4a",
-  b: "#2a7fff",
+  r: "#ff4b3e",
+  g: "#36ae4a",
+  b: "#24b2fd",
   o: "#c97b2e",
   f: "#ffd2a8",
   c: "currentColor",
-  d: "#5a5a8c",
+  d: "#4a6a9e",
 };
 
 const MAPS = {

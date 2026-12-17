@@ -1,5 +1,5 @@
 import { memo, useMemo, type CSSProperties } from "react";
-import { avatarModel, compose, decode, fromName, runs, type Avatar as AvatarData, type Mood } from "./avatar";
+import { avatarModel, compose, decode, fromName, outline, runs, type Avatar as AvatarData, type Mood } from "./avatar";
 import { VoxelView } from "./Voxel3D";
 
 /** Resolve what a player shows: their chosen code, or the avatar their name gives. */
@@ -30,13 +30,19 @@ export const Avatar = memo(function Avatar({
   style?: CSSProperties;
   label?: string;
 }) {
-  const rects = useMemo(() => runs(compose(avatar, mood)), [avatar, mood]);
+  const [rects, edge] = useMemo(() => {
+    const g = compose(avatar, mood);
+    return [runs(g), outline(g)] as const;
+  }, [avatar, mood]);
   const svg = (
     <svg width={size} height={size} viewBox="0 0 16 16" shapeRendering="crispEdges" role={label ? "img" : undefined} aria-label={label} aria-hidden={label ? undefined : true}>
-      <rect width="16" height="16" fill="#2c2c62" />
-      <rect width="16" height="6" fill="#34347a" />
+      <rect width="16" height="16" fill="#0a2b63" />
+      <rect width="16" height="6" fill="#123a80" />
       {[1, 4, 7, 10, 13].map((y) => (
-        <rect key={y} y={y} width="16" height="1" fill="#262656" />
+        <rect key={y} y={y} width="16" height="1" fill="#08255a" />
+      ))}
+      {edge.map((p) => (
+        <rect key={`o${p.x}-${p.y}`} x={p.x} y={p.y} width={1.02} height={1.02} fill="#010d25" opacity={0.85} />
       ))}
       {rects.map((r) => (
         <rect key={`${r.x}-${r.y}`} x={r.x} y={r.y} width={r.w} height={1.02} fill={r.c} />
@@ -55,7 +61,7 @@ export const Avatar = memo(function Avatar({
 /** The avatar's bust in voxels, swaying gently (editor, start screen, winner's podium). */
 export function AvatarBust({ avatar, size = 200, mood = "neutral", sway = 0.55, label = "Avatar" }: { avatar: AvatarData; size?: number; mood?: Mood; sway?: number; label?: string }) {
   const model = useMemo(() => avatarModel(avatar, mood), [avatar, mood]);
-  return <VoxelView model={model} size={size} res="auto" sway={sway} tilt={-0.16} label={label} className="ava-bust" shadow={6} />;
+  return <VoxelView model={model} size={size} res="auto" sway={sway} tilt={-0.16} label={label} className="ava-bust" shadow={6} outline />;
 }
 
 /** The people on one side of a match, with their avatars (teams, or the side's name alone). */

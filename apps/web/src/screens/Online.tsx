@@ -93,7 +93,7 @@ export function OnlineHost({ ctx, onBack }: { ctx: EngineCtx; onBack: () => void
   const [qr, setQr] = useState("");
   const link = joinUrl(hosted.code, "pad");
   useEffect(() => {
-    void QRCode.toDataURL(link, { margin: 1, width: 360, color: { dark: "#0a0a20", light: "#ffffff" } }).then(setQr);
+    void QRCode.toDataURL(link, { margin: 1, width: 360, color: { dark: "#010d25", light: "#ffffff" } }).then(setQr);
   }, [link]);
   useWakeLock(true);
   // the colours chosen in the lobby (v23)
@@ -141,7 +141,7 @@ export function OnlineHost({ ctx, onBack }: { ctx: EngineCtx; onBack: () => void
     hosted.start(r.state, r.ctx);
   };
   const share = async () => {
-    const how = await shareLink(link, "Sfida a TRIVELA");
+    const how = await shareLink(link, "Sfida a MANITA");
     setCopied(how === "copied" ? "LINK COPIATO ✓" : how === "shared" ? "INVIATO ✓" : "");
   };
   const waiting = members.filter((m) => m.side === null);
@@ -182,7 +182,7 @@ export function OnlineHost({ ctx, onBack }: { ctx: EngineCtx; onBack: () => void
         <div className="online-share">
           {qr && <img className="online-qr" src={qr} alt={`QR per entrare nella sfida ${hosted.code}`} width={150} height={150} />}
           <div className="col" style={{ gap: 10 }}>
-            <span className="note">Ognuno gioca sul suo dispositivo, anche lontano: manda il link, oppure dall'altro dispositivo apri TRIVELA, STANZE, «ENTRA CON IL CODICE».</span>
+            <span className="note">Ognuno gioca sul suo dispositivo, anche lontano: manda il link, oppure dall'altro dispositivo apri MANITA, STANZE, «ENTRA CON IL CODICE».</span>
             <button className="btn" data-link={link} onClick={() => void share()}>
               {copied || "INVITA · MANDA IL LINK ▶"}
             </button>

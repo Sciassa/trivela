@@ -316,6 +316,9 @@ export function Fit({ children, center = false, className = "" }: { children: Re
       };
       // while a keyboard is up (v28) the board shrinks to stay whole above it: each game hides what is not needed to
       // type (SPEC §10.4), and nothing scrolls
+      // the room the board may grow into, in its own units (a game can stretch its main element instead of leaving a
+      // gap). Set before measuring (v30): a board stretched to the room of a moment ago would be measured too tall
+      i.style.setProperty("--fit-h", `${Math.floor(H)}px`);
       const floor = compact && !kb ? PORTRAIT_MIN_FIT : 0.3;
       let k = 1;
       if (measure(1) > H) {
@@ -331,8 +334,6 @@ export function Fit({ children, center = false, className = "" }: { children: Re
         k = lo;
       }
       const h = measure(k);
-      // the room the board may grow into, in its own units (a game can stretch its main element instead of leaving a gap)
-      i.style.setProperty("--fit-h", `${Math.floor(H)}px`);
       // upright, a board taller than the screen (e.g. with the keyboard up) scrolls: the scaled-away height and width
       // are taken back with negative margins, so the scroll ends where the board does
       scrolls = h > H + 1;
@@ -501,7 +502,7 @@ export const Scoreboard = memo(function Scoreboard({ state }: { state: MatchStat
       <div className="hud-mid" style={{ "--game": g ? GAME_COLORS[g] : "var(--accent)" } as CSSProperties}>
         <div className="hud-game">
           {g ? <GameIcon game={g} size={40} /> : <Sprite name="ball" size={40} />}
-          <span>{g ? GAME_SHORT[g] : "TRIVELA"}</span>
+          <span>{g ? GAME_SHORT[g] : "MANITA"}</span>
         </div>
         <div className="hud-pips">
           {state.order.map((x, k) => (

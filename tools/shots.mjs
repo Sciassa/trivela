@@ -1,6 +1,6 @@
 // Visual check: plays a local match through every game at several viewports.
 // Usage: pnpm build && node tools/shots.mjs [game,game,...]   (screenshots in test-results/shots/)
-//   VP=pc|phone|tablet|portrait|iphone limits the viewport; LONG=1 plays with very long player names
+//   VP=pc|phone|tablet|portrait|iphone|tablet-up|desktop limits the viewport (v30: a tablet held upright, a 1080p screen); LONG=1 plays with very long player names
 //   iphone (v27): an iPhone 14 Pro held upright as an installed app, with touch: the game's keyboard opens, and each game
 //   with a written answer is also shot with the keyboard up (<vp>-<game>-kb.png)
 import { spawn } from "node:child_process";
@@ -15,9 +15,9 @@ mkdirSync(OUT, { recursive: true });
 // every game of the catalogue: the ids are read from the shared protocol, so a new game is shot without editing this file
 const ALL = [...readFileSync(new URL("../packages/protocol/src/index.ts", import.meta.url), "utf8").match(/GAME_IDS = \[([^\]]*)\]/)[1].matchAll(/"(\w+)"/g)].map((m) => m[1]);
 const games = (process.argv[2] ?? ALL.join(",")).split(",");
-const VIEWPORTS = { pc: { width: 1366, height: 768 }, phone: { width: 844, height: 390 }, tablet: { width: 1024, height: 768 }, portrait: { width: 393, height: 852 }, iphone: { width: 393, height: 852 } };
+const VIEWPORTS = { pc: { width: 1366, height: 768 }, phone: { width: 844, height: 390 }, tablet: { width: 1024, height: 768 }, portrait: { width: 393, height: 852 }, iphone: { width: 393, height: 852 }, "tablet-up": { width: 768, height: 1024 }, desktop: { width: 1920, height: 1080 } };
 // v28: the phones held upright, from the smallest to the largest (VP=phones shoots them all); the iPhones have safe areas
-const PHONES = { "ip-se": { width: 375, height: 667, notch: false }, "ip-14pro": { width: 393, height: 852, notch: true }, "ip-max": { width: 430, height: 932, notch: true }, "and-s": { width: 360, height: 740, notch: false }, "and-l": { width: 412, height: 915, notch: false } };
+const PHONES = { "ip-se": { width: 375, height: 667, notch: false }, "ip-14pro": { width: 393, height: 852, notch: true }, "ip-max": { width: 430, height: 932, notch: true }, "and-xs": { width: 360, height: 640, notch: false }, "and-s": { width: 360, height: 740, notch: false }, "and-l": { width: 412, height: 915, notch: false } };
 Object.assign(VIEWPORTS, Object.fromEntries(Object.entries(PHONES).map(([k, v]) => [k, { width: v.width, height: v.height }])));
 const touch = (vp) => vp === "iphone" || vp in PHONES;
 const upright = (vp) => vp === "portrait" || touch(vp);
@@ -201,7 +201,7 @@ try {
       const chunk = games.slice(k, k + 5);
       while (chunk.length < 5) chunk.push(ALL.find((g) => !chunk.includes(g)));
       const ctx = await browser.newContext(ctxOf(vp));
-      await ctx.addInitScript(() => localStorage.setItem("trivela.news", "v21"));
+      await ctx.addInitScript(() => localStorage.setItem("trivela.news", "v30"));
       // upright like an iPhone with a Dynamic Island: the safe areas at the top and at the bottom (v22)
       if (notched(vp)) await ctx.addInitScript(SAFE_AREAS);
       if (touch(vp)) await ctx.addInitScript(PHONE_KB);
@@ -298,8 +298,9 @@ try {
             await p.keyboard.type("Martin");
             await p.keyboard.press("Enter");
           }
-          else if (touch(vp) && (await p.locator(".vk-field:visible").count())) {
-            // a touch screen with the 8-bit keyboard (KB=pixel): the field opens it
+          else if (process.env.KB === "pixel" && touch(vp) && (await p.locator(".vk-field:visible").count())) {
+            // a touch screen with the 8-bit keyboard (KB=pixel): the field opens it (with the phone's keyboard a field
+            // seen for a moment without its native mirror is not the 8-bit one: the loop waits for the next state)
             if (!(await p.locator(".vk-layer").count())) await p.locator(".vk-field:visible").first().dispatchEvent("pointerdown");
             await p.locator(".vk-layer").waitFor();
             for (const k of "MARTIN") await p.locator(`.vk-key[data-key="${k}"]`).dispatchEvent("pointerdown");
