@@ -574,7 +574,7 @@ html[data-nav="back"]::view-transition-new(root) { animation: vt-back-in .26s va
 .pf-match { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto auto; align-items: center; gap: 10px; padding: 6px 10px 6px 6px; background: rgba(5,15,35,.7); border: 3px solid var(--surface-line); }
 .pf-res { display: grid; place-items: center; width: 40px; height: 40px; font-family: var(--pixel); font-size: 16px; color: #111; background: var(--dim); }
 .pf-match.r-w .pf-res { background: var(--ok); }
-.pf-match.r-l .pf-res { background: var(--ko); color: #fff; }
+.pf-match.r-l .pf-res { background: var(--brand-red); color: var(--ink); }
 .pf-match.r-d .pf-res { background: #b8cbf0; }
 .pf-vs { min-width: 0; display: flex; flex-direction: column; }
 .pf-vs b { font-family: var(--term); font-size: 22px; font-weight: normal; color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -732,6 +732,21 @@ html.kb-open .stage.portrait-match .hud-mid { display: none; }
 html.kb-open :is(.stage.portrait-match, .pad-canvas) .duo:has(> .pitch) > .side > .q-card { display: none; }
 html.kb-open .stage.portrait-match .buzz-layout > .buzz-btn { display: none; }
 html.kb-open :is(.stage.portrait-match, .pad-canvas) :is(.inc-window, .inc-pick) { display: none; }
+/* v30 (MANITA): while typing, the written games keep the question, the turn, the time, the field and its button at
+   full size instead of shrinking the whole board: what is not needed to write steps aside (the clues still covered,
+   the second lines, the caption of the squares) and the squares of the lists become one thin row, still in sight */
+html.kb-open :is(.stage.portrait-match, .pad-canvas) .q-card > .sub,
+html.kb-open :is(.stage.portrait-match, .pad-canvas) .view > .sub,
+html.kb-open :is(.stage.portrait-match, .pad-canvas) .dots-wrap > .dots-caption,
+html.kb-open :is(.stage.portrait-match, .pad-canvas) .clues > .clue.hidden { display: none; }
+html.kb-open :is(.stage.portrait-match, .pad-canvas) .dots-wrap > .dots { grid-template-columns: repeat(10, 1fr) !important; gap: 6px; }
+html.kb-open :is(.stage.portrait-match, .pad-canvas) .dots-wrap .dot { min-height: 0; border-width: 3px; }
+html.kb-open :is(.stage.portrait-match, .pad-canvas) .dots-wrap .dot b { font-size: 15px; }
+html.kb-open :is(.stage.portrait-match, .pad-canvas) .dots-wrap .dot small { display: none; }
+/* Formazione while typing: a lower pitch, so it stays wide and the numbers readable above the field */
+html.kb-open :is(.stage.portrait-match, .pad-canvas) .pitch { height: 400px; }
+/* L'Incrocio while typing: the grid alone gets smaller, the field and its button keep their size */
+html.kb-open .stage.portrait-match .view > .inc-board { width: 74%; align-self: center; }
 /* with the phone's keyboard the suggestions sit under the field, just above the keys and under the thumb, in the flow
    of the board (floating above, they covered it) */
 html.kb-open .stage .entry.native > .suggest { position: static; margin-top: 8px; animation: none; -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent); mask-image: linear-gradient(90deg, #000 88%, transparent); padding-right: 32px; gap: 8px; }

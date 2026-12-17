@@ -189,7 +189,7 @@ export function App() {
           >
             {/* v28: three bands when upright (logo, ball, START); one centred column when wide, as before */}
             <div className="start-top">
-              <BrandLogo size={380} drop />
+              <BrandLogo size={520} drop />
               <div className="tagline">
                 <FitLine text="IL QUIZ PER MANIACI DEL CALCIO" />
               </div>

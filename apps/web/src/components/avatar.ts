@@ -182,6 +182,13 @@ function shade(hex: string, f: number): string {
   return "#" + c.map((v) => v.toString(16).padStart(2, "0")).join("");
 }
 
+function mix(a: string, b: string, t: number): string {
+  const pa = parseInt(a.slice(1), 16);
+  const pb = parseInt(b.slice(1), 16);
+  const ch = (s: number) => Math.round(((pa >> s) & 255) * (1 - t) + ((pb >> s) & 255) * t);
+  return "#" + [16, 8, 0].map((s) => ch(s).toString(16).padStart(2, "0")).join("");
+}
+
 const INK = "#010d25";
 const WHITE = "#ffffff";
 const MOUTH = "#5a1a24";
@@ -201,6 +208,7 @@ export function compose(av: Avatar, mood: Mood = "neutral"): Grid {
   };
   const skin = SKINS[a.skin]!;
   const skinDark = shade(skin, 0.8);
+  const skinMid = shade(skin, 0.9);
   const hair = HAIR_COLORS[a.hairColor]!;
   const hairDark = shade(hair, 0.75);
   const c1 = KIT_COLORS[a.kit1]!;
@@ -237,6 +245,13 @@ export function compose(av: Avatar, mood: Mood = "neutral"): Grid {
         c = k >= 2 && k <= 4 ? c2 : c1;
       }
       if (a.kit === 6) c = x === 7 || x === 8 ? shade(c1, 0.6) : x === 1 || x === 14 ? shade(c1, 0.8) : c1;
+      else if (y >= 13) {
+        // v30 (MANITA): a football shirt, as on the players of the logo: sleeves set apart by the armhole seam and
+        // trimmed in the second colour, the light from the top left
+        if (x === 1 || x === 14) c = c2;
+        else if (x === 3 || x === 12) c = shade(c, 0.78);
+        else if (x >= 10 || y === 15) c = shade(c, 0.9);
+      }
       set(x, y, c, 3);
     }
   }
@@ -282,16 +297,23 @@ export function compose(av: Avatar, mood: Mood = "neutral"): Grid {
   set(7, 7, skinDark, 1, -1);
   set(8, 7, skinDark, 1, -1);
 
-  // eyes (the pupils look inwards)
+  // eyes (v30, MANITA): the arcade eyes of the players of the logo, a white and a pupil that looks inwards; the five
+  // shapes stay apart (plain, tall, wide open, narrow, heavy brows)
   const eye = (x: number, left: boolean) => {
     const out = left ? x - 1 : x + 1;
-    if (a.eyes === 0) set(x, 6, INK);
+    if (a.eyes === 0) {
+      set(out, 6, WHITE);
+      set(x, 6, INK);
+    }
     if (a.eyes === 1) {
+      set(out, 6, WHITE);
       set(x, 5, INK);
       set(x, 6, INK);
     }
     if (a.eyes === 2) {
+      set(out, 5, WHITE);
       set(out, 6, WHITE);
+      set(x, 5, WHITE);
       set(x, 6, INK);
     }
     if (a.eyes === 3) {
@@ -299,22 +321,31 @@ export function compose(av: Avatar, mood: Mood = "neutral"): Grid {
       set(x, 6, INK);
     }
     if (a.eyes === 4) {
+      set(out, 6, WHITE);
       set(x, 6, INK);
-      set(x, 4, hair);
-      set(out, 4, hair);
+      set(x, 5, hairDark);
+      set(out, 5, hairDark);
+      set(x, 4, hairDark);
     }
   };
   eye(6, true);
   eye(9, false);
-  // v30 (MANITA): the determined brows of the two players of the logo, lower at the inner end; raised when happy
-  if (mood === "neutral" && a.eyes !== 1 && a.eyes !== 4) {
-    set(5, 4, hairDark);
-    set(6, 5, hairDark);
-    set(10, 4, hairDark);
-    set(9, 5, hairDark);
+  // v30 (MANITA): the determined brows of the two players of the logo, lower at the inner end (flat over the tall and
+  // the wide eyes, which reach the brow line); raised when happy
+  const tallEyes = a.eyes === 1 || a.eyes === 2;
+  if (mood === "neutral" && a.eyes !== 4) {
+    if (tallEyes) {
+      rect(5, 4, 2, 1, hairDark);
+      rect(9, 4, 2, 1, hairDark);
+    } else {
+      set(5, 4, hairDark);
+      set(6, 5, hairDark);
+      set(10, 4, hairDark);
+      set(9, 5, hairDark);
+    }
   } else if (mood === "happy" && a.eyes !== 4) {
-    rect(5, 4, 2, 1, hairDark);
-    rect(9, 4, 2, 1, hairDark);
+    rect(5, tallEyes ? 3 : 4, 2, 1, hairDark);
+    rect(9, tallEyes ? 3 : 4, 2, 1, hairDark);
   }
   if (mood === "sad") {
     // worried: the brows rise at the inner end
@@ -325,7 +356,10 @@ export function compose(av: Avatar, mood: Mood = "neutral"): Grid {
   }
   if (mood === "cheer") {
     // eyes shut tight: ^ ^
-    for (const x of [5, 6, 7, 8, 9, 10]) set(x, 6, skin);
+    for (const x of [5, 6, 7, 8, 9, 10]) {
+      set(x, 5, skin);
+      set(x, 6, skin);
+    }
     set(5, 6, INK);
     set(6, 5, INK);
     set(7, 6, INK);
@@ -397,9 +431,11 @@ export function compose(av: Avatar, mood: Mood = "neutral"): Grid {
       Hd(4, 4);
       Hd(11, 4);
       break;
-    case 1: // short
+    case 1: // short, with a tuft swept to the side
       H(4, 2, 8, 2);
       H(5, 1, 6, 1);
+      H(8, 0, 3, 1);
+      H(3, 3);
       Hd(4, 4, 1, 2);
       Hd(11, 4, 1, 2);
       break;
@@ -455,6 +491,8 @@ export function compose(av: Avatar, mood: Mood = "neutral"): Grid {
       H(4, 4, 4, 1);
       Hd(11, 4);
       set(6, 2, hairDark, 5);
+      H(3, 3, 1, 2);
+      H(9, 1, 3, 1);
       break;
     case 9: // bald, with a shine
       set(5, 3, shade(skin, 1.12));
@@ -466,6 +504,9 @@ export function compose(av: Avatar, mood: Mood = "neutral"): Grid {
       for (const x of [4, 6, 8, 10]) H(x, 1);
       H(5, 0);
       H(9, 0);
+      H(3, 2);
+      H(12, 2);
+      H(7, 0);
       Hd(4, 4);
       Hd(11, 4);
       break;
@@ -475,6 +516,29 @@ export function compose(av: Avatar, mood: Mood = "neutral"): Grid {
       H(3, 1, 2, 2);
       Hd(11, 4);
       Hd(4, 4);
+  }
+
+  // v30 (MANITA): the shading of the logo's figures, light from the top left. Hair: a lighter crown where it meets the
+  // sky; face: the far cheek and the strip under the fringe in shade
+  const hairLight = mix(hair, WHITE, a.hairColor === 6 ? 0 : 0.3);
+  const isHair = (x: number, y: number) => {
+    const c = g[y]?.[x]?.c;
+    return c === hair || c === hairDark || c === hairLight;
+  };
+  for (let y = 0; y <= 4; y++)
+    for (let x = 0; x < 15; x++) {
+      const p = g[y]![x];
+      if (p && p.c === hair && !isHair(x, y - 1) && x <= 9) g[y]![x] = { ...p, c: hairLight };
+    }
+  if (a.hair !== 9)
+    for (let y = 3; y <= 5; y++)
+      for (let x = 4; x <= 11; x++) {
+        const p = g[y]![x];
+        if (p && p.c === skin && isHair(x, y - 1)) g[y]![x] = { ...p, c: skinMid };
+      }
+  for (let y = 5; y <= 9; y++) {
+    const p = g[y]![11];
+    if (p && p.c === skin) g[y]![11] = { ...p, c: skinMid };
   }
 
   // head accessory

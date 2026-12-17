@@ -10,13 +10,13 @@ Decisione registrata in `SPEC.md` §0.15. Questo file è la guida pratica e il p
 
 | File | Uso | Origine nel logo |
 |---|---|---|
-| `brand/manita-mark.png` | simbolo nelle testate (`BrandMark`) | il «5» con l'alloro, su blu notte |
+| `brand/manita-mark.png` | simbolo nelle testate (`BrandMark`), sfumato | il «5» con l'alloro |
 | `icons/favicon-48.png` | favicon | come sopra |
 | `icons/icon-192.png`, `icon-512.png` | icone «any» | il quadrato arrotondato, trasparente fuori |
-| `icons/maskable-512.png` | Android | l'interno del quadrato, a tutto campo |
-| `icons/apple-touch-icon.png` | iOS | come maskable (iOS arrotonda da sé) |
+| `icons/maskable-512.png` | Android | il logo intero al 74% su blu notte (zona sicura) |
+| `icons/apple-touch-icon.png` | iOS | il logo intero al 96% su blu notte |
 
-- La schermata START mostra il file originale dentro la sua cornice arrotondata (`BrandLogo`, raggio 290 su 1126 px): gli angoli neri del file restano fuori.
+- L'icona dell'app è sempre il logo quadrato intero. Dentro il gioco il logo non è mai una tessera: la schermata START ne mostra l'interno con i bordi sfumati nello stadio (`BrandLogo`).
 
 ## Palette
 
@@ -33,8 +33,9 @@ Token in `:root` (`apps/web/src/styles.css`), da usare al posto dei valori scrit
 | `--brand-pitch` | `#36AE4A` | campo, accenti positivi |
 | `--brand-signal` | `#70FBBC` | segnali luminosi, linea del campo |
 
-- Il rosso del lato (`--p2`, tavolozza ROSSO `#FF5A5A`) e il rosso degli errori (`--ko`, `#FF4B3E`) sono più chiari di `#C21814` perché devono leggersi come testo sul fondo scuro (contrasto ≥ 4,5:1).
-- Tutti i vecchi viola e indaco sono stati portati a tonalità 220° (blu notte) conservando la luminosità, quindi i contrasti restano quelli verificati.
+- Il rosso del lato (`--p2`, `#FF5A5A`) e il rosso degli errori (`--ko`, `#FF6257`) sono più chiari di `#C21814` perché devono leggersi come testo sul fondo scuro. I pulsanti rossi usano `#C21814` con testo avorio.
+- Contrasti misurati con la formula WCAG, non dedotti dalla luminosità: testo ≥ 4,5:1 su tutti i fondi (SPEC §0.15).
+- Gli id dei colori dei lati sono quelli della v23 (compatibilità delle stanze): il blu del logo è l'id `azzurro`.
 - I colori di ogni gioco (`rules.ts`) e delle modalità restano: sono la loro identità.
 
 ## Tipografia
@@ -57,9 +58,27 @@ Reazioni dell'avatar, VS, sorteggio e moneta, carte, giusto/sbagliato, punti vol
 - Identificatori tecnici `trivela` (SPEC §0.15): login, chiavi locali, stanze, relay, pacchetti, Pages, manifest `id`/`start_url`/`scope`.
 - Account: stesso formato dell'avatar, `STATS_VERSION` invariato, nessuna migrazione.
 
+## Provare il branch dal telefono prima del merge
+
+Il sito pubblico si aggiorna solo da `main`, quindi il branch si prova da un computer sulla stessa rete Wi-Fi del telefono, senza servizi esterni:
+
+```bash
+git fetch origin && git checkout feat/manita-rebranding
+```
+
+```bash
+pnpm install && pnpm build
+```
+
+```bash
+pnpm --filter @trivela/web exec vite preview --host
+```
+
+Il comando stampa un indirizzo «Network» (per esempio `http://192.168.1.20:4173/`): si apre dal browser del telefono. Così si provano START, Home, avatar, tutte le partite e la tastiera; anche le stanze funzionano, ma su HTTP viaggiano in chiaro su un canale diverso da quello del sito (nessuna cifratura senza HTTPS). **Non** si possono provare da lì l'installazione come app (icona, schermo intero) e il service worker, che i browser concedono solo su HTTPS: si vedono dopo il merge, sul sito pubblicato.
+
 ## Collaudo su dispositivi reali (a cura del proprietario)
 
-1. Safari su iPhone: START, Home, una partita in verticale con la tastiera aperta e chiusa (Decina, Formazione, Incrocio), rotazione a metà risposta.
-2. Chrome su Android: le stesse schermate; installazione dell'app (icona e nome MANITA).
-3. App installata (iOS e Android): si apre a tutto schermo, nome «MANITA» sotto l'icona, l'aggiornamento mostra «AGGIORNA».
-4. Una stanza Schermo + telefoni tra un dispositivo aggiornato e uno con la versione vecchia ancora in cache.
+1. Safari su iPhone: START, Home, una partita in verticale con la tastiera aperta e chiusa (Decina, Formazione, Incrocio), cancellazione, INVIA dalla tastiera, rotazione a metà risposta.
+2. Chrome su Android: le stesse schermate.
+3. Dopo il merge: installazione dell'app (icona con il logo intero, nome MANITA), apertura a tutto schermo, «AGGIORNA».
+4. Dopo il merge: una stanza Schermo + telefoni tra un dispositivo aggiornato e uno con la versione vecchia ancora in cache.

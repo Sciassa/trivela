@@ -13,9 +13,13 @@ export interface Kit {
   main: string;
 }
 
+/**
+ * v30 (MANITA): the ids are exactly those of v23, because they travel in the rooms (`RoomCore` checks a `style` message
+ * against this list, and an older device does not know a new id): the blue of the logo is `azzurro` with its new
+ * shade, and blue and red, the two players of the logo, come first. `kits.test.ts` keeps the list frozen.
+ */
 export const KITS: Kit[] = [
-  // v30 (MANITA): the blue and the red of the two players of the logo come first and are the default sides
-  { id: "blu", name: "BLU", main: "#24b2fd" },
+  { id: "azzurro", name: "BLU", main: "#24b2fd" },
   { id: "rosso", name: "ROSSO", main: "#ff5a5a" },
   { id: "ciano", name: "CIANO", main: "#00e5ff" },
   { id: "magenta", name: "MAGENTA", main: "#ff2bd6" },
@@ -24,7 +28,6 @@ export const KITS: Kit[] = [
   { id: "arancio", name: "ARANCIO", main: "#ff8a3d" },
   { id: "viola", name: "VIOLA", main: "#b58cff" },
   { id: "bianco", name: "BIANCO", main: "#fcf2dd" },
-  { id: "azzurro", name: "AZZURRO", main: "#5b8cff" },
   { id: "lime", name: "LIME", main: "#c6f432" },
 ];
 
@@ -32,7 +35,7 @@ export const KITS: Kit[] = [
 export type SideColors = [string, string];
 
 export const DEFAULT_COLORS: [SideColors, SideColors] = [
-  ["blu", "bianco"],
+  ["azzurro", "bianco"],
   ["rosso", "bianco"],
 ];
 

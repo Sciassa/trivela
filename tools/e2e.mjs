@@ -194,7 +194,7 @@ try {
       const text = await said.innerText();
       check(text.includes(tried), `the wrong option is shown on the Screen (${text.replace(/\n/g, " ")})`);
       const color = await said.evaluate((el) => getComputedStyle(el).color);
-      check(color === "rgb(255, 75, 62)", `... and it is red (${color})`);
+      check(color === "rgb(255, 98, 87)", `... and it is red (${color})`);
       sawWrong = true;
       break;
     }
