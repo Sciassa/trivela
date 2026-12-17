@@ -1193,6 +1193,9 @@ canvas.voxel { display: block; image-rendering: pixelated; }
 .qr-card .qr-share { margin-top: 8px; width: 100%; font-size: 12px; min-height: 48px; color: var(--ink); }
 /* phone held upright on the menu: the floodlights stay small in the corners */
 .stage.portrait .bd-flood { top: 2%; transform: scale(.7); transform-origin: top center; }
+/* upright the stands and the pitch stay low, under the numbers at the foot of the menus */
+.stage.portrait .backdrop.sunset .bd-pitch { height: 26px; border-top-width: 4px; }
+.stage.portrait .backdrop.sunset .bd-crowd { bottom: 26px; height: 90px; }
 
 /* ------------------------------------------------------------ Torneo (SPEC §6) */
 .t-ava { display: inline-grid; place-items: center; flex: none; width: calc(var(--s) + 8px); height: calc(var(--s) + 8px); background: #081735; border: 3px solid currentColor; box-shadow: 3px 3px 0 rgba(0,0,0,.5); }
