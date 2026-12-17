@@ -1,13 +1,15 @@
 import { describe, expect, it } from "vitest";
 import type { MatchState } from "@trivela/engine";
-import { applyMatch, emptyProfile, HISTORY_CAP, sanitizeProfile, STATS_VERSION, teamKey } from "./stats";
+import { applyMatch, earnedTrophies, emptyProfile, HISTORY_CAP, matchId, sanitizeProfile, STATS_VERSION, teamKey } from "./stats";
 
 /** A finished match, just the fields the statistics read. */
-function match(o: { teams: [string[], string[]]; accounts?: [(string | undefined)[], (string | undefined)[]]; scores: [number, number]; points?: [number, number][]; rounds?: number }): MatchState {
+let seeds = 1000;
+/** Every match has its own seed, as in the app (`newSeed`); `seed` fixes it to build the same match twice. */
+function match(o: { teams: [string[], string[]]; accounts?: [(string | undefined)[], (string | undefined)[]]; scores: [number, number]; points?: [number, number][]; rounds?: number; seed?: number }): MatchState {
   const points = o.points ?? [[o.scores[0], o.scores[1]]];
   const teams = o.teams.map((side, k) => side.map((name, i) => ({ name, ...(o.accounts?.[k]?.[i] ? { account: o.accounts[k]![i] } : {}) })));
   return {
-    config: { judging: "auto", players: o.teams.map((t) => t.join(" + ")) as [string, string], teams, yearFrom: null, seed: 1, colors: [["oro", "bianco"], ["verde", "bianco"]], ...(o.rounds ? { rounds: o.rounds } : {}) },
+    config: { judging: "auto", players: o.teams.map((t) => t.join(" + ")) as [string, string], teams, yearFrom: null, seed: o.seed ?? ++seeds, colors: [["oro", "bianco"], ["verde", "bianco"]], ...(o.rounds ? { rounds: o.rounds } : {}) },
     scores: o.scores,
     order: points.map(() => "tiro_secco"),
     gameIdx: points.length - 1,
@@ -84,5 +86,86 @@ describe("statistics: personal and team (SPEC §16, v23)", () => {
     // a current one is kept as it is
     const again = sanitizeProfile({ ...p, stats: { ...p.stats, matches: 3 } }, "u1", "pietro");
     expect(again.stats.matches).toBe(3);
+  });
+});
+
+describe("one match, one entry (v30: the history is idempotent on the identity of the match)", () => {
+  const solo = (seed?: number) => match({ teams: [["PIETRO"], ["MARIO"]], accounts: [["pietro"], ["mario"]], scores: [8, 5], ...(seed ? { seed } : {}) });
+
+  it("a finished match writes one entry, with its identity", () => {
+    const s = solo(77);
+    const { profile } = applyMatch(pietro(), s, 0, ["q1"], 100);
+    expect(profile.history).toHaveLength(1);
+    expect(profile.history[0]!.id).toBe(matchId(s));
+  });
+
+  it("the same match processed twice (reload, reconnection, a repeated callback) counts once", () => {
+    const s = solo(77);
+    const once = applyMatch(pietro(), s, 0, ["q1"], 100).profile;
+    // the phone reloads: the profile comes back from the account, the room still shows the finished match
+    const reloaded = sanitizeProfile(JSON.parse(JSON.stringify(once)), "u1", "pietro");
+    const again = applyMatch(reloaded, s, 0, ["q1", "q2"], 5000);
+    expect(again.profile.history).toHaveLength(1);
+    expect(again.profile.stats).toEqual(once.stats);
+    expect(again.profile.rivals).toEqual(once.rivals);
+    expect(again.profile.trophies).toEqual(once.trophies);
+    expect(again.fresh).toEqual([]);
+    expect(again.freshTeam).toEqual([]);
+    // the seen questions are still remembered
+    expect(again.profile.seen).toEqual(["q1", "q2"]);
+  });
+
+  it("two different matches with the same people and the same score both stay", () => {
+    let p = pietro();
+    p = applyMatch(p, solo(), 0, [], 100).profile;
+    p = applyMatch(p, solo(), 0, [], 100).profile;
+    expect(p.history).toHaveLength(2);
+    expect(p.stats.matches).toBe(2);
+    expect(p.stats.wins).toBe(2);
+    expect(Object.values(p.rivals)[0]).toMatchObject({ w: 2 });
+  });
+
+  it("a match in a room is written once for each account, each in its own profile", () => {
+    const s = solo(91);
+    const mario = emptyProfile("u2", "mario", 0);
+    const a = applyMatch(applyMatch(pietro(), s, 0, [], 100).profile, s, 0, [], 200).profile;
+    const b = applyMatch(applyMatch(mario, s, 1, [], 100).profile, s, 1, [], 200).profile;
+    expect([a.history.length, b.history.length]).toEqual([1, 1]);
+    expect([a.stats.wins, a.stats.losses, b.stats.wins, b.stats.losses]).toEqual([1, 0, 0, 1]);
+  });
+
+  it("a team match repeated does not count twice for the team, nor earn its trophies twice", () => {
+    const s = match({ teams: [["PIETRO"], ["MARIO", "JACOPO"]], accounts: [["pietro"], ["mario", "jacopo"]], scores: [3, 8], seed: 55 });
+    const mario = emptyProfile("u2", "mario", 0);
+    const first = applyMatch(mario, s, 1, [], 100);
+    const second = applyMatch(first.profile, s, 1, [], 200);
+    const key = teamKey("mario", "jacopo");
+    expect(first.freshTeam.map((t) => t.trophy)).toContain("prima_stella");
+    expect(second.freshTeam).toEqual([]);
+    expect(second.profile.teams[key]!.history).toHaveLength(1);
+    expect(second.profile.teams[key]!.stats.matches).toBe(1);
+  });
+
+  it("the history saved before v30 is kept as it is: entries without identity are never merged nor dropped", () => {
+    const old = pietro();
+    const entry = { at: 50, vs: "MARIO", us: 8, them: 5, r: "w" as const, kind: "classic" as const, games: ["tiro_secco" as const] };
+    old.history = [entry, { ...entry }];
+    old.stats = { ...old.stats, matches: 2, wins: 2 };
+    const loaded = sanitizeProfile(JSON.parse(JSON.stringify(old)), "u1", "pietro");
+    expect(loaded.history).toHaveLength(2);
+    expect(loaded.stats.matches).toBe(2);
+    expect(loaded.v).toBe(STATS_VERSION);
+    const after = applyMatch(loaded, solo(), 0, [], 100).profile;
+    expect(after.history).toHaveLength(3);
+    expect(after.stats.matches).toBe(3);
+    expect(earnedTrophies(after)).toEqual(after.trophies);
+  });
+
+  it("the identity survives the trip to the account and back, and a malformed one is dropped, not trusted", () => {
+    const p = applyMatch(pietro(), solo(77), 0, [], 100).profile;
+    const raw = JSON.parse(JSON.stringify(p));
+    expect(sanitizeProfile(raw, "u1", "pietro").history[0]!.id).toBe(p.history[0]!.id);
+    raw.history[0].id = "<script>";
+    expect(sanitizeProfile(raw, "u1", "pietro").history[0]!.id).toBeUndefined();
   });
 });
