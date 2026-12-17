@@ -58,6 +58,14 @@ Reazioni dell'avatar, VS, sorteggio e moneta, carte, giusto/sbagliato, punti vol
 - Identificatori tecnici `trivela` (SPEC §0.15): login, chiavi locali, stanze, relay, pacchetti, Pages, manifest `id`/`start_url`/`scope`.
 - Account: stesso formato dell'avatar, `STATS_VERSION` invariato, nessuna migrazione.
 
+## Storico delle partite: doppioni già salvati
+
+Dalla v30 una partita si scrive una volta sola (SPEC §0.15). I doppioni salvati prima restano: senza un identificatore non si distinguono con certezza da due partite vere con lo stesso risultato. Proposta di bonifica, **da approvare prima di farla**:
+
+1. solo dal proprio profilo, mai in blocco su Firebase;
+2. l'app mostra le coppie sospette (stesso avversario, stesso punteggio, stessi giochi, a pochi minuti di distanza) e chiede conferma voce per voce;
+3. togliendo una voce si scala anche il conteggio corrispondente; prima di salvare si conserva una copia del profilo sul dispositivo, per poter tornare indietro.
+
 ## Provare il branch dal telefono prima del merge
 
 Il sito pubblico si aggiorna solo da `main`, quindi il branch si prova da un computer sulla stessa rete Wi-Fi del telefono, senza servizi esterni:
@@ -74,7 +82,7 @@ pnpm install && pnpm build
 pnpm --filter @trivela/web exec vite preview --host
 ```
 
-Il comando stampa un indirizzo «Network» (per esempio `http://192.168.1.20:4173/`): si apre dal browser del telefono. Così si provano START, Home, avatar, tutte le partite e la tastiera; anche le stanze funzionano, ma su HTTP viaggiano in chiaro su un canale diverso da quello del sito (nessuna cifratura senza HTTPS). **Non** si possono provare da lì l'installazione come app (icona, schermo intero) e il service worker, che i browser concedono solo su HTTPS: si vedono dopo il merge, sul sito pubblicato.
+Il comando stampa un indirizzo «Network» (per esempio `http://192.168.1.20:4173/`): si apre dal browser del telefono. Così si provano START, Home, avatar, tutte le partite e la tastiera; anche le stanze funzionano, ma su HTTP viaggiano in chiaro su un canale diverso da quello del sito (nessuna cifratura senza HTTPS). Non c'è un'anteprima HTTPS del branch: il sito pubblico si costruisce solo da `main` e un'altra pubblicazione sarebbe un servizio nuovo o una messa in produzione. **Non** si possono quindi provare da lì l'installazione come app (icona, schermo intero) e il service worker, che i browser concedono solo su HTTPS: si vedono dopo il merge, sul sito pubblicato.
 
 ## Collaudo su dispositivi reali (a cura del proprietario)
 
