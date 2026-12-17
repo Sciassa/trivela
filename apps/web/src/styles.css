@@ -174,8 +174,9 @@ a { color: var(--p1); }
    the same sky, stands and pitch: the «5», the name, the two players and the cup stand in the home's own night.
    The masks are static; the logo lands, then floats (transform and opacity), still with reduced motion */
 .brand-logo { position: relative; flex: none; width: var(--logo, 360px); max-width: 100%; aspect-ratio: 1040 / 1076; margin: 0; overflow: hidden; animation: brand-float 4s ease-in-out infinite;
-  -webkit-mask-image: linear-gradient(to right, transparent, #000 13%, #000 87%, transparent), linear-gradient(to bottom, transparent, #000 9%, #000 86%, transparent);
-  mask-image: linear-gradient(to right, transparent, #000 13%, #000 87%, transparent), linear-gradient(to bottom, transparent, #000 9%, #000 86%, transparent);
+  /* the edges fade in four steps, like the banded sky: no blur over the pixel art */
+  -webkit-mask-image: linear-gradient(to right, transparent 0 2%, rgba(0,0,0,.25) 2% 5%, rgba(0,0,0,.5) 5% 8%, rgba(0,0,0,.75) 8% 11%, #000 11% 89%, rgba(0,0,0,.75) 89% 92%, rgba(0,0,0,.5) 92% 95%, rgba(0,0,0,.25) 95% 98%, transparent 98%), linear-gradient(to bottom, transparent 0 1%, rgba(0,0,0,.25) 1% 3%, rgba(0,0,0,.5) 3% 5%, rgba(0,0,0,.75) 5% 7%, #000 7% 88%, rgba(0,0,0,.75) 88% 91%, rgba(0,0,0,.5) 91% 94%, rgba(0,0,0,.25) 94% 97%, transparent 97%);
+  mask-image: linear-gradient(to right, transparent 0 2%, rgba(0,0,0,.25) 2% 5%, rgba(0,0,0,.5) 5% 8%, rgba(0,0,0,.75) 8% 11%, #000 11% 89%, rgba(0,0,0,.75) 89% 92%, rgba(0,0,0,.5) 92% 95%, rgba(0,0,0,.25) 95% 98%, transparent 98%), linear-gradient(to bottom, transparent 0 1%, rgba(0,0,0,.25) 1% 3%, rgba(0,0,0,.5) 3% 5%, rgba(0,0,0,.75) 5% 7%, #000 7% 88%, rgba(0,0,0,.75) 88% 91%, rgba(0,0,0,.5) 91% 94%, rgba(0,0,0,.25) 94% 97%, transparent 97%);
   -webkit-mask-composite: source-in; mask-composite: intersect; }
 /* the window on the 1254 px file: x 107–1147, y 84–1160 */
 .brand-logo img { position: absolute; left: -10.29%; top: -7.81%; width: 120.58%; height: auto; max-width: none; pointer-events: none; user-select: none; }
@@ -1501,6 +1502,14 @@ html:not(.kb-open) .stage.portrait-match .fit-inner > .view > .answer { margin-t
 /* v28: the start screen. Wide: one centred column as before (the ball is not shown). Upright: three bands over the whole
    height, the logo as wide as the screen, the ball bouncing on the grass, START and the counters at the bottom. */
 .home.start .start-top, .home.start .start-bot { display: flex; flex-direction: column; align-items: center; gap: 26px; width: 100%; }
+/* v30: on START the whole screen is the scene of the logo. The sky takes the navy of the artwork's own sky, so the
+   faded edges of the logo have nothing to stand out from; the towers of the backdrop step aside (the logo has its
+   floodlights: the beams of the backdrop now seem to come from them) */
+.stage:has(.home.start) .backdrop.sunset .sky { background: linear-gradient(to bottom, #010a1e 0 10%, #010d25 10% 20%, #011030 20% 30%, #01143a 30% 42%, #011641 42% 56%, #011a4a 56% 70%, #021f56 70% 84%, #042663 84% 100%); }
+.stage:has(.home.start) .bd-flood { display: none; }
+/* upright, the Home has its brand and its controls in the top corners: no tower behind them */
+.stage.portrait:has(.h-root) .bd-flood { display: none; }
+.stage:has(.home.start) .backdrop.sunset .bd-beam { opacity: .13; }
 /* v30: the logo is sized on the height of the screen too (a phone held sideways is low): it never pushes START out */
 .home.start { container-type: size; }
 .home.start .brand-logo { width: min(var(--logo, 360px), 56cqh); }
@@ -1510,7 +1519,7 @@ html:not(.kb-open) .stage.portrait-match .fit-inner > .view > .answer { margin-t
 .stage.portrait .home.start { justify-content: space-between; gap: 0; padding: calc(36px + var(--sat) * var(--inv)) 22px calc(44px + var(--sab) * var(--inv)); }
 .stage.portrait .home.start .start-top { gap: 0; margin-top: 0; }
 .stage.portrait .home.start .brand-logo { width: min(calc(100% + 44px), 58cqh); max-width: none; margin: 0 -22px; }
-.stage.portrait .home.start .tagline { margin-top: -34px; position: relative; }
+.stage.portrait .home.start .tagline { margin-top: -6px; position: relative; }
 .stage.portrait .home.start .tagline { font-size: 17px; letter-spacing: 1px; }
 .stage.portrait .home.start .start-mid { position: relative; display: flex; flex: 1; min-height: 0; flex-direction: column; align-items: center; justify-content: center; width: 100%; container-type: size; }
 .start-ball { width: min(270px, 52cqh) !important; height: min(270px, 52cqh) !important; flex: none; animation: start-bounce 1.1s cubic-bezier(.45, 0, .55, 1) infinite alternate; }

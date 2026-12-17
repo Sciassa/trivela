@@ -263,7 +263,7 @@ canvas.ava-bust { image-rendering: auto; }
 .h-top { container-type: inline-size; display: flex; align-items: center; gap: 10px; padding: calc(14px + var(--sat) * var(--inv)) calc(14px + var(--sar) * var(--inv)) 10px calc(14px + var(--sal) * var(--inv)); }
 .h-top .h-gear { margin-left: auto; }
 /* v30: the brand between the account and the settings, only when there is room for it */
-.h-top-brand { font-size: 17px; margin: 0 auto; }
+.h-top-brand { font-size: 19px; margin: 0 auto; }
 @container (max-width: 380px) { .h-top-brand span { display: none; } }
 .stage.portrait .h-record { margin-top: 2px; }
 
@@ -733,20 +733,33 @@ html.kb-open :is(.stage.portrait-match, .pad-canvas) .duo:has(> .pitch) > .side 
 html.kb-open .stage.portrait-match .buzz-layout > .buzz-btn { display: none; }
 html.kb-open :is(.stage.portrait-match, .pad-canvas) :is(.inc-window, .inc-pick) { display: none; }
 /* v30 (MANITA): while typing, the written games keep the question, the turn, the time, the field and its button at
-   full size instead of shrinking the whole board: what is not needed to write steps aside (the clues still covered,
-   the second lines, the caption of the squares) and the squares of the lists become one thin row, still in sight */
-html.kb-open :is(.stage.portrait-match, .pad-canvas) .q-card > .sub,
-html.kb-open :is(.stage.portrait-match, .pad-canvas) .view > .sub,
+   full size instead of shrinking the whole board. Nothing needed to answer is hidden: the second lines of a question
+   (ties, definitions, criteria) stay, in a tighter type; the squares of the lists become one thin row, still showing
+   who found what; only the clues still covered and the caption of the squares step aside */
 html.kb-open :is(.stage.portrait-match, .pad-canvas) .dots-wrap > .dots-caption,
-html.kb-open :is(.stage.portrait-match, .pad-canvas) .clues > .clue.hidden { display: none; }
+html.kb-open :is(.stage.portrait-match, .pad-canvas) .clues > .clue.hidden,
+html.kb-open :is(.stage.portrait-match, .pad-canvas) .fig-lines > .fig-line.hidden { display: none; }
+html.kb-open :is(.stage.portrait-match, .pad-canvas) .q-card { padding-top: 10px; padding-bottom: 10px; }
+html.kb-open :is(.stage.portrait-match, .pad-canvas) .q-card > .sub { font-size: 19px; line-height: 1.15; margin-top: 2px; }
+html.kb-open :is(.stage.portrait-match, .pad-canvas) .view > .sub { font-size: 19px; line-height: 1.15; }
 html.kb-open :is(.stage.portrait-match, .pad-canvas) .dots-wrap > .dots { grid-template-columns: repeat(10, 1fr) !important; gap: 6px; }
 html.kb-open :is(.stage.portrait-match, .pad-canvas) .dots-wrap .dot { min-height: 0; border-width: 3px; }
 html.kb-open :is(.stage.portrait-match, .pad-canvas) .dots-wrap .dot b { font-size: 15px; }
 html.kb-open :is(.stage.portrait-match, .pad-canvas) .dots-wrap .dot small { display: none; }
 /* Formazione while typing: a lower pitch, so it stays wide and the numbers readable above the field */
 html.kb-open :is(.stage.portrait-match, .pad-canvas) .pitch { height: 400px; }
-/* L'Incrocio while typing: the grid alone gets smaller, the field and its button keep their size */
-html.kb-open .stage.portrait-match .view > .inc-board { width: 74%; align-self: center; }
+/* L'Incrocio while typing: the grid alone gets smaller (headers and cells keep their proportions), the field and its
+   button keep their size. The board lives inside .incrocio, not straight in the view */
+html.kb-open :is(.stage.portrait-match, .pad-canvas) .inc-board { width: 86%; margin-left: auto; margin-right: auto; }
+/* Figurina while typing: a smaller photo, the clues already out keep their size */
+html.kb-open :is(.stage.portrait-match, .pad-canvas) .fig-photo { width: 150px; height: 200px; }
+/* the score bar while typing (v30): one thin row, score · name on each side in its colour, the side on turn still lit;
+   no faces, no labels. The time is not repeated here: it is the bar of the game, right above the field */
+html.kb-open .stage.portrait-match .hud { padding-top: calc(4px + var(--sat) * var(--inv)); padding-bottom: 4px; row-gap: 0; }
+html.kb-open .stage.portrait-match .hud-face, html.kb-open .stage.portrait-match .hud-tag, html.kb-open .stage.portrait-match .hud .team-avas { display: none; }
+html.kb-open .stage.portrait-match .hud-player { padding: 2px 6px; gap: 6px; }
+html.kb-open .stage.portrait-match .hud-name { font-size: 12px; }
+html.kb-open .stage.portrait-match .hud-score { font-size: 24px; min-width: 56px; padding: 3px 4px 2px; }
 /* with the phone's keyboard the suggestions sit under the field, just above the keys and under the thumb, in the flow
    of the board (floating above, they covered it) */
 html.kb-open .stage .entry.native > .suggest { position: static; margin-top: 8px; animation: none; -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent); mask-image: linear-gradient(90deg, #000 88%, transparent); padding-right: 32px; gap: 8px; }
