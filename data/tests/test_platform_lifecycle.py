@@ -95,6 +95,39 @@ def test_idempotent_ingestion(wh):
     assert _rows(wh) == 3
 
 
+def _restored_from_a_release(con, sid="openfootball_world", version="v1"):
+    """What a new runner holds after `restore_meta`: the watermark and the crosswalk of the last approved release, and
+    no row of the source in silver (a source that is not in the public release, like Transfermarkt, comes back so)."""
+    con.execute("insert or replace into meta.source_watermarks values (?, 'world', ?, 'c', 't', null, null)", [sid, version])
+    con.execute("""insert into meta.entity_external_ids values ('trv:match:1', 'match', 'transfermarkt', '1', null, null,
+                   1.0, 'anchor', ?, 't', 't')""", [sid])
+
+
+def test_links_restored_from_a_release_are_not_rows_of_the_source(wh):
+    """M00: every daily run after the first approved release was blocked by gold.equals_bronze (12). The crosswalk
+    restored from the release made the same version of Transfermarkt look «already loaded»: its silver stayed empty
+    and so did the twelve tables of the gold."""
+    _restored_from_a_release(wh)
+    o = pipeline.ingest_one(wh, FakeSource(latest="v1"), "r1")
+    assert o.status == "ok" and _rows(wh) == 3, "the same version on an empty silver must be loaded, not skipped"
+    # and only then the next run of the same version has nothing to do
+    assert pipeline.ingest_one(wh, FakeSource(latest="v1"), "r2").status == "unchanged"
+    assert _rows(wh) == 3
+
+
+def test_a_source_of_links_only_is_unchanged_when_its_links_are_there(wh):
+    """Reep writes the crosswalk, not silver tables: for it (and only for it) the links are its rows."""
+    class Links(FakeSource):
+        crosswalk_only = True
+
+        def load_silver(self, con, bronze, version, ts):
+            raise AssertionError("must not be loaded again")
+
+    _restored_from_a_release(wh)
+    (pipeline.BRONZE / "openfootball_world" / "v1").mkdir(parents=True)
+    assert pipeline.ingest_one(wh, Links(latest="v1"), "r1").status == "unchanged"
+
+
 def test_optional_source_falls_back_to_its_approved_version(wh, monkeypatch):
     approved = {"sources": {"openfootball_world": {"version": "v1", "upstream_ref": "ref:v1", "pin": {"v": "v1"}}}}
     monkeypatch.setattr(pipeline, "ADAPTERS", lambda **kw: [FakeSource(latest="v2", fail_latest=True)])
@@ -122,6 +155,8 @@ def test_essential_failures_and_unrecoverable_optional_ones_block():
 
 def test_reuse_from_the_last_approved_release(tmp_path, wh, monkeypatch):
     pipeline.ingest_one(wh, FakeSource(latest="v1"), "r1")
+    wh.execute("""insert into meta.entity_external_ids values ('trv:match:9', 'match', 'x', '9', null, null, 0.9,
+                  'bridged', 'openfootball_world', 't', 't')""")
     packs = tmp_path / "packs"
     (packs / "games").mkdir(parents=True)
     (packs / "manifest.json").write_text("{}")
@@ -130,8 +165,45 @@ def test_reuse_from_the_last_approved_release(tmp_path, wh, monkeypatch):
     release.restore_meta(fresh, pkg)
     o = pipeline.reuse_from_release(fresh, "r2", FakeSource(), pkg, "v1")
     assert o.status == "reused" and _rows(fresh) == 3
+    # M00: the record count of a reused version is the one of its load, links not added: the approved state built from
+    # this warehouse must not ask the next version for more records than the source ever had
+    assert o.records == 3
+    assert state.from_warehouse(fresh, candidate=None, baseline_sha256=None, app_data_sha256=None)["sources"]["openfootball_world"]["records"] == 3
     assert pipeline.reuse_from_release(fresh, "r3", FakeSource(), pkg, "v2").status == "failed"   # other version
     fresh.close()
+
+
+def test_a_source_that_is_gone_upstream_keeps_its_approved_version_from_the_release(tmp_path, wh, monkeypatch):
+    """M00 (Reep, December 2026: the newest release and the pinned one both answer 404). On a new runner the optional
+    source comes back from the last approved release, at exactly the approved version and marked as a fallback: it is
+    never loaded empty and never reported as updated. With no release to take it from, the run is blocked."""
+    class Gone(FakeSource):
+        def fetch(self, discovery, dest, staging):
+            raise ConnectionError("HTTP Error 404: Not Found")
+
+    pipeline.ingest_one(wh, FakeSource(latest="v1"), "r1")
+    packs = tmp_path / "packs"
+    (packs / "games").mkdir(parents=True)
+    (packs / "manifest.json").write_text("{}")
+    pkg = release.package(wh, "r1", packs_dir=packs, reports={}, out=tmp_path / "rel", kind="approved")
+    approved = {"sources": {"openfootball_world": {"version": "v1", "upstream_ref": "ref:v1", "pin": {"v": "v1"}}}}
+    monkeypatch.setattr(pipeline, "ADAPTERS", lambda **kw: [Gone(latest="v2")])
+
+    fresh = pipeline.connect(tmp_path / "w2.duckdb")
+    release.restore_meta(fresh, pkg)
+    out = pipeline.ingest_all(fresh, "r2", approved=approved, mode="latest", release_dir=pkg)
+    o = out["openfootball_world"]
+    assert o.status == "fallback" and o.version == "v1" and "404" in o.notes[0]
+    assert _rows(fresh) == 3 and _wm(fresh) == "v1"
+    assert pipeline.blocking_failures(out, approved) == []
+    assert state.version_of(approved, "openfootball_world") == o.version      # nothing to propose for this source
+    fresh.close()
+
+    alone = pipeline.connect(tmp_path / "w3.duckdb")
+    out = pipeline.ingest_all(alone, "r3", approved=approved, mode="latest", release_dir=None)
+    assert out["openfootball_world"].status == "failed" and _rows(alone) == 0
+    assert pipeline.blocking_failures(out, approved), "nothing to fall back on: the run must stop, not go on without it"
+    alone.close()
 
 
 def test_running_runs_never_stay_running(tmp_path):

@@ -38,6 +38,7 @@ P = "reep"
 class Reep(Adapter):
     source_id = P
     dataset_id = "register"
+    crosswalk_only = True
 
     def __init__(self, local_dir: Path | None = None):
         self.local_dir = local_dir     # an already downloaded release (tests, offline runs): still verified file by file

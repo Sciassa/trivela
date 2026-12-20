@@ -179,6 +179,10 @@ def ingest_one(con, adapter: Adapter, run_id: str, *, pin: dict | None = None, f
 
 
 def _has_rows(con, adapter: Adapter) -> bool:
+    """Is this source's data in the warehouse? Its rows in silver (or sandbox); the crosswalk counts only for a source
+    that writes nothing else (`crosswalk_only`, Reep). M00: the links of a source restored with the metadata of the
+    last approved release are not its data: counting them made Transfermarkt `unchanged` on an empty silver, and the
+    gold was built with twelve empty tables."""
     if not getattr(adapter, "loads_silver", True):
         return True
     schema = "sandbox" if adapter.source.status == "evaluation" else "silver"
@@ -186,6 +190,8 @@ def _has_rows(con, adapter: Adapter) -> bool:
                             "column_name = '_source'", [schema]).fetchall():
         if con.execute(f'select count(*) from {schema}."{t}" where _source = ?', [adapter.source_id]).fetchone()[0]:
             return True
+    if not getattr(adapter, "crosswalk_only", False):
+        return False
     return con.execute("select count(*) from meta.entity_external_ids where evidence_source = ?",
                        [adapter.source_id]).fetchone()[0] > 0
 
@@ -228,8 +234,14 @@ def reuse_from_release(con, run_id: str, adapter: Adapter, release_dir: Path | N
         con.execute("rollback")
         _record_ingestion(con, run_id, adapter, "failed", version=version, ts=ts, error=f"reuse: {e}")
         return Outcome("failed", error=f"reuse: {e}")
-    _record_ingestion(con, run_id, adapter, "reused", version=version, ts=ts, records=loaded + links)
-    return Outcome("reused", version, records=loaded + links)
+    # the count of a reused version is the one of when it was loaded (the history comes back with the release): rows
+    # plus links would be another measure, and the approved state would then refuse the next real version as «fewer
+    # records than the approved one» (M00: openfootball_leagues, 403 loaded, 803 counted on reuse)
+    known = con.execute("""select max(record_count) from meta.source_ingestions where source_id = ? and version = ?
+                           and status = 'ok'""", [adapter.source_id, version]).fetchone()[0]
+    records = known if known is not None else loaded + links
+    _record_ingestion(con, run_id, adapter, "reused", version=version, ts=ts, records=records)
+    return Outcome("reused", version, records=records)
 
 
 # ---- all sources ---------------------------------------------------------------------------------------------------
