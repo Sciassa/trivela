@@ -37,6 +37,9 @@ STAGE_IT = {"final": "finale", "semi-finals": "semifinale", "quarter-finals": "q
             "third-place match": "finale per il terzo posto", "final round": "girone finale", "second group stage": "seconda fase a gironi",
             "group stage": "fase a gironi"}
 KO = ("round of 16", "quarter-finals", "semi-finals", "third-place match", "final")
+# the group rounds that decided the semi-finalists or the final (1974, 1978, 1982): La Formazione takes their games
+# between two great teams (Italia-Brasile 1982), never a first-round group game (SPEC §0.16)
+DECIDING_GROUPS = ("second group stage", "final round")
 NOTABLE = 55
 
 
@@ -89,6 +92,8 @@ class Mondiali:
         self.sets: list[dict] = []
         self.dischetto: list[dict] = []
         self.testa: list[dict] = []
+        self.set_keys: set[tuple] = set()
+        self.rank_keys: set[tuple] = set()
         self._fame()
 
     # ---- people ---------------------------------------------------------------------------------------------------
@@ -128,6 +133,11 @@ class Mondiali:
     def sure(self, pids) -> bool:
         """Every one of these people can be an answer: none is marked ambiguous."""
         return all(not self.people[p].get("amb") for p in pids)
+
+    def sure_in_lineup(self, pids) -> bool:
+        """In a line-up the place on the pitch names the player: a namesake of another epoch (`homonym`, with his own
+        source id and date of birth) is a sure answer there. Never a person without a date of birth, never a shared id."""
+        return all(set(self.people[p].get("amb", ())) <= {"homonym"} for p in pids)
 
     def team_id(self, team: str) -> str:
         return "x:t:" + "".join(c if c.isalnum() else "-" for c in team.lower())
@@ -190,16 +200,18 @@ class Mondiali:
             ms = x["managers"]
             if len(ms.get(x["winner"], [])) == 1 and all(len(ms.get(n, [])) == 1 for n in top[1:]):
                 self.ask("wc_ct", tid, y, f"Chi era il commissario tecnico {di(x['winner'])} campione del mondo nel {y}?",
-                         ms[x["winner"]][0], [ms[n][0] for n in top[1:]] + [xx["managers"][xx["winner"]][0] for xx in self.d["tournaments"]
+                         ms[x["winner"]][0], [ms[n][0] for n in top[1:]] + [xx["managers"][xx["winner"]][0] for xx in
+                                                                         sorted(self.d["tournaments"], key=lambda xx: (abs(xx["year"] - y), xx["year"]))
                                                                          if xx["id"] != tid and len(xx["managers"].get(xx["winner"], [])) == 1],
                          fame=74, head=5, script=f"Mondiali {y}: {it_name(x['winner'])} campione con {ms[x['winner']][0]} in panchina.",
                          entities=self.ents(tid, self.team_id(x["winner"])))
             for a in x["awards"]:
-                if a["award"] not in ("Golden Ball", "Golden Boot") or a["shared"] or not self.sure([a["player"]]):
+                # the Golden Boot is the top scorer, already asked by wc_capocannoniere: one question per fact
+                if a["award"] != "Golden Ball" or a["shared"] or not self.sure([a["player"]]):
                     continue
                 pool = [p for p in self.edition_players(tid) if p != a["player"] and self.sure([p])]
                 pool = sorted(pool, key=lambda p: (-self.fame[p], p))
-                what = "il Pallone d'oro del torneo (miglior giocatore)" if a["award"] == "Golden Ball" else "la Scarpa d'oro del torneo (capocannoniere)"
+                what = "il Pallone d'oro del torneo (miglior giocatore)"
                 self.ask("wc_premio", (tid, a["award"]), y, f"Chi ha vinto {what} ai Mondiali del {y}?", self.name(a["player"]),
                          [self.name(p) for p in pool], fame=max(70, self.fame[a["player"]]), head=6,
                          script=f"Mondiali {y}: {what} a {self.name(a['player'])} ({it_name(a['team'])}).",
@@ -279,12 +291,15 @@ class Mondiali:
         pids = sorted(set(pids))
         if not ASTA_RANGE[0] <= len(pids) <= ASTA_RANGE[1] or not self.sure(pids):
             return
+        if tuple(pids) in self.set_keys:
+            return                                          # the same answers under another title: one question
         mem = sorted(({"id": p, "name": self.name(p)} for p in pids), key=lambda x: x["name"])
         if len({m["name"] for m in mem}) != len(mem):
             return                                          # two members with one name: the list could not be checked
         it = base(gen, key, year=years[0], year_max=years[1], fame=fame, entities=["comp:FIWC", *pids], sources=[SRC_WC],
                   script=f"{len(mem)} risposte valide: {', '.join(m['name'] for m in mem)}.")
         it.update({"title": title, "description": description, "members": mem})
+        self.set_keys.add(tuple(pids))
         self.sets.append(it)
 
     def lists(self) -> None:
@@ -292,7 +307,7 @@ class Mondiali:
             y = x["year"]
             f = self.final_of(tid)
             # the eleven who started the final and the semi-finals of the great teams (from 1970)
-            for m in self.by_t[tid]:
+            for m in sorted(self.by_t[tid], key=lambda m: (m["stage"] != "final", m["id"])):
                 if m["stage"] not in ("final", "semi-finals") or m["id"] not in self.apps:
                     continue
                 for team in (m["home"], m["away"]):
@@ -339,6 +354,10 @@ class Mondiali:
         tenth = [r for r in rk if r["rank"] == 10]
         if not tenth or tenth[0]["value"] < min10:
             return
+        same = tuple((r["id"], r["value"]) for r in rk)
+        if same in self.rank_keys:
+            return                                          # two spans of years with the same ranking: one question
+        self.rank_keys.add(same)
         top3 = ", ".join(f"{r['name']} ({int(r['value'])})" for r in rk[:3])
         it = base(gen, key, year=years[0], year_max=years[1], fame=76, entities=["comp:FIWC", *(r["id"] for r in rk)], sources=[SRC_WC],
                   script=f"{title}: sul podio {top3}.")
@@ -419,12 +438,13 @@ class Mondiali:
 
     # ---- La Formazione ------------------------------------------------------------------------------------------------
     def formazione(self) -> tuple[list[dict], list[dict]]:
-        """The starting elevens of the knockout games from 1970 (the first edition with appearances): exactly eleven
+        """The starting elevens of the knockout games from 1970 (the first edition with appearances), and of the games
+        between two great teams in the group rounds that decided the semi-finals (DECIDING_GROUPS): exactly eleven
         starters a side, each a sure identity. The shape is not stated: the source gives a generic role, not a system
         of play (docs/data-pipeline/reports/formazione-moduli.md), so `formation` stays empty."""
         out, left = [], []
         for m in self.d["matches"]:
-            if m["stage"] not in KO or m["id"] not in self.apps:
+            if m["id"] not in self.apps or not (m["stage"] in KO or (m["stage"] in DECIDING_GROUPS and {m["home"], m["away"]} <= BIG)):
                 continue
             y = self.T[m["t"]]["year"]
             teams, why = [], None
@@ -432,7 +452,7 @@ class Mondiali:
                 lu = [p for p in self.apps[m["id"]].get(team, []) if p["start"]]
                 if len(lu) != 11 or len({p["p"] for p in lu}) != 11:
                     why = "not eleven distinct starters"
-                elif not self.sure([p["p"] for p in lu]):
+                elif not self.sure_in_lineup([p["p"] for p in lu]):
                     why = "an ambiguous identity among the starters"
                 elif len({self.name(p["p"]) for p in lu}) != 11:
                     why = "two starters with one name"
@@ -481,7 +501,8 @@ class Mondiali:
         # the same player with the same number at several World Cups is one question: the first one
         best: dict[tuple, dict] = {}
         for it in sorted(out, key=lambda x: (x["yearMin"], x["id"])):
-            best.setdefault((it["player"], it["team"], it["answer"]["value"]), it)
+            # one person (Matthäus: 10 for West Germany in 1990 and for Germany in 1994), one number
+            best.setdefault((next(e for e in it["entities"] if e.startswith(("tm:p:", "x:p:"))), it["answer"]["value"]), it)
         return sorted(best.values(), key=lambda x: (-x["fame"], x["id"]))
 
     def run(self) -> dict[str, list[dict]]:

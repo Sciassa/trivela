@@ -300,9 +300,10 @@ def approved_entities(base: dict | None, ref: str | None) -> bytes | None:
 
 
 def entity_content(packs_dir: Path, approved: bytes | None, exc: dict) -> dict:
-    """The names a spelled answer is accepted by: every alias of an approved entity must still be a name or alias of
-    it (accents and case aside); a lost one is a lost alternative answer, a regression unless excepted
-    (`facts.entities`, key `<id> aliases[]=<alias>`). A new spelling of the name is reported."""
+    """The names a spelled answer is accepted by: the name and every alias of an approved entity must still be a name
+    or alias of it (accents and case aside); a lost one is a lost alternative answer, a regression unless excepted
+    (`facts.entities`, keys `<id> aliases[]=<alias>`, `<id> name=<name>`, `<id> kind=<kind>`). A new spelling of the
+    name that keeps it (accents, case) is reported, not blocked."""
     f = packs_dir / "entities.json"
     if approved is None or not f.exists():
         return {"status": "identical" if approved is None else "regression", "lost": [], "lost_unapproved": [], "renamed": 0}
@@ -318,6 +319,12 @@ def entity_content(packs_dir: Path, approved: bytes | None, exc: dict) -> dict:
             continue
         names = {_fold(n) for n in [b.get("name", ""), *b.get("aliases", [])]}
         lost += [f"{i} aliases[]={x}" for x in a.get("aliases", []) if _fold(x) not in names]
+        # M02 review: the approved name is an accepted answer too; a new spelling (accents, case) keeps it, another
+        # name that leaves it out loses it, and so does a person that becomes a club (or the reverse)
+        if a.get("name") and _fold(a["name"]) not in names:
+            lost.append(f"{i} name={a['name']}")
+        if a.get("kind") != b.get("kind"):
+            lost.append(f"{i} kind={a.get('kind')}")
         renamed += a.get("name") != b.get("name")
     unapproved = [k for k in lost if not _excepted(exc, "facts", k, "entities")]
     status = "regression" if unapproved else "approved_removal" if lost else "new_information" if renamed else "normalization"
