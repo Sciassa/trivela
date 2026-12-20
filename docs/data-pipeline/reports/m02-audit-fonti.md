@@ -2,7 +2,7 @@
 
 Stato al 20 dicembre 2026. Nessuna di queste fonti è integrata: questo documento serve a decidere. Metodo: `.claude/skills/manita-source-audit`.
 
-**Cosa ho potuto consultare.** I repository pubblici su GitHub (file grezzi) e Wikidata. **Non consultati**, perché il proxy di questa sessione rifiuta gli host: `www.football-data.co.uk` e `www.football-data.org` (errore: «this session's network settings don't allow this host»). `www.api-football.com/pricing` ha risposto 403 dal sito stesso. Per queste tre fonti non c'è nessuna verifica: le righe sotto lo dicono.
+**Cosa ho potuto consultare.** I repository pubblici su GitHub (file grezzi), Wikidata e, dopo che il proprietario ha consentito gli host, le pagine pubbliche di Football-Data.co.uk e football-data.org. **Non consultata**: API-Football (`www.api-football.com/pricing` ha risposto 403 dal sito stesso). Di football-data.org ho letto solo le pagine di copertura e prezzi, non i termini d'uso.
 
 ## 1. Calcio storico per club
 
@@ -22,9 +22,13 @@ Stato al 20 dicembre 2026. Nessuna di queste fonti è integrata: questo document
 - **Giudizio**: copertura eccellente per risultati, classifiche e campioni; **licenza non compatibile senza chiarimento** (GPL sul codice, origine dei dati non libera). Usabile al più come controllo incrociato interno, non come fonte da pubblicare. Per i risultati storici la via pulita resta openfootball (CC0), da auditare paese per paese.
 - Non verificato: risultati discordanti con una seconda fonte (servirebbe la fonte di confronto).
 
-### Football-Data.co.uk
+### Football-Data.co.uk (pagine e file letti il 20 dicembre 2026)
 
-**Non verificabile da questa sessione** (host bloccato). Nessuna affermazione su copertura, file correnti o termini. Da fare quando l'host sarà consentito; le quote scommesse vanno escluse in ogni caso.
+- **Copertura storica**: Serie A dal 1993/94; solo risultato finale fino al 1994/95, anche primo tempo dal 1995/96, statistiche di partita dal 2000/01. Il sito dichiara 32 stagioni di risultati per fino a 22 divisioni europee. File 1993/94: 306 partite, tutte con risultato.
+- **Stagione corrente**: `I1.csv` del 2026/27 ha **150 partite con risultato, l'ultima del 14 dicembre 2026**; la pagina dice «Last updated: 14/12/26» e il sito dichiara due aggiornamenti a settimana. È l'unica fonte gratuita verificata che sia aggiornata.
+- **Cosa c'è, tolte le quote**: data, ora, squadre, risultato finale e del primo tempo, e statistiche **di squadra**: tiri, tiri in porta, falli, angoli, ammonizioni, espulsioni, xG. **Niente** marcatori, formazioni, presenze o qualunque dato per giocatore.
+- **Termini**: il sito scrive che i dati sono gratuiti ma che l'uso «is intended for private individuals only, NOT commerical or data training products using automated bots/scrapers/AI». Non c'è una licenza aperta. Le fonti dichiarate in `notes.txt` sono XScores per i risultati e BBC, Flashscore, ESPN, Bundesliga.de, Gazzetta.it e Football.fr per le statistiche: dati di terzi.
+- **Giudizio**: **non utilizzabile** in MANITA. Lo scarico automatico da GitHub Actions e un prodotto con modello freemium sono proprio gli usi che il sito esclude; servirebbe un permesso scritto dell'autore. In ogni caso non darebbe marcatori né presenze. Le quote scommesse sarebbero comunque escluse.
 
 ## 2. Stagione 2026/27
 
@@ -47,13 +51,13 @@ Stato al 20 dicembre 2026. Nessuna di queste fonti è integrata: questo document
 
 ### football-data.org, API-Football
 
-- football-data.org: **non verificabile** (host bloccato).
-- API-Football: la pagina dei prezzi ha risposto 403. **Non verificata.**
-- Entrambe sono API commerciali: nel registro restano disattivate finché non c'è un accordo scritto. Nessun account creato, nessuna chiave chiesta.
+- **football-data.org** (pagine «Coverage» e «Pricing» lette il 20 dicembre 2026): il piano gratuito («Free Forever») copre 12 competizioni, tra cui Serie A, Premier League, Liga, Bundesliga, Ligue 1, Champions League, Mondiali ed Europei, con **risultati in differita, calendario e classifiche, 10 chiamate al minuto**. Formazioni, sostituzioni, marcatori, cartellini e rose compaiono solo dai piani a pagamento (da 29 € al mese nella pagina letta; 49 € il piano «Standard»). Non ho letto i termini su conservazione e redistribuzione dei dati: **non verificati**. Richiede una chiave, quindi un account: non creato.
+- **API-Football**: la pagina dei prezzi ha risposto 403. **Non verificata.**
+- Entrambe sono API commerciali: nel registro restano disattivate finché non c'è un accordo scritto. Nessun account creato, nessuna chiave chiesta, `commercial.py` non toccato.
 
 ### Conseguenza per M01
 
-Con Transfermarkt sospeso a tempo indeterminato e openfootball fermo a settembre, **oggi non esiste una fonte gratuita, libera e aggiornata per la stagione 2026/27** tra quelle verificate. Le strade sono tre, tutte decisioni del proprietario: aspettare una fonte aperta che riparta; valutare un'API con piano gratuito (dopo aver letto i termini su conservazione e redistribuzione); restare sullo storico fino al 2025/26 e investire su M02–M04.
+Con Transfermarkt sospeso a tempo indeterminato e openfootball fermo a settembre, **oggi non esiste una fonte gratuita, con licenza libera e aggiornata per la stagione 2026/27** tra quelle verificate: Football-Data.co.uk è aggiornata ma riservata all'uso privato, football-data.org dà gratis solo risultati e classifiche e i suoi termini vanno ancora letti. Le strade sono tre, tutte decisioni del proprietario: aspettare una fonte aperta che riparta; valutare un'API con piano gratuito (dopo aver letto i termini su conservazione e redistribuzione); restare sullo storico fino al 2025/26 e investire su M02–M04.
 
 ## 3. Carriere e trasferimenti
 
@@ -96,6 +100,6 @@ Giudizio: buona per carriere (club e periodi) dei giocatori noti, già usata cos
 | EngSoccerData | sì | GPL sul pacchetto, dati di terzi | 5 campionati fino al 2024/25 | no | no | annuale | non chiaro | no senza chiarimento | sì |
 | Wikidata | sì | CC0 | no | no (solo totali per periodo) | no | continua | sì | sì | in parte |
 | ewenme/transfers | sì | deriva da Transfermarkt | no | no | no | non verificato | no | no | solo README |
-| Football-Data.co.uk | — | — | — | — | — | — | — | — | **no** |
-| football-data.org | — | commerciale | — | — | — | — | — | — | **no** |
+| Football-Data.co.uk | sì | nessuna; solo uso privato | 22 divisioni dal 1993/94, 2026/27 al 14/12/2026 | no | no (solo statistiche di squadra) | due volte a settimana | no | no senza permesso scritto | sì |
+| football-data.org | piano gratuito: risultati e classifiche | commerciale | 12 competizioni | solo a pagamento | solo a pagamento | sì | non verificato | non verificato | prezzi e copertura sì, termini no |
 | API-Football | — | commerciale | — | — | — | — | — | — | **no** |
