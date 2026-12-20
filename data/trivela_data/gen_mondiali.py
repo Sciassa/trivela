@@ -22,6 +22,7 @@ from . import wc_history
 from .gen_lists import ASTA_RANGE, DECINA_RANGE
 from .gen_matches import lineup_item
 from .gen_players import CLASSIC, GROUP, ROLE_IT, maglia_kind
+from .gen_testa import Testa
 from .intl import SRC_WC
 from .tm_core import COUNTRY_IT, MASC_NATIONS, TM, articled, base, date_it, opts4, ranking
 
@@ -98,7 +99,7 @@ class Mondiali:
         big = set()
         for (t, team, p), n in self.scored.items():
             goals[p] += n
-        for t, teams in self.squads.items():
+        for teams in self.squads.values():
             for team, sq in teams.items():
                 for e in sq:
                     tours[e["p"]] += 1
@@ -147,7 +148,8 @@ class Mondiali:
         return s
 
     def ctx(self, m: dict) -> str:
-        return f"{self.ed(m['t'])}, {STAGE_IT.get(m['stage'], m['stage'])}"
+        # «Mondiale 1982, semifinale»: the label of a match, as for the World Cups from 2006
+        return f"Mondiale {self.T[m['t']]['year']}, {STAGE_IT.get(m['stage'], m['stage'])}"
 
     def ask(self, gen: str, key, year: int, question: str, correct: str, wrong: list[str], *, fame: int, script: str, entities: list[str],
             head: int | None = 6) -> None:
@@ -379,28 +381,31 @@ class Mondiali:
         tot = Counter()
         for (t, team, p), n in self.scored.items():
             tot[p] += n
-        pool = sorted((p for p, n in tot.items() if n >= 3 and self.fame[p] >= 62 and self.sure([p])), key=lambda p: (-self.fame[p], p))
+        pool = sorted((p for p, n in tot.items() if n >= 2 and self.fame[p] >= 58 and self.sure([p])), key=lambda p: (-self.fame[p], p))
         names = Counter(self.name(p) for p in pool)
         pool = [p for p in pool if names[self.name(p)] == 1]
         r = random.Random("wc-testa-gol")
         used: Counter = Counter()
         seen = set()
-        for _ in range(400):
+        for _ in range(4000):
             if len(self.testa) >= 40:
                 break
             free = [p for p in pool if used[p] < 6]
             if len(free) < 27:
                 break
-            ch = [r.choice(free)]
-            for _k in range(8):
-                nxt = [p for p in free if p not in ch and tot[p] != tot[ch[-1]]]
+            ch, dirs = [r.choice(free)], []
+            for step in range(8):
+                # the gaps of the game (gen_testa.STEPS): wide at first, closer and closer; never three steps one way
+                nxt = [p for p in free if p not in ch and Testa.gap_ok("rel", step, tot[ch[-1]], tot[p])
+                       and not (len(dirs) >= 2 and dirs[-1] == dirs[-2] == (tot[p] > tot[ch[-1]]))]
                 if not nxt:
                     break
                 ch.append(r.choice(nxt))
+                dirs.append(tot[ch[-1]] > tot[ch[-2]])
             if len(ch) != 9 or tuple(ch) in seen:
                 continue
-            ups = [tot[b] > tot[a] for a, b in zip(ch, ch[1:])]
-            if all(ups) or not any(ups) or any(ups[i] == ups[i + 1] == ups[i + 2] for i in range(len(ups) - 2)):
+            ups = dirs
+            if all(ups) or not any(ups):
                 continue
             seen.add(tuple(ch))
             used.update(ch)

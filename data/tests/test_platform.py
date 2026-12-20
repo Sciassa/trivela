@@ -313,7 +313,9 @@ def test_no_question_lost_against_the_approved_baseline_of_the_default_branch():
     approved = parity.load_baseline(ref)
     if approved is None:
         pytest.skip(f"no approved baseline on {ref} yet: this change creates the first one")
-    rep = parity.output_parity(PACKS_OUT, approved=approved)
+    # the approved content is read at the same ref as the baseline (M02: without it a change of the packs could never
+    # find the approved packs in the working tree, and this test failed on every pull request that adds questions)
+    rep = parity.output_parity(PACKS_OUT, approved=approved, ref=ref)
     assert not parity.blocking(rep), (rep["removed_unapproved"], rep["entities"]["removed_unapproved"])
 
 

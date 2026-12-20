@@ -35,6 +35,9 @@ PUBLIC_SILVER: dict[str, dict[str, tuple[str, ...]]] = {
     # Wikidata (CC0); coaches are keyed by their Transfermarkt name in managers.json: the name is not published
     "wikidata_static": {"awards": (), "coaches": ("name",), "player_team_spells": ()},
     "openfootball_world": {"competitions": (), "seasons": (), "teams": (), "matches": (), "competition_seasons": ()},
+    # Fjelstul World Cup Database (CC BY-SA 4.0, attribution in the release manifest): the men's World Cups 1930–2002
+    "fjelstul_worldcup": {"competitions": (), "seasons": (), "teams": (), "players": (), "matches": (), "competition_seasons": (),
+                          "match_events": (), "lineups": (), "trophies": ()},
     "openfootball_leagues": {"competitions": ()},
     # Reep (CC0): aliases of entities linked through the men's Transfermarkt dataset only
     "reep": {"entity_aliases": ()},
@@ -66,6 +69,10 @@ REPO_STATIC: dict[str, dict[str, str]] = {
                                         "(Europei 2008-2024, revisioni in about.euro.pages), adattati",
                           "licence": "CC BY-SA 4.0", "basis": "attribuzione e stessa licenza per entrambe le fonti "
                           "(campo `licence` e `about` nel file)"},
+    "wc_history.json": {"provenance": "Fjelstul World Cup Database, commit fissato in about.commit (Mondiali maschili 1930-2002: "
+                                      "partite, gol, rigori, rose, presenze, allenatori, premi), adattato",
+                        "licence": "CC BY-SA 4.0", "basis": "attribuzione e stessa licenza (campo `licence` e `about` nel file); "
+                        "solo i tornei maschili elencati (wc_history.TOURNAMENTS)"},
     "openfootball_wc2026.json": {"provenance": "openfootball/worldcup (Mondiale 2026)", "licence": "CC0 1.0 / pubblico dominio",
                                  "basis": "licenza aperta"},
     "crests.json": {"provenance": "Wikimedia Commons (metadati e maschere degli stemmi) e luukhopman/football-logos",

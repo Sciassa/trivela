@@ -249,7 +249,23 @@ def main(only: list[str] | None = None) -> None:
     for f, items in fam.items():
         packs["tiro_secco"] += cap(items, CAPS[f"tiro_secco_{f}"])
     for g, items in history.items():
-        packs[g] += cap(items, HIST_CAPS.get(g, 0))
+        if g == "maglia":
+            # at most two shirts per player in the whole pack (SPEC §4.10), the historical ones included
+            per = Counter(next(e for e in it["entities"] if e.startswith(("tm:p:", "x:p:"))) for it in packs[g])
+            kept = []
+            for it in sorted(items, key=rank):
+                who = next(e for e in it["entities"] if e.startswith(("tm:p:", "x:p:")))
+                if per[who] < 2:
+                    per[who] += 1
+                    kept.append(it)
+            items = kept
+        # World Cups are national-team questions: with them the nationals stay within NAT_SHARE of the pack (the
+        # Tiro Secco has its family caps instead)
+        room = HIST_CAPS.get(g, 0)
+        if g != "tiro_secco":
+            nat = sum(1 for it in packs[g] if is_national(it))
+            room = min(room, max(0, int((NAT_SHARE * len(packs[g]) - nat) / (1 - NAT_SHARE))))
+        packs[g] += cap(items, room)
     # L'Incrocio counts the grids its universe can give, not the items of its pack (one universe)
     grids = gen_incrocio.estimate_grids(packs["incrocio"][0]) if packs["incrocio"] else 0
     size = lambda g, v: grids if g == "incrocio" else len(v)  # noqa: E731
