@@ -50,22 +50,24 @@ Stato al 20 dicembre 2026, branch `feat/m02-mondiali-storici`. Decisione in `SPE
 
 ## Domande
 
-Totale delle domande statiche: 20.894 prima, **21.224** dopo (+330). L'Incrocio resta un universo di 167.742.163 griglie teoriche e non è contato.
+Totale delle domande statiche: 20.894 prima, **21.217** dopo (+323). L'Incrocio resta un universo di 167.742.163 griglie teoriche e non è contato.
 
 La cifra «20.895» del report M00 era lo stesso insieme più l'unico oggetto del pacchetto dell'Incrocio (il suo universo), che il rapporto di parità conta come un elemento: 20.894 + 1.
 
-| Gioco | Candidate senza filtro d'identità | Tolte per ambiguità | Candidate | Tolte dalla quota | Pubblicate prima | Nuove | Pacchetto (KB) |
-|---|---|---|---|---|---|---|---|
-| Tiro Secco | 165 | 0 | 165 | 0 | 6.552 | 165 | 5.031 → 5.129 |
-| L'Asta | 89 | 8 | 81 | 1 | 1.500 | 80 | 2.374 → 2.506 |
-| Testa a Testa | 31 | 0 | 31 | 0 | 1.607 | 31 | 2.583 → 2.628 |
-| La Formazione | 29 | 4 | 25 | 0 | 1.157 | 25 | 3.381 → 3.454 |
-| Dal Dischetto | 25 | 3 | 22 | 0 | 1.350 | 22 | 2.204 → 2.239 |
-| La Maglia | 186 | 1 | 185 | 181 | 1.500 | 4 | 1.142 → 1.145 |
-| La Decina | 5 | 2 | 3 | 0 | 1.097 | 3 | 1.712 → 1.717 |
+Cifre definitive dopo la revisione finale (`m02-revisione.md`). La prima versione della PR ne contava 330: la revisione ha tolto i fatti ripetuti (15 domande sulla Scarpa d'oro uguali al capocannoniere, 5 liste dell'Asta e una classifica del Dischetto duplicate, una Maglia doppia) e ha aggiunto 13 formazioni.
+
+| Gioco | Pubblicate prima | Nuove | Pacchetto (KB) |
+|---|---|---|---|
+| Tiro Secco | 6.552 | 150 | 5.031 → 5.120 |
+| L'Asta | 1.500 | 76 | 2.374 → 2.500 |
+| La Formazione | 1.157 | 38 | 3.381 → 3.493 |
+| Testa a Testa | 1.607 | 31 | 2.583 → 2.628 |
+| Dal Dischetto | 1.350 | 21 | 2.204 → 2.237 |
+| La Maglia | 1.500 | 4 | 1.142 → 1.145 |
+| La Decina | 1.097 | 3 | 1.712 → 1.717 |
 
 - Domande approvate: 0 perse, 0 modificate, stesso ordine. Duplicati tra le nuove: 0.
-- `entities.json`: 7.778 → 8.379 persone (780 → 842 KB).
+- `entities.json`: 7.778 → 8.291 voci (780 → 833 KB). 148 persone usate solo dalle domande storiche non entrano nell'indice dei nomi perché il loro nome o cognome toglierebbe una risposta a un giocatore già presente (SPEC §0.16).
 - **La Maglia è satura**: le nazionali sono già al 14,7% del pacchetto e il limite è il 15%, quindi entrano solo 4 numeri storici su 185 candidati. Per averne di più serve una decisione: alzare la quota delle nazionali nella Maglia o ridurre quelle dal 2006.
 - Non coinvolti: Mercato, Giramondo, Bandiere, Stemma, Figurina (niente nazionali, per regola) e L'Incrocio (vedi SPEC §0.16).
 
@@ -84,8 +86,8 @@ La cifra «20.895» del report M00 era lo stesso insieme più l'unico oggetto de
 ### Formazioni
 
 - Partite a eliminazione diretta dal 1970 al 2002 con le presenze: 96.
-- **Usabili: 25.**
-- Escluse: 47 perché non sono tra grandi nazionali né semifinali o finali (stessa regola dei Mondiali 2006–2012); 15 perché tra i titolari c'è un'identità ambigua; 9 perché i due undici non sono bilanciati o hanno troppo pochi giocatori noti (regola di `lineup_item`).
+- **Usabili: 38** (elenco in `m02-revisione.md`): 29 a eliminazione diretta e 9 della seconda fase a gironi del 1974, 1978 e 1982 tra due grandi nazionali (`DECIDING_GROUPS`).
+- Escluse: 56 perché non sono tra grandi nazionali né semifinali o finali (stessa regola dei Mondiali 2006–2012); 15 perché i due undici non sono bilanciati o hanno troppo pochi giocatori noti (regola di `lineup_item`). Un omonimo con ID e data di nascita propri non esclude più la partita (`sure_in_lineup`).
 - Le posizioni sono per linea (portiere, difesa, centrocampo, attacco), come per i Mondiali dal 2006; il modulo non è dichiarato perché la fonte non lo dà.
 - Prima del 1970 la fonte ha solo le rose: nessuna formazione viene costruita.
 
