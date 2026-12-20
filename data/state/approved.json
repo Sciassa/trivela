@@ -1,25 +1,26 @@
 {
- "app_data_sha256": "1ea40ee8e2e02efd769a5da8c3b4fe5e038f3bd02eb0dc3e7fae26f731d234bc",
- "approved_at": "2026-12-20T13:09:19+00:00",
- "baseline_sha256": "ed07a7f7b7226b087e5d6bdc415702d1055759ef12a1abff80733f64b4c04a4c",
- "candidate": "candidate-20261220-a1d1be",
+ "app_data_sha256": "642af57c2a65c1f76f96177145ff5723713dc5cfff7a7fd1fb406aacae6ce9ca",
+ "approved_at": "2026-12-20T15:02:01+00:00",
+ "baseline_sha256": "0944023ec094cac87f0713b076f1815cd783b05e518e54311ed6fa94f16b42bc",
+ "candidate": "candidate-20261220-f3bcde",
  "data_as_of": "2026-07-06",
  "schema": 1,
  "sources": {
   "fjelstul_worldcup": {
-   "checksum": "intl_lineups.json:be10b97a936c7ce9722b17fb9edb3e66d80648d657c288e0798f38976a73b862",
+   "checksum": "intl_lineups.json:be10b97a936c7ce9722b17fb9edb3e66d80648d657c288e0798f38976a73b862,wc_history.json:15261409915855ca04ef4524989e6786c07d9276c0e594d6c23a5cb1e591c17d",
    "data_as_of": null,
    "dataset_id": "data/static",
    "pin": {
     "files_sha256": {
-     "intl_lineups.json": "be10b97a936c7ce9722b17fb9edb3e66d80648d657c288e0798f38976a73b862"
+     "intl_lineups.json": "be10b97a936c7ce9722b17fb9edb3e66d80648d657c288e0798f38976a73b862",
+     "wc_history.json": "15261409915855ca04ef4524989e6786c07d9276c0e594d6c23a5cb1e591c17d"
     },
-    "version": "e43743b46452a111"
+    "version": "54f7b6cafd75cc7d"
    },
-   "records": 0,
+   "records": 20022,
    "upstream_commit": null,
-   "upstream_ref": "sha256:e43743b46452a1112b82fd7cb61ecef1d89279a334e6ad23dd9dd8ac8a0a4ac7",
-   "version": "e43743b46452a111"
+   "upstream_ref": "sha256:54f7b6cafd75cc7d0a4b0fc6fd480c2d87942dcbdc01b451496303be35538cf6",
+   "version": "54f7b6cafd75cc7d"
   },
   "football_logos": {
    "checksum": "logos_map.json:de35e7c588f0eb958152d68b33bb1f0d968abe411389f64a7a4ba787ce137c06",

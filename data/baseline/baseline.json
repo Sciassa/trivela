@@ -1,5 +1,5 @@
 {
- "created_at": "2026-12-13T09:19:08+00:00",
+ "created_at": "2026-12-20T15:01:59+00:00",
  "dataset": {
   "tables": {
    "appearances": {
@@ -763,42 +763,42 @@
   "valuations": 656301,
   "venues_named": 2968
  },
- "note": "Europei: ruolo di ogni partita dalla riga della formazione di Wikipedia; URI della licenza CC BY-SA 4.0 nelle fonti",
+ "note": "Candidate candidate-20261220-f3bcde",
  "outputs": {
   "entities": {
-   "count": 7778,
+   "count": 8379,
    "fields": {
-    "aliases": 7778,
-    "fame": 7778,
-    "family": 7778,
-    "id": 7778,
-    "kind": 7778,
-    "name": 7778
+    "aliases": 8379,
+    "fame": 8379,
+    "family": 8379,
+    "id": 8379,
+    "kind": 8379,
+    "name": 8379
    },
    "id_prefixes": {
     "tm:m": 402,
-    "tm:p": 7331,
-    "x:p": 45
+    "tm:p": 7334,
+    "x:p": 643
    },
-   "ids_sha256": "328d51834a42aabb60676f53a8555474bb02237ef32ff8140110e1a923a95579",
-   "sha256": "29b1689992c7d3851160d93d30f0266539edb13b66120eec7b759e369700bf83"
+   "ids_sha256": "53364a2e4b243d69b4782556390db5198f2e1de1fedd717f97b9defba1d621ee",
+   "sha256": "c4120ae673b98d571914eabb6a8542e2e768b601f9bed9223a22b5c37ef2a2d9"
   },
   "games": {
    "asta": {
-    "bytes": 2431325,
+    "bytes": 2566251,
     "fields": {
-     "description": 1500,
-     "difficulty": 1500,
-     "entities": 1500,
-     "fame": 1500,
-     "generator": 1500,
-     "id": 1500,
-     "members": 1500,
-     "script": 1500,
-     "sources": 1500,
-     "title": 1500,
-     "yearMax": 1500,
-     "yearMin": 1500
+     "description": 1580,
+     "difficulty": 1580,
+     "entities": 1580,
+     "fame": 1580,
+     "generator": 1580,
+     "id": 1580,
+     "members": 1580,
+     "script": 1580,
+     "sources": 1580,
+     "title": 1580,
+     "yearMax": 1580,
+     "yearMin": 1580
     },
     "generators": {
      "set_100": 16,
@@ -838,11 +838,16 @@
      "set_season_scorers": 77,
      "set_season_scorers@estero": 77,
      "set_shirts": 2,
-     "set_shirts@estero": 3
+     "set_shirts@estero": 3,
+     "wc_set_marcatori": 16,
+     "wc_set_marcatori_finaliste": 11,
+     "wc_set_rosa_campioni": 8,
+     "wc_set_rosa_finalista": 8,
+     "wc_set_titolari": 37
     },
-    "item_ids_sha256": "d947b7edf5e198b762ed334f99dba503670053575076260f2c79400ac0c3a574",
-    "items": 1500,
-    "sha256": "c0f652c2ec03307570d5b4689a3813ddbc50a157f71f2386e8fac435f67d0947"
+    "item_ids_sha256": "fdc0909a0a8b1f2dce3035f29e7b85f9bc03f462a5d1a2ed0f971ce2ca381760",
+    "items": 1580,
+    "sha256": "4358438338b1d77c16df7e99dbd458e794c28c3bbac70099052cf7d78a8746c2"
    },
    "bandiere": {
     "bytes": 3221145,
@@ -876,20 +881,20 @@
     "sha256": "0c0524f074a5232cc9c31fc86a9db04f2e4856533e237ff7eacdf178325d2c50"
    },
    "decina": {
-    "bytes": 1753835,
+    "bytes": 1758987,
     "fields": {
-     "description": 1097,
-     "difficulty": 1097,
-     "entities": 1097,
-     "fame": 1097,
-     "generator": 1097,
-     "id": 1097,
-     "members": 1097,
-     "script": 1097,
-     "sources": 1097,
-     "title": 1097,
-     "yearMax": 1097,
-     "yearMin": 1097
+     "description": 1100,
+     "difficulty": 1100,
+     "entities": 1100,
+     "fame": 1100,
+     "generator": 1100,
+     "id": 1100,
+     "members": 1100,
+     "script": 1100,
+     "sources": 1100,
+     "title": 1100,
+     "yearMax": 1100,
+     "yearMin": 1100
     },
     "generators": {
      "set_100": 3,
@@ -922,30 +927,31 @@
      "set_season_nat_scorers": 8,
      "set_season_nat_scorers@estero": 48,
      "set_season_scorers": 113,
-     "set_season_scorers@estero": 307
+     "set_season_scorers@estero": 307,
+     "wc_set_marcatori": 3
     },
-    "item_ids_sha256": "5e15d6e062c52404899efa2ac2d09f087045df4c490233975059bb0b46f0b3c9",
-    "items": 1097,
-    "sha256": "af1e9e98259c3c4ef04cfb42883acd1f075bf2cf3ee4f4ea3a301af949faa7f8"
+    "item_ids_sha256": "af8c86e5b03602d681b305e52616a7fb84136977c2fd652c8d09f7bbabb36a6e",
+    "items": 1100,
+    "sha256": "43cf8a36ce591395fbf0b11ef4cd975cd2fa81923fddb98e7b82ce4030a77e21"
    },
    "dischetto": {
-    "bytes": 2257574,
+    "bytes": 2292861,
     "fields": {
-     "definition": 1350,
-     "difficulty": 1350,
-     "entities": 1350,
-     "fame": 1350,
-     "generator": 1350,
-     "hint": 1350,
-     "id": 1350,
-     "ranking": 1350,
-     "script": 1350,
-     "snapshot": 1350,
-     "sources": 1350,
-     "title": 1350,
-     "unit": 1350,
-     "yearMax": 1350,
-     "yearMin": 1350
+     "definition": 1372,
+     "difficulty": 1372,
+     "entities": 1372,
+     "fame": 1372,
+     "generator": 1372,
+     "hint": 1372,
+     "id": 1372,
+     "ranking": 1372,
+     "script": 1372,
+     "snapshot": 1372,
+     "sources": 1372,
+     "title": 1372,
+     "unit": 1372,
+     "yearMax": 1372,
+     "yearMin": 1372
     },
     "generators": {
      "dis_apps": 38,
@@ -1021,11 +1027,14 @@
      "dis_vs": 16,
      "dis_vs@estero": 35,
      "dis_young": 46,
-     "dis_young@estero": 40
+     "dis_young@estero": 40,
+     "wc_dis_marcatori": 5,
+     "wc_dis_marcatori_naz": 15,
+     "wc_dis_presenze": 2
     },
-    "item_ids_sha256": "b82ce6a17c19a0a5043ea6c8f4867fa18064f612ad72d8dae6e0b34328196380",
-    "items": 1350,
-    "sha256": "6e08c3b2a2b1491d9f6d86fbea099c19c8f1b2e438796281d3456fff2220fd97"
+    "item_ids_sha256": "2feac562b85b40192ce33262f43709e52b8f3b25c108de41c561d1c42c959a88",
+    "items": 1372,
+    "sha256": "00a830a4176d3f0ff065e6c3d84b02c67ac3c5f562fcb1f8158af86682e017ac"
    },
    "figurina": {
     "bytes": 671925,
@@ -1054,21 +1063,21 @@
     "sha256": "8ba91da6d2b038de1bbdcdb3e19df45cdf1c5535ef496379a63a2ac2d6a481d6"
    },
    "formazione": {
-    "bytes": 3462388,
+    "bytes": 3537765,
     "fields": {
-     "competition": 1157,
-     "date": 1157,
-     "difficulty": 1157,
-     "entities": 1157,
-     "fame": 1157,
-     "generator": 1157,
-     "id": 1157,
-     "script": 1157,
-     "sources": 1157,
-     "teams": 1157,
-     "title": 1157,
-     "yearMax": 1157,
-     "yearMin": 1157
+     "competition": 1182,
+     "date": 1182,
+     "difficulty": 1182,
+     "entities": 1182,
+     "fame": 1182,
+     "generator": 1182,
+     "id": 1182,
+     "script": 1182,
+     "sources": 1182,
+     "teams": 1182,
+     "title": 1182,
+     "yearMax": 1182,
+     "yearMin": 1182
     },
     "generators": {
      "formazione_coppa": 559,
@@ -1076,11 +1085,12 @@
      "formazione_europeo": 62,
      "formazione_mondiale": 79,
      "formazione_punteggio": 150,
-     "formazione_vetta": 23
+     "formazione_vetta": 23,
+     "wc_formazione": 25
     },
-    "item_ids_sha256": "09b75ad090e0605b735730b124fd6dd35c0c0374eea2552fdebdec92ff677c68",
-    "items": 1157,
-    "sha256": "ccf27a5cc0341999e6353a44ce12b19b919824c36cc6eaa1269a5d79d94fab2f"
+    "item_ids_sha256": "b8cf4cbdf2cf1084935df589e540d281669ef7c7ff8fd33cbf6aa9a2070d6e98",
+    "items": 1182,
+    "sha256": "b97d81904b97bc7a140de66d0e27a4267ffdc5a3e45e0d917a02ceb341c73bf6"
    },
    "giramondo": {
     "bytes": 1312612,
@@ -1130,23 +1140,23 @@
     "sha256": "a4c330d7495dd2bb349bfb93d21771e5da69f060c8e13e5f8a3b0ed7162547fa"
    },
    "maglia": {
-    "bytes": 1170290,
+    "bytes": 1172795,
     "fields": {
-     "answer": 1500,
-     "difficulty": 1500,
-     "entities": 1500,
-     "fame": 1500,
-     "generator": 1500,
-     "id": 1500,
-     "player": 1500,
-     "question": 1500,
-     "role": 1500,
-     "script": 1500,
-     "season": 1500,
-     "sources": 1500,
-     "team": 1500,
-     "yearMax": 1500,
-     "yearMin": 1500
+     "answer": 1504,
+     "difficulty": 1504,
+     "entities": 1504,
+     "fame": 1504,
+     "generator": 1504,
+     "id": 1504,
+     "player": 1504,
+     "question": 1504,
+     "role": 1504,
+     "script": 1504,
+     "season": 1504,
+     "sources": 1504,
+     "team": 1504,
+     "yearMax": 1504,
+     "yearMin": 1504
     },
     "generators": {
      "maglia_anomala": 27,
@@ -1157,11 +1167,14 @@
      "maglia_numero@nazionale": 102,
      "maglia_pesante": 286,
      "maglia_pesante@estero": 286,
-     "maglia_pesante@nazionale": 99
+     "maglia_pesante@nazionale": 99,
+     "wc_maglia_anomala": 2,
+     "wc_maglia_numero": 1,
+     "wc_maglia_pesante": 1
     },
-    "item_ids_sha256": "fb0880bd1e31dc9994b6c32800d85b27ff7c1e2f1add18a8bd84440cc679ce06",
-    "items": 1500,
-    "sha256": "9847b331cc217b2ffe551a08ae50f082c421dad70082802053f4494fd6f0154a"
+    "item_ids_sha256": "60c7f3d64be48bc0d2fa69ecfbf5864845e59ca455b2995b1f334943b9e80667",
+    "items": 1504,
+    "sha256": "598044018c6a6de6f2a70ff72245268d2569e6db6993ef141c19fa92db6c55b9"
    },
    "mercato": {
     "bytes": 1175004,
@@ -1217,21 +1230,21 @@
     "sha256": "b49aaeb4b96a64cc95c90a391fd4cb8dd36a27f7ca51391a938824b1ca84ac42"
    },
    "testa_a_testa": {
-    "bytes": 2645621,
+    "bytes": 2691649,
     "fields": {
-     "chain": 1607,
-     "definition": 1607,
-     "difficulty": 1607,
-     "entities": 1607,
-     "fame": 1607,
-     "generator": 1607,
-     "id": 1607,
-     "script": 1607,
-     "sources": 1607,
-     "title": 1607,
-     "unit": 1607,
-     "yearMax": 1607,
-     "yearMin": 1607
+     "chain": 1638,
+     "definition": 1638,
+     "difficulty": 1638,
+     "entities": 1638,
+     "fame": 1638,
+     "generator": 1638,
+     "id": 1638,
+     "script": 1638,
+     "sources": 1638,
+     "title": 1638,
+     "unit": 1638,
+     "yearMax": 1638,
+     "yearMin": 1638
     },
     "generators": {
      "testa_altezza": 90,
@@ -1248,31 +1261,32 @@
      "testa_presenze@estero": 160,
      "testa_presenze_naz": 60,
      "testa_valore": 90,
-     "testa_valore@estero": 160
+     "testa_valore@estero": 160,
+     "wc_testa_gol": 31
     },
-    "item_ids_sha256": "4705aaecd10c5e71e4036b2e58a570423c2754dc055361d09fdc60a6b5454997",
-    "items": 1607,
-    "sha256": "7d2c1f9d6ee3208c6ff5853704e70ee1b88b73c520f9fa7a47c44c61806e0731"
+    "item_ids_sha256": "16185843e0f8a2a16782cd0cb1e90b3a5c199f071dc8adf60b4f3f7ec4b02940",
+    "items": 1638,
+    "sha256": "3336adafdba1bb6fc27b1e98fc02e95b3a53cad8bfb2d10afa2bf07e1d7e89f5"
    },
    "tiro_secco": {
-    "bytes": 5152466,
+    "bytes": 5252585,
     "fields": {
      "activeYears": 17,
-     "archetype": 6552,
+     "archetype": 6717,
      "card": 542,
-     "correct": 6552,
-     "difficulty": 6552,
-     "entities": 6552,
-     "fame": 6552,
-     "generator": 6552,
-     "id": 6552,
-     "options": 6552,
-     "question": 6552,
-     "script": 6552,
-     "sources": 6552,
-     "tag": 3966,
-     "yearMax": 6552,
-     "yearMin": 6552
+     "correct": 6717,
+     "difficulty": 6717,
+     "entities": 6717,
+     "fame": 6717,
+     "generator": 6717,
+     "id": 6717,
+     "options": 6717,
+     "question": 6717,
+     "script": 6717,
+     "sources": 6717,
+     "tag": 4131,
+     "yearMax": 6717,
+     "yearMin": 6717
     },
     "generators": {
      "an_andata_ritorno": 84,
@@ -1391,28 +1405,36 @@
      "ts_stadio@estero": 7,
      "ts_tripletta": 45,
      "ts_tripletta@estero": 157,
-     "ts_valore_rosa": 173
+     "ts_valore_rosa": 173,
+     "wc_capocannoniere": 15,
+     "wc_ct": 14,
+     "wc_finale_gol": 28,
+     "wc_finalista": 16,
+     "wc_premio": 22,
+     "wc_sede": 17,
+     "wc_titolare_finale": 36,
+     "wc_vincitore": 17
     },
-    "item_ids_sha256": "3ed769f49ae8b041bdebf6450fdf4fdd876c5dc846e17a55dc5536baf31c482d",
-    "items": 6552,
-    "sha256": "73faccb6027877d2275839c368ab093fc0fb87cb7c18a6c75fcbe324b627b458"
+    "item_ids_sha256": "20b8e0d3b74885926138da54a200fcf022d2bcb34e6c653b8efda8d88ee30f3b",
+    "items": 6717,
+    "sha256": "7d547a7d065096dc57df999f43b69bf3096af37b143aafd33eb4ed6c11636e81"
    }
   },
   "manifest": {
    "counts": {
-    "asta": 1500,
+    "asta": 1580,
     "bandiere": 1500,
-    "decina": 1097,
-    "dischetto": 1350,
+    "decina": 1100,
+    "dischetto": 1372,
     "figurina": 435,
-    "formazione": 1157,
+    "formazione": 1182,
     "giramondo": 1800,
     "incrocio": 167742163,
-    "maglia": 1500,
+    "maglia": 1504,
     "mercato": 1857,
     "stemma": 539,
-    "testa_a_testa": 1607,
-    "tiro_secco": 6552
+    "testa_a_testa": 1638,
+    "tiro_secco": 6717
    },
    "keys": [
     "counts",
@@ -1425,12 +1447,12 @@
     "version"
    ],
    "snapshot": "2026-07-06",
-   "stable_sha256": "81985c54b4d5c57b7256dacf20e4523de4b826ce05efc91fde4d6a2498063b74",
-   "version": "a97a7e43d774"
+   "stable_sha256": "9e41f027e5f11c4d13d2d39d7d5d5d12de5e34961c3d80ec263ac8ba1115ff4f",
+   "version": "652f2e80fdff"
   },
   "pack_count": 13,
   "public_ids": {
-   "distinct": 13584,
+   "distinct": 14204,
    "prefixes": {
     "club": 100,
     "coach": 161,
@@ -1439,13 +1461,14 @@
     "nat": 29,
     "tm:c": 594,
     "tm:m": 445,
-    "tm:p": 12114,
+    "tm:p": 12116,
     "tm:r": 58,
-    "x:p": 45
+    "x:p": 643,
+    "x:t": 20
    },
-   "sha256": "92ebb4a1723353bfe9b8362c171919f3939e6c0671d7f806055906b979befa4c"
+   "sha256": "fb78c092689063f43faa44d4993309882af439cc2f9f6c38d585bcecc769f39a"
   },
-  "questions_total": 20895
+  "questions_total": 21225
  },
  "schema": 1,
  "static_inputs": {
@@ -1454,11 +1477,12 @@
   "blacklist.json": "a1a431df6f0f2fd2d9d03ce7c5156ffa3799b7ad52987df69065b8019201f1b0",
   "club_short.json": "d0da73734b74a8168a9c1365a4fc017497c2bd037e75406832578e9a1b57efff",
   "crests.json": "d93518e3f6bc10ee5fd8dfbe55acf60ee0b8a98a5479d0c0562c3578f05fac3f",
-  "intl_lineups.json": "8454bc2fc5f5d695e8e69aba710730165cd992cf42022b6910cd5c212fddd938",
+  "intl_lineups.json": "be10b97a936c7ce9722b17fb9edb3e66d80648d657c288e0798f38976a73b862",
   "logos_map.json": "de35e7c588f0eb958152d68b33bb1f0d968abe411389f64a7a4ba787ce137c06",
   "managers.json": "c414adfeffc4f6f914a6b91069ea81dab5b5dea07e1f9cabe00535bb6ae93c04",
   "openfootball_wc2026.json": "e40ded54a3de56ff26bdb92dcedf4e702693f2c74abb7b2724d4641a89332a01",
   "photos.json": "203545f70ea838f9c7f922164881c62c5ff2aadc4d3d3caecd1ed7399551a25b",
+  "wc_history.json": "15261409915855ca04ef4524989e6786c07d9276c0e594d6c23a5cb1e591c17d",
   "wd_careers.json": "a5bd90051f34093dd57083344e43525140a1286d6dd41b7633d38435d2a56efa"
  }
 }

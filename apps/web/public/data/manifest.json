@@ -1,32 +1,32 @@
 {
-  "version": "a97a7e43d774",
-  "generatedAt": "2026-12-13T09:21:23+00:00",
+  "version": "652f2e80fdff",
+  "generatedAt": "2026-12-20T15:01:56+00:00",
   "snapshot": "2026-07-06",
   "counts": {
-    "tiro_secco": 6552,
+    "tiro_secco": 6717,
     "mercato": 1857,
-    "decina": 1097,
-    "dischetto": 1350,
-    "formazione": 1157,
+    "decina": 1100,
+    "dischetto": 1372,
+    "formazione": 1182,
     "giramondo": 1800,
-    "asta": 1500,
-    "maglia": 1500,
-    "testa_a_testa": 1607,
+    "asta": 1580,
+    "maglia": 1504,
+    "testa_a_testa": 1638,
     "bandiere": 1500,
     "stemma": 539,
     "figurina": 435,
     "incrocio": 167742163
   },
   "generators": {
-    "tiro_secco": 117,
+    "tiro_secco": 125,
     "mercato": 2,
-    "decina": 31,
-    "dischetto": 74,
-    "formazione": 6,
+    "decina": 32,
+    "dischetto": 77,
+    "formazione": 7,
     "giramondo": 1,
-    "asta": 38,
-    "maglia": 9,
-    "testa_a_testa": 15,
+    "asta": 43,
+    "maglia": 12,
+    "testa_a_testa": 16,
     "bandiere": 2,
     "stemma": 2,
     "figurina": 1,
@@ -59,7 +59,7 @@
     },
     {
       "family": "fjelstul",
-      "label": "Fjelstul World Cup Database (formazioni dei Mondiali 2006–2022)",
+      "label": "Fjelstul World Cup Database (formazioni dei Mondiali 2006–2022; Mondiali 1930–2002: partite, gol, rose, presenze)",
       "url": "https://github.com/jfjelstul/worldcup",
       "licence": "CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/), © 2023 Joshua C. Fjelstul, Ph.D. (dati modificati: abbinati a Transfermarkt); le domande che li usano sono CC BY-SA 4.0"
     },
@@ -78,7 +78,7 @@
   ],
   "filters": {
     "tiro_secco": {
-      "kept": 11378,
+      "kept": 11543,
       "excluded_show": 224,
       "excluded_not_notable": 0,
       "excluded_blacklist": 0
@@ -90,19 +90,19 @@
       "excluded_blacklist": 0
     },
     "decina": {
-      "kept": 1500,
+      "kept": 1503,
       "excluded_show": 1,
       "excluded_not_notable": 0,
       "excluded_blacklist": 0
     },
     "dischetto": {
-      "kept": 1377,
+      "kept": 1399,
       "excluded_show": 5,
       "excluded_not_notable": 0,
       "excluded_blacklist": 0
     },
     "formazione": {
-      "kept": 1157,
+      "kept": 1182,
       "excluded_show": 28,
       "excluded_not_notable": 0,
       "excluded_blacklist": 0
@@ -114,19 +114,19 @@
       "excluded_blacklist": 0
     },
     "asta": {
-      "kept": 3453,
+      "kept": 3534,
       "excluded_show": 7,
       "excluded_not_notable": 0,
       "excluded_blacklist": 0
     },
     "maglia": {
-      "kept": 5434,
+      "kept": 5619,
       "excluded_show": 0,
       "excluded_not_notable": 0,
       "excluded_blacklist": 0
     },
     "testa_a_testa": {
-      "kept": 1607,
+      "kept": 1638,
       "excluded_show": 0,
       "excluded_not_notable": 0,
       "excluded_blacklist": 0
@@ -158,9 +158,24 @@
   },
   "eligibility": {
     "tiro_secco": {
-      "0:1998": 1,
+      "0:1930": 7,
+      "0:1934": 8,
+      "0:1938": 7,
+      "0:1950": 5,
+      "0:1954": 8,
+      "0:1958": 8,
+      "0:1962": 5,
+      "0:1966": 8,
+      "0:1970": 12,
+      "0:1974": 12,
+      "0:1978": 13,
+      "0:1982": 13,
+      "0:1986": 13,
+      "0:1990": 12,
+      "0:1994": 9,
+      "0:1998": 14,
       "0:2001": 1,
-      "0:2002": 1,
+      "0:2002": 13,
       "0:2004": 1,
       "0:2006": 42,
       "0:2007": 1,
@@ -509,7 +524,7 @@
       "9:2025": 2
     },
     "decina": {
-      "0:0": 46,
+      "0:0": 49,
       "16:0": 158,
       "1:0": 290,
       "2:0": 215,
@@ -517,7 +532,7 @@
       "8:0": 197
     },
     "dischetto": {
-      "0:0": 180,
+      "0:0": 202,
       "16:0": 195,
       "1:0": 354,
       "2:0": 219,
@@ -525,6 +540,15 @@
       "8:0": 197
     },
     "formazione": {
+      "0:1970": 4,
+      "0:1974": 1,
+      "0:1978": 1,
+      "0:1982": 3,
+      "0:1986": 4,
+      "0:1990": 4,
+      "0:1994": 2,
+      "0:1998": 4,
+      "0:2002": 2,
       "0:2006": 18,
       "0:2008": 6,
       "0:2010": 12,
@@ -854,7 +878,7 @@
       "9:2026": 5
     },
     "asta": {
-      "0:0": 315,
+      "0:0": 395,
       "16:0": 173,
       "1:0": 471,
       "2:0": 187,
@@ -862,6 +886,8 @@
       "8:0": 172
     },
     "maglia": {
+      "0:1978": 3,
+      "0:1990": 1,
       "0:2006": 7,
       "0:2008": 12,
       "0:2010": 8,
@@ -939,7 +965,7 @@
       "8:2025": 12
     },
     "testa_a_testa": {
-      "0:0": 136,
+      "0:0": 167,
       "16:0": 240,
       "1:0": 511,
       "2:0": 240,
