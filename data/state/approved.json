@@ -1,8 +1,8 @@
 {
- "app_data_sha256": "642af57c2a65c1f76f96177145ff5723713dc5cfff7a7fd1fb406aacae6ce9ca",
- "approved_at": "2026-12-20T15:02:01+00:00",
- "baseline_sha256": "0944023ec094cac87f0713b076f1815cd783b05e518e54311ed6fa94f16b42bc",
- "candidate": "candidate-20261220-f3bcde",
+ "app_data_sha256": "0711aa841ea2997558e959395bc2b8625af620bcf8f9b16d5a57dad812a9d4f1",
+ "approved_at": "2026-12-20T23:08:05+00:00",
+ "baseline_sha256": "47664045237d8f72f835d9684bc0d81b38d1c7db285cabeeca3c70573e0699ea",
+ "candidate": "candidate-20261220-23079b",
  "data_as_of": "2026-07-06",
  "schema": 1,
  "sources": {
