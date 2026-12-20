@@ -234,8 +234,14 @@ def reuse_from_release(con, run_id: str, adapter: Adapter, release_dir: Path | N
         con.execute("rollback")
         _record_ingestion(con, run_id, adapter, "failed", version=version, ts=ts, error=f"reuse: {e}")
         return Outcome("failed", error=f"reuse: {e}")
-    _record_ingestion(con, run_id, adapter, "reused", version=version, ts=ts, records=loaded + links)
-    return Outcome("reused", version, records=loaded + links)
+    # the count of a reused version is the one of when it was loaded (the history comes back with the release): rows
+    # plus links would be another measure, and the approved state would then refuse the next real version as «fewer
+    # records than the approved one» (M00: openfootball_leagues, 403 loaded, 803 counted on reuse)
+    known = con.execute("""select max(record_count) from meta.source_ingestions where source_id = ? and version = ?
+                           and status = 'ok'""", [adapter.source_id, version]).fetchone()[0]
+    records = known if known is not None else loaded + links
+    _record_ingestion(con, run_id, adapter, "reused", version=version, ts=ts, records=records)
+    return Outcome("reused", version, records=records)
 
 
 # ---- all sources ---------------------------------------------------------------------------------------------------

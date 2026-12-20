@@ -155,6 +155,8 @@ def test_essential_failures_and_unrecoverable_optional_ones_block():
 
 def test_reuse_from_the_last_approved_release(tmp_path, wh, monkeypatch):
     pipeline.ingest_one(wh, FakeSource(latest="v1"), "r1")
+    wh.execute("""insert into meta.entity_external_ids values ('trv:match:9', 'match', 'x', '9', null, null, 0.9,
+                  'bridged', 'openfootball_world', 't', 't')""")
     packs = tmp_path / "packs"
     (packs / "games").mkdir(parents=True)
     (packs / "manifest.json").write_text("{}")
@@ -163,6 +165,10 @@ def test_reuse_from_the_last_approved_release(tmp_path, wh, monkeypatch):
     release.restore_meta(fresh, pkg)
     o = pipeline.reuse_from_release(fresh, "r2", FakeSource(), pkg, "v1")
     assert o.status == "reused" and _rows(fresh) == 3
+    # M00: the record count of a reused version is the one of its load, links not added: the approved state built from
+    # this warehouse must not ask the next version for more records than the source ever had
+    assert o.records == 3
+    assert state.from_warehouse(fresh, candidate=None, baseline_sha256=None, app_data_sha256=None)["sources"]["openfootball_world"]["records"] == 3
     assert pipeline.reuse_from_release(fresh, "r3", FakeSource(), pkg, "v2").status == "failed"   # other version
     fresh.close()
 
