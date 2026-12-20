@@ -184,12 +184,41 @@ def test_every_question_is_a_world_cup_before_2006_with_a_wc_generator(out):
 
 def test_no_ambiguous_person_is_ever_an_answer(data, out):
     amb = {k for k, p in data["people"].items() if p.get("amb")}
-    assert amb
+    unsure = {k for k, p in data["people"].items() if set(p.get("amb", ())) - {"homonym"}}
+    assert amb and unsure
     for game, items in out[1].items():
         for it in items:
             ids = {m["id"] for m in it.get("members", [])} | {r["id"] for r in it.get("ranking", [])} | {c["id"] for c in it.get("chain", [])}
-            ids |= {p["id"] for t in it.get("teams", []) for p in t["players"]}
             assert not ids & amb, (game, it["id"])
+            # in a line-up the place names the player: a namesake with his own id and date of birth may be there, a
+            # person without a date of birth or with a shared id never
+            lineup = {p["id"] for t in it.get("teams", []) for p in t["players"]}
+            assert not lineup & unsure, (game, it["id"])
+            if game == "tiro_secco":
+                assert not {e for e in it["entities"] if e.startswith(("x:p:", "tm:p:"))} & amb, it["id"]
+
+
+def test_one_fact_is_one_question(out):
+    """Review of M02: the Golden Boot is the top scorer (one question), two titles never share one answer set, two
+    spans of years never give one ranking twice."""
+    _, packs = out
+    assert not [it for it in packs["tiro_secco"] if "Scarpa d'oro" in it["question"]]
+    for game, field in (("asta", "members"), ("decina", "members"), ("dischetto", "ranking")):
+        keys = [tuple(sorted((m["id"], m.get("value")) for m in it[field])) for it in packs[game]]
+        assert len(keys) == len(set(keys)), game
+    stems = Counter((it["question"], it["options"][it["correct"]]) for it in packs["tiro_secco"])
+    assert max(stems.values()) == 1
+
+
+def test_the_lineups_of_the_group_rounds_are_games_between_great_teams_that_decided_the_semi_finals(data, out):
+    g, packs = out
+    groups = [it for it in packs["formazione"] if not it["competition"].endswith(("ottavi di finale", "quarti di finale", "semifinale", "finale",
+                                                                                   "finale per il terzo posto"))]
+    assert groups, "Italia-Brasile 1982 and the other deciding group games"
+    for it in groups:
+        m = next(m for m in data["matches"] if g.score(m) == it["title"] and g.ctx(m) == it["competition"])
+        assert m["stage"] in gen_mondiali.DECIDING_GROUPS and {m["home"], m["away"]} <= gen_mondiali.BIG, it["title"]
+    assert any(it["title"] == "Italia-Brasile 3-2" for it in groups)
 
 
 def test_a_lineup_is_eleven_starters_of_one_match_and_states_no_system_of_play(data, out):
@@ -249,3 +278,25 @@ def test_the_history_has_its_own_allowance_and_takes_no_approved_place():
         hist = [it for it in items if generate.is_history(it)]
         assert 0 < len(hist) <= generate.HIST_CAPS[g], g
         assert len(items) - len(hist) <= generate.CAPS[g] + sum(v for k, v in generate.CAPS.items() if k.startswith(f"{g}_")), g
+
+
+def test_a_newcomer_of_the_old_world_cups_never_takes_a_name_away():
+    """M02 review: the judge reads one global index. A person that only the World Cups 1930–2002 bring is in the index
+    only when none of his keys (full name, surname, aliases) is a key of another entity: «Maldini», «Coutinho», «Pelé»
+    typed alone name the same person as before (the others are judged on their full name)."""
+    ents = json.loads((generate.PACKS_OUT / "entities.json").read_text(encoding="utf-8"))
+    used, old = {}, {}
+    for f in sorted((generate.PACKS_OUT / "games").glob("*.json")):
+        items = json.loads(f.read_text(encoding="utf-8"))
+        generate.collect_ids(items, used)
+        generate.collect_ids([it for it in items if not generate.is_history(it)], old)
+    newcomers = {i for i in used if i not in old}
+    assert newcomers
+    taken = Counter(k for e in ents if e["id"] not in newcomers for k in set(generate.index_keys(e)))
+    inside = [e for e in ents if e["id"] in newcomers]
+    assert inside, "the newcomers without a namesake are in the index"
+    for e in inside:
+        assert not generate.index_keys(e) & set(taken), e["name"]
+    names = {e["name"] for e in ents}
+    assert "Daniel Maldini" in names and "Philippe Coutinho" in names
+    assert generate.index_norm("Hoeneß Ø'Neill-Çelik") == "hoeness oneill celik"

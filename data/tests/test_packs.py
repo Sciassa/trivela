@@ -166,8 +166,9 @@ def test_formazione_only_iconic_matches():
             # v19: knockout games of the World Cups 2006–2022 and the Euros 2008–2024 (line-ups from intl.py)
             assert re.match(r"(Mondiale|Europeo) 20\d\d, (ottavi|quarti|semifinale|finale)", comp), comp
         elif it["generator"] == "wc_formazione":
-            # M02: knockout games of the World Cups 1970–2002 (appearances of the Fjelstul database), no stated shape
-            assert re.match(r"Mondiale (19[7-9]\d|2002), (ottavi|quarti|semifinale|finale)", comp), comp
+            # M02: knockout games of the World Cups 1970–2002 (appearances of the Fjelstul database), and the games
+            # between two great teams of the group rounds that decided the semi-finals (1974–1982); no stated shape
+            assert re.match(r"Mondiale (19[7-9]\d|2002), (ottavi|quarti|semifinale|finale|seconda fase a gironi$)", comp), comp
             assert all(t["formation"] == "" for t in it["teams"]), it["id"]
         elif it["generator"] == "formazione_punteggio":
             a, b = map(int, re.search(r" (\d+)-(\d+)$", it["title"]).groups())
