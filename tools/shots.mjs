@@ -17,7 +17,7 @@ const ALL = [...readFileSync(new URL("../packages/protocol/src/index.ts", import
 const games = (process.argv[2] ?? ALL.join(",")).split(",");
 const VIEWPORTS = { pc: { width: 1366, height: 768 }, phone: { width: 844, height: 390 }, tablet: { width: 1024, height: 768 }, portrait: { width: 393, height: 852 }, iphone: { width: 393, height: 852 }, "tablet-up": { width: 768, height: 1024 }, desktop: { width: 1920, height: 1080 } };
 // v28: the phones held upright, from the smallest to the largest (VP=phones shoots them all); the iPhones have safe areas
-const PHONES = { "ip-se": { width: 375, height: 667, notch: false }, "ip-14pro": { width: 393, height: 852, notch: true }, "ip-max": { width: 430, height: 932, notch: true }, "and-xs": { width: 360, height: 640, notch: false }, "and-s": { width: 360, height: 740, notch: false }, "and-l": { width: 412, height: 915, notch: false } };
+const PHONES = { "ip-se": { width: 375, height: 667, notch: false }, "ip-14": { width: 390, height: 844, notch: true }, "ip-14pro": { width: 393, height: 852, notch: true }, "ip-max": { width: 430, height: 932, notch: true }, "and-xs": { width: 360, height: 640, notch: false }, "and-s": { width: 360, height: 740, notch: false }, "and-l": { width: 412, height: 915, notch: false } };
 Object.assign(VIEWPORTS, Object.fromEntries(Object.entries(PHONES).map(([k, v]) => [k, { width: v.width, height: v.height }])));
 const touch = (vp) => vp === "iphone" || vp in PHONES;
 const upright = (vp) => vp === "portrait" || touch(vp);
@@ -206,6 +206,15 @@ try {
       if (notched(vp)) await ctx.addInitScript(SAFE_AREAS);
       if (touch(vp)) await ctx.addInitScript(PHONE_KB);
       if (process.env.KB === "pixel") await ctx.addInitScript(() => localStorage.setItem("trivela.keyboard", "pixel"));
+      // ONLY_GEN=formazione:wc_formazione: that pack serves only the questions of that generator (a check of new content
+      // in the browser; the files are not touched)
+      if (process.env.ONLY_GEN) {
+        const [pack, gen] = process.env.ONLY_GEN.split(":");
+        await ctx.route(`**/games/${pack}.json*`, async (r) => {
+          const res = await r.fetch();
+          await r.fulfill({ response: res, json: (await res.json()).filter((it) => it.generator.startsWith(gen)) });
+        });
+      }
       const p = await ctx.newPage();
       p.on("pageerror", (e) => console.error("PAGE ERROR", e.message));
       await p.goto(`http://localhost:${PORT}/?games=${chunk.join(",")}`);
