@@ -196,3 +196,10 @@ Se `main` va avanti mentre la PR del bot è aperta, la ruleset chiede di aggiorn
 **Branch di prova.** La prova reale del job candidate (run 48427363973, PR #39 chiusa) ha lasciato il branch `dati/aggiornamento`, che questa sessione non può cancellare. È innocuo, perché la candidate lo ricrea da `main` a ogni esecuzione, ma si può cancellare dalla pagina Branches.
 
 **Prima del merge della PR 38** `main` non ha ancora `data-verify.yml`: una PR diversa dalla 38 aperta adesso non riceverebbe il controllo `verify` e resterebbe bloccata. Dopo il merge ogni PR lo riceve, perché i workflow `pull_request` girano sul commit di unione con `main`.
+
+## Diagnosi e baseline (M00, dicembre 2026)
+
+- Perché le esecuzioni giornaliere erano bloccate e come è stato corretto: `reports/m00-diagnosi.md`.
+- Fotografia dei dati prima dell'espansione: `reports/m00-baseline.md`.
+- Proposta delle attività M01–M05: `reports/m00-roadmap.md`.
+- Reep risponde 404 dal 18 dicembre 2026: la fonte è facoltativa e resta alla versione approvata (`fallback` nel riepilogo). Quando torna, va verificato il nuovo indirizzo degli scarichi.
