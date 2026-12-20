@@ -18,6 +18,7 @@ from . import (
     gen_incrocio,
     gen_lists,
     gen_matches,
+    gen_mondiali,
     gen_nazionali,
     gen_players,
     gen_quiz,
@@ -46,6 +47,16 @@ CAPS = {"tiro_secco": 3600, "mercato": 2400, "decina": 1400, "dischetto": 1350, 
         "tiro_secco_scheda": 900, "tiro_secco_campioni": 1200, "tiro_secco_confronto": 600, "tiro_secco_valore": 300,
         # v17: World Cups, Euros, caps and the great awards (gen_nazionali), a family of its own
         "tiro_secco_nazionali": 600}
+# M02 (SPEC §0.16): the questions on the World Cups 1930–2002 (generators `wc_…`, gen_mondiali) have an allowance of
+# their own in each game, on top of its cap: they never compete with an approved question for a place, and they stay a
+# small, measured part of every pack. A game that is not listed takes none.
+HIST_CAPS = {"tiro_secco": 180, "decina": 20, "asta": 80, "dischetto": 25, "formazione": 40, "maglia": 80, "testa_a_testa": 40}
+
+
+def is_history(it: dict) -> bool:
+    return it["generator"].startswith("wc_")
+
+
 # families of the Tiro Secco kept apart from the v10 cap (tag of the item)
 TS_FAMILIES = ("scheda", "campioni", "confronto", "valore", "nazionali")
 # v17: the national-team questions of every other game are a small share of its pack, never the bulk of it
@@ -193,7 +204,7 @@ def main(only: list[str] | None = None) -> None:
     t = TM()
     packs: dict[str, list[dict]] = {g: [] for g in GAMES}
     for mod in (gen_quiz, gen_anomalie, gen_valore, gen_matches, gen_lists, gen_players, gen_testa, gen_seasons, gen_bandiere, gen_stemma, gen_figurina,
-                gen_nazionali, gen_incrocio):
+                gen_nazionali, gen_mondiali, gen_incrocio):
         for game, items in mod.generate(t).items():
             packs[game] += items
     for game, items in packs.items():
@@ -213,6 +224,9 @@ def main(only: list[str] | None = None) -> None:
                         and all(s["family"] != "openfootball" for s in it["sources"])):
                     it["sources"] = it["sources"] + [openfootball.SRC_OF]
     packs, report = finalize(packs, {t.pid(p) for p in t.notable})
+    # the historical World Cups are taken aside before every cap and share, and come back at the end (HIST_CAPS)
+    history = {g: [it for it in items if is_history(it)] for g, items in packs.items()}
+    packs = {g: [it for it in items if not is_history(it)] for g, items in packs.items()}
     # Tiro Secco: its v10 questions keep their own cap; the later families are added on top of them
     fam = {f: [it for it in packs["tiro_secco"] if it.get("tag") == f] for f in TS_FAMILIES}
     packs["tiro_secco"] = [it for it in packs["tiro_secco"] if it.get("tag") not in TS_FAMILIES]
@@ -234,6 +248,8 @@ def main(only: list[str] | None = None) -> None:
     packs = {g: cap(v, CAPS[g], GEN_SHARE.get(g)) for g, v in packs.items()}
     for f, items in fam.items():
         packs["tiro_secco"] += cap(items, CAPS[f"tiro_secco_{f}"])
+    for g, items in history.items():
+        packs[g] += cap(items, HIST_CAPS.get(g, 0))
     # L'Incrocio counts the grids its universe can give, not the items of its pack (one universe)
     grids = gen_incrocio.estimate_grids(packs["incrocio"][0]) if packs["incrocio"] else 0
     size = lambda g, v: grids if g == "incrocio" else len(v)  # noqa: E731
@@ -272,7 +288,7 @@ def main(only: list[str] | None = None) -> None:
              "licence": "per file: CC0, pubblico dominio, CC BY, CC BY-SA"},
             {"family": "openfootball", "label": "openfootball (fase a eliminazione diretta dei Mondiali 2026, verificata su Transfermarkt; controllo dei risultati dei campionati)",
              "url": "https://github.com/openfootball", "licence": "CC0 1.0 (pubblico dominio)"},
-            {"family": "fjelstul", "label": "Fjelstul World Cup Database (formazioni dei Mondiali 2006–2022)", "url": "https://github.com/jfjelstul/worldcup",
+            {"family": "fjelstul", "label": "Fjelstul World Cup Database (formazioni dei Mondiali 2006–2022; Mondiali 1930–2002: partite, gol, rose, presenze)", "url": "https://github.com/jfjelstul/worldcup",
              "licence": f"CC BY-SA 4.0 ({CC_BY_SA}), © 2023 Joshua C. Fjelstul, Ph.D. (dati modificati: abbinati a Transfermarkt); le domande che li usano sono CC BY-SA 4.0"},
             {"family": "wikipedia", "label": "Wikipedia in inglese (formazioni degli Europei 2008–2024, revisioni fissate)",
              "url": "https://en.wikipedia.org/wiki/UEFA_European_Championship",
