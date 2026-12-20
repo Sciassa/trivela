@@ -56,6 +56,8 @@ class FetchResult:
 class Adapter:
     source_id: str = ""
     dataset_id: str = ""
+    # True for a source that writes only the crosswalk (and its aliases), no table of facts: its links are its rows
+    crosswalk_only: bool = False
 
     @property
     def source(self) -> registry.Source:

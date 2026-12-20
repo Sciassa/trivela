@@ -179,6 +179,10 @@ def ingest_one(con, adapter: Adapter, run_id: str, *, pin: dict | None = None, f
 
 
 def _has_rows(con, adapter: Adapter) -> bool:
+    """Is this source's data in the warehouse? Its rows in silver (or sandbox); the crosswalk counts only for a source
+    that writes nothing else (`crosswalk_only`, Reep). M00: the links of a source restored with the metadata of the
+    last approved release are not its data: counting them made Transfermarkt `unchanged` on an empty silver, and the
+    gold was built with twelve empty tables."""
     if not getattr(adapter, "loads_silver", True):
         return True
     schema = "sandbox" if adapter.source.status == "evaluation" else "silver"
@@ -186,6 +190,8 @@ def _has_rows(con, adapter: Adapter) -> bool:
                             "column_name = '_source'", [schema]).fetchall():
         if con.execute(f'select count(*) from {schema}."{t}" where _source = ?', [adapter.source_id]).fetchone()[0]:
             return True
+    if not getattr(adapter, "crosswalk_only", False):
+        return False
     return con.execute("select count(*) from meta.entity_external_ids where evidence_source = ?",
                        [adapter.source_id]).fetchone()[0] > 0
 
