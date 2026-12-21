@@ -1,6 +1,7 @@
 // Visual check of the phones used as controllers, held upright like an iPhone (v22): one room per game, the Screen on
 // a computer and two phones; the phone on turn is shot as it is, then with the game's keyboard open.
 // Usage: pnpm build && node tools/pads.mjs [game,game,...]   (screenshots in test-results/pads/)
+// ONLY_GEN=pack:generator serves the Screen only the questions of that generator (e.g. formazione:wc_formazione).
 import { spawn } from "node:child_process";
 import { mkdirSync, readFileSync } from "node:fs";
 import { createServer } from "node:http";
@@ -55,6 +56,14 @@ const open = async (opts) => {
   await ctx.addInitScript(() => localStorage.setItem("trivela.news", "v30"));
   if (opts.hasTouch) await ctx.addInitScript(PHONE_KB);
   if (process.env.KB === "pixel") await ctx.addInitScript(() => localStorage.setItem("trivela.keyboard", "pixel"));
+  // ONLY_GEN=formazione:wc_formazione: the Screen gets only that generator's questions of the pack (as in shots.mjs)
+  if (process.env.ONLY_GEN) {
+    const [pack, gen] = process.env.ONLY_GEN.split(":");
+    await ctx.route(`**/games/${pack}.json*`, async (r) => {
+      const res = await r.fetch();
+      await r.fulfill({ response: res, json: (await res.json()).filter((it) => it.generator.startsWith(gen)) });
+    });
+  }
   const p = await ctx.newPage();
   p.on("pageerror", (e) => console.error("PAGE ERROR", e.message));
   return p;

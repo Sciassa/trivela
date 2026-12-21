@@ -25,7 +25,8 @@ const notched = (vp) => vp === "portrait" || vp === "iphone" || PHONES[vp]?.notc
 const ctxOf = (vp) => (touch(vp) ? { viewport: VIEWPORTS[vp], hasTouch: true, isMobile: true, deviceScaleFactor: 2 } : { viewport: VIEWPORTS[vp] });
 /**
  * v28: no text may wrap where it should not. On every shot, list (1) the FitLine labels that had to be cut, (2) words
- * broken across two lines anywhere, (3) labels, headers and buttons that take more than one line. Written to audit.txt.
+ * broken across two lines anywhere, (3) labels, headers and buttons that take more than one line, (4) empty brackets
+ * anywhere in the text (M02). Written to audit.txt.
  */
 const AUDIT = [];
 const audit = async (p, name) => {
@@ -64,6 +65,14 @@ const audit = async (p, name) => {
       const where = `${el.tagName.toLowerCase()}.${String(el.className).split(" ")[0]}`;
       if (broken) out.push(`broken word: «${t.trim().slice(0, 50)}» (${where})`);
       else if (lines > 1 && el.closest(LABELS)) out.push(`wrapped: «${t.trim().slice(0, 50)}» (${where})`);
+    }
+    // M02: (4) empty brackets anywhere in the page text, hidden prompts included («Italia ()» when a lineup has no
+    // formation); a missing value is left out, never shown as «()»
+    // (React writes «{name} ({formation})» as several text nodes: join the text children of each element)
+    for (const el of document.body.querySelectorAll("*")) {
+      if (el.closest("script, style")) continue;
+      const own = [...el.childNodes].filter((c) => c.nodeType === Node.TEXT_NODE).map((c) => c.textContent).join("");
+      if (/\(\s*\)/.test(own)) out.push(`empty brackets: «${own.trim().replace(/\s+/g, " ").slice(0, 50)}» (${el.tagName.toLowerCase()}.${String(el.className).split(" ")[0]})`);
     }
     return [...new Set(out)];
   });
