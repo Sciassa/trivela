@@ -93,7 +93,15 @@ Le identità Transfermarkt compaiono solo dal 1998 (il dataset copre chi ha gioc
 
 Playwright con Chromium, solo le domande `wc_formazione` (`ONLY_GEN=formazione:wc_formazione`): 360×640 e 390×844 in verticale con tastiera chiusa e aperta e rivelazione, telefono orizzontale, tablet, PC 1366×768. `audit.txt` vuoto (nessuna parola spezzata o etichetta su più righe), nessun `undefined`, `null` o segnaposto, nessuna sovrapposizione (distanza minima 0,12 tra i sei centrocampisti dei Paesi Bassi 1994). Le pulsantiere delle stanze (`tools/pads.mjs`) non sono state rilanciate: motore e frontend non sono cambiati e la stanza usa la stessa vista. Nessun dispositivo reale.
 
-**Difetto trovato**: senza modulo, l'intestazione mostra «Italia ()» (`GameView.tsx:922`) e il prompt della risposta «Italia () · trovati…» (`GameView.tsx:943`). Su `main` tutte le formazioni hanno il modulo, quindi il difetto è introdotto da questa PR. Non è corretto qui perché il brief chiede di segnalarlo prima: la correzione proposta è mostrare ` (modulo)` solo quando c'è.
+**Difetto trovato e corretto (con l'autorizzazione del proprietario)**: senza modulo l'intestazione mostrava «Italia ()» (`GameView.tsx`, intestazione della squadra) e il prompt della risposta «Italia () · trovati…». Su `main` tutte le formazioni hanno il modulo, quindi il difetto nasceva da questa PR. Ora le due posizioni usano la stessa funzione `teamLabel` (`apps/web/src/games/lineupLabel.ts`): «Italia (3-5-2)» con il modulo, «Italia» se il modulo è assente, vuoto, `null` o fatto di soli spazi. Dati, generatori, motore, stanze e disposizione in campo non sono cambiati.
+
+Verifiche della correzione:
+- `lineupLabel.test.ts`: con modulo, con spazi attorno, vuoto, solo spazi, `null`, `undefined`.
+- `tools/shots.mjs` segnala nell'`audit.txt` ogni parentesi vuota nel testo della pagina, prompt nascosti compresi: sulla versione precedente trovava «Argentina ()» in tutti e 4 gli screenshot verticali; dopo la correzione l'audit è vuoto.
+- DOM letto con il telefono in orizzontale e la tastiera aperta (unico caso in cui il prompt è a schermo): formazione storica «Brasile · trovati 0/5 · Brasile-Francia 0-3», intestazione «Brasile»; formazione con modulo «Spagna (4-4-2) · trovati 0/5 · Spagna-Portogallo 1-0», intestazione «Spagna (4-4-2)».
+- Screenshot dopo la correzione: 360×640 e 390×844 in verticale con tastiera chiusa e aperta, telefono orizzontale, PC; formazioni con modulo (Mondiali dal 2006) su 390×844, telefono orizzontale e PC; pulsantiere di una stanza con due iPhone su una formazione storica (`ONLY_GEN` anche in `tools/pads.mjs`), con la tastiera del telefono e con quella 8-bit.
+
+Osservazione, fuori dal perimetro della correzione: con la tastiera aperta in verticale il campo si accorcia, e quando una squadra ha un libero (ruolo della fonte, tra portiere e difesa) la sua etichetta «???» tocca la maglia del portiere (Italia–Inghilterra 1990). Si legge ancora; su PC e con la tastiera chiusa le distanze sono normali. È un possibile ritocco futuro della disposizione, che il brief di questa correzione esclude.
 
 ## 4. Quote
 
@@ -220,7 +228,8 @@ Tiro Secco per generatore: titolare in finale 36, marcatore in finale 28, vincit
 
 ## 11. Rischi residui
 
-- **P1, frontend**: «Italia ()» nelle 38 formazioni storiche (sezione 3), in attesa dell'autorizzazione alla correzione.
+- Risolto: «Italia ()» nelle 38 formazioni storiche (sezione 3), corretto con `teamLabel`.
+- P2: con la tastiera aperta in verticale l'etichetta del libero può toccare la maglia del portiere (sezione 3); attività futura sulla disposizione.
 - P2: cognomi storici con un omonimo moderno chiedono il nome intero (comportamento già previsto per i cognomi ambigui).
 - P2: le parole con un errore di battitura vicine a un nome storico non sono state verificate una per una; il correttore resta una funzione pura dell'indice globale (invariante 4).
 - P2: Maglia e Decina restano piccole per ragioni strutturali (quota e lunghezza delle liste), non per i dati.
