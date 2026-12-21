@@ -9,6 +9,7 @@ import { sideMembers, TeamAvatars } from "../components/Avatar";
 import { HAPTIC, vibrate } from "../runtime/haptics";
 import { useBackLayer } from "../runtime/nav";
 import { surnameOf } from "@trivela/matcher";
+import { teamLabel } from "./lineupLabel";
 
 export interface GameProps {
   state: MatchState;
@@ -919,7 +920,7 @@ function Formazione({ state, g, dispatch, ctx, start }: GameProps) {
             {item.competition} · {item.date}
           </div>
           <div className="sub c-accent">
-            {team.name} ({team.formation})
+            {teamLabel(team.name, team.formation)}
           </div>
         </div>
         <TurnBar state={state} p={g.turn} info={`TROVATI ${g.found.length}/5`}>
@@ -940,7 +941,7 @@ function Formazione({ state, g, dispatch, ctx, start }: GameProps) {
           ) : (
             <>
               <WrongSaid text={g.wrong?.text} who={namesOf(state)[g.wrong?.player as PlayerIdx]} />
-              <AnswerBox index={ctx.index} placeholder="Un titolare oscurato" prompt={`${team.name} (${team.formation}) · trovati ${g.found.length}/5 · ${item.title}`} timer={<StateTimer state={state} start={start} />} onSubmit={(text) => dispatch({ type: "ANSWER", payload: { text } })} />
+              <AnswerBox index={ctx.index} placeholder="Un titolare oscurato" prompt={`${teamLabel(team.name, team.formation)} · trovati ${g.found.length}/5 · ${item.title}`} timer={<StateTimer state={state} start={start} />} onSubmit={(text) => dispatch({ type: "ANSWER", payload: { text } })} />
             </>
           ))}
         {reveal && <RevealFooter g={g} state={state} dispatch={dispatch} sources={item.sources} />}

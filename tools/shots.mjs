@@ -17,7 +17,7 @@ const ALL = [...readFileSync(new URL("../packages/protocol/src/index.ts", import
 const games = (process.argv[2] ?? ALL.join(",")).split(",");
 const VIEWPORTS = { pc: { width: 1366, height: 768 }, phone: { width: 844, height: 390 }, tablet: { width: 1024, height: 768 }, portrait: { width: 393, height: 852 }, iphone: { width: 393, height: 852 }, "tablet-up": { width: 768, height: 1024 }, desktop: { width: 1920, height: 1080 } };
 // v28: the phones held upright, from the smallest to the largest (VP=phones shoots them all); the iPhones have safe areas
-const PHONES = { "ip-se": { width: 375, height: 667, notch: false }, "ip-14pro": { width: 393, height: 852, notch: true }, "ip-max": { width: 430, height: 932, notch: true }, "and-xs": { width: 360, height: 640, notch: false }, "and-s": { width: 360, height: 740, notch: false }, "and-l": { width: 412, height: 915, notch: false } };
+const PHONES = { "ip-se": { width: 375, height: 667, notch: false }, "ip-14": { width: 390, height: 844, notch: true }, "ip-14pro": { width: 393, height: 852, notch: true }, "ip-max": { width: 430, height: 932, notch: true }, "and-xs": { width: 360, height: 640, notch: false }, "and-s": { width: 360, height: 740, notch: false }, "and-l": { width: 412, height: 915, notch: false } };
 Object.assign(VIEWPORTS, Object.fromEntries(Object.entries(PHONES).map(([k, v]) => [k, { width: v.width, height: v.height }])));
 const touch = (vp) => vp === "iphone" || vp in PHONES;
 const upright = (vp) => vp === "portrait" || touch(vp);
@@ -25,7 +25,8 @@ const notched = (vp) => vp === "portrait" || vp === "iphone" || PHONES[vp]?.notc
 const ctxOf = (vp) => (touch(vp) ? { viewport: VIEWPORTS[vp], hasTouch: true, isMobile: true, deviceScaleFactor: 2 } : { viewport: VIEWPORTS[vp] });
 /**
  * v28: no text may wrap where it should not. On every shot, list (1) the FitLine labels that had to be cut, (2) words
- * broken across two lines anywhere, (3) labels, headers and buttons that take more than one line. Written to audit.txt.
+ * broken across two lines anywhere, (3) labels, headers and buttons that take more than one line, (4) empty brackets
+ * anywhere in the text (M02). Written to audit.txt.
  */
 const AUDIT = [];
 const audit = async (p, name) => {
@@ -64,6 +65,14 @@ const audit = async (p, name) => {
       const where = `${el.tagName.toLowerCase()}.${String(el.className).split(" ")[0]}`;
       if (broken) out.push(`broken word: «${t.trim().slice(0, 50)}» (${where})`);
       else if (lines > 1 && el.closest(LABELS)) out.push(`wrapped: «${t.trim().slice(0, 50)}» (${where})`);
+    }
+    // M02: (4) empty brackets anywhere in the page text, hidden prompts included («Italia ()» when a lineup has no
+    // formation); a missing value is left out, never shown as «()»
+    // (React writes «{name} ({formation})» as several text nodes: join the text children of each element)
+    for (const el of document.body.querySelectorAll("*")) {
+      if (el.closest("script, style")) continue;
+      const own = [...el.childNodes].filter((c) => c.nodeType === Node.TEXT_NODE).map((c) => c.textContent).join("");
+      if (/\(\s*\)/.test(own)) out.push(`empty brackets: «${own.trim().replace(/\s+/g, " ").slice(0, 50)}» (${el.tagName.toLowerCase()}.${String(el.className).split(" ")[0]})`);
     }
     return [...new Set(out)];
   });
@@ -206,6 +215,15 @@ try {
       if (notched(vp)) await ctx.addInitScript(SAFE_AREAS);
       if (touch(vp)) await ctx.addInitScript(PHONE_KB);
       if (process.env.KB === "pixel") await ctx.addInitScript(() => localStorage.setItem("trivela.keyboard", "pixel"));
+      // ONLY_GEN=formazione:wc_formazione: that pack serves only the questions of that generator (a check of new content
+      // in the browser; the files are not touched)
+      if (process.env.ONLY_GEN) {
+        const [pack, gen] = process.env.ONLY_GEN.split(":");
+        await ctx.route(`**/games/${pack}.json*`, async (r) => {
+          const res = await r.fetch();
+          await r.fulfill({ response: res, json: (await res.json()).filter((it) => it.generator.startsWith(gen)) });
+        });
+      }
       const p = await ctx.newPage();
       p.on("pageerror", (e) => console.error("PAGE ERROR", e.message));
       await p.goto(`http://localhost:${PORT}/?games=${chunk.join(",")}`);

@@ -8,6 +8,8 @@ from __future__ import annotations
 import datetime as dt
 import hashlib
 import json
+import re
+import unicodedata
 from collections import Counter
 
 from . import (
@@ -18,6 +20,7 @@ from . import (
     gen_incrocio,
     gen_lists,
     gen_matches,
+    gen_mondiali,
     gen_nazionali,
     gen_players,
     gen_quiz,
@@ -46,6 +49,16 @@ CAPS = {"tiro_secco": 3600, "mercato": 2400, "decina": 1400, "dischetto": 1350, 
         "tiro_secco_scheda": 900, "tiro_secco_campioni": 1200, "tiro_secco_confronto": 600, "tiro_secco_valore": 300,
         # v17: World Cups, Euros, caps and the great awards (gen_nazionali), a family of its own
         "tiro_secco_nazionali": 600}
+# M02 (SPEC §0.16): the questions on the World Cups 1930–2002 (generators `wc_…`, gen_mondiali) have an allowance of
+# their own in each game, on top of its cap: they never compete with an approved question for a place, and they stay a
+# small, measured part of every pack. A game that is not listed takes none.
+HIST_CAPS = {"tiro_secco": 180, "decina": 20, "asta": 80, "dischetto": 25, "formazione": 40, "maglia": 80, "testa_a_testa": 40}
+
+
+def is_history(it: dict) -> bool:
+    return it["generator"].startswith("wc_")
+
+
 # families of the Tiro Secco kept apart from the v10 cap (tag of the item)
 TS_FAMILIES = ("scheda", "campioni", "confronto", "valore", "nazionali")
 # v17: the national-team questions of every other game are a small share of its pack, never the bulk of it
@@ -157,10 +170,44 @@ def collect_ids(x, acc: dict[str, str]) -> None:
             collect_ids(v, acc)
 
 
+# the normalisation of the speller and of the judge (packages/matcher normalize): keep the two equal
+INDEX_SPECIAL = {"ø": "o", "ł": "l", "ß": "ss", "đ": "d", "ð": "d", "æ": "ae", "œ": "oe", "ı": "i", "þ": "th", "ŀ": "l"}
+INDEX_PARTICLES = frozenset({"di", "de", "del", "della", "dei", "degli", "delle", "da", "dal", "dalla", "dall", "van", "von", "der",
+                             "den", "ten", "ter", "te", "lo", "la", "le", "mac", "dos", "das", "do", "du", "el", "al", "st", "san",
+                             "santa", "ben", "bin", "abu", "ait", "op"})
+
+
+def index_norm(text: str) -> str:
+    s = "".join(INDEX_SPECIAL.get(c, c) for c in (text or "").lower())
+    s = "".join(c for c in unicodedata.normalize("NFKD", s) if not unicodedata.combining(c))
+    s = re.sub(r"['’`´]", "", s)
+    return " ".join(re.sub(r"[^a-z0-9]+", " ", s).split())
+
+
+def index_keys(e: dict) -> set[str]:
+    """The keys the judge finds an entity by (matcher buildIndex): full name, aliases, surname."""
+    keys = {index_norm(e["name"]), *(index_norm(a) for a in e.get("aliases", []))}
+    if e.get("family"):
+        keys.add(index_norm(e["family"]))
+    else:
+        parts = index_norm(e["name"]).split(" ")
+        if len(parts) > 1:
+            keys.add(next((" ".join(parts[i:]) for i in range(1, len(parts) - 1) if parts[i] in INDEX_PARTICLES), parts[-1]))
+    return keys - {""}
+
+
 def build_entities(t: TM, packs: dict[str, list[dict]]) -> list[dict]:
-    """People only (answers are always people or numbers). One entity per Transfermarkt id; exact duplicates are merged."""
+    """People only (answers are always people or numbers). One entity per Transfermarkt id; exact duplicates are merged.
+
+    M02 review: the judge reads one global index, so a person that only the World Cups 1930–2002 bring could take a
+    name away from someone already there («Maldini» alone named Daniel Maldini; with Paolo it would name nobody, and
+    «Coutinho» would name the Coutinho of 1962). Such a person enters the index only if none of his keys is already a
+    key of another entity; otherwise his questions are judged on his full name (matcher: an id outside the index)."""
     used: dict[str, str] = {}
     collect_ids(packs, used)
+    old: dict[str, str] = {}
+    collect_ids({g: [it for it in items if not is_history(it)] for g, items in packs.items()}, old)
+    hist_only = {i for i in used if i not in old}
     ents: dict[str, dict] = {}
     seen_people: dict[tuple, str] = {}
     for pid in sorted(set(t.notable) | {int(i.split(":")[2]) for i in used if i.startswith("tm:p:")}, key=lambda p: -t.fame(p)):
@@ -179,6 +226,15 @@ def build_entities(t: TM, packs: dict[str, list[dict]]) -> list[dict]:
         if eid.startswith(("tm:m:", "tm:r:")) and eid not in ents:
             ents[eid] = {"id": eid, "kind": "person", "name": name, "aliases": [], "fame": 55 if eid.startswith("tm:m:") else 25,
                          "family": surname_of(name)}
+    notable = {t.pid(p) for p in t.notable}
+    newcomers = {i for i in hist_only if i in ents and i not in notable}
+    taken: set[str] = set()
+    for e in ents.values():
+        if e["id"] not in newcomers:
+            taken |= index_keys(e)
+    for i in sorted(newcomers):
+        if index_keys(ents[i]) & taken:
+            del ents[i]
     return sorted(ents.values(), key=lambda e: e["id"])
 
 
@@ -193,7 +249,7 @@ def main(only: list[str] | None = None) -> None:
     t = TM()
     packs: dict[str, list[dict]] = {g: [] for g in GAMES}
     for mod in (gen_quiz, gen_anomalie, gen_valore, gen_matches, gen_lists, gen_players, gen_testa, gen_seasons, gen_bandiere, gen_stemma, gen_figurina,
-                gen_nazionali, gen_incrocio):
+                gen_nazionali, gen_mondiali, gen_incrocio):
         for game, items in mod.generate(t).items():
             packs[game] += items
     for game, items in packs.items():
@@ -213,6 +269,9 @@ def main(only: list[str] | None = None) -> None:
                         and all(s["family"] != "openfootball" for s in it["sources"])):
                     it["sources"] = it["sources"] + [openfootball.SRC_OF]
     packs, report = finalize(packs, {t.pid(p) for p in t.notable})
+    # the historical World Cups are taken aside before every cap and share, and come back at the end (HIST_CAPS)
+    history = {g: [it for it in items if is_history(it)] for g, items in packs.items()}
+    packs = {g: [it for it in items if not is_history(it)] for g, items in packs.items()}
     # Tiro Secco: its v10 questions keep their own cap; the later families are added on top of them
     fam = {f: [it for it in packs["tiro_secco"] if it.get("tag") == f] for f in TS_FAMILIES}
     packs["tiro_secco"] = [it for it in packs["tiro_secco"] if it.get("tag") not in TS_FAMILIES]
@@ -234,6 +293,24 @@ def main(only: list[str] | None = None) -> None:
     packs = {g: cap(v, CAPS[g], GEN_SHARE.get(g)) for g, v in packs.items()}
     for f, items in fam.items():
         packs["tiro_secco"] += cap(items, CAPS[f"tiro_secco_{f}"])
+    for g, items in history.items():
+        if g == "maglia":
+            # at most two shirts per player in the whole pack (SPEC §4.10), the historical ones included
+            per = Counter(next(e for e in it["entities"] if e.startswith(("tm:p:", "x:p:"))) for it in packs[g])
+            kept = []
+            for it in sorted(items, key=rank):
+                who = next(e for e in it["entities"] if e.startswith(("tm:p:", "x:p:")))
+                if per[who] < 2:
+                    per[who] += 1
+                    kept.append(it)
+            items = kept
+        # World Cups are national-team questions: with them the nationals stay within NAT_SHARE of the pack (the
+        # Tiro Secco has its family caps instead)
+        room = HIST_CAPS.get(g, 0)
+        if g != "tiro_secco":
+            nat = sum(1 for it in packs[g] if is_national(it))
+            room = min(room, max(0, int((NAT_SHARE * len(packs[g]) - nat) / (1 - NAT_SHARE))))
+        packs[g] += cap(items, room)
     # L'Incrocio counts the grids its universe can give, not the items of its pack (one universe)
     grids = gen_incrocio.estimate_grids(packs["incrocio"][0]) if packs["incrocio"] else 0
     size = lambda g, v: grids if g == "incrocio" else len(v)  # noqa: E731
@@ -272,7 +349,7 @@ def main(only: list[str] | None = None) -> None:
              "licence": "per file: CC0, pubblico dominio, CC BY, CC BY-SA"},
             {"family": "openfootball", "label": "openfootball (fase a eliminazione diretta dei Mondiali 2026, verificata su Transfermarkt; controllo dei risultati dei campionati)",
              "url": "https://github.com/openfootball", "licence": "CC0 1.0 (pubblico dominio)"},
-            {"family": "fjelstul", "label": "Fjelstul World Cup Database (formazioni dei Mondiali 2006–2022)", "url": "https://github.com/jfjelstul/worldcup",
+            {"family": "fjelstul", "label": "Fjelstul World Cup Database (formazioni dei Mondiali 2006–2022; Mondiali 1930–2002: partite, gol, rose, presenze)", "url": "https://github.com/jfjelstul/worldcup",
              "licence": f"CC BY-SA 4.0 ({CC_BY_SA}), © 2023 Joshua C. Fjelstul, Ph.D. (dati modificati: abbinati a Transfermarkt); le domande che li usano sono CC BY-SA 4.0"},
             {"family": "wikipedia", "label": "Wikipedia in inglese (formazioni degli Europei 2008–2024, revisioni fissate)",
              "url": "https://en.wikipedia.org/wiki/UEFA_European_Championship",

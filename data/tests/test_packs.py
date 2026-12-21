@@ -142,8 +142,10 @@ def test_formazione_only_iconic_matches():
     """SPEC §4.6, v16: only memorable matches, many different teams; derbies only when they ended 5+ goals or 3+ apart."""
     items = load("formazione")
     kinds = {it["generator"] for it in items}
-    assert kinds <= {"formazione_coppa", "formazione_derby", "formazione_vetta", "formazione_punteggio", "formazione_mondiale", "formazione_europeo"}, kinds
-    assert len(kinds) == 6
+    # M02 (SPEC §0.16): `wc_formazione`, the knockout games of the World Cups 1970–2002 (its rules: test_wc_history.py)
+    assert kinds <= {"formazione_coppa", "formazione_derby", "formazione_vetta", "formazione_punteggio", "formazione_mondiale", "formazione_europeo",
+                     "wc_formazione"}, kinds
+    assert len(kinds) == 7
     for it in items:
         comp = it["competition"]
         if it["generator"] == "formazione_coppa":
@@ -163,6 +165,11 @@ def test_formazione_only_iconic_matches():
         elif it["generator"] in ("formazione_mondiale", "formazione_europeo"):
             # v19: knockout games of the World Cups 2006–2022 and the Euros 2008–2024 (line-ups from intl.py)
             assert re.match(r"(Mondiale|Europeo) 20\d\d, (ottavi|quarti|semifinale|finale)", comp), comp
+        elif it["generator"] == "wc_formazione":
+            # M02: knockout games of the World Cups 1970–2002 (appearances of the Fjelstul database), and the games
+            # between two great teams of the group rounds that decided the semi-finals (1974–1982); no stated shape
+            assert re.match(r"Mondiale (19[7-9]\d|2002), (ottavi|quarti|semifinale|finale|seconda fase a gironi$)", comp), comp
+            assert all(t["formation"] == "" for t in it["teams"]), it["id"]
         elif it["generator"] == "formazione_punteggio":
             a, b = map(int, re.search(r" (\d+)-(\d+)$", it["title"]).groups())
             assert a + b >= 8 or abs(a - b) >= 6, it["title"]
@@ -424,8 +431,13 @@ def test_national_teams_are_a_small_share_of_every_game():
     for g in ("mercato", "bandiere", "stemma", "figurina", "giramondo"):
         assert share[g] == 0, (g, share)
     assert all(v <= 0.155 for v in share.values()), share
-    fam = Counter(it.get("tag") for it in load("tiro_secco"))
-    assert 450 <= fam["nazionali"] <= 600, fam
+    # M02 (SPEC §0.16): the World Cups 1930–2002 (generators wc_…) have an allowance of their own on top of the family's
+    # cap, and are counted in the share above like every other national-team question
+    ts = load("tiro_secco")
+    history = sum(1 for it in ts if it["generator"].startswith("wc_"))
+    fam = Counter(it.get("tag") for it in ts)
+    assert 450 <= fam["nazionali"] - history <= 600, fam
+    assert 0 < history <= 180, history
 
 
 def test_national_questions_only_on_finished_tournaments_and_known_players():
@@ -453,7 +465,13 @@ def test_national_questions_only_on_finished_tournaments_and_known_players():
                     assert of(it), (g, it["id"])
     for it in load("maglia") + load("formazione"):
         if any(e in NAT for e in it["entities"]):
-            assert 2006 <= it["yearMin"] <= 2026, it["id"]
+            if it["generator"].startswith("wc_"):
+                # M02 (SPEC §0.16): the World Cups before 2006, from the Fjelstul database: shirt numbers from 1954,
+                # line-ups from 1970 (what the source has), never later than 2002
+                first = 1970 if it["generator"] == "wc_formazione" else 1954
+                assert first <= it["yearMin"] <= it["yearMax"] <= 2002, it["id"]
+            else:
+                assert 2006 <= it["yearMin"] <= 2026, it["id"]
             assert not of(it), it["id"]
 
 

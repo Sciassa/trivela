@@ -313,8 +313,66 @@ def test_no_question_lost_against_the_approved_baseline_of_the_default_branch():
     approved = parity.load_baseline(ref)
     if approved is None:
         pytest.skip(f"no approved baseline on {ref} yet: this change creates the first one")
-    rep = parity.output_parity(PACKS_OUT, approved=approved)
+    # the approved content is read at the same ref as the baseline (M02: without it a change of the packs could never
+    # find the approved packs in the working tree, and this test failed on every pull request that adds questions)
+    rep = parity.output_parity(PACKS_OUT, approved=approved, ref=ref)
     assert not parity.blocking(rep), (rep["removed_unapproved"], rep["entities"]["removed_unapproved"])
+
+
+def _mutate(kind, packs):
+    """One change to a copy of the committed packs (M02 review: counter-proofs of the parity with an explicit ref)."""
+    games, ents = packs / "games", packs / "entities.json"
+    if kind == "new_question":
+        items = json.loads((games / "asta.json").read_text(encoding="utf-8"))
+        extra = dict(items[-1], id="m02counterproof")
+        _write(games / "asta.json", items + [extra])
+    elif kind == "removed_question":
+        items = json.loads((games / "tiro_secco.json").read_text(encoding="utf-8"))
+        _write(games / "tiro_secco.json", items[1:])
+    elif kind == "changed_answer":
+        items = json.loads((games / "tiro_secco.json").read_text(encoding="utf-8"))
+        it = items[0]
+        it["options"][it["correct"]] = it["options"][it["correct"]] + " (altro)"
+        _write(games / "tiro_secco.json", items)
+    elif kind == "removed_association":
+        items = json.loads((games / "incrocio.json").read_text(encoding="utf-8"))
+        next(p for p in items[0]["players"] if len(p[4]) > 1)[4].pop()
+        _write(games / "incrocio.json", items)
+    elif kind == "changed_entity":
+        e = json.loads(ents.read_text(encoding="utf-8"))
+        x = next(x for x in e if x["kind"] == "person")
+        x["name"] = x["name"] + " Junior"
+        _write(ents, e)
+
+
+def _write(path, value):
+    path.write_text(json.dumps(value, ensure_ascii=False), encoding="utf-8")
+
+
+@pytest.mark.parametrize("kind", ["new_question", "removed_question", "changed_answer", "removed_alias", "removed_association",
+                                  "changed_entity"])
+def test_the_ref_of_the_approved_baseline_still_blocks_every_loss(tmp_path, kind):
+    """M02 review: the parity test reads the approved packs at the same ref as the approved baseline. On a temporary
+    copy of the committed packs, measured against that ref, a new question passes and every loss blocks."""
+    import os
+    ref = os.environ.get("TRIVELA_APPROVED_REF", "origin/main")
+    approved = parity.load_baseline(ref)
+    if approved is None:
+        pytest.skip(f"no approved baseline on {ref}")
+    packs = _packs_copy(tmp_path)
+    assert not parity.blocking(parity.output_parity(packs, approved=approved, ref=ref, exceptions_path=tmp_path / "none.json"))
+    if kind == "removed_alias":
+        # no entity of the approved packs has an alias today: the approved entities read at the ref get one, the copy
+        # of the committed packs does not have it
+        old = json.loads(parity.approved_entities(approved[0], ref))
+        pid = next(x["id"] for x in old if x["kind"] == "person")
+        next(x for x in old if x["id"] == pid)["aliases"] = ["Alias Di Prova"]
+        rep = parity.entity_content(packs, json.dumps(old, ensure_ascii=False).encode(), {})
+        assert rep["status"] == "regression" and rep["lost_unapproved"] == [f"{pid} aliases[]=Alias Di Prova"]
+        return
+    _mutate(kind, packs)
+    rep = parity.output_parity(packs, approved=approved, ref=ref, exceptions_path=tmp_path / "none.json")
+    assert parity.blocking(rep) is (kind != "new_question"), (kind, rep["status"], rep["content"]["status"])
 
 
 # ---- content parity: facts inside the questions --------------------------------------------------------------------

@@ -99,6 +99,8 @@ describe("normalize", () => {
     expect(normalize("Çalhanoğlu")).toBe("calhanoglu");
     expect(normalize("Ødegaard")).toBe("odegaard");
     expect(normalize("  D'Ambrosio! ")).toBe("dambrosio");
+    // data/trivela_data/generate.py index_norm must give the same key (test_wc_history.py)
+    expect(normalize("Hoeneß Ø'Neill-Çelik")).toBe("hoeness oneill celik");
   });
 });
 
