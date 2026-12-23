@@ -1,0 +1,2 @@
+source_id,name,url,version,licence,verdict,origin,attribution
+openligadb,OpenLigaDB: Bundesliga e Coppa di Germania 2026/27,https://www.openligadb.de,data/history/openligadb.json,ODbL 1.0,verify_only,openligadb,"Contains information from OpenLigaDB (https://www.openligadb.de), made available here under the Open Database License (ODbL) 1.0"

@@ -14,7 +14,22 @@ READERS = ("existing", "early_world_cups", "england", "united", "league_grids", 
 
 def catalogue() -> list[dict]:
     with (HERE / "sources.csv").open(encoding="utf-8") as f:
-        return [{k: v or None for k, v in r.items()} for r in csv.DictReader(f)]
+        rows = [{k: v or None for k, v in r.items()} for r in csv.DictReader(f)]
+    kept_apart = [r["source_id"] for r in rows if "ODBL" in (r["licence"] or "").upper()]
+    if kept_apart:
+        raise ValueError(f"ODbL sources live in an archive of their own (openligadb.py), never here: {kept_apart}")
+    return rows
+
+
+def nameless(con) -> int:
+    """Drop the matches of an article that leaves the opponent blank (a round not drawn yet, a line half written): who played is not known.
+    Transfermarkt also has blank names, but it tells the club by its number."""
+    where = "from claim.match where source_id like 'wikipedia%' and (coalesce(trim(home_name), '') = '' or coalesce(trim(away_name), '') = '')"
+    n = con.execute(f"select count(*) {where}").fetchone()[0]
+    for t in ("goal", "lineup", "card", "kick", "stat"):
+        con.execute(f"delete from claim.{t} where (source_id, key) in (select (source_id, key) {where})")
+    con.execute(f"delete {where}")
+    return n
 
 
 def build(path=None, readers=READERS, log=print):
@@ -25,6 +40,7 @@ def build(path=None, readers=READERS, log=print):
     for name in readers:
         got = importlib.import_module(f".readers.{name}", __package__).load(con, reg)
         log(f"{name}: {got} ({time.time() - t0:.0f} s)")
+    log(f"matches without an opponent, dropped: {nameless(con)}")
     unknown = con.execute("select distinct source_id from claim.match where source_id not in (select source_id from source)").fetchall()
     if unknown:
         raise ValueError(f"claims of sources without a line in sources.csv: {unknown}")

@@ -6,6 +6,8 @@ report     rewrite the committed reports (matrix, conflicts, benchmarks) from th
 query      run one SQL statement on the warehouse, read only
 clubs      refresh the names of clubs from Wikidata            (network)
 men        check that every item linked as a player is a man          (network)
+fetch-openligadb  a new reading of OpenLigaDB, 2026/27                (network)
+openligadb        rebuild its separate archive and its report (ODbL: openligadb.py)
 pin-grids  record the revisions of the league season articles  (network)
 """
 
@@ -16,7 +18,7 @@ import argparse
 
 def main() -> None:
     ap = argparse.ArgumentParser(prog="trivela_data.global_history", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("command", choices=["fetch", "build", "report", "query", "clubs", "men", "pin-grids"])
+    ap.add_argument("command", choices=["fetch", "build", "report", "query", "clubs", "men", "fetch-openligadb", "openligadb", "pin-grids"])
     ap.add_argument("sql", nargs="?")
     a = ap.parse_args()
     if a.command == "fetch":
@@ -54,6 +56,15 @@ def main() -> None:
         from .store import DB
 
         verify([q for (q,) in duckdb.connect(str(DB), read_only=True).execute("select distinct external_id from person_link where provider = 'wikidata'").fetchall()])
+    elif a.command == "fetch-openligadb":
+        from .openligadb import fetch
+
+        fetch()
+    elif a.command == "openligadb":
+        from .openligadb import build, report
+
+        build().close()
+        report()
     else:
         from .readers.league_grids import pin
 

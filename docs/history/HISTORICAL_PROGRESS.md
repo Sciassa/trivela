@@ -41,6 +41,18 @@ Ordine completo del lavoro in `GLOBAL_HISTORY_MASTER_PLAN.md`.
 
 **Prossimo passo**: finali dalle voci tedesche, Mondiale per club 2000–2011, Barcellona dalle voci catalane.
 
+## 23 dicembre 2026 (seguito): OpenLigaDB in un archivio separato
+
+**Fatto**
+- `global_history/openligadb.py`, comandi `fetch-openligadb` (rete: due richieste a OpenLigaDB e le rose da Wikidata) e `openligadb` (ricostruisce archivio e rapporto, pochi secondi). Una lettura nuova prende il posto della precedente.
+- 182 partite 2026/27, tutte con ogni marcatore. Le 92 che ha anche il nostro magazzino danno lo stesso risultato, rigori finali compresi.
+- Marcatori riconosciuti solo se un solo uomo della rosa di quel club corrisponde al nome; due candidati, o due fonti che indicano uomini diversi, non collegano nessuno.
+- Tolte dal magazzino le partite di voci con l'avversario in bianco (4): le ha trovate questo confronto.
+
+**Regole imparate**
+- «47» può essere 45+2 e «103» è 90+13: il tempo di gioco lo dice il punteggio all'intervallo e al 90'.
+- Il punteggio «dopo i rigori» comprende i gol della partita; i rigori calciati sono elencati tra i gol, e non tutti.
+
 ## Limiti e costi misurati
 
 | Voce | Misura |

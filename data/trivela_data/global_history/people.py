@@ -64,13 +64,15 @@ def verify(qids: list[str], log=print) -> int:
     return len(bad)
 
 
-def load() -> dict:
-    return json.loads(FILE.read_text(encoding="utf-8")) if FILE.exists() else {"spells": {}, "names": {}}
+def load(file=None) -> dict:
+    file = file or FILE
+    return json.loads(file.read_text(encoding="utf-8")) if file.exists() else {"spells": {}, "names": {}}
 
 
-def fetch(clubs: list[str], log=print) -> None:
+def fetch(clubs: list[str], log=print, file=None) -> None:
     """Add the squads of clubs not read yet, a few clubs for each request."""
-    d = load()
+    file = file or FILE
+    d = load(file)
     todo = [q for q in dict.fromkeys(clubs) if q not in d["spells"]]
     parts = [todo[i:i + 6] for i in range(0, len(todo), 6)]
 
@@ -94,8 +96,8 @@ def fetch(clubs: list[str], log=print) -> None:
                 if r["l"] not in x:
                     x.append(r["l"])
             if n % 10 == 0 or n == len(parts):
-                FILE.parent.mkdir(parents=True, exist_ok=True)
-                FILE.write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8")
+                file.parent.mkdir(parents=True, exist_ok=True)
+                file.write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8")
                 log(f"squads {n}/{len(parts)}: {len(d['names'])} people")
 
 
@@ -107,8 +109,8 @@ def variants(name: str) -> set[str]:
 
 
 class Squads:
-    def __init__(self):
-        d = load()
+    def __init__(self, file=None):
+        d = load(file)
         self.names = d["names"]
         self.of: dict[str, dict[str, list]] = {}
         for c, xs in d["spells"].items():

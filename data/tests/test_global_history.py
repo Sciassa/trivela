@@ -6,7 +6,7 @@ from datetime import date
 
 import pytest
 
-from trivela_data.global_history import build, clubs, comps, coverage, people, reconcile, stats, store
+from trivela_data.global_history import build, clubs, comps, coverage, openligadb, people, reconcile, stats, store
 from trivela_data.global_history.clubs import core, norm
 from trivela_data.global_history.readers import (
     club_articles,
@@ -550,3 +550,67 @@ def test_a_day_two_club_articles_disagree_on_is_one_match_of_the_calendar_but_th
          ("wikipedia_it_clubs", "1", "h", "a", 0, 2, "1928-01-01", "none", []), ("wikipedia_it_clubs", "2", "h", "a", 0, 2, "1928-01-08", "none", []), ("wikipedia_it_clubs", "3", "h", "a", 0, 2, "1928-07-01", "none", []))
     con.execute("update claim.match set comp = 'ITA.CH', season = '1927/28'")
     assert reconcile.run(con)["matches"] == 2
+
+
+def _liga(goals, half=(0, 0), ninety=(0, 0), extra=None, pens=None, **kw):
+    kinds = [("HalfTime", half), ("After90Minutes", ninety), ("AfterExtraTime", extra), ("AfterPenalties", pens)]
+    return {"matchID": 1, "matchIsFinished": True, "leagueShortcut": "bl1", "leagueSeason": 2026, "leagueName": "1. Fußball-Bundesliga 2026/2027", "team1": {"teamId": 10}, "team2": {"teamId": 20},
+            "matchResults": [{"resultTypeKind": k, "pointsTeam1": v[0], "pointsTeam2": v[1]} for k, v in kinds if v],
+            "goals": [{"goalID": n, "scoreTeam1": a, "scoreTeam2": b, "matchMinute": m, "goalGetterID": n, "goalGetterName": who, "scoringTeamId": t, "isPenalty": False, "isOwnGoal": own}
+                      for n, (a, b, m, who, t, own) in enumerate(goals)], **kw}
+
+
+def test_openligadb_added_time_is_told_by_the_half_the_goal_belongs_to():
+    assert openligadb.when(47, 1, 1, 2) == (45, 2) and openligadb.when(47, 2, 1, 2) == (47, None) and openligadb.when(103, 2, 1, 2) == (90, 13)
+    assert openligadb.when(92, 2, 0, 2) == (90, 2) and openligadb.when(92, 3, 0, 2) == (92, None) and openligadb.when(122, 3, 0, 2) == (120, 2)
+    assert openligadb.when(30, 2, 1, 2) == (None, None) and openligadb.when(None, 1, 1, 1) == (None, None)          # does not fit its half; not told
+
+
+def test_openligadb_shoot_out_kicks_are_not_goals_and_its_points_include_the_match():
+    r = openligadb.read(_liga([(2, 3, None, "K. One", 20, False), (0, 1, 69, "A. Two", 20, False), (1, 1, 92, "B. Three", 10, False)], ninety=(1, 1), extra=(1, 1), pens=(3, 5)))
+    assert (r["hs"], r["as"], r["aet"], r["pens"], r["told"]) == (1, 1, True, (2, 4), "complete")
+    assert [(g["name"], g["side"], g["minute"], g["added"]) for g in r["goals"]] == [("A. Two", 1, 69, None), ("B. Three", 0, 90, 2)]
+    with pytest.raises(ValueError):
+        openligadb.read(_liga([], ninety=(1, 1), extra=(1, 1), pens=(0, 3)))
+
+
+def test_openligadb_a_running_score_with_a_hole_is_not_a_full_list():
+    r = openligadb.read(_liga([(1, 0, 10, " Poulsen, Yussuf", 10, False), (3, 0, 50, "C. Four", 20, True)], half=(1, 0), ninety=(3, 0)))
+    assert r["told"] == "incomplete" and r["goals"][0]["name"] == "Yussuf Poulsen"
+
+
+def test_openligadb_only_the_two_mens_competitions_are_taken():
+    ok = _liga([])
+    assert openligadb.check([ok], "bl1", 2026) and set(openligadb.LEAGUES) == {"bl1", "dfb"}
+    for bad in ({"leagueShortcut": "bl1f"}, {"leagueName": "1. Fußball-Bundesliga Frauen 2026/2027"}, {"leagueName": "Google Pixel Frauen-Bundesliga"}, {"leagueSeason": 2025}):
+        with pytest.raises(ValueError):
+            openligadb.check([{**ok, **bad}], "bl1", 2026)
+
+
+def test_a_scorer_is_linked_only_when_one_man_of_his_club_fits(con):
+    reg = store.Register(con)
+    men = openligadb.Men.__new__(openligadb.Men)
+    men.reg, men.y = reg, 2026
+    men.squads = {"Q1": {"josha vagnoman": [("Q9", 2025, None)], "adam bah": [("Q7", 2024, None)], "amir bah": [("Q8", 2025, None)], "carl old": [("Q6", 2010, 2014)]}}
+    men.tm = {"5": [("77", "josha vagnoman"), ("78", "dan solo")]}
+    assert men.find("Q1", "5", "J. Vagnoman") == ({"qid": "Q9", "tm": "77"}, "two squads")
+    assert men.find("Q1", "5", "Dan Solo")[0] == {"qid": None, "tm": "78"}
+    assert men.find("Q1", "5", "A. Bah") == ({}, "ambiguous") and men.find("Q1", "5", "C. Old") == ({}, "unknown") and men.find("Q1", "5", "Vagnoman") == ({}, "unknown")
+    reg.q2tm["Q9"] = "99"                                                  # the crosswalk says he is somebody else
+    assert men.find("Q1", "5", "J. Vagnoman") == ({}, "ambiguous")
+
+
+def test_an_odbl_source_never_enters_the_warehouse(tmp_path, monkeypatch):
+    main, apart = build.catalogue(), openligadb.catalogue()
+    assert not {r["source_id"] for r in main} & {r["source_id"] for r in apart} and all(r["licence"].startswith("ODbL") and "ODbL" in r["attribution"] for r in apart)
+    assert "openligadb" not in build.READERS and openligadb.ARCHIVE != store.DB
+    (tmp_path / "sources.csv").write_text((store.HERE / "sources_odbl.csv").read_text(encoding="utf-8"), encoding="utf-8")
+    monkeypatch.setattr(build, "HERE", tmp_path)
+    with pytest.raises(ValueError, match="ODbL"):
+        build.catalogue()
+
+
+def test_a_match_without_an_opponent_is_dropped(con):
+    fill(con, ("wikipedia_en_clubs", "1", "h", "a", 0, 5, "2026-08-24", "none", []), ("wikipedia_en_clubs", "2", "h", "b", 1, 0, "2026-09-24", "none", []), ("transfermarkt", "3", "h", "a", 0, 5, "2026-08-24", "none", []))
+    con.execute("update claim.match set home_name = 'H', away_name = case when key = '2' then 'B' else ' ' end")
+    assert build.nameless(con) == 1 and con.execute("select count(*) from claim.match").fetchone()[0] == 2

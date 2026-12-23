@@ -79,7 +79,7 @@ Giocatore × stagione × squadra con almeno un gol nella tabella della voce del 
 | Coupe de la Ligue | 590 | 336 (56.9%) | 12 | 242 |
 | Trophée des champions | 26 | 26 (100.0%) | 0 | 0 |
 | Bundesliga | 13603 | 12854 (94.5%) | 3 | 746 |
-| DFB-Pokal | 8283 | 7163 (86.5%) | 26 | 1094 |
+| DFB-Pokal | 8283 | 7163 (86.5%) | 25 | 1095 |
 | Serie A | 15837 | 15328 (96.8%) | 158 | 351 |
 | Campionato italiano (prima del girone unico) | 410 | 275 (67.1%) | 3 | 132 |
 | Coppa Italia | 4464 | 4294 (96.2%) | 5 | 165 |

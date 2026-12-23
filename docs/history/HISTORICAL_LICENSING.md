@@ -28,7 +28,7 @@ Regola: una licenza sul repository non dice da sola che i dati si possano ripubb
 | BDFutbol | protezione contro i programmi automatici: non si aggira |
 | ENFA | archivio a pagamento |
 | DFB (dfb.de, datencenter.dfb.de) | l'impressum riserva i contenuti all'uso privato e chiede il consenso del DFB per ogni altro uso: letto il 23/12/2026, poi non aperto altro |
-| OpenLigaDB | ODbL 1.0: attribuzione e stessa licenza per la banca dati derivata. Letta, **non integrata**: vedi la questione 7 |
+| OpenLigaDB | ODbL 1.0: attribuzione e stessa licenza per la banca dati derivata. Integrata in un archivio separato: vedi la questione 7 |
 | asromaultras.org | la premessa libera le **immagini** per scopi non commerciali e non dice nulla di testi e tabellini. Letto solo un campione: vedi la questione 8 |
 
 ## Questioni aperte per il proprietario
@@ -39,5 +39,5 @@ Regola: una licenza sul repository non dice da sola che i dati si possano ripubb
 4. **MUFC Historical Dataset**: basta il permesso di MUFCInfo riportato dall'autore, o si chiede conferma al sito prima di pubblicare? È l'unica fonte aperta trovata con la formazione di un club in ogni partita prima del 2012.
 5. **Partite di Wikidata (CC0)**: circa 4.200 partite di qualificazione, 2.145 mondiali e 2.061 europee, con giocatori, marcatori e arbitro. La licenza è libera, ma il 98% delle voci porta un numero di partita Transfermarkt, e le poche fonti citate sono Transfermarkt: l'origine reale è probabilmente quella. Non sono integrate finché non c'è una decisione. Inoltre dicono chi è sceso in campo, senza distinguere titolari e subentrati.
 6. **Champions League 2003/04–2025/26** (Zenodo 20278613, CC BY 4.0 dichiarata): 2.998 partite, quasi tutte con le due formazioni, con identificativi Transfermarkt. Stessa domanda sull'origine: per ora solo verifica, non integrata.
-7. **OpenLigaDB (ODbL 1.0)**: ha la Bundesliga 2026/27 con tutti i marcatori fino al 20 dicembre 2026 (126 partite su 126) e la Coppa di Germania (48 su 56). La ODbL chiede che una banca dati derivata resti ODbL, mentre i fatti presi da Wikipedia chiedono CC BY-SA 4.0: le due parti andrebbero tenute e distribuite separate. Serve una decisione prima di usarla nei giochi.
+7. **OpenLigaDB (ODbL 1.0)**: **decisa dal proprietario il 23/12/2026**, integrata in un archivio separato (`HISTORICAL_OPENLIGADB.md`). Regole: l'archivio resta ODbL e cita la fonte; nessun suo dato entra in `history.duckdb` (la costruzione si ferma se trova una fonte ODbL) né nei giochi; nel repository vanno solo data, impronta e conteggi della lettura. Portare questi dati nei giochi, o pubblicare l'archivio, è un'altra decisione.
 8. **asromaultras.org**: ha una pagina per partita della Roma dal 1927, spesso con le due formazioni. Per usarla in modo sistematico (circa 2.400 pagine) la strada corretta è un permesso scritto del curatore: il sito invita a scrivergli.

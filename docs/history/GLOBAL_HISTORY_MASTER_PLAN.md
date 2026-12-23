@@ -25,7 +25,7 @@ Obiettivo del proprietario: il database più completo possibile della storia del
 | H08 | Coppe europee | in gran parte presenti; buchi in Coppa delle Fiere, Coppa delle Coppe, Intertoto |
 | H09 | Mondiali, Europei, qualificazioni | risultati e marcatori delle fasi finali completi, formazioni dei Mondiali quasi tutte, degli Europei solo dal 2008; qualificazioni con risultati e marcatori parziali |
 | H10 | Coppe nazionali | parziali: numero di partite attese ancora da stabilire per molte edizioni |
-| H11 | Stagione 2026/27 | disegno pronto (sotto), non attivato |
+| H11 | Stagione 2026/27 | disegno pronto (sotto), non attivato; Bundesliga e Coppa di Germania in un archivio separato, letto a mano (`HISTORICAL_OPENLIGADB.md`) |
 | H12 | Identità e carriere | collegamento per gol e partite fatto; restano le persone note solo per nome |
 | H13 | Statistiche | viste pronte, benchmark in `HISTORICAL_BENCHMARKS.md` |
 | H14 | Che cosa può servire ai 13 giochi | prima valutazione in `HISTORICAL_GAMES.md` |
@@ -35,11 +35,12 @@ Obiettivo del proprietario: il database più completo possibile della storia del
 
 1. **Formazioni.** È il buco più grande. Fatte le finali con le due formazioni (Wikipedia in inglese e in italiano). Restano quelle tedesche e il Mondiale per club 2000–2011 (openfootball, 67 partite). Poi serve una fonte per i campionati: prima del 2012 si è trovato solo il Manchester United. Due decisioni del proprietario ne sbloccano altre (`HISTORICAL_LICENSING.md`, punti 5 e 6).
 2. **Marcatori di Spagna e Francia** prima del 2008 e **coppe inglesi**.
-3. **Barcellona dalle voci catalane** (128 stagioni) e, se il proprietario lo decide, OpenLigaDB per la Germania 2026/27 e asromaultras.org per la Roma (`HISTORICAL_LICENSING.md`, punti 7 e 8).
+3. **Barcellona dalle voci catalane** (128 stagioni) e, se arriva il permesso, asromaultras.org per la Roma (`HISTORICAL_LICENSING.md`, punto 8).
 4. **Partite attese delle coppe**, edizione per edizione, dal regolamento e dal tabellone: senza, una coppa resta «non verificata».
 5. **Coppa delle Fiere 1964–71, Coppa delle Coppe 1972–81, Intertoto 1961–94**, con voci in altre lingue.
 6. **Germania prima del 1963**: fasi finali, poi Oberligen.
-7. Discordanze aperte: elenco in `HISTORICAL_GAPS.md`.
+7. **Rose dei club da Wikidata** per dare un'identità ai marcatori inglesi: il codice c'è (`people.fetch`), la lettura non è fissata né scaricata, e senza di essa i lettori inglesi vanno avanti con meno persone riconosciute.
+8. Discordanze aperte: elenco in `HISTORICAL_GAPS.md`.
 
 ## Stagione corrente senza una PR al giorno
 

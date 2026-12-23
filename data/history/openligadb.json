@@ -1,0 +1,19 @@
+{
+ "source": "https://api.openligadb.de",
+ "licence": "ODbL 1.0",
+ "read": "2026-12-23",
+ "files": {
+  "bl1-2026.json": {
+   "sha256": "d5a540cd08dedc7baea32afec4cc92c6cfd5e0dd6aff07e14a0252851f45a01c",
+   "matches": 306,
+   "finished": 126,
+   "last": "2026-12-20"
+  },
+  "dfb-2026.json": {
+   "sha256": "494fcd1aeb1dc1a24938f6509a37dc53c2c39574df2aac6deec58434ac63c908",
+   "matches": 60,
+   "finished": 56,
+   "last": "2026-12-02"
+  }
+ }
+}
