@@ -16,6 +16,7 @@ from . import (
     approved,
     gen_anomalie,
     gen_bandiere,
+    gen_europei,
     gen_figurina,
     gen_incrocio,
     gen_lists,
@@ -64,8 +65,19 @@ def is_club_history(it: dict) -> bool:
     return it["generator"].startswith("st_")
 
 
+# M04 (SPEC §0.18): the men's Euros 1960–2004 (generators `eu_…`, gen_europei), likewise on top
+EURO_CAPS = {"tiro_secco": 150, "decina": 5, "asta": 20, "dischetto": 5}
+# the families that came later, in the order they came: each gives way to those before it, in the index of names too
+LATER = ("wc_", "st_", "eu_")
+
+
+def later(it: dict) -> int:
+    """0 for the questions of the game's own generators, then the place of the family in LATER."""
+    return next((n for n, x in enumerate(LATER, 1) if it["generator"].startswith(x)), 0)
+
+
 def is_history(it: dict) -> bool:
-    return it["generator"].startswith("wc_") or is_club_history(it)
+    return later(it) > 0
 
 
 # families of the Tiro Secco kept apart from the v10 cap (tag of the item)
@@ -214,11 +226,12 @@ def build_entities(t: TM, packs: dict[str, list[dict]]) -> list[dict]:
     key of another entity; otherwise his questions are judged on his full name (matcher: an id outside the index)."""
     used: dict[str, str] = {}
     collect_ids(packs, used)
-    old: dict[str, str] = {}
-    collect_ids({g: [it for it in items if not is_history(it)] for g, items in packs.items()}, old)
-    hist_only = {i for i in used if i not in old}
-    cups: dict[str, str] = {}
-    collect_ids({g: [it for it in items if not is_club_history(it)] for g, items in packs.items()}, cups)
+    # the first family that names each person (LATER)
+    came: dict[str, int] = {}
+    for n in range(len(LATER), -1, -1):
+        who: dict[str, str] = {}
+        collect_ids({g: [it for it in items if later(it) == n] for g, items in packs.items()}, who)
+        came |= dict.fromkeys(who, n)
     ents: dict[str, dict] = {}
     seen_people: dict[tuple, str] = {}
     for pid in sorted(set(t.notable) | {int(i.split(":")[2]) for i in used if i.startswith("tm:p:")}, key=lambda p: -t.fame(p)):
@@ -234,26 +247,30 @@ def build_entities(t: TM, packs: dict[str, list[dict]]) -> list[dict]:
         # v19: players of the World Cup and Euro line-ups that Transfermarkt does not have (intl.py), with the source's name
         if eid.startswith("x:p:") and eid not in ents:
             ents[eid] = {"id": eid, "kind": "person", "name": name, "aliases": [], "fame": 50, "family": surname_of(name)}
-            if eid not in cups:                             # M03: the surname he played under, the spellings of his sources
+            if came[eid] == LATER.index("st_") + 1:       # M03: the surname he played under, the spellings of his sources
                 ents[eid] |= gen_storia.INDEX.get(eid, {})
         if eid.startswith(("tm:m:", "tm:r:")) and eid not in ents:
             ents[eid] = {"id": eid, "kind": "person", "name": name, "aliases": [], "fame": 55 if eid.startswith("tm:m:") else 25,
                          "family": surname_of(name)}
     notable = {t.pid(p) for p in t.notable}
-    newcomers = {i for i in hist_only if i in ents and i not in notable}
-    taken: set[str] = set()
-    for e in ents.values():
-        if e["id"] not in newcomers:
-            taken |= index_keys(e)
-    for i in sorted(newcomers & set(cups)):
-        if index_keys(ents[i]) & taken:
-            del ents[i]
-    # M03: the men of the club history come last, and give way to those of the World Cups too
-    taken |= {k for i in newcomers & set(cups) if i in ents for k in index_keys(ents[i])}
-    for i in sorted(newcomers - set(cups)):
-        if index_keys(ents[i]) & taken:
-            del ents[i]
+    place = {i: came.get(i, 0) if i not in notable else 0 for i in ents}
+    taken = {k for i, e in ents.items() if not place[i] for k in index_keys(e)}
+    for n in range(1, len(LATER) + 1):
+        mine = sorted(i for i, x in place.items() if x == n)
+        for i in mine:
+            if index_keys(ents[i]) & taken:
+                del ents[i]
+        taken |= {k for i in mine if i in ents for k in index_keys(ents[i])}
     return sorted(ents.values(), key=lambda e: e["id"])
+
+
+def national_room(game: str, items: list[dict], allowance: int) -> int:
+    """World Cups and Euros are national-team questions: with them the nationals stay within NAT_SHARE of the pack (the
+    Tiro Secco has its family caps instead)."""
+    if game == "tiro_secco":
+        return allowance
+    nat = sum(1 for it in items if is_national(it))
+    return min(allowance, max(0, int((NAT_SHARE * len(items) - nat) / (1 - NAT_SHARE))))
 
 
 TM_TOTALS = {"ts_naz_gol", "ts_naz_presenze", "testa_gol_naz", "testa_presenze_naz"}  # Transfermarkt profiles, not games
@@ -267,7 +284,7 @@ def main(only: list[str] | None = None) -> None:
     t = TM()
     packs: dict[str, list[dict]] = {g: [] for g in GAMES}
     for mod in (gen_quiz, gen_anomalie, gen_valore, gen_matches, gen_lists, gen_players, gen_testa, gen_seasons, gen_bandiere, gen_stemma, gen_figurina,
-                gen_nazionali, gen_mondiali, gen_storia, gen_incrocio):
+                gen_nazionali, gen_mondiali, gen_storia, gen_europei, gen_incrocio):
         for game, items in mod.generate(t).items():
             packs[game] += items
     for game, items in packs.items():
@@ -289,7 +306,8 @@ def main(only: list[str] | None = None) -> None:
     packs, report = finalize(packs, {t.pid(p) for p in t.notable})
     # the historical World Cups are taken aside before every cap and share, and come back at the end (HIST_CAPS)
     clubs = {g: [it for it in items if is_club_history(it)] for g, items in packs.items()}
-    history = {g: [it for it in items if is_history(it) and not is_club_history(it)] for g, items in packs.items()}
+    history = {g: [it for it in items if it["generator"].startswith("wc_")] for g, items in packs.items()}
+    euros = {g: [it for it in items if it["generator"].startswith("eu_")] for g, items in packs.items()}
     packs = {g: [it for it in items if not is_history(it)] for g, items in packs.items()}
     # Tiro Secco: its v10 questions keep their own cap; the later families are added on top of them
     fam = {f: [it for it in packs["tiro_secco"] if it.get("tag") == f] for f in TS_FAMILIES}
@@ -323,16 +341,12 @@ def main(only: list[str] | None = None) -> None:
                     per[who] += 1
                     kept.append(it)
             items = kept
-        # World Cups are national-team questions: with them the nationals stay within NAT_SHARE of the pack (the
-        # Tiro Secco has its family caps instead)
-        room = HIST_CAPS.get(g, 0)
-        if g != "tiro_secco":
-            nat = sum(1 for it in packs[g] if is_national(it))
-            room = min(room, max(0, int((NAT_SHARE * len(packs[g]) - nat) / (1 - NAT_SHARE))))
-        packs[g] += cap(items, room)
+        packs[g] += cap(items, national_room(g, packs[g], HIST_CAPS.get(g, 0)))
     for g, items in clubs.items():
         packs[g] += cap(items, CLUB_HIST_CAPS.get(g, 0))
     gen_storia.settle_ids(packs, {e["id"] for e in build_entities(t, {g: [it for it in v if not is_club_history(it)] for g, v in packs.items()})})
+    for g, items in euros.items():
+        packs[g] += cap(items, national_room(g, packs[g], EURO_CAPS.get(g, 0)))
     # L'Incrocio counts the grids its universe can give, not the items of its pack (one universe)
     grids = gen_incrocio.estimate_grids(packs["incrocio"][0]) if packs["incrocio"] else 0
     size = lambda g, v: grids if g == "incrocio" else len(v)  # noqa: E731
@@ -369,10 +383,12 @@ def main(only: list[str] | None = None) -> None:
             {"family": "wikidata", "label": "Wikidata (date di nascita degli allenatori; albo d'oro di Pallone d'oro e Scarpa d'oro; ID Transfermarkt per stemmi e foto)", "url": "https://www.wikidata.org", "licence": "CC0"},
             {"family": "wikimedia", "label": "Wikimedia Commons (stemmi e foto con licenza libera, vedi assets-manifest.json)", "url": "https://commons.wikimedia.org",
              "licence": "per file: CC0, pubblico dominio, CC BY, CC BY-SA"},
-            {"family": "openfootball", "label": "openfootball (fase a eliminazione diretta dei Mondiali 2026, verificata su Transfermarkt; controllo dei risultati dei campionati)",
+            {"family": "openfootball", "label": "openfootball (fase a eliminazione diretta dei Mondiali 2026, verificata su Transfermarkt; controllo dei risultati dei campionati; turni e serie di rigori degli Europei 1960–2004)",
              "url": "https://github.com/openfootball", "licence": "CC0 1.0 (pubblico dominio)"},
             {"family": "fjelstul", "label": "Fjelstul World Cup Database (formazioni dei Mondiali 2006–2022; Mondiali 1930–2002: partite, gol, rose, presenze)", "url": "https://github.com/jfjelstul/worldcup",
              "licence": f"CC BY-SA 4.0 ({CC_BY_SA}), © 2023 Joshua C. Fjelstul, Ph.D. (dati modificati: abbinati a Transfermarkt); le domande che li usano sono CC BY-SA 4.0"},
+            {"family": "international_results", "label": "International football results (martj42; Europei maschili 1960–2004: partite, gol, rigori)",
+             "url": "https://github.com/martj42/international_results", "licence": "CC0 1.0"},
             {"family": "wikipedia", "label": "Wikipedia in inglese (formazioni degli Europei 2008–2024, revisioni fissate)",
              "url": "https://en.wikipedia.org/wiki/UEFA_European_Championship",
              "licence": (f"CC BY-SA 4.0 ({CC_BY_SA}), autori delle voci di Wikipedia (dati modificati: abbinati a Transfermarkt); "

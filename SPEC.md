@@ -338,6 +338,17 @@ Decisione del committente (novembre 2026). Questa sezione prevale su tutte le pr
 - I moduli (nuova sfida, sala d'attesa, torneo) sono pagine a scorrimento normale, a due colonne sugli schermi larghi; le schermate dei telefoni seguono §12.5.
 - Identità visiva «tramonto pixel» (§0.7) e menu principale rifatto.
 
+## 0.18 Decisione v33 (M04): gli Europei maschili 1960–2004
+
+- **Fonte** (decisione dell'utente, 23 dicembre 2026): `martj42/international_results` (CC0 1.0) a un commit fissato, con turni, supplementari e serie di rigori da `openfootball/euro` (CC0 1.0), che fa anche da controllo. Tre voci della Wikipedia in inglese controllano i marcatori del 1984, 1992 e 1996: nessun contenuto copiato.
+- **Perimetro**: un elenco esplicito delle 12 edizioni maschili (`euro_history.EDITIONS`), mai un filtro per anno.
+- **File**: `data/static/euro_history.json` (pubblico, `euro_history.py`): 173 partite, 426 gol, 11 serie di rigori, 265 marcatori. Punteggi uguali a openfootball in 173 partite su 173.
+- **Nomi**: ogni nazionale ha il nome di quel giorno. Unione Sovietica, CSI e Russia, Germania Ovest e Germania, Cecoslovacchia e Repubblica Ceca non si uniscono mai.
+- **Identità**: la fonte dà solo nomi. Un marcatore prende un ID già in uso solo se lo stesso nome intero era, per la stessa nazionale, a un Mondiale o in una formazione nota, è l'unico e l'età torna (`link_basis`). Altrimenti ha un ID proprio; un ambiguo non è mai una risposta.
+- **Domande** (`gen_europei.py`, generatori `eu_…`): Tiro Secco, L'Asta, La Decina, Dal Dischetto. Un autogol non è un gol del giocatore, i rigori della serie finale non sono gol. Niente formazioni, presenze o maglie: la fonte non le ha.
+- **Quota propria** (`EURO_CAPS`), dopo Mondiali storici e storia dei club; le nazionali restano entro il 15% di ogni pacchetto. Nell'indice dei nomi ogni famiglia cede a quelle arrivate prima (`LATER` in `generate.py`).
+- **Non fatto**: niente classifica dei marcatori azzurri di sempre. Le 899 partite dell'Italia ci sono tutte, ma solo il 45% dei gol ha un marcatore.
+
 ## 0.17 Decisione v32 (M03): la storia dei club italiani, partita per partita
 
 - **Principio** (decisione dell'utente, 23 dicembre 2026): le classifiche storiche si **calcolano** dai gol delle singole partite. I totali pubblicati da altri (club, tabelle delle voci) servono solo a controllare: non entrano mai in una domanda e non correggono mai un conteggio.

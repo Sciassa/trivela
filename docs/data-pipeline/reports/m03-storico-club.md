@@ -119,7 +119,7 @@ cd data && uv run python -m trivela_data.history report --club inter
 
 ## J. Europei storici
 
-Attività separata, branch `feat/m04-europei-storici`, report `m04-europei-storici.md`.
+Vedi [m04-europei-storici.md](m04-europei-storici.md): 173 partite, 426 gol, 179 domande.
 
 ## K. Stagione 2026/27
 

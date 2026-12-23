@@ -276,10 +276,12 @@ def test_the_history_has_its_own_allowance_and_takes_no_approved_place():
     packs = {g: json.loads((generate.PACKS_OUT / "games" / f"{g}.json").read_text(encoding="utf-8")) for g in generate.HIST_CAPS}
     for g, items in packs.items():
         clubs = [it for it in items if generate.is_club_history(it)]            # M03: an allowance of their own
-        hist = [it for it in items if generate.is_history(it) and not generate.is_club_history(it)]
+        hist = [it for it in items if it["generator"].startswith("wc_")]
+        euros = [it for it in items if it["generator"].startswith("eu_")]       # M04: likewise
         assert 0 < len(hist) <= generate.HIST_CAPS[g], g
         assert len(clubs) <= generate.CLUB_HIST_CAPS.get(g, 0), g
-        assert len(items) - len(hist) - len(clubs) <= generate.CAPS[g] + sum(v for k, v in generate.CAPS.items() if k.startswith(f"{g}_")), g
+        assert len(euros) <= generate.EURO_CAPS.get(g, 0), g
+        assert len(items) - len(hist) - len(clubs) - len(euros) <= generate.CAPS[g] + sum(v for k, v in generate.CAPS.items() if k.startswith(f"{g}_")), g
 
 
 def test_a_newcomer_of_the_old_world_cups_never_takes_a_name_away():
@@ -289,8 +291,8 @@ def test_a_newcomer_of_the_old_world_cups_never_takes_a_name_away():
     ents = json.loads((generate.PACKS_OUT / "entities.json").read_text(encoding="utf-8"))
     used, old = {}, {}
     for f in sorted((generate.PACKS_OUT / "games").glob("*.json")):
-        # M03: the men of the club history give way to these too (test_club_history.py)
-        items = [it for it in json.loads(f.read_text(encoding="utf-8")) if not generate.is_club_history(it)]
+        # M03, M04: the families that came later give way to these too (test_club_history.py)
+        items = [it for it in json.loads(f.read_text(encoding="utf-8")) if generate.later(it) <= 1]
         generate.collect_ids(items, used)
         generate.collect_ids([it for it in items if not generate.is_history(it)], old)
     newcomers = {i for i in used if i not in old}

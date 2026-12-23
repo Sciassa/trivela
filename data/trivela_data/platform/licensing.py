@@ -38,6 +38,9 @@ PUBLIC_SILVER: dict[str, dict[str, tuple[str, ...]]] = {
     # Fjelstul World Cup Database (CC BY-SA 4.0, attribution in the release manifest): the men's World Cups 1930–2002
     "fjelstul_worldcup": {"competitions": (), "seasons": (), "teams": (), "players": (), "matches": (), "competition_seasons": (),
                           "match_events": (), "lineups": (), "trophies": ()},
+    # martj42/international_results (CC0): the men's European Championships 1960–2004
+    "international_results": {"competitions": (), "seasons": (), "teams": (), "players": (), "matches": (), "competition_seasons": (),
+                              "match_events": (), "trophies": ()},
     # Italian Wikipedia (CC BY-SA 4.0, attribution in the release manifest; every match has the revision it was read from)
     "wikipedia_it_clubs": {"competitions": (), "seasons": (), "teams": (), "players": (), "matches": (), "competition_seasons": (),
                            "match_events": ()},
@@ -57,6 +60,8 @@ BRONZE_EXCLUDED = {
     "wikipedia_euro": "file di data/static (CC BY-SA 4.0): versionato da git con la sua licenza",
     "wikipedia_it_clubs": "file di data/static (CC BY-SA 4.0): versionato da git con la sua licenza",
     "openfootball_worldcup": "file di data/static: versionato da git",
+    "international_results": "file di data/static (CC0 1.0): versionato da git",
+    "openfootball_euro": "file di data/static (CC0 1.0): versionato da git",
     "wikimedia_assets": "file di data/static: versionati da git",
     "football_logos": "licenza non dichiarata",
 }
@@ -77,6 +82,10 @@ REPO_STATIC: dict[str, dict[str, str]] = {
                                       "partite, gol, rigori, rose, presenze, allenatori, premi), adattato",
                         "licence": "CC BY-SA 4.0", "basis": "attribuzione e stessa licenza (campo `licence` e `about` nel file); "
                         "solo i tornei maschili elencati (wc_history.TOURNAMENTS)"},
+    "euro_history.json": {"provenance": "martj42/international_results, commit fissato in about.commit (fasi finali degli Europei maschili "
+                                       "1960-2004: partite, gol, rigori), e openfootball/euro (turni, supplementari, serie di rigori), adattati",
+                          "licence": "CC0 1.0", "basis": "licenza aperta per entrambe le fonti; solo le edizioni maschili elencate "
+                          "(euro_history.EDITIONS)"},
     "club_history.json": {"provenance": "Wikipedia in italiano, voci di stagione dei club a revisioni fissate (campo `pages`: titolo, "
                                         "revisione, sha256), collegate a Wikidata (CC0: elemento, P2446, P569, etichetta inglese)",
                           "licence": "CC BY-SA 4.0", "basis": "attribuzione e stessa licenza (campo `about` nel file); solo prime squadre "

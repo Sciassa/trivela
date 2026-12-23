@@ -1,5 +1,5 @@
 {
- "created_at": "2026-12-23T02:54:08+00:00",
+ "created_at": "2026-12-23T03:01:16+00:00",
  "dataset": {
   "tables": {
    "appearances": {
@@ -763,44 +763,50 @@
   "valuations": 656301,
   "venues_named": 2968
  },
- "note": "Candidate candidate-20261223-eeb2e8",
+ "note": "Candidate candidate-20261223-d6de70",
  "outputs": {
   "entities": {
-   "count": 8608,
+   "count": 8668,
    "fields": {
-    "aliases": 8608,
-    "fame": 8608,
-    "family": 8608,
-    "id": 8608,
-    "kind": 8608,
-    "name": 8608
+    "aliases": 8668,
+    "fame": 8668,
+    "family": 8668,
+    "id": 8668,
+    "kind": 8668,
+    "name": 8668
    },
    "id_prefixes": {
     "tm:m": 410,
-    "tm:p": 7337,
-    "x:p": 861
+    "tm:p": 7338,
+    "x:p": 920
    },
-   "ids_sha256": "bd9622d66ff57793c974acd72e65832c26c48836ccc2ab898f22a42f908d2a36",
-   "sha256": "b20badec337b164be7c6366b779499731303671caab99448954048bcf4220123"
+   "ids_sha256": "8ed2175c220682d94b1dbb762fd7894ded7e4ed3bf730d0aaa3eddeebbed38fc",
+   "sha256": "50a3924976b0d891d98f8b5e408be908f8d671305c4a1dd3bf646e7ca9dd3069"
   },
   "games": {
    "asta": {
-    "bytes": 2698074,
+    "bytes": 2730246,
     "fields": {
-     "description": 1666,
-     "difficulty": 1666,
-     "entities": 1666,
-     "fame": 1666,
-     "generator": 1666,
-     "id": 1666,
-     "members": 1666,
-     "script": 1666,
-     "sources": 1666,
-     "title": 1666,
-     "yearMax": 1666,
-     "yearMin": 1666
+     "description": 1686,
+     "difficulty": 1686,
+     "entities": 1686,
+     "fame": 1686,
+     "generator": 1686,
+     "id": 1686,
+     "members": 1686,
+     "script": 1686,
+     "sources": 1686,
+     "title": 1686,
+     "yearMax": 1686,
+     "yearMin": 1686
     },
     "generators": {
+     "eu_set_doppietta": 3,
+     "eu_set_eliminazione": 3,
+     "eu_set_finale": 2,
+     "eu_set_marcatori": 4,
+     "eu_set_marcatori_edizione": 4,
+     "eu_set_marcatori_finaliste": 4,
      "set_100": 16,
      "set_100@estero": 46,
      "set_apps_n": 9,
@@ -848,9 +854,9 @@
      "wc_set_rosa_finalista": 8,
      "wc_set_titolari": 34
     },
-    "item_ids_sha256": "477bd6477f64692eacc5da5e327741110021925b91268b6d86ce9242b565079a",
-    "items": 1666,
-    "sha256": "8c8fa33a79d89a1c3506adf0bd1abc7f272a7dce2b42e6a8cd6fa2deb164ab22"
+    "item_ids_sha256": "4e692804a4342e0875c1ed2f2b5c980e95ebf436ccf3ec329a0bbc48dfcee0bb",
+    "items": 1686,
+    "sha256": "2ef15167f540d70004070cafbdb621d13ef7cbdce92f5ee9bd0b9f2e64f71d59"
    },
    "bandiere": {
     "bytes": 3221145,
@@ -884,22 +890,26 @@
     "sha256": "0c0524f074a5232cc9c31fc86a9db04f2e4856533e237ff7eacdf178325d2c50"
    },
    "decina": {
-    "bytes": 1782720,
+    "bytes": 1792233,
     "fields": {
-     "description": 1114,
-     "difficulty": 1114,
-     "entities": 1114,
-     "fame": 1114,
-     "generator": 1114,
-     "id": 1114,
-     "members": 1114,
-     "script": 1114,
-     "sources": 1114,
-     "title": 1114,
-     "yearMax": 1114,
-     "yearMin": 1114
+     "description": 1119,
+     "difficulty": 1119,
+     "entities": 1119,
+     "fame": 1119,
+     "generator": 1119,
+     "id": 1119,
+     "members": 1119,
+     "script": 1119,
+     "sources": 1119,
+     "title": 1119,
+     "yearMax": 1119,
+     "yearMin": 1119
     },
     "generators": {
+     "eu_set_doppietta": 1,
+     "eu_set_finale": 1,
+     "eu_set_marcatori": 2,
+     "eu_set_marcatori_finaliste": 1,
      "set_100": 3,
      "set_100@estero": 9,
      "set_apps_n": 9,
@@ -936,28 +946,28 @@
      "st_set_gol_serie_a": 1,
      "wc_set_marcatori": 3
     },
-    "item_ids_sha256": "2ec6bbd145f04ad2334d83765742a01d1219319fc1c4dfbed720cd86dd22ad7f",
-    "items": 1114,
-    "sha256": "1d79d6d2492b36348fb10c02da0957b43dfcc57a73214bd3ccf44009d9d85a3b"
+    "item_ids_sha256": "0b788eb086eb4cef1a7b0672f6966fb81767b266771d2dc29c1cae3fb4b874f9",
+    "items": 1119,
+    "sha256": "9428cde96a4c1507700ffb42588519691448059c4e209bdee8b91076b3d02c36"
    },
    "dischetto": {
-    "bytes": 2418271,
+    "bytes": 2425376,
     "fields": {
-     "definition": 1451,
-     "difficulty": 1451,
-     "entities": 1451,
-     "fame": 1451,
-     "generator": 1451,
-     "hint": 1451,
-     "id": 1451,
-     "ranking": 1451,
-     "script": 1451,
-     "snapshot": 1451,
-     "sources": 1451,
-     "title": 1451,
-     "unit": 1451,
-     "yearMax": 1451,
-     "yearMin": 1451
+     "definition": 1455,
+     "difficulty": 1455,
+     "entities": 1455,
+     "fame": 1455,
+     "generator": 1455,
+     "hint": 1455,
+     "id": 1455,
+     "ranking": 1455,
+     "script": 1455,
+     "snapshot": 1455,
+     "sources": 1455,
+     "title": 1455,
+     "unit": 1455,
+     "yearMax": 1455,
+     "yearMin": 1455
     },
     "generators": {
      "dis_apps": 38,
@@ -1034,6 +1044,8 @@
      "dis_vs@estero": 35,
      "dis_young": 46,
      "dis_young@estero": 40,
+     "eu_dis_marcatori": 3,
+     "eu_dis_marcatori_naz": 1,
      "st_dis_club": 53,
      "st_dis_serie_a": 4,
      "st_dis_stagione": 23,
@@ -1041,9 +1053,9 @@
      "wc_dis_marcatori_naz": 14,
      "wc_dis_presenze": 2
     },
-    "item_ids_sha256": "f5cdd8b6640604e771ecb194c2e1d436874a6a7b7e738bd62301d3a2a1d45fcd",
-    "items": 1451,
-    "sha256": "af71c05724df289760ac2f816c97148e0baa429231bcfc06cf3d23cda06b3e35"
+    "item_ids_sha256": "0663fa1da68ccddd39cb859b09d5f48debadcd3de42422f61c30679e248af510",
+    "items": 1455,
+    "sha256": "0034429c56b20b43e4d962e1ea8c9f073acb3513c4e16e474e82376d41bdf14d"
    },
    "figurina": {
     "bytes": 671925,
@@ -1279,24 +1291,24 @@
     "sha256": "69ca4ed4bcbe23a8f837dd3b1a788c463556f0377e5bb8d0f12a97eadae992d4"
    },
    "tiro_secco": {
-    "bytes": 5405821,
+    "bytes": 5519770,
     "fields": {
      "activeYears": 17,
-     "archetype": 6962,
+     "archetype": 7112,
      "card": 542,
-     "correct": 6962,
-     "difficulty": 6962,
-     "entities": 6962,
-     "fame": 6962,
-     "generator": 6962,
-     "id": 6962,
-     "options": 6962,
-     "question": 6962,
-     "script": 6962,
-     "sources": 6962,
-     "tag": 4376,
-     "yearMax": 6962,
-     "yearMin": 6962
+     "correct": 7112,
+     "difficulty": 7112,
+     "entities": 7112,
+     "fame": 7112,
+     "generator": 7112,
+     "id": 7112,
+     "options": 7112,
+     "question": 7112,
+     "script": 7112,
+     "sources": 7112,
+     "tag": 4526,
+     "yearMax": 7112,
+     "yearMin": 7112
     },
     "generators": {
      "an_andata_ritorno": 84,
@@ -1326,6 +1338,25 @@
      "an_subentrato_espulso_5@estero": 32,
      "an_tre_espulsi": 3,
      "an_tre_espulsi@estero": 5,
+     "eu_attacco": 5,
+     "eu_capocannoniere": 7,
+     "eu_eliminata": 10,
+     "eu_finale_gol": 10,
+     "eu_finalista": 9,
+     "eu_marcatore": 9,
+     "eu_marcatore_gironi": 9,
+     "eu_marcatore_italia": 9,
+     "eu_monetina": 1,
+     "eu_percorso": 9,
+     "eu_rigori": 9,
+     "eu_risultato": 9,
+     "eu_risultato_gironi": 9,
+     "eu_risultato_italia": 9,
+     "eu_sede": 9,
+     "eu_terzo": 6,
+     "eu_tripletta": 3,
+     "eu_vincitore": 9,
+     "eu_vittima": 9,
      "st_bomber_club": 206,
      "st_capocannoniere": 54,
      "stg_assist": 5,
@@ -1427,17 +1458,17 @@
      "wc_titolare_finale": 36,
      "wc_vincitore": 17
     },
-    "item_ids_sha256": "6fb645062fea49a8b31d0654713197ca7d71980a2aa8438f14b4395dba02a5e8",
-    "items": 6962,
-    "sha256": "b5c1ca88606be625c24a559e1d37334c39741bfdc69bc3b393d7a05610b54d46"
+    "item_ids_sha256": "f76fd32b1b4edb0e47f4b89c3afdfa5596033b99ecb1d01af58042fe3a51fbfc",
+    "items": 7112,
+    "sha256": "473e21deff5d420e2b53b84281558d65c3f438e30c5ebd545b5b100b8ef181f1"
    }
   },
   "manifest": {
    "counts": {
-    "asta": 1666,
+    "asta": 1686,
     "bandiere": 1500,
-    "decina": 1114,
-    "dischetto": 1451,
+    "decina": 1119,
+    "dischetto": 1455,
     "figurina": 435,
     "formazione": 1195,
     "giramondo": 1800,
@@ -1446,7 +1477,7 @@
     "mercato": 1857,
     "stemma": 539,
     "testa_a_testa": 1678,
-    "tiro_secco": 6962
+    "tiro_secco": 7112
    },
    "keys": [
     "counts",
@@ -1459,12 +1490,12 @@
     "version"
    ],
    "snapshot": "2026-07-06",
-   "stable_sha256": "258d88d5f5f9416ad060db552eafe1053ee7e72d2fe0e2f3e077a912e42f2674",
-   "version": "a968cc3f6544"
+   "stable_sha256": "acc1b13411569e549b83a3c93f697976cf7bfc430f3c4f785d025323534a9357",
+   "version": "82cb0896b10f"
   },
   "pack_count": 13,
   "public_ids": {
-   "distinct": 14646,
+   "distinct": 14730,
    "prefixes": {
     "club": 100,
     "coach": 161,
@@ -1473,14 +1504,14 @@
     "nat": 29,
     "tm:c": 594,
     "tm:m": 455,
-    "tm:p": 12118,
+    "tm:p": 12120,
     "tm:r": 58,
-    "x:p": 1073,
-    "x:t": 20
+    "x:p": 1144,
+    "x:t": 31
    },
-   "sha256": "86fd5e972119bffdae829e58f76b23298027dfb481e576780840756993525218"
+   "sha256": "73cc770cc62b077276fcc36c6aac1ec7adae6ad37958d0d7e5fe6287a79f37dd"
   },
-  "questions_total": 21702
+  "questions_total": 21881
  },
  "schema": 1,
  "static_inputs": {
@@ -1490,6 +1521,7 @@
   "club_history.json": "e22721069928c3fe330bcc6fe5805f3948ea694d9ef7ec97e17a9515eb4cddb5",
   "club_short.json": "d0da73734b74a8168a9c1365a4fc017497c2bd037e75406832578e9a1b57efff",
   "crests.json": "d93518e3f6bc10ee5fd8dfbe55acf60ee0b8a98a5479d0c0562c3578f05fac3f",
+  "euro_history.json": "15c1de7b60df123bc508b54bc6b375666063faf41a85c5c58d92f4b207ee240f",
   "intl_lineups.json": "be10b97a936c7ce9722b17fb9edb3e66d80648d657c288e0798f38976a73b862",
   "logos_map.json": "de35e7c588f0eb958152d68b33bb1f0d968abe411389f64a7a4ba787ce137c06",
   "managers.json": "c414adfeffc4f6f914a6b91069ea81dab5b5dea07e1f9cabe00535bb6ae93c04",

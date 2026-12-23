@@ -60,7 +60,8 @@ def polite_get(url: str, *, binary: bool = False, gap: float = 1.5, ua: str | No
     """GET with a pause between calls and Retry-After on 429/503: Wikimedia's rules for automated clients.
 
     The request goes through curl (HTTP/2) with our own User-Agent: Wikimedia's edge answered Python's HTTP/1.1 client
-    with 429 at any pace. Nothing is disguised: the agent names this pipeline, the pace stays one call per `gap` seconds.
+    with 429 at any pace. Nothing is disguised: the agent names this pipeline, the pace stays one call per `gap` seconds
+    (`agent`: another honest name for a client that must stay generic, euro_history.py).
     """
     for attempt in range(10):
         wait = _last[0] + gap - time.time()
