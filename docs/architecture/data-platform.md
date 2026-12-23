@@ -91,6 +91,21 @@ Valutati e scartati:
 - Le carriere Wikidata, i premi, le date di nascita degli allenatori, la fase finale del Mondiale 2026 e le formazioni internazionali restano file versionati in `data/static/`. La piattaforma li registra con checksum e provenienza, li carica nel silver e li rinnova da sola il primo lunedì del mese (`static_refresh.py`), proponendo il cambio nella PR della candidate.
 - Il modulo della Formazione per Mondiali ed Europei si conta dalle sigle di ruolo per partita delle tabelle di Wikipedia (direttamente o tramite Fjelstul): un esterno segnato RW/LW conta come attaccante, quindi alcuni moduli sono insoliti (3-3-4, 4-2-4). Anche le posizioni in campo ne risentono (Italia 3-3-4 nel 2016, 4-2-4 nella finale del 2012). Serve una fonte dei moduli o una regola del gioco: attività separata, [formazione-moduli.md](../data-pipeline/reports/formazione-moduli.md).
 
+## Partite dei club dal 1927 (M03, SPEC §0.17)
+
+`history/` non è un adattatore quotidiano: produce il file versionato `data/static/club_history.json`, che `static.py` copia nel bronze e carica nel silver come fonte `wikipedia_it_clubs`.
+
+| Passo | Modulo | Che cosa garantisce |
+|---|---|---|
+| fissare le revisioni | `store.pin`, `wiki.py` | revid e sha256 di ogni voce; una revisione cambiata non si usa |
+| leggere | `parse.py`, `comps.py`, `declared.py` | una riga dubbia si segnala, non si interpreta |
+| identità | `people.py`, `build.People` | link → Wikidata → ID Transfermarkt, mai per somiglianza |
+| una partita, due voci | `build.merge`, `build.settle` | entrambe le versioni conservate; conflitti in `meta.data_conflicts` |
+| controllo dei totali | `audit.py`, `facts.Totals` | ogni totale è un intervallo; solo i certi alimentano domande |
+| copertura | `coverage.py` | matrice club × stagione × competizione |
+
+Nel silver entrano solo le partite che Transfermarkt non ha già. Il gold di compatibilità non cambia: i generatori `st_…` leggono il file con `facts.py`, che offre anche le viste in DuckDB (`facts.con`: `season_team`, `person`, `match`, `goal`).
+
 ## Punti di estensione (per le prossime fasi)
 
 Cosa esiste già nel codice per allargare i dati, e cosa resta da fare. Nessuno di questi punti è usato oggi oltre le fonti attive.
