@@ -4,6 +4,8 @@ The site declares no licence for its match sheets (only its images are offered, 
 there is no robots.txt. The owner of the project decided on 23/12/2026 to read it. What comes from here is `verify_only`: it stays in the local
 warehouse, never in a package of the games, a release or this repository, which keeps only page names and checksums.
 
+`python -m trivela_data.global_history.asromaultras` reads (it can stop and start again), `… asromaultras pin` records what has been read.
+
 One request at a time with a pause; no pictures; what is already here is not asked again; a site that keeps refusing is left alone."""
 
 from __future__ import annotations
@@ -13,6 +15,7 @@ import hashlib
 import html
 import json
 import re
+import sys
 import time
 import urllib.error
 import urllib.request
@@ -116,16 +119,23 @@ def fetch(log=print) -> dict:
             for n, x in enumerate(pages, 1):
                 r.get(x)
                 if n % 50 == 0:
-                    r.save()
                     log(f"turn {turn + 1}: {n}/{len(pages)}, not read {len(r.failed)}")
             if all(v == "404" for v in r.failed.values()):
                 break
     except Refused as e:
         log(str(e))
-    r.save()
     log(f"pages here {len(r.pins)}, not read {len(r.failed)}: {dict(sorted(r.failed.items())[:20])}")
     return r.failed
 
 
+def pin() -> int:
+    """Write the checksums of the pages read so far. A step of its own: a reading that lasts hours must not keep changing a versioned file."""
+    r = Reader()
+    for f in sorted(DIR.glob("*.gz")):
+        r.get(f.name.removesuffix(".gz"))
+    r.save()
+    return len(r.pins)
+
+
 if __name__ == "__main__":
-    fetch(lambda s: print(s, flush=True))
+    print(pin(), "pages pinned") if sys.argv[1:] == ["pin"] else fetch(lambda s: print(s, flush=True))
