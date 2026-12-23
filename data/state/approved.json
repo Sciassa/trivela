@@ -1,8 +1,8 @@
 {
- "app_data_sha256": "5fd72609522f5af4b7311d4aeee58dc587e9428e25ec97e71ffff9c9a2af1cf0",
- "approved_at": "2026-12-23T02:54:10+00:00",
- "baseline_sha256": "086619bf3072021fc98da7f4e88589d27c45c75749d846219c94e22b3e45f6da",
- "candidate": "candidate-20261223-eeb2e8",
+ "app_data_sha256": "63105dac48649506f4f2a489fcaf2e1bb4814b464014ff11d6a35beca4e3ebc7",
+ "approved_at": "2026-12-23T03:01:18+00:00",
+ "baseline_sha256": "901fc99db163777731634334d2040f0f250ecccf41c4dbcb4ce418b89c240e4e",
+ "candidate": "candidate-20261223-d6de70",
  "data_as_of": "2026-07-06",
  "schema": 1,
  "sources": {
@@ -36,6 +36,36 @@
    "upstream_commit": null,
    "upstream_ref": "sha256:b819c493031411e688d44431683ce4ddd1d40e42903a0f9493dc6d528166944e",
    "version": "b819c493031411e6"
+  },
+  "international_results": {
+   "checksum": "euro_history.json:15c1de7b60df123bc508b54bc6b375666063faf41a85c5c58d92f4b207ee240f",
+   "data_as_of": null,
+   "dataset_id": "data/static",
+   "pin": {
+    "files_sha256": {
+     "euro_history.json": "15c1de7b60df123bc508b54bc6b375666063faf41a85c5c58d92f4b207ee240f"
+    },
+    "version": "d82b98d7b652208d"
+   },
+   "records": 734,
+   "upstream_commit": null,
+   "upstream_ref": "sha256:d82b98d7b652208d6a79f851f8dd3ad72f0ff3686f79170d4995e6d83cf175bb",
+   "version": "d82b98d7b652208d"
+  },
+  "openfootball_euro": {
+   "checksum": "euro_history.json:15c1de7b60df123bc508b54bc6b375666063faf41a85c5c58d92f4b207ee240f",
+   "data_as_of": null,
+   "dataset_id": "data/static",
+   "pin": {
+    "files_sha256": {
+     "euro_history.json": "15c1de7b60df123bc508b54bc6b375666063faf41a85c5c58d92f4b207ee240f"
+    },
+    "version": "d82b98d7b652208d"
+   },
+   "records": 0,
+   "upstream_commit": null,
+   "upstream_ref": "sha256:d82b98d7b652208d6a79f851f8dd3ad72f0ff3686f79170d4995e6d83cf175bb",
+   "version": "d82b98d7b652208d"
   },
   "openfootball_leagues": {
    "checksum": "LICENSE.md:36ffd9dc085d529a7e60e1276d73ae5a030b020313e6c5408593a6ae2af39673,africa/leagues.txt:5431652ef80684c1f85f1c926adb74bc3002c6692ed9da0a2ce581a7b278ba9d,asia/leagues.txt:9a125efc0a18aff90ccb6c83b32dc1fd78c88f1b462823271d90165faa01bb4d,caribbean/leagues.txt:26276cca79a13af3154c40ddd2f27acbc276b952d70324c10b1f87ee81b2a182,central-america/leagues.txt:23b416b2468ca0af4454c189d08cffae6c148d3db6adca966e742c3fad760b5d,europe/leagues.txt:9aef426162a9d16aee45ef64122341386ab3dc456d2a632d983efbf1aa57d819,leagues.txt:efc7fcb59a3e8a22c5b52aae0c7a067362e0d7ed761693e92db97fde3327448b,middle-east/leagues.txt:54509267c97a3d44d9b9cafa866d24cb6f9ab0a1ffe40509f58c8e9f66f52957,north-america/leagues.txt:49d7943ab71400d5334f1e7cc81f5ed9a8096ea81d4944f607519cbbe44772aa,pacific/leagues.txt:637411c0f00f8bd7faddb2907dfe243e2f0db42efb081c7671c91b7e91debcb2,south-america/leagues.txt:13747bd1ad4472a408f9e0774b0e669c3c5cfc2e0f1c2c19c31d712c3c9dbc9f",
