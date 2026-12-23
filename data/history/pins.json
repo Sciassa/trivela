@@ -729,6 +729,75 @@
   },
   "version": "a2397b0ffd9cbbb609c77950f9e496de28f4db99"
  },
+ "openfootball_club_worldcup": {
+  "files": {
+   "more/2000_clubworldcup-full.txt": {
+    "sha256": "53ed40b829b96290585b615c0551930835b48b01ad7d076e648be0f5e30cd667",
+    "url": "https://raw.githubusercontent.com/openfootball/club-worldcup/673cb88e24e687f57a2e658b64cc4c1a222ad9fc/more/2000_clubworldcup-full.txt"
+   },
+   "more/2000_clubworldcup-squads.txt": {
+    "sha256": "9538d0ad1a25d820bcb067dcbf5a5aee4341053cdb1637b7a8cc7e6fc4457fba",
+    "url": "https://raw.githubusercontent.com/openfootball/club-worldcup/673cb88e24e687f57a2e658b64cc4c1a222ad9fc/more/2000_clubworldcup-squads.txt"
+   },
+   "more/2005_clubworldcup-full.txt": {
+    "sha256": "61b8e831796797692b8dc61e4a7e3a76e0479d554305658607d10e4c84af0b96",
+    "url": "https://raw.githubusercontent.com/openfootball/club-worldcup/673cb88e24e687f57a2e658b64cc4c1a222ad9fc/more/2005_clubworldcup-full.txt"
+   },
+   "more/2005_clubworldcup-squads.txt": {
+    "sha256": "2ae32125578e1af0547095c8d72b898377438dd0fa2b8270504e43242958aae7",
+    "url": "https://raw.githubusercontent.com/openfootball/club-worldcup/673cb88e24e687f57a2e658b64cc4c1a222ad9fc/more/2005_clubworldcup-squads.txt"
+   },
+   "more/2006_clubworldcup-full.txt": {
+    "sha256": "a98d454424e34553b308395d350d60f4bba584fead8c8e8bdadbdff7f69e4c75",
+    "url": "https://raw.githubusercontent.com/openfootball/club-worldcup/673cb88e24e687f57a2e658b64cc4c1a222ad9fc/more/2006_clubworldcup-full.txt"
+   },
+   "more/2006_clubworldcup-squads.txt": {
+    "sha256": "9ac1da0d3503f86b062c73299afac4bab2c8309d63e6d33ed3ddbb5af38c7149",
+    "url": "https://raw.githubusercontent.com/openfootball/club-worldcup/673cb88e24e687f57a2e658b64cc4c1a222ad9fc/more/2006_clubworldcup-squads.txt"
+   },
+   "more/2007_clubworldcup-full.txt": {
+    "sha256": "7a30436bc058ddbaaa689d40408f86497d0a3f3b43ec0f9fbdaebbdd4066fa1d",
+    "url": "https://raw.githubusercontent.com/openfootball/club-worldcup/673cb88e24e687f57a2e658b64cc4c1a222ad9fc/more/2007_clubworldcup-full.txt"
+   },
+   "more/2007_clubworldcup-squads.txt": {
+    "sha256": "b3f2379d502e12d88c1c2b577d7a83d561766d2ed2024458a5153b61903c4d47",
+    "url": "https://raw.githubusercontent.com/openfootball/club-worldcup/673cb88e24e687f57a2e658b64cc4c1a222ad9fc/more/2007_clubworldcup-squads.txt"
+   },
+   "more/2008_clubworldcup-full.txt": {
+    "sha256": "d67e8cf1494689be5b7818ddc0b107a09e3056c6156d155d938503ecbe8edd8d",
+    "url": "https://raw.githubusercontent.com/openfootball/club-worldcup/673cb88e24e687f57a2e658b64cc4c1a222ad9fc/more/2008_clubworldcup-full.txt"
+   },
+   "more/2008_clubworldcup-squads.txt": {
+    "sha256": "18fccd07471785c75b387c27c52e1c518fc4f470a7a2839901ff5067167f09bc",
+    "url": "https://raw.githubusercontent.com/openfootball/club-worldcup/673cb88e24e687f57a2e658b64cc4c1a222ad9fc/more/2008_clubworldcup-squads.txt"
+   },
+   "more/2009_clubworldcup-full.txt": {
+    "sha256": "457decee1d870185106abf9ffddc2ecb205c3875a216a3840d311461a8e9d1b4",
+    "url": "https://raw.githubusercontent.com/openfootball/club-worldcup/673cb88e24e687f57a2e658b64cc4c1a222ad9fc/more/2009_clubworldcup-full.txt"
+   },
+   "more/2009_clubworldcup-squads.txt": {
+    "sha256": "b1258ad440a2e69153576e6d53a8a110cd3030fc20b668b0c873a2ccae6c89cd",
+    "url": "https://raw.githubusercontent.com/openfootball/club-worldcup/673cb88e24e687f57a2e658b64cc4c1a222ad9fc/more/2009_clubworldcup-squads.txt"
+   },
+   "more/2010_clubworldcup-full.txt": {
+    "sha256": "1430552290909065276ced27db401948cfb0890efc364b29c7fb67294dca5572",
+    "url": "https://raw.githubusercontent.com/openfootball/club-worldcup/673cb88e24e687f57a2e658b64cc4c1a222ad9fc/more/2010_clubworldcup-full.txt"
+   },
+   "more/2010_clubworldcup-squads.txt": {
+    "sha256": "6835b4f5dbc0cbe72c0ac2a443d7704ab9c954bffe63b83e9525f23f8c11cdc2",
+    "url": "https://raw.githubusercontent.com/openfootball/club-worldcup/673cb88e24e687f57a2e658b64cc4c1a222ad9fc/more/2010_clubworldcup-squads.txt"
+   },
+   "more/2011_clubworldcup-full.txt": {
+    "sha256": "c07a7857110de0ea66a8a374d89ecf3d3e6a29a7ac49d8e53c4c2ce5b1c2611b",
+    "url": "https://raw.githubusercontent.com/openfootball/club-worldcup/673cb88e24e687f57a2e658b64cc4c1a222ad9fc/more/2011_clubworldcup-full.txt"
+   },
+   "more/2011_clubworldcup-squads.txt": {
+    "sha256": "86b7d15519c4ad38fba1994b1b909baa8515da9eaeb44f6da25abe54a5e8a7d1",
+    "url": "https://raw.githubusercontent.com/openfootball/club-worldcup/673cb88e24e687f57a2e658b64cc4c1a222ad9fc/more/2011_clubworldcup-squads.txt"
+   }
+  },
+  "version": "673cb88e24e687f57a2e658b64cc4c1a222ad9fc"
+ },
  "openfootball_worldcup": {
   "files": {
    "more/1930_full.txt": {
