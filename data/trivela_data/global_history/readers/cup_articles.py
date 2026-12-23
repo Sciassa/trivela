@@ -32,10 +32,11 @@ TITLES: tuple[tuple[str, str], ...] = (
 MONTHS = {m: i for i, m in enumerate(["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"], 1)}
 LINK = re.compile(r"\[\[([^\[\]|]+)(?:\|([^\[\]]*))?\]\]")
 REF = re.compile(r"<ref[^>/]*/>|<ref.*?</ref>", re.DOTALL | re.IGNORECASE)
-GOAL = re.compile(r"\{\{\s*(goal|pengoal|pen goal|ogoal|soccer goal)\s*(\|[^{}]*)?\}\}", re.IGNORECASE)
+GOAL = re.compile(r"\{\{\s*(goal|pengoal|pen goal|ogoal|soccer goal|but|buts|gol)\s*(\|[^{}]*)?\}\}", re.IGNORECASE)
 MINUTE = re.compile(r"(\d{1,3})\s*(?:\+\s*(\d{1,2}))?\s*['’′]\s*(?:\+\s*(\d{1,2}))?\s*(\([^()]*\))?")
-OWN = re.compile(r"\bo\.?\s?g\b|own goal", re.IGNORECASE)
-PEN = re.compile(r"\bpen", re.IGNORECASE)
+BOXES = {"football box", "footballbox", "football box collapsible", "footballbox collapsible"}
+OWN = re.compile(r"\bo\.?\s?g\b|own goal|\bc\.?\s?s\.?\s?c\b|contre son camp", re.IGNORECASE)
+PEN = re.compile(r"\bpen|\bpén|\bs\.?\s?p\b", re.IGNORECASE)
 
 
 def edition(title: str) -> tuple[str, int] | None:
@@ -165,7 +166,7 @@ def scorers(field: str) -> tuple[list[dict], bool]:
                     out[-1]["kind"] = "p"
             p = b
             if k == "n":
-                if not re.search(r"penalty|own goal|extra time", m.group(1), re.IGNORECASE):
+                if not re.search(r"penalty|own goal|extra time|coup de pied de réparation|but contre son camp", m.group(1), re.IGNORECASE):
                     who = (title(m.group(1)), html.unescape(m.group(2) or m.group(1)))
                 elif out and "own" in m.group(1).lower():
                     out[-1]["kind"] = "o"
@@ -202,24 +203,20 @@ def number(s: str) -> int | None:
 def parse(text: str) -> tuple[list[dict], list[dict]]:
     """(boxes, results without details) of one article."""
     t, box, only = re.sub(r"<!--.*?-->", "", text, flags=re.DOTALL), [], []
-    for name in ("football box", "Football box", "footballbox", "Footballbox", "football box collapsible", "Football box collapsible", "footballbox collapsible", "Footballbox collapsible"):
-        for sp in ("{{", "{{ "):
-            if sp + name not in t:
-                continue
-            for a, b in _templates(t, sp + name):
-                tn, f = fields(t[a + 2:b - 2])
-                if tn != name.lower() or not (f.get("team1") and f.get("team2")):
-                    continue
-                sc = score(f.get("score", ""))
-                g1, c1 = scorers(f.get("goals1", ""))
-                g2, c2 = scorers(f.get("goals2", ""))
-                pens = score(f.get("penaltyscore", ""))
-                box.append({"pos": a, "date": day(f.get("date", "")), "home": link(f["team1"]), "away": link(f["team2"]), "home_name": plain(f["team1"]), "away_name": plain(f["team2"]), "score": sc,
-                            "goals": [g1, g2], "clean": c1 and c2, "aet": f.get("aet", "").strip().lower() in ("y", "yes", "aet", "true", "1") or bool(re.search(r"a\.?e\.?t", plain(f.get("score", "")))) or None,
-                            "pens": pens, "referee": plain(f.get("referee", "")).split(" (")[0] or None, "attendance": number(f.get("attendance", "")), "venue": plain(f.get("stadium", "")) or None,
-                            "round": plain(f.get("round", "")) or None, "note": plain(f.get("score", ""))})
-    for name in ("TwoLegResult", "twoLegResult", "OneLegResult", "oneLegResult"):
-        if "{{" + name in t:
+    for a, b in _templates(t, "{{football box"):      # any case, with or without the space, collapsible or not
+        tn, f = fields(t[a + 2:b - 2])
+        if tn not in BOXES or not (f.get("team1") and f.get("team2")):
+            continue
+        sc = score(f.get("score", ""))
+        g1, c1 = scorers(f.get("goals1", ""))
+        g2, c2 = scorers(f.get("goals2", ""))
+        pens = score(f.get("penaltyscore", ""))
+        box.append({"pos": a, "date": day(f.get("date", "")), "home": link(f["team1"]), "away": link(f["team2"]), "home_name": plain(f["team1"]), "away_name": plain(f["team2"]), "score": sc,
+                    "goals": [g1, g2], "clean": c1 and c2, "aet": f.get("aet", "").strip().lower() in ("y", "yes", "aet", "true", "1") or bool(re.search(r"a\.?e\.?t", plain(f.get("score", "")))) or None,
+                    "pens": pens, "referee": plain(f.get("referee", "")).split(" (")[0] or None, "attendance": number(f.get("attendance", "")), "venue": plain(f.get("stadium", "")) or None,
+                    "round": plain(f.get("round", "")) or None, "note": plain(f.get("score", ""))})
+    for name in ("TwoLegResult", "OneLegResult"):
+        if name.lower() in t.lower():
             for a, b in _templates(t, "{{" + name):
                 tn, f = fields(t[a + 2:b - 2])
                 if tn != name.lower():

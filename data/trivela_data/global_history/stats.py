@@ -17,7 +17,7 @@ from __future__ import annotations
 
 from .comps import BY_CODE
 
-LOWER = ("ITX.B", "ITX.C")                             # lower divisions played by the clubs of the programme
+LOWER = ("ITX.IT2", "ITX.IT3")                             # lower divisions played by the clubs of the programme
 
 VIEWS = """
 create or replace view v_goal as

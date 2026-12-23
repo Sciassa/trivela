@@ -19,15 +19,15 @@ Il riferimento è un numero pubblicato altrove, scritto in `data/history/benchma
 | Marco Delvecchio | elenco del club | 83 | 83 | 83 | 0 | 3 | 4 | 1995/96…2003/04 |
 | Dino da Costa | elenco del club | 79 | 79 | 78 | 0 | 5 | 8 | 1955/56…1961/62 |
 | Giuseppe Giannini | elenco del club | 75 | 74 | 74 | -1 | 17 | 29 | 1984/85…1995/96 |
-| Alessandro Del Piero | tutte le competizioni con la Juventus | 290 | 271 | 268 | -19 | 7 | 9 | 1993/94…2011/12 |
+| Alessandro Del Piero | tutte le competizioni con la Juventus (Serie B compresa) | 290 | 291 | 288 | 1 | 7 | 9 | 1993/94…2011/12 |
 | Silvio Piola | Serie A a girone unico | 274 | 272 | 266 | -2 | 6 | 9 | 1930/31…1953/54 |
 | Gunnar Nordahl | Serie A | 225 | 224 | 213 | -1 | 0 | 0 | 1948/49…1957/58 |
-| Lionel Messi | Liga | 474 | 305 | 305 | -169 | 0 | 0 | 2012/13…2020/21 |
-| Cristiano Ronaldo | Liga | 311 | 199 | 199 | -112 | 0 | 0 | 2012/13…2017/18 |
-| Raúl | Liga | 228 | 0 | 0 | -228 | 0 | 0 | –…– |
-| Thierry Henry | Premier League | 175 | 0 | 0 | -175 | 0 | 0 | –…– |
-| Wayne Rooney | Premier League | 208 | 64 | 61 | -144 | 0 | 0 | 2012/13…2017/18 |
-| Gerd Müller | Bundesliga | 365 | 0 | 0 | -365 | 0 | 0 | –…– |
+| Lionel Messi | Liga | 474 | 466 | 452 | -8 | 7 | 11 | 2004/05…2020/21 |
+| Cristiano Ronaldo | Liga | 311 | 311 | 308 | 0 | 0 | 0 | 2009/10…2017/18 |
+| Raúl | Liga | 228 | 170 | 168 | -58 | 59 | 139 | 1994/95…2009/10 |
+| Thierry Henry | Premier League | 175 | 166 | 161 | -9 | 4 | 6 | 1999/00…2011/12 |
+| Wayne Rooney | Premier League | 208 | 160 | 157 | -48 | 5 | 7 | 2002/03…2017/18 |
+| Gerd Müller | Bundesliga | 365 | 364 | 362 | -1 | 0 | 0 | 1965/66…1978/79 |
 | Miroslav Klose | Mondiali | 16 | 16 | 16 | 0 | 0 | 0 | 2002…2014 |
 | Francesco Totti | nazionale: il riferimento comprende le amichevoli che il perimetro non ha | 9 | 3 | 3 | -6 | 0 | 0 | 2000…2006 |
 

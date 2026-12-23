@@ -9,6 +9,7 @@
 from __future__ import annotations
 
 import json
+from datetime import date
 
 from ...paths import ROOT
 from .. import comps
@@ -162,13 +163,14 @@ def italian_clubs(con, reg: Register) -> dict:
         season = f"{y}/{(y + 1) % 100:02d}"
         if comp in comps.YEARLY:
             season = (m["d"] or f"{y}")[:4]
+        day = m["d"] if comps.in_season(date.fromisoformat(m["d"]) if m["d"] else None, y) else None      # «1942» in an article of 1945/46
         accounts = [("", m["sc"], m["g"])]
         if m.get("sc2") or m.get("g2") is not None:
             accounts.append(("#2", m.get("sc2") or m["sc"], m["g2"] if m.get("g2") is not None else m["g"]))
         for tag, sc, gs in accounts:
             key, out = m["id"], second if tag else b
             pens = m.get("pens") or [None, None]
-            out.add("match", key=key, doc=m["src"][-1 if tag else 0][0], comp=comp, season=season, round=m["r"], date=m["d"], home_id=team(m["hk"], m["h"]),
+            out.add("match", key=key, doc=m["src"][-1 if tag else 0][0], comp=comp, season=season, round=m["r"], date=day, home_id=team(m["hk"], m["h"]),
                   away_id=team(m["ak"], m["a"]), home_name=m["h"], away_name=m["a"], hs=sc[0], a_s=sc[1], aet=True if m.get("aet") else None, pen_h=pens[0], pen_a=pens[1],
                   status="awarded" if m["gs"] == "a" else "void" if m["c"] == "VOID" else "played", venue=m.get("ground"), referee=m.get("referee"),
                   attendance=m.get("att"), goals_told=_goals_told([g[0] for g in gs], sc), lineup_told="none")

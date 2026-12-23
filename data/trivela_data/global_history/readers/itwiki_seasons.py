@@ -10,17 +10,21 @@ a lower bound is not a number.
 from __future__ import annotations
 
 import re
+from functools import partial
 
 from ...history import comps as itcomps
 from ...history import facts, parse
 from ...history import wiki as itwiki
 from ...history.clubs import BY_KEY
 from ...wp_euro import _templates
+from .. import clubs, comps
 from ..store import Batch, Register
-from ..wiki import Items
+from ..wiki import Items, Pages
+from . import club_articles
 from .existing import IT
 
 SOURCE = "wikipedia_it_seasons"
+ABROAD_SOURCE = "wikipedia_it_seasons_abroad"
 LINK = re.compile(r"\[\[([^\[\]|]+)(?:\|([^\[\]]*))?\]\]")
 
 
@@ -84,8 +88,9 @@ def templates(t: str, name: str):
                     yield body
 
 
-def table(t: str, season: str):
-    """Rows of `Statistiche dei giocatori`: {player, text, comp, apps, goals, yellow, red}; `comp` as in history/comps.py."""
+def table(t: str, season: str, classify=lambda lab, target, season: itcomps.classify([lab], target, season)):
+    """Rows of `Statistiche dei giocatori`: {player, text, comp, apps, goals, yellow, red}; `comp` is what `classify` makes of the label
+    (by default the codes of history/comps.py)."""
     for body in templates(t, "Statistiche dei giocatori"):
         parts, names, opts = split(body), {}, {}
         for p in parts[1:]:
@@ -121,7 +126,7 @@ def table(t: str, season: str):
                 g = [*vals[i:i + step], "", "", "", ""]
                 lab = names.get(i // step + 1)
                 if lab and "+" not in parse.plain(lab):                        # «Serie A + spareggi» in one column is no single competition
-                    yield {"player": link, "text": text, "comp": itcomps.classify([parse.plain(lab)], parse.target(lab), season), "apps": number(g[0]), "goals": scored(g[1]),
+                    yield {"player": link, "text": text, "comp": classify(parse.plain(lab), parse.target(lab), season), "apps": number(g[0]), "goals": scored(g[1]),
                            "yellow": number(g[2]) if step == 4 and cards else None, "red": number(g[3]) if step == 4 and cards else None}
 
 
@@ -134,7 +139,65 @@ def crowds(t: str):
             yield (parse.iso_date(f.get("giornomese", ""), f.get("anno", "")), parse.plain(f.get("squadra 1", "")), parse.plain(f.get("squadra 2", ""))), int(n)
 
 
+ABROAD = {("Germany", "bundesliga"): ("GER.BL",), ("Spain", "liga"): ("ESP.L",), ("Spain", "la liga"): ("ESP.L",), ("Spain", "primera división"): ("ESP.L",), ("Spain", "primera division"): ("ESP.L",),
+          ("France", "ligue 1"): ("FRA.D1", "FRA.L1"), ("France", "division 1"): ("FRA.D1", "FRA.L1"), ("United Kingdom", "premier league"): ("ENG.PL",), ("United Kingdom", "first division"): ("ENG.D1",)}
+
+
+def abroad(label: str, country: str | None, y: int, leagues: set[str]) -> str | None:
+    """The competition of a column in the article of a foreign club: a league by its exact name, and only where the club played it
+    (`leagues`: the top divisions whose grid has the club that season); a cup by its name; None for anything else."""
+    if re.search(r"<br|/|qual|spareg|play|releg", label, re.IGNORECASE):
+        return None
+    codes = ABROAD.get((country or "", label.lower().strip(" .")))
+    if codes:
+        return next((c for c in codes if c in leagues), None)
+    code = club_articles.classify([label], None)
+    return club_articles.dated(code, y) if code and code not in ("league", "?") else None
+
+
+def _column(country, y, leagues, label, _target, _season):
+    return abroad(label, country, y, leagues)
+
+
+def load_abroad(con, reg: Register) -> dict:
+    """The same table in the articles of the foreign clubs (data/history/wiki_club_seasons_it.json)."""
+    items, pages, b, src = Items("it"), Pages("club_seasons_it", "it"), Batch(ABROAD_SOURCE), "wikipedia_it_clubs_abroad"
+    played: dict[tuple[str, str], set[str]] = {}
+    for team, season, comp in con.execute("""select distinct id, season, comp from (select home_id id, season, comp from claim.match where source_id = 'wikipedia_en_grids'
+            union all select away_id, season, comp from claim.match where source_id = 'wikipedia_en_grids')""").fetchall():
+        played.setdefault((team, season), set()).add(comp)
+    seen: dict[tuple, dict] = {}
+    skipped = 0
+    for asked, final, club, y in club_articles.articles("it"):
+        text = pages.text(asked)
+        if "tatistiche dei giocatori" not in text:
+            continue
+        q = clubs.linked(items.get(club), club, None, None, src)
+        x = clubs.load().get(q or "", {})
+        tid, season = reg.team(name=club, qid=q, tm=x.get("tm"), key=f"it:{club}", country=x.get("country")), f"{y}/{(y + 1) % 100:02d}"
+        doc = b.doc(f"it:{asked}", final, *pages.refs[asked][1:])
+        name = partial(_column, club_articles.LEAGUE_OF.get(x.get("country"), x.get("country")), y, played.get((tid, season), set()))
+        for r in table(clean(text), f"{y}-{y + 1}", name):
+            if not r["comp"] or r["comp"] in comps.YEARLY:
+                skipped += 1
+                continue
+            qid = items.get(r["player"]) if r["player"] else None
+            who = reg.person(name=re.sub(r"\s*\([^)]*\)$", "", r["player"]) if r["player"] else r["text"], qid=qid, key=("itwiki", r["player"] or f"{tid}|{season}|{r['text']}"), evidence="it.wikipedia link")
+            if (o := seen.get((doc, r["comp"], who))) is not None:
+                for f in ("apps", "goals", "yellow", "red"):
+                    o[f] = o[f] + r[f] if o[f] is not None and r[f] is not None else None
+                continue
+            seen[doc, r["comp"], who] = {"source_id": ABROAD_SOURCE, "doc": doc, "team_id": tid, "season": season, "comp": r["comp"], "person_id": who, "name": r["text"],
+                                         **{f: r[f] for f in ("apps", "goals", "yellow", "red")}}
+    b.rows["season_player"] = list(seen.values())
+    return {**b.write(con), "columns of other competitions": skipped}
+
+
 def load(con, reg: Register) -> dict:
+    return {"italian": load_italian(con, reg), "abroad": load_abroad(con, reg)}
+
+
+def load_italian(con, reg: Register) -> dict:
     d, items = facts.load(), Items("it")
     b = Batch(SOURCE)
     att: dict[tuple, set[int]] = {}

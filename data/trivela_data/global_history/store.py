@@ -25,6 +25,7 @@ DB = WAREHOUSE / "history.duckdb"
 PLATFORM = WAREHOUSE / "trivela.duckdb"
 CACHE = ROOT / "cache" / "global_history"                  # downloads, never committed
 OUT = ROOT / "history"                                     # pins, names, matrix: committed
+NOT_MEN = OUT / "not_men.json"                             # linked as players, but not men (people.verify)
 
 
 def bulk(con, table: str, rows: list[dict]) -> int:
@@ -54,6 +55,7 @@ class Register:
         self.teams: dict[str, dict] = {}
         self.people: dict[str, dict] = {}
         self.links: dict[tuple[str, str], tuple[str, str, str]] = {}         # (provider, external id) -> (person, status, evidence)
+        self.not_men: set[str] = set(json.loads(NOT_MEN.read_text(encoding="utf-8"))["not_men"]) if NOT_MEN.exists() else set()
         self.q2tm: dict[str, str] = {}
         self.tq2tm: dict[str, str] = {}
         if platform and platform.exists():
@@ -69,6 +71,7 @@ class Register:
     def person(self, *, name: str | None = None, tm: str | None = None, qid: str | None = None, key: tuple[str, str] | None = None,
                dob: str | None = None, evidence: str = "") -> str:
         """The id of a person. `key` = (provider, its own id) is used when nothing stronger is known, and linked otherwise."""
+        qid = None if qid in self.not_men and key else qid
         if not tm:                                     # met before under this item, or under this key of the source
             for k in (("wikidata", qid) if qid else None, key if not qid else None):
                 if k in self.links:

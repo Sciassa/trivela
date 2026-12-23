@@ -6,9 +6,16 @@ from datetime import date
 
 import pytest
 
-from trivela_data.global_history import comps, coverage, people, reconcile
+from trivela_data.global_history import clubs, comps, coverage, people, reconcile, stats, store
 from trivela_data.global_history.clubs import core, norm
-from trivela_data.global_history.readers import england, league_grids
+from trivela_data.global_history.readers import (
+    club_articles,
+    cup_articles,
+    england,
+    itwiki_seasons,
+    league_grids,
+    openfootball,
+)
 
 
 def claim(source, key, home, away, hs, a_s, day=None, **kw):
@@ -147,3 +154,147 @@ def test_states_of_coverage(args, state):
 def test_every_edition_is_in_the_plan_and_none_twice():
     eds = [(c, s) for c, s, *_ in comps.editions()]
     assert len(eds) == len(set(eds)) and {c for c, _ in eds} == set(comps.BY_CODE)
+
+
+# ---- articles of cups and clubs ----------------------------------------------------------------------------------------
+@pytest.mark.parametrize("title, out", [("1956 European Cup final", ("EUR.EC", 1955)), ("1971–72 UEFA Cup", ("EUR.UC", 1971)), ("2014–15 UEFA Champions League knockout phase", ("EUR.UCL", 2014)),
+                                        ("2021–22 UEFA Europa Conference League", ("EUR.UECL", 2021)), ("2009–10 UEFA Women's Champions League", None), ("2016 UEFA European Under-21 Championship", None)])
+def test_an_article_is_one_edition_of_a_mens_competition(title, out):
+    assert cup_articles.edition(title) == out
+
+
+@pytest.mark.parametrize("field, out", [
+    ("[[Lionel Messi|Messi]] {{goal|15||70|pen.}}", [("Lionel Messi", 15, ""), ("Lionel Messi", 70, "p")]),
+    ("[[Pepe (footballer, born 1983)|Pepe]] {{goal|30|o.g.}}<br />[[Raúl (footballer)|Raúl]] {{goal|45+2}}", [("Pepe (footballer, born 1983)", 30, "o"), ("Raúl (footballer)", 45, "")]),
+    ("Grumellon {{but|37}}, Novotarski {{but|87|sp}}", [("Grumellon", 37, ""), ("Novotarski", 87, "p")]),
+    ("Di Stéfano 27', 73' (pen.)", [("Di Stéfano", 27, ""), ("Di Stéfano", 73, "p")]),
+])
+def test_scorers_with_minutes_penalties_and_own_goals(field, out):
+    got, clean = cup_articles.scorers(field)
+    assert clean and [(g["link"] or g["name"], g["minute"], g["kind"]) for g in got] == out
+
+
+@pytest.mark.parametrize("lang, title, out", [("en", "2008–09 FC Barcelona season", ("FC Barcelona", 2008)), ("it", "Futbol Club Barcelona 1995-1996", ("Futbol Club Barcelona", 1995)),
+                                              ("fr", "Saison 1974-1975 de l'AS Saint-Étienne", ("AS Saint-Étienne", 1974)), ("en", "2015–16 Arsenal W.F.C. Women season", None), ("en", "FC Barcelona", None)])
+def test_the_club_and_the_season_of_an_article(lang, title, out):
+    assert club_articles.subject(lang, title) == out
+
+
+@pytest.mark.parametrize("heads, round_, code", [
+    (["Competitions", "La Liga", "Matches"], None, "league"), (["Competitions", "UEFA Champions League", "Group stage"], "1", "EUR.UCL"), (["Competitions", "Copa del Rey"], "Round of 16", "ESP.CUP"),
+    (["Pre-season and friendlies"], "Friendly", None), (["Matches", "FA Cup"], "3", "ENG.FAC"), (["Coupe de la Ligue"], None, "FRA.LC"), (["Bundesliga", "Girone di andata"], "", "league"),
+    (["Coppa di Germania"], "", "GER.CUP"), (["Results"], "", "?"), (["Équipe réserve", "Division 2"], "", None)])
+def test_the_competition_comes_from_the_nearest_heading(heads, round_, code):
+    assert club_articles.classify(heads, round_) == code
+
+
+def test_a_box_is_read_once_however_its_name_is_written():
+    box = "{{%s\n|date=1 May 2001\n|team1=[[A]]\n|score=0–0\n|team2=[[B]]\n}}\n"
+    text = "".join(box % n for n in ("football box", "Football box", "footballbox", "Footballbox collapsible", "football box collapsible"))
+    assert len(cup_articles.parse(text)[0]) == 5
+
+
+def test_one_name_is_two_competitions_in_time():
+    assert club_articles.dated("EUR.UCL", 1991) == "EUR.EC" and club_articles.dated("EUR.UCL", 1992) == "EUR.UCL"
+    assert club_articles.dated("EUR.UEL", 2008) == "EUR.UC" and club_articles.dated("EUR.UEL", 2009) == "EUR.UEL"
+
+
+def test_a_name_without_a_link_is_the_article_the_page_uses_for_it():
+    text = "== La Liga ==\n{{football box collapsible\n|round=1\n|date=1 September 2001\n|team1=[[Real Madrid CF|Real Madrid]]\n|score=2–0\n|team2=[[Valencia CF|Valencia]]\n|goals1=[[Raúl (footballer)|Raúl]] {{goal|10}}<br>Raúl {{goal|80}}\n}}"
+    (m,) = club_articles.read(("en", "x", 2001, text))
+    assert m["ok"] and [g["link"] for g in m["goals"][0]] == ["Raúl (footballer)"] * 2 and m["comp"] == "league"
+
+
+def test_a_french_sheet():
+    text = "=== Championnat ===\n{{Feuille de match\n|titre=Journée 1\n|date= Dimanche [[22 août]] 1954\n| équipe 1 = [[AS Saint-Étienne]]\n|score = 4 - 2\n| équipe 2 = [[Nîmes Olympique]]\n" \
+           "| buts 1 = Grattarola {{but|27}}, Collados {{but|49}} {{but|57}}, Nyers {{but|78}}\n| buts 2 = Rahis {{but|5}}, Boulle {{but|89}}\n|affluence = 7 690\n|arbitre = Mr. Le Men\n}}"
+    (m,) = club_articles.read(("fr", "x", 1954, text))
+    assert m["ok"] and m["date"] == date(1954, 8, 22) and m["score"] == (4, 2) and m["attendance"] == 7690 and m["referee"] == "Le Men"
+
+
+def test_season_tables_never_turn_a_blank_into_zero():
+    assert itwiki_seasons.number("") is None and itwiki_seasons.number("-") in (None, 0) and itwiki_seasons.number("12") == 12
+    assert itwiki_seasons.number("30+2") in (32, None)
+
+
+def test_the_old_openfootball_line_is_turned_round():
+    assert "2-1" in openfootball.modern("  Arsenal FC  2-1 (1-0)  Chelsea FC")
+
+
+def test_the_first_division_is_not_the_table_of_the_second():
+    text = "==First Division==\n{{main|x}}\nA\n==Second Division==\nB"
+    assert "B" not in league_grids.first_division(text)
+
+
+# ---- one register, one row ---------------------------------------------------------------------------------------------
+@pytest.fixture
+def con():
+    import duckdb
+    c = duckdb.connect()
+    c.execute((store.HERE / "schema.sql").read_text(encoding="utf-8"))
+    return c
+
+
+def test_a_person_met_under_an_item_keeps_the_same_id(con):
+    reg = store.Register(con)
+    a = reg.person(name="Francesco Totti", tm="5958", qid="Q20110")
+    assert reg.person(name="Totti", qid="Q20110", key=("enwiki", "Francesco Totti")) == a == reg.person(name="Totti", key=("enwiki", "Francesco Totti"))
+    assert reg.person(name="Totti", key=("enwiki", "altro")) != a
+
+
+def test_an_item_that_is_not_a_man_identifies_nobody(con):
+    reg = store.Register(con)
+    reg.not_men = {"Q1"}
+    assert reg.person(name="X", qid="Q1", key=("enwiki", "a")) != reg.person(name="X", qid="Q1", key=("enwiki", "b"))
+
+
+def test_the_same_club_under_two_items_is_one():
+    assert all(clubs.same().get(keep, (keep,))[0] == keep for keep, _tm in clubs.same().values())
+
+
+def fill(con, *rows):
+    """rows: (source, key, home, away, hs, a_s, day, goals told, [(side, person, kind)])"""
+    store.bulk(con, "source", [{"source_id": s, "origin": s.removesuffix("_2"), "verdict": "publishable"} for s in sorted({r[0] for r in rows})])
+    for s, k, h, a, hs, a_s, d, told, goals in rows:
+        store.bulk(con, "claim.match", [{"source_id": s, "key": k, "comp": "ITA.A", "season": "1970/71", "date": d, "home_id": h, "away_id": a, "hs": hs, "a_s": a_s, "status": "played", "goals_told": told, "lineup_told": "none"}])
+        store.bulk(con, "claim.goal", [{"source_id": s, "key": k, "n": n, "side": side, "person_id": p, "name": p, "kind": kind} for n, (side, p, kind) in enumerate(goals, 1)])
+
+
+def test_a_goal_told_by_two_sources_counts_once_and_an_own_goal_never(con):
+    fill(con, ("transfermarkt", "1", "h", "a", 2, 1, "1970-10-01", "complete", [(0, "rossi", ""), (0, "bianchi", "o"), (1, "verdi", "p")]),
+         ("elvidge_england", "9", "h", "a", 2, 1, "1970-10-01", "complete", [(0, "rossi", ""), (0, "bianchi", "o"), (1, "verdi", "p")]))
+    out = reconcile.run(con)
+    stats.install(con)
+    assert out["matches"] == 1 and out["disputed scorers"] == 0
+    assert stats.total(con, "rossi")["goals"] == 1 and stats.total(con, "bianchi")["goals"] == 0 and stats.total(con, "verdi")["sure"] == 1
+
+
+def test_two_full_lists_that_differ_leave_the_match_disputed(con):
+    fill(con, ("wikipedia_it_clubs", "1", "h", "a", 1, 0, "1970-10-01", "complete", [(0, "volk", "")]), ("wikipedia_it_clubs_2", "1", "h", "a", 1, 0, "1970-10-01", "complete", [(0, "fasanelli", "")]))
+    assert reconcile.run(con)["disputed scorers"] == 1
+    stats.install(con)
+    t = stats.total(con, "volk")
+    assert (t["goals"], t["sure"]) == (1, 0)
+
+
+def test_a_missing_scorer_is_a_gap_not_a_zero(con):
+    fill(con, ("wikipedia_it_clubs", "1", "h", "a", 2, 0, "1970-10-01", "incomplete", [(0, "riva", "")]))
+    reconcile.run(con)
+    stats.install(con)
+    t = stats.total(con, "riva")
+    assert (t["goals"], t["open_matches"], t["nameless"]) == (1, 1, 1)
+
+
+def test_a_club_known_by_name_is_the_club_that_plays_the_same_matches(con):
+    store.bulk(con, "team", [{"team_id": i, "kind": "club", "name": i, "anchor": a} for i, a in (("roma", "transfermarkt"), ("as roma", "name"), ("lazio", "transfermarkt"))])
+    fill(con, ("transfermarkt", "1", "roma", "lazio", 1, 0, "1970-10-01", "none", []), ("openfootball", "1", "as roma", "lazio", 1, 0, "1970-10-01", "none", []))
+    assert reconcile.by_opponent(con) == 1 and reconcile.run(con)["matches"] == 1
+
+
+def test_in_a_round_robin_a_wrong_date_is_not_another_match(con):
+    fill(con, ("transfermarkt", "1", "h", "a", 2, 0, "1970-10-01", "none", []), ("wikipedia_en_clubs", "1", "h", "a", 2, 0, "1971-04-01", "none", []))
+    assert reconcile.run(con)["matches"] == 1
+
+
+def test_a_date_outside_the_season_is_no_date():
+    assert comps.in_season(date(1946, 3, 10), 1945) and not comps.in_season(date(1942, 3, 10), 1945) and comps.in_season(None, 1945) and comps.in_season(date(2020, 8, 2), 2019)

@@ -4,6 +4,7 @@ build      rebuild data/warehouse/history.duckdb from the pinned sources
 report     rewrite the committed reports (matrix, conflicts, benchmarks) from the warehouse
 query      run one SQL statement on the warehouse, read only
 clubs      refresh the names of clubs from Wikidata            (network)
+men        check that every item linked as a player is a man          (network)
 pin-grids  record the revisions of the league season articles  (network)
 """
 
@@ -14,7 +15,7 @@ import argparse
 
 def main() -> None:
     ap = argparse.ArgumentParser(prog="trivela_data.global_history", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("command", choices=["build", "report", "query", "clubs", "pin-grids"])
+    ap.add_argument("command", choices=["build", "report", "query", "clubs", "men", "pin-grids"])
     ap.add_argument("sql", nargs="?")
     a = ap.parse_args()
     if a.command == "build":
@@ -35,6 +36,13 @@ def main() -> None:
         from .clubs import fetch
 
         print(fetch())
+    elif a.command == "men":
+        import duckdb
+
+        from .people import verify
+        from .store import DB
+
+        verify([q for (q,) in duckdb.connect(str(DB), read_only=True).execute("select distinct external_id from person_link where provider = 'wikidata'").fetchall()])
     else:
         from .readers.league_grids import pin
 

@@ -19,12 +19,15 @@ from collections import Counter, defaultdict
 from datetime import date
 
 from ..platform.ids import canonical_id
+from . import comps
 from .clubs import norm
 from .store import Register, bulk
 
 NEAR = 40                                     # days between two dates of one match (a postponement kept under the old date)
 # who is asked first when sources differ one against one on something other than the score
-PRIORITY = ("transfermarkt", "fjelstul_worldcup", "international_results", "wikipedia_it_clubs", "wikipedia_it_clubs_2")
+PRIORITY = ("transfermarkt", "fjelstul_worldcup", "international_results", "wikipedia_it_clubs", "wikipedia_en_cups", "wikipedia_en_clubs",
+            "wikipedia_it_clubs_abroad", "wikipedia_fr_clubs", "wikipedia_en_grids", "fjelstul_england", "openfootball", "elvidge_england",      # names without an identity last
+            "wikipedia_it_clubs_2", "wikipedia_en_clubs_2", "wikipedia_it_clubs_abroad_2", "wikipedia_fr_clubs_2")
 
 
 def _rank(s: str) -> tuple[int, str]:
@@ -251,6 +254,10 @@ def scorers(con) -> int:
 def groups_split(claims: list[dict]) -> list[list[tuple[dict, bool]]]:
     """Home and away legs apart (the usual case), then what is left together: a neutral ground can be written either way."""
     a = min(c["home_id"] for c in claims)
+    if comps.round_robin(claims[0].get("comp"), claims[0].get("season")):
+        # a double round-robin has one match for each pair and ground: another date is a wrong date, never another match
+        sides = [[(c, False) for c in claims if (c["home_id"] == a) == s] for s in (True, False)]
+        return [m for m in sides if m]
     if all(c["home_id"] == a for c in claims):
         return groups(claims)
     sides = [[c for c in claims if (c["home_id"] == a) == s] for s in (True, False)]

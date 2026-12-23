@@ -23,7 +23,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 from .clubs import norm
 from .net import UA
-from .store import CACHE
+from .store import CACHE, NOT_MEN
 
 FILE = CACHE / "squads.json"
 LANGS = "'en','it','es','fr','de','pt'"
@@ -41,6 +41,27 @@ def ask(q: str) -> list[dict]:
                 raise
             time.sleep(wait)
     return []
+
+
+def verify(qids: list[str], log=print) -> int:
+    """Items linked as players that are not a man (a page about a town, a namesake disambiguation, a woman) go to data/history/not_men.json:
+    the register ignores them and the player stays a name of his source. Returns how many are known."""
+    d = json.loads(NOT_MEN.read_text(encoding="utf-8")) if NOT_MEN.exists() else {"checked": 0, "not_men": []}
+    seen_file = CACHE / "men.json"
+    men = set(json.loads(seen_file.read_text(encoding="utf-8"))) if seen_file.exists() else set()
+    bad = set(d["not_men"])
+    todo = sorted(set(qids) - men - bad)
+    parts = [todo[i:i + 900] for i in range(0, len(todo), 900)]
+    query = lambda p: {r["c"] for r in ask("select ?c where { values ?c { " + " ".join("wd:" + q for q in p) + " } ?c wdt:P31 wd:Q5; wdt:P21 wd:Q6581097 }")}
+    with ThreadPoolExecutor(3) as ex:
+        for part, ok in zip(parts, ex.map(query, parts), strict=True):
+            men |= ok
+            bad |= set(part) - ok
+    seen_file.parent.mkdir(parents=True, exist_ok=True)
+    seen_file.write_text(json.dumps(sorted(men)), encoding="utf-8")
+    NOT_MEN.write_text(json.dumps({"checked": len(men) + len(bad), "not_men": sorted(bad)}, indent=0) + "\n", encoding="utf-8")
+    log(f"checked {len(todo)}: {len(bad)} are not men")
+    return len(bad)
 
 
 def load() -> dict:

@@ -11,6 +11,7 @@ expected number until a list of its rounds is read (cups: `rounds.py`), and its 
 from __future__ import annotations
 
 from dataclasses import dataclass
+from datetime import date
 
 LAST = 2025                                  # the last concluded season (2025/26); the current one is CURRENT
 CURRENT = 2026
@@ -132,6 +133,17 @@ def expected(comp: str, y: int) -> tuple[int | None, int | None, str]:
     if y in FINALS.get(comp, {}):
         return None, FINALS[comp][y], "calendario della fase finale"
     return None, None, ""
+
+
+def round_robin(comp: str | None, season: str | None) -> bool:
+    """An edition where each pair of clubs meets exactly once on each ground."""
+    y = int(season[:4]) if season else 0
+    return y in SIZE.get(comp or "", {}) and ((comp, y) not in SPECIAL or (comp, y) == ("FRA.L1", 2019))
+
+
+def in_season(day: date | None, y: int) -> bool:
+    """A date a season that starts in `y` can have: mid June to the end of August of the next year (2020 was played that late)."""
+    return day is None or date(y, 6, 15) <= day <= date(y + 1, 8, 31)
 
 
 def editions() -> list[tuple]:
