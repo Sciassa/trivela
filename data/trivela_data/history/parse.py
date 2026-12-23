@@ -69,54 +69,129 @@ def iso_date(day_month: str, year: str) -> str | None:
     return f"{y.group(0)}-{MONTHS[m.group(2)]:02d}-{int(m.group(1)):02d}"
 
 
+_MINUTE = re.compile(r"^(\d{1,3})\s*['’′]?\s*(?:\+\s*(\d{1,2})?)?\s*['’′]?\s*[!(]*\s*([a-z]*)\W*$")
+_PEN, _OWN = ("rig", "pen", "r", "rigore"), ("aut", "ag", "a", "autogol", "autorete")
+_NOISE = ("goal", "dts", "gg", "")                          # the template's own name typed again, extra time, golden goal
+
+
 def _minutes(args: str) -> tuple[list[dict], bool]:
-    """The goals of one `{{Goal|minute|type|minute|type}}`; False when the arguments leave a doubt."""
-    parts = [p.strip() for p in (args or "").lstrip("|").split("|")]
-    goals, sure, i = [], True, 0
-    while i < len(parts):
-        minute, kind = parts[i], (parts[i + 1] if i + 1 < len(parts) else "").lower().strip(" .()")
-        i += 2
-        if not minute and not kind:
+    """The goals of one `{{Goal|minute|type|minute|type}}`; False when the arguments leave a doubt. The arguments are read
+    one by one, because articles often drop a separator (`|44|90`, `|44, 90`, `|69 rig.`, `|90'+2`): the number of goals
+    is then checked against the score like any other (build.told)."""
+    goals: list[dict] = []
+    sure = True
+    parts = [q.strip().lower() for p in plain(args or "").split("|") for q in (p.split(",") if re.fullmatch(r"[\d\s,]+", p) else [p])]
+    for part in parts:
+        m = _MINUTE.match(part)
+        if m:
+            g = {"m": int(m.group(1))}
+            if m.group(2):
+                g["x"] = int(m.group(2))
+            goals.append(g)
+            kind = m.group(3)
+        elif part in ("?", "-", "–", "..", "..."):
+            goals.append({"m": None})
             continue
-        m = re.match(r"^(\d{1,3})(?:\s*\+\s*(\d{1,2}))?\s*['’′]?$", minute)
-        g = {"m": int(m.group(1)) if m else None}
-        if m and m.group(2):
-            g["x"] = int(m.group(2))
-        if minute and not m and minute not in ("?", "-", "–", "..", "..."):
+        else:
+            kind = part.strip(" .,:;()'")
+        if kind in _NOISE:
+            continue
+        if kind in _PEN or kind in _OWN:
+            if not goals:
+                goals.append({"m": None})
+            goals[-1]["pen" if kind in _PEN else "og"] = 1
+        else:
             sure = False
-        if kind in ("rig", "pen", "r", "rigore"):
-            g["pen"] = 1
-        elif kind in ("aut", "ag", "a", "autogol", "autorete"):
-            g["og"] = 1
-        elif kind:
-            sure = False
-        goals.append(g)
-    return goals, sure
+    return goals or [{"m": None}], sure
+
+
+def _drop(text: str, start: str) -> str:
+    """The text without the templates that open with `start` (footnotes, braces inside included)."""
+    out, pos = [], 0
+    for a, b in _templates(text, start):
+        if a >= pos:
+            out.append(text[pos:a])
+            pos = b
+    return "".join([*out, text[pos:]])
+
+
+_KIND_LINK = re.compile(r"\[\[\s*(calcio di rigore|autogol|autorete)[^\[\]]*\]\]", re.I)
+_AFTER = re.compile(r"(?:<small>|\(|\s)*\b(rig|aut)\b\.?(?:\)|</small>|\s)*", re.I)
+_NAME = re.compile(r"[^\W\d_][^\d_|{}\[\]:]{2,40}")
+
+
+def _segments(field: str) -> list[str]:
+    """One text per line of scorers. A line break typed between a goal and its name does not separate them."""
+    f = _REF.sub("", field or "")
+    for t in ("{{efn", "{{Efn", "{{#tag:ref", "{{#tag:Ref"):
+        f = _drop(f, t)
+    f = re.sub(r"<s>.*?</s>", "", f, flags=re.S | re.I)
+    f = re.sub(r"\[\[\s*goal\s*\|([^\[\]]*)\]\]", lambda m: "{{Goal|" + m.group(1).replace("-", ",") + "}}", f, flags=re.I)
+    f = _KIND_LINK.sub(lambda m: " rig. " if m.group(1).lower().startswith("calcio") else " aut. ", f)
+    f = re.sub(r"(\}\})\s*\n\s*(\[\[)", lambda m: m.group(1) + " " + m.group(2), f) if re.match(r"\s*\{\{", f) else f
+    return _BR.split(f)
 
 
 def scorers(field: str) -> tuple[list[dict], list[str]]:
     """The goals of one side: [{who, text, m, x?, pen?, og?}] and what could not be read for sure."""
     out: list[dict] = []
     issues: list[str] = []
-    for seg in _BR.split(_REF.sub("", field or "")):
+    for seg in _segments(field):
+        if not _GOAL.search(seg) and re.match(r"\s*\d{1,3}\s*['’]", seg):      # «5' e 62' Vialli, 18' rig. Pari»
+            seg = re.sub(r"(\d{1,3})\s*['’]\s*(?:(rig|aut)\.)?", lambda m: f"{{{{Goal|{m.group(1)}|{m.group(2) or ''}}}}}", seg)
         toks: list[tuple[str, object]] = []
-        pos = 0
+        pos, loose = 0, False
+
+        def words(t: str) -> None:
+            nonlocal loose
+            k = _AFTER.search(t)
+            if k:                                           # «{{Goal|69}} (rig.)»: of the one goal beside it
+                kind, t = k.group(1).lower(), t[:k.start()] + " " + t[k.end():]
+                near = [x for x in toks[-1:] if x[0] == "g"]
+                if near and len(near[0][1][0]) == 1:
+                    near[0][1][0][0]["pen" if kind == "rig" else "og"] = 1
+                else:
+                    toks.append(("k", kind))
+            if plain(t).strip(" ,;.-–:()'") not in ("", "e"):
+                toks.append(("p", t))
+                loose = loose or len(_LINK.findall(t)) > 1
+
         for m in _GOAL.finditer(seg):
-            toks += [("p", seg[pos:m.start()]), ("g", _minutes(m.group(1) or ""))]
+            words(seg[pos:m.start()])
+            toks.append(("g", _minutes(m.group(1) or "")))
+            if len(toks) > 1 and toks[-2][0] == "k":
+                if len(toks[-1][1][0]) == 1:
+                    toks[-1][1][0][0]["pen" if toks[-2][1] == "rig" else "og"] = 1
+                    del toks[-2]
+                else:
+                    loose = True
             pos = m.end()
-        toks.append(("p", seg[pos:]))
-        people = [(target(t), plain(t).strip(" ,;.-–:()")) for k, t in toks if k == "p" and plain(t).strip(" ,;.-–:()'")]
-        goals = [t for k, t in toks if k == "g"]
-        if not people and not goals:
+        words(re.sub(r"(?i)\bgoal\s*$", "", seg[pos:]))
+        toks = [t for i, t in enumerate(toks) if t[0] != "k"]
+        if not toks:
             continue
-        if len(people) != 1 or not goals or len(_LINK.findall(seg)) > 1:
+        shape = "".join(k for k, _ in toks)
+        if shape == "p" and _NAME.fullmatch(plain(toks[0][1]).strip(" ,;")) and "tavolino" not in seg.lower():
+            toks.append(("g", ([{"m": None}], True)))       # a name with no minute: one goal, if the score agrees
+            shape = "pg"
+        if loose or not (re.fullmatch(r"(pg+)+", shape) or re.fullmatch(r"(g+p)+", shape)):
             issues.append(f"riga non leggibile: {plain(seg) or seg.strip()[:60]}")
             continue
-        who, text = people[0]
-        for gs, sure in goals:
+        who, held = None, []
+        for k, t in toks:
+            if k == "p":
+                who = (target(t), plain(t).strip(" ,;.-–:()"))
+            if shape[0] == "p" and k == "g":
+                held.append((who, t))
+            elif shape[0] == "g":
+                if k == "g":
+                    held.append((None, t))
+                else:
+                    held = [(w or who, g) for w, g in held]
+        for (link, text), (gs, sure) in held:
             if not sure:
                 issues.append(f"minuto o tipo non chiaro: {text}")
-            out += [{"who": who, "text": text, **g} for g in gs]
+            out += [{"who": link, "text": text, **g} for g in gs]
     return out, issues
 
 
@@ -163,6 +238,8 @@ def matches(text: str) -> list[dict]:
         for key, name in (("città", "city"), ("stadio", "ground"), ("arbitro", "referee"), ("note", "note")):
             if plain(f.get(key, "")):
                 m[name] = plain(f[key])
+        if "tavolino" in f"{f.get('note', '')} {f.get('punteggio 1', '')} {f.get('punteggio 2', '')}".lower():
+            m["awarded"] = 1                                # often a template ({{tavolino}}), which plain() drops
         if target(f.get("arbitro", "")):
             m["referee_link"] = target(f["arbitro"])
         att = re.sub(r"\D", "", plain(f.get("spettatori", "")).split("(")[0])

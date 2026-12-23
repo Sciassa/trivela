@@ -60,7 +60,7 @@ def matrix(data: dict, club: str, with_pages: bool = True) -> list[dict]:
                 exp, basis = 2 * (facts.SERIE_A_SIZE[y] - 1) + extra, "formula del campionato" + (" + spareggio" if extra else "")
             gf = sum(m["sc"][m["ak"] == club] for m in ms)
             ga = sum(m["sc"][m["hk"] == club] for m in ms)
-            full = sum(m["gs"] in ("1", "2") for m in ms)
+            full = sum(m["gs"] in ("1", "2", "t") for m in ms)
             aw = sum(m["gs"] == "a" for m in ms)
             clash = sum(m["st"] == "x" for m in ms)
             disputed = sum(m["gs"] == "x" for m in ms)

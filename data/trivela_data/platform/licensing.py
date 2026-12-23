@@ -38,6 +38,9 @@ PUBLIC_SILVER: dict[str, dict[str, tuple[str, ...]]] = {
     # Fjelstul World Cup Database (CC BY-SA 4.0, attribution in the release manifest): the men's World Cups 1930–2002
     "fjelstul_worldcup": {"competitions": (), "seasons": (), "teams": (), "players": (), "matches": (), "competition_seasons": (),
                           "match_events": (), "lineups": (), "trophies": ()},
+    # Italian Wikipedia (CC BY-SA 4.0, attribution in the release manifest; every match has the revision it was read from)
+    "wikipedia_it_clubs": {"competitions": (), "seasons": (), "teams": (), "players": (), "matches": (), "competition_seasons": (),
+                           "match_events": ()},
     "openfootball_leagues": {"competitions": ()},
     # Reep (CC0): aliases of entities linked through the men's Transfermarkt dataset only
     "reep": {"entity_aliases": ()},
@@ -52,6 +55,7 @@ BRONZE_EXCLUDED = {
     "wikidata_static": "file di data/static: versionati da git",
     "fjelstul_worldcup": "file di data/static (CC BY-SA 4.0): versionato da git con la sua licenza",
     "wikipedia_euro": "file di data/static (CC BY-SA 4.0): versionato da git con la sua licenza",
+    "wikipedia_it_clubs": "file di data/static (CC BY-SA 4.0): versionato da git con la sua licenza",
     "openfootball_worldcup": "file di data/static: versionato da git",
     "wikimedia_assets": "file di data/static: versionati da git",
     "football_logos": "licenza non dichiarata",
@@ -73,6 +77,10 @@ REPO_STATIC: dict[str, dict[str, str]] = {
                                       "partite, gol, rigori, rose, presenze, allenatori, premi), adattato",
                         "licence": "CC BY-SA 4.0", "basis": "attribuzione e stessa licenza (campo `licence` e `about` nel file); "
                         "solo i tornei maschili elencati (wc_history.TOURNAMENTS)"},
+    "club_history.json": {"provenance": "Wikipedia in italiano, voci di stagione dei club a revisioni fissate (campo `pages`: titolo, "
+                                        "revisione, sha256), collegate a Wikidata (CC0: elemento, P2446, P569, etichetta inglese)",
+                          "licence": "CC BY-SA 4.0", "basis": "attribuzione e stessa licenza (campo `about` nel file); solo prime squadre "
+                          "maschili dell'elenco history/clubs.py e persone maschili su Wikidata"},
     "openfootball_wc2026.json": {"provenance": "openfootball/worldcup (Mondiale 2026)", "licence": "CC0 1.0 / pubblico dominio",
                                  "basis": "licenza aperta"},
     "crests.json": {"provenance": "Wikimedia Commons (metadati e maschere degli stemmi) e luukhopman/football-logos",

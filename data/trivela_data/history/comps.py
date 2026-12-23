@@ -6,6 +6,8 @@ The perimeter is written here, competition by competition, and never adjusted to
 - `war`: championships of the war years (1943–1945), regional or not recognised as a national title: kept, never summed;
 - `minor`: summer cups, friendly tournaments and competitions between a few leagues (Coppa delle Alpi, Anglo-Italian…): kept, never summed.
 
+- `void`: a match stopped and played again: the replay is the match, this one is only kept.
+
 A heading nobody has classified is `unknown`: its matches are kept, reported and never counted.
 """
 
@@ -16,6 +18,7 @@ import re
 # code -> (Italian name, class)
 COMPS: dict[str, tuple[str, str]] = {
     "IT1": ("Serie A", "league"), "DN": ("Divisione Nazionale", "league"), "DN46": ("Divisione Nazionale 1945-1946", "league"),
+    "IT1P": ("spareggi di Serie A", "league"),
     "IT2": ("Serie B", "league"), "IT3": ("Serie C", "league"), "ITX": ("campionati inferiori", "league"),
     "CIT": ("Coppa Italia", "cup"), "SCI": ("Supercoppa italiana", "cup"), "CONI": ("Coppa CONI", "cup"),
     "CIX": ("Coppa Italia di categoria", "cup"),
@@ -23,7 +26,8 @@ COMPS: dict[str, tuple[str, str]] = {
     "ECL": ("Conference League", "europe"), "CDC": ("Coppa delle Coppe", "europe"), "FIE": ("Coppa delle Fiere", "europe"),
     "USC": ("Supercoppa UEFA", "europe"), "INT": ("Coppa Intertoto", "europe"), "MIT": ("Coppa dell'Europa Centrale", "europe"),
     "ICC": ("Coppa Intercontinentale", "intercontinental"), "CWC": ("Coppa del mondo per club", "intercontinental"),
-    "WAR": ("campionati di guerra", "war"), "MIN": ("coppe minori e tornei amichevoli", "minor"), "?": ("non classificata", "unknown"),
+    "WAR": ("campionati di guerra", "war"), "MIN": ("coppe minori e tornei amichevoli", "minor"),
+    "VOID": ("gare sospese e rigiocate", "void"), "?": ("non classificata", "unknown"),
 }
 OFFICIAL = ("league", "cup", "europe", "intercontinental")
 
@@ -65,6 +69,8 @@ def classify(heads: list[str], see: str | None, season: str) -> str:
             if re.search(pat, low):
                 if code == "MIN" and "mitropa" in low and season < "1941":
                     code = "MIT"
+                if code in ("IT1", "DN") and season in ("1943-1944", "1944-1945"):
+                    return "WAR"                            # no Serie A was played: the championships of the war
                 return "DN46" if code in ("DN", "IT1") and season == "1945-1946" else code
     return "?"
 

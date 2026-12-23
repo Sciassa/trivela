@@ -94,7 +94,7 @@ CLUBS: tuple[Club, ...] = (
     _c("varese", "Varese", "Q8633", "4361"),
     _c("venezia", "Venezia", "Q501245", "607", "SerenissimaVenezia", "Venezia-Mestre"),
     _c("verona", "Verona", "Q8639", "276", "Hellas Verona", "H. Verona"),
-    _c("vicenza", "Vicenza", "Q8643", None, "Lanerossi Vicenza", "L.R. Vicenza", "L.R. Vicenza Virtus", "Vicenza Virtus", "LR Vicenza"),
+    _c("vicenza", "Vicenza", "Q8643", None, "Lanerossi Vicenza", "Lanerossi", "L.R. Vicenza", "L.R. Vicenza Virtus", "Vicenza Virtus", "LR Vicenza"),
 )
 BY_KEY = {c.key: c for c in CLUBS}
 BY_QID = {c.qid: c for c in CLUBS}

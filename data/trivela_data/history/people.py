@@ -6,6 +6,7 @@ disambiguation page, a wrong link) is marked and never names a player; a missing
 
 from __future__ import annotations
 
+import re
 from urllib.parse import quote
 
 from . import wiki
@@ -50,7 +51,7 @@ def _entry(e: dict) -> dict:
         return out | {"no": "not a man"}
     if len(e["tm"]) == 1:
         out["tm"] = next(iter(e["tm"]))
-    dob = {d for d in e["dob"] if len(d) == 10 and not d.startswith("http")}
+    dob = {d for d in e["dob"] if re.fullmatch(r"\d{4}-\d{2}-\d{2}", d)}       # an «unknown value» is a random token
     if len(dob) == 1:
         out["dob"] = next(iter(dob))
     return out
@@ -92,3 +93,20 @@ def resolve(titles: list[str], known: dict[str, dict] | None = None, save=None) 
             save(out)
         print(f"  redirects {min(i + 50, len(missing))}/{len(missing)}", flush=True)
     return out
+
+
+def labels(known: dict[str, dict], save=None) -> None:
+    """The English label of every person's item (CC0), kept as `en`: how a name the Italian article transliterates in the
+    scholarly way (Andrij Ševčenko) is written elsewhere (Andriy Shevchenko). An alias comes from a source, never from us."""
+    todo = sorted({v["q"] for v in known.values() if v.get("q") and not v.get("no") and "en" not in v})
+    got: dict[str, str] = {}
+    for i in range(0, len(todo), 350):
+        part = todo[i:i + 350]
+        rows = _rows(f"""select ?q ?l where {{ values ?q {{ {' '.join('wd:' + q for q in part)} }} ?q rdfs:label ?l. filter(lang(?l) = "en") }}""")
+        got |= {r["q"]: r["l"] for r in rows}
+        for v in known.values():
+            if v.get("q") in part:
+                v["en"] = got.get(v["q"], "")
+        if save:
+            save(known)
+        print(f"  labels {min(i + 350, len(todo))}/{len(todo)}", flush=True)

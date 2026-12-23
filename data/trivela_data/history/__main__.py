@@ -36,7 +36,7 @@ def main() -> None:
         for r in facts.scorers(c, a.top, club=a.club, comp=a.comp, classes=None if a.comp else comps.OFFICIAL, y0=a.y0, y1=a.y1):
             print(f"{r['place']:>3}. {r['name']:<32} {r['goals']:>4}  rig. {r['pens']:<3} {'dubbi ' + str(r['doubt']) if r['doubt'] else '':<9} {r['from']}→{r['to']}")
         if a.comp:
-            print(facts.gate(c, a.club, a.comp, a.y0 or 1929, a.y1 or 2025))
+            print("complete by the format:", facts.Totals().complete(a.comp, a.y0 or 1929, a.y1 or 2025, a.club))
     else:
         out = (ROOT / "review" if not a.out else ROOT / a.out)
         out.mkdir(parents=True, exist_ok=True)

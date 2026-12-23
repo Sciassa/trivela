@@ -13,7 +13,7 @@ from collections import Counter, defaultdict
 from urllib.parse import quote
 
 from ..paths import ROOT
-from . import build, comps, facts, people, wiki
+from . import audit, build, comps, facts, people, wiki
 from .clubs import BY_KEY, BY_QID, CLUBS, club_of
 
 PINS = ROOT / "cache" / "history" / "pins.json"
@@ -30,7 +30,8 @@ def season_titles() -> dict[str, dict[str, str]]:
     out: dict[str, dict[str, str]] = defaultdict(dict)
     for r in sorted(rows, key=lambda r: r["t"]):
         m = SEASON.search(r["t"])
-        if not m or int(m.group(2)) != int(m.group(1)) + 1 or re.search(r"femminile|primavera", r["t"], re.I):
+        if not m or int(m.group(2)) != int(m.group(1)) + 1 or re.search(r"femminile|primavera", r["t"], re.I) \
+                or not FIRST_SEASON <= int(m.group(1)) <= LAST_SEASON:
             continue
         season = f"{m.group(1)}-{m.group(2)}"
         if season in out[BY_QID[r["c"]].key]:
@@ -70,14 +71,14 @@ def serie_a_members(pins: dict) -> dict[str, set[str]]:
 
 def pin() -> None:
     titles = season_titles()
-    inside = lambda s: FIRST_SEASON <= int(s[:4]) <= LAST_SEASON  # noqa: E731
     pins = _load(PINS)
-    first = {c.key: {s: t for s, t in titles.get(c.key, {}).items() if inside(s)} for c in CLUBS if c.first}
+    first = {c.key: {s: t for s, t in titles.get(c.key, {}).items()} for c in CLUBS if c.first}
     pins = _pin_all(first, pins)
     members = serie_a_members(pins)
     other = {c.key: {s: t for s, t in titles.get(c.key, {}).items() if s in members[c.key]} for c in CLUBS if not c.first}
     pins = _pin_all(other, pins)
     known = people.resolve(list(build.names(pins)), _load(PEOPLE), save=lambda o: wiki.save_json(PEOPLE, o))
+    people.labels(known, save=lambda o: wiki.save_json(PEOPLE, o))
     wiki.save_json(PEOPLE, known)
 
 
@@ -117,10 +118,25 @@ def make(pins: dict, known: dict) -> dict:
         for k in ("tm", "dob"):
             if f.get(k):
                 e[k] = f[k]
+        if f.get("en") and build.norm(f["en"]) != build.norm(name):
+            e["en"] = f["en"]
         al = sorted(t for t, n in texts[p].items() if build.norm(t) != build.norm(name))
         if al:
             e["al"] = al
+            short = Counter()                               # the name the match reports use, without initials or numerals
+            for t, n in texts[p].items():
+                short[re.sub(r"^(?:[^\W\d_]{1,2}\.\s*)+|\s+[IVX]+$", "", t).strip()] += n
+            e["s"] = min(short, key=lambda t: (-short[t], t))
         ppl[p] = e
+    open_ = audit.make(r["matches"], pins, who, lambda p: ppl[p]["n"] if p in ppl else base_name(p.split(":")[-1]))
+    art: dict[str, str] = {}
+    for t in sorted(known, reverse=True):
+        if known[t].get("q"):
+            art[known[t]["q"]] = t
+    for p in sorted({row[0] for v in open_.values() for s in v.values() for rows in s.values() for row in rows} - {"*"} - set(ppl)):
+        # a player only a summary table gives a goal to: he has no goal here, but his interval is open
+        ppl[p] = {"n": base_name(art.get(p, p.split(":")[-1])), "table": 1} | {k: facts_of[p][k] for k in ("tm", "dob") if facts_of.get(p, {}).get(k)}
+    ppl = dict(sorted(ppl.items()))
     links = {t: ({"q": v["q"], **({"to": v["to"]} if v.get("to") else {})} if v.get("q") and not v.get("no") else
                  {k: v[k] for k in ("no", "dis", "q", "to") if k in v}) for t, v in known.items()}
     return {"about": {
@@ -130,10 +146,12 @@ def make(pins: dict, known: dict) -> dict:
                 "perimeter": "prime squadre maschili dei club elencati per elemento Wikidata in history/clubs.py",
                 "seasons": [FIRST_SEASON, LAST_SEASON],
                 "legend": {"st": "1 una voce, 2 due voci concordi, x risultato in conflitto (sc2)",
-                           "gs": "1 una voce completa, 2 due voci concordi, x marcatori in conflitto (g2), i incompleti, a gara a tavolino",
+                           "gs": "1 una voce completa, 2 due voci concordi, x marcatori in conflitto (g2), t conflitto risolto dalla tabella di stagione del club (g2 l'altra lettura), i incompleti, a gara a tavolino",
+                           "open": "totali non certi (history/audit.py): club, stagione, competizione, [persona, gol delle partite, gol della tabella]",
                            "g": "[lato 0 casa/1 trasferta per cui vale il gol, persona, minuto, recupero, '' | p rigore | o autogol]"}},
             "competitions": {k: {"name": v[0], "class": v[1]} for k, v in comps.COMPS.items()},
-            "pages": pins, "links": links, "people": ppl, "same": r["same"], "left": r["left"], "matches": r["matches"]}
+            "pages": pins, "links": links, "people": ppl, "same": r["same"], "left": r["left"],
+            "open": open_, "matches": r["matches"]}
 
 
 def dumps(d: dict) -> str:
@@ -148,7 +166,7 @@ def dumps(d: dict) -> str:
             out.append(f"{one(k)}:[")
             out += [one(x) + ("," if j < len(v) - 1 else "") for j, x in enumerate(v)]
             out.append("]" + end)
-        elif k in ("people", "links", "same"):
+        elif k in ("people", "links", "same", "pages", "open"):
             out.append(f"{one(k)}:{{")
             items = sorted(v.items())
             out += [f"{one(a)}:{one(b)}" + ("," if j < len(items) - 1 else "") for j, (a, b) in enumerate(items)]
@@ -172,7 +190,7 @@ def rebuild(d: dict) -> dict:
     for t, v in d["links"].items():
         e = dict(v)
         p = d["people"].get(v.get("q", ""), {})
-        for k in ("tm", "dob"):
+        for k in ("tm", "dob", "en"):
             if p.get(k) and not v.get("no"):
                 e[k] = p[k]
         known[t] = e

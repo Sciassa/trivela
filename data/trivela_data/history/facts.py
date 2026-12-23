@@ -1,6 +1,6 @@
 """The warehouse of data/static/club_history.json as DuckDB tables and views: every ranking is a query on single goals.
 
-`goal.sure`: the scorer is told by one complete account or by two that agree. A goal two accounts give to different
+`goal.sure`: the scorer is told by one complete account, by two that agree, or by the one of two that the season table confirms. A goal two accounts give to different
 players is in `goal` once per account with `sure` false and `alt` 1/2: it counts for nobody and it is the margin of
 doubt of both. Goals of awarded matches (`gs = 'a'`) and own goals are never a player's goals.
 """
@@ -49,6 +49,26 @@ def load() -> dict:
     return json.loads(FILE.read_text(encoding="utf-8"))
 
 
+def goals(m: dict) -> list[tuple[list, bool, int]]:
+    """(goal, sure, account) of one match: a goal is sure when a complete account tells it and no other contradicts it."""
+    if m["gs"] != "x":
+        ok = m.get("ok") or [m["gs"] in ("1", "2", "t")] * 2
+        return [(g, bool(ok[g[0]]), 0) for g in m["g"]]
+    key = lambda g: (g[0], g[1], g[4] == "o")  # noqa: E731
+    both = Counter(map(key, m["g"])) & Counter(map(key, m["g2"]))
+    out = []
+    for alt, side in ((1, m["g"]), (2, m["g2"])):
+        left = Counter(both)
+        for g in side:
+            if left[key(g)] > 0:
+                left[key(g)] -= 1
+                if alt == 1:
+                    out.append((g, True, 0))
+            else:
+                out.append((g, False, alt))
+    return out
+
+
 def con(data: dict | None = None):
     import duckdb
 
@@ -65,23 +85,7 @@ def con(data: dict | None = None):
                    m["sc"][0], m["sc"][1], m["st"], m["gs"], bool(m.get("aet")), "-".join(map(str, pens)) if pens else None, len({x[0].split(":")[0] for x in m["src"]}),
                    pens[0] if pens else None, pens[1] if pens else None))
         sides = (m["hk"], m["ak"])
-        row = lambda g, sure, alt: (m["id"], g[0], sides[g[0]], sides[1 - g[0]], g[1], g[2], g[3], g[4], sure, alt)  # noqa: E731, B023
-        if m["gs"] == "x":
-            a, b = [Counter((g[0], g[1], g[4] == "o") for g in x) for x in (m["g"], m["g2"])]
-            both = a & b
-            for alt, side in ((1, m["g"]), (2, m["g2"])):
-                left = Counter(both)
-                for g in side:
-                    k = (g[0], g[1], g[4] == "o")
-                    if left[k] > 0:
-                        left[k] -= 1
-                        if alt == 1:
-                            gs.append(row(g, True, 0))
-                    else:
-                        gs.append(row(g, False, alt))
-        else:
-            ok = m.get("ok") or [m["gs"] in ("1", "2")] * 2
-            gs += [row(g, bool(ok[g[0]]), 0) for g in m["g"]]
+        gs += [(m["id"], g[0], sides[g[0]], sides[1 - g[0]], g[1], g[2], g[3], g[4], sure, alt) for g, sure, alt in goals(m)]
     for table, rows in (("match", ms), ("goal", gs)):
         _bulk(c, table, rows)
     return c
@@ -140,26 +144,106 @@ def goals_of(c, pid: str, **where) -> dict[str, int]:
     return dict(c.execute(f"select comp, count(*) from scored where sure and {w} and pid = ? group by 1 order by 1", [*a, pid]).fetchall())
 
 
-def gate(c, club: str | None, comp: str, y0: int, y1: int) -> dict:
-    """May «the top scorers of `club` in `comp` from y0 to y1» be asked? Every expected match is there, with a score nobody
-    disputes; what is not certain about the scorers (`loose` goals) is counted, and settled() decides if it can matter."""
-    exp = 0
-    if comp == "IT1":
+class Totals:
+    """How many goals each player scored for a club in one season of a competition, as an interval [lo, hi]: one number when
+    it is certain (history/audit.py), two when something is open. A ranking is settled when no open interval touches it."""
+
+    def __init__(self, data: dict | None = None):
+        d = self.d = data or load()
+        self.rows: dict[tuple, dict[str, tuple[int, int]]] = {}         # (club, season year, comp) -> {person: (lo, hi)}
+        self.nameless: dict[tuple, list[tuple[str, int]]] = {}           # goals nobody is named for: [(date, how many)]
+        self.days: dict[tuple, dict[str, list[str]]] = {}                # (person, year) -> {club: [first, last date with a goal]}
+        holes: dict[tuple, list] = {}
+        self._span: dict[str, tuple[int, int]] = {}
+        self.played: Counter = Counter()                                 # matches of a club in a season and competition
+        self.matches: Counter = Counter()
+        sure: dict[tuple, Counter] = {}
+        for m in d["matches"]:
+            y = int(m["s"][:4])
+            self.matches[(y, m["c"])] += 1
+            for side in (m["hk"], m["ak"]):
+                self.played[(side, y, m["c"])] += 1
+                sure.setdefault((side, y, m["c"]), Counter())
+            if m["gs"] == "a":
+                continue
+            named = [0, 0]
+            for g, ok, _ in goals(m):
+                named[g[0]] += ok
+                if ok and g[4] != "o":
+                    club = (m["hk"], m["ak"])[g[0]]
+                    sure[(club, y, m["c"])][g[1]] += 1
+                    if m["d"]:
+                        e = self.days.setdefault((g[1], y), {}).setdefault(club, [m["d"], m["d"]])
+                        e[0], e[1] = min(e[0], m["d"]), max(e[1], m["d"])
+            if m["gs"] == "i":
+                for i, side in enumerate((m["hk"], m["ak"])):
+                    if m["sc"][i] > named[i]:
+                        holes.setdefault((side, y, m["c"]), []).append((m["d"] or "", m["sc"][i] - named[i]))
+        for (club, y, comp), c in sure.items():
+            row = {p: (n, n) for p, n in c.items()}
+            for p, n, t, more in d["open"].get(club, {}).get(f"{y}-{y + 1}", {}).get(comp, []):
+                if p == "*":
+                    self.nameless[(club, y, comp)] = holes[(club, y, comp)]
+                else:
+                    row[p] = (n if t is None else min(n, t), max(n + more, t or 0))
+            self.rows[(club, y, comp)] = row
+
+    def complete(self, comp: str, y0: int, y1: int, club: str | None = None) -> bool:
+        """Every match the format of the championship asks for is there (only the Serie A has a denominator of its own)."""
+        if comp != "IT1":
+            return False
         for y in range(y0, y1 + 1):
             n = SERIE_A_SIZE.get(y)
-            if n and (club is None or c.execute("select count(*) from season_team where club = ? and season = ?", [club, f'{y}-{y + 1}']).fetchone()[0]):
-                played = c.execute("select count(*) from team_match where y = ? and comp = 'IT1' and club = ?", [y, club]).fetchone()[0] if club else 1
-                exp += (2 * (n - 1) if club else n * (n - 1)) if played else 0
-    if club:
-        got, bad = c.execute("select count(*), count(*) filter (where st = 'x') from team_match where club = ? and comp = ? and y between ? and ?",
-                             [club, comp, y0, y1]).fetchone()
-        loose = c.execute("""select coalesce(sum(greatest(gf - (select count(*) from goal g where g.match = t.id and g.team = t.club and g.sure), 0)), 0)
-                             from team_match t where club = ? and comp = ? and y between ? and ? and gs <> 'a'""", [club, comp, y0, y1]).fetchone()[0]
-    else:
-        got, bad = c.execute("select count(*), count(*) filter (where st = 'x') from match where comp = ? and y between ? and ?", [comp, y0, y1]).fetchone()
-        loose = c.execute("""select coalesce(sum(greatest(hs + a_s - (select count(*) from goal g where g.match = m.id and g.sure), 0)), 0)
-                             from match m where comp = ? and y between ? and ? and gs <> 'a'""", [comp, y0, y1]).fetchone()[0]
-    return {"expected": exp, "got": got, "score_conflicts": bad, "loose": int(loose)}
+            if n is None:
+                if self.matches[(y, comp)]:
+                    return False
+            elif club is None and self.matches[(y, comp)] != n * (n - 1):
+                return False
+            elif club is not None and self.played[(club, y, comp)] not in (0, 2 * (n - 1)):
+                return False
+        return True
+
+    def at_work(self, y: int) -> list[str]:
+        """Who scored in any competition both by the year after and from the year before."""
+        if not self._span:
+            for (_, yy, _), row in self.rows.items():
+                for p in row:
+                    a, b = self._span.get(p, (yy, yy))
+                    self._span[p] = (min(a, yy), max(b, yy))
+        return [p for p, (a, b) in self._span.items() if a - 1 <= y <= b + 1]
+
+    def elsewhere(self, p: str, y: int, club: str, day: str) -> bool:
+        """He scored for another club both before and after that day of the same season: he was not there."""
+        return any(k != club and a < day < b for k, (a, b) in self.days.get((p, y), {}).items())
+
+    def years(self, club: str, comp: str = "IT1") -> list[int]:
+        return sorted(y for (k, y, c) in self.rows if k == club and c == comp)
+
+    def total(self, comp: str, y0: int, y1: int, clubs: tuple[str, ...] | None = None) -> dict[str, tuple[int, int]]:
+        out: dict[str, list[int]] = {}
+        for (club, y, c), row in self.rows.items():
+            if c != comp or not y0 <= y <= y1 or (clubs and club not in clubs):
+                continue
+            for day, n in self.nameless.get((club, y, c), []):
+                for p in self.at_work(y):
+                    if not self.elsewhere(p, y, club, day):
+                        out.setdefault(p, [0, 0])[1] += n
+            for p, (lo, hi) in row.items():
+                e = out.setdefault(p, [0, 0])
+                e[0] += lo
+                e[1] += hi
+        return {p: (lo, hi) for p, (lo, hi) in out.items()}
+
+    @staticmethod
+    def settled(tot: dict[str, tuple[int, int]], floor: int) -> dict[str, int] | None:
+        """The exact goals of everyone with at least `floor`, or None if an interval that reaches it is open."""
+        out = {}
+        for p, (lo, hi) in tot.items():
+            if hi >= floor:
+                if lo != hi:
+                    return None
+                out[p] = lo
+        return out
 
 
-__all__ = ["CLUBS", "DERBIES", "FILE", "SERIE_A_SIZE", "con", "gate", "goals_of", "load", "scorers"]
+__all__ = ["CLUBS", "DERBIES", "FILE", "SERIE_A_SIZE", "Totals", "con", "goals", "goals_of", "load", "scorers"]

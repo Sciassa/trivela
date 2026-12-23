@@ -26,6 +26,7 @@ from . import (
     gen_quiz,
     gen_seasons,
     gen_stemma,
+    gen_storia,
     gen_testa,
     gen_valore,
     openfootball,
@@ -55,8 +56,16 @@ CAPS = {"tiro_secco": 3600, "mercato": 2400, "decina": 1400, "dischetto": 1350, 
 HIST_CAPS = {"tiro_secco": 180, "decina": 20, "asta": 80, "dischetto": 25, "formazione": 40, "maglia": 80, "testa_a_testa": 40}
 
 
+# M03 (SPEC §0.17): the questions counted from the club matches since 1929 (generators `st_…`, gen_storia), likewise on top
+CLUB_HIST_CAPS = {"tiro_secco": 260, "dischetto": 80, "asta": 90, "decina": 30, "testa_a_testa": 40}
+
+
+def is_club_history(it: dict) -> bool:
+    return it["generator"].startswith("st_")
+
+
 def is_history(it: dict) -> bool:
-    return it["generator"].startswith("wc_")
+    return it["generator"].startswith("wc_") or is_club_history(it)
 
 
 # families of the Tiro Secco kept apart from the v10 cap (tag of the item)
@@ -208,6 +217,8 @@ def build_entities(t: TM, packs: dict[str, list[dict]]) -> list[dict]:
     old: dict[str, str] = {}
     collect_ids({g: [it for it in items if not is_history(it)] for g, items in packs.items()}, old)
     hist_only = {i for i in used if i not in old}
+    cups: dict[str, str] = {}
+    collect_ids({g: [it for it in items if not is_club_history(it)] for g, items in packs.items()}, cups)
     ents: dict[str, dict] = {}
     seen_people: dict[tuple, str] = {}
     for pid in sorted(set(t.notable) | {int(i.split(":")[2]) for i in used if i.startswith("tm:p:")}, key=lambda p: -t.fame(p)):
@@ -223,6 +234,8 @@ def build_entities(t: TM, packs: dict[str, list[dict]]) -> list[dict]:
         # v19: players of the World Cup and Euro line-ups that Transfermarkt does not have (intl.py), with the source's name
         if eid.startswith("x:p:") and eid not in ents:
             ents[eid] = {"id": eid, "kind": "person", "name": name, "aliases": [], "fame": 50, "family": surname_of(name)}
+            if eid not in cups:                             # M03: the surname he played under, the spellings of his sources
+                ents[eid] |= gen_storia.INDEX.get(eid, {})
         if eid.startswith(("tm:m:", "tm:r:")) and eid not in ents:
             ents[eid] = {"id": eid, "kind": "person", "name": name, "aliases": [], "fame": 55 if eid.startswith("tm:m:") else 25,
                          "family": surname_of(name)}
@@ -232,7 +245,12 @@ def build_entities(t: TM, packs: dict[str, list[dict]]) -> list[dict]:
     for e in ents.values():
         if e["id"] not in newcomers:
             taken |= index_keys(e)
-    for i in sorted(newcomers):
+    for i in sorted(newcomers & set(cups)):
+        if index_keys(ents[i]) & taken:
+            del ents[i]
+    # M03: the men of the club history come last, and give way to those of the World Cups too
+    taken |= {k for i in newcomers & set(cups) if i in ents for k in index_keys(ents[i])}
+    for i in sorted(newcomers - set(cups)):
         if index_keys(ents[i]) & taken:
             del ents[i]
     return sorted(ents.values(), key=lambda e: e["id"])
@@ -249,7 +267,7 @@ def main(only: list[str] | None = None) -> None:
     t = TM()
     packs: dict[str, list[dict]] = {g: [] for g in GAMES}
     for mod in (gen_quiz, gen_anomalie, gen_valore, gen_matches, gen_lists, gen_players, gen_testa, gen_seasons, gen_bandiere, gen_stemma, gen_figurina,
-                gen_nazionali, gen_mondiali, gen_incrocio):
+                gen_nazionali, gen_mondiali, gen_storia, gen_incrocio):
         for game, items in mod.generate(t).items():
             packs[game] += items
     for game, items in packs.items():
@@ -270,7 +288,8 @@ def main(only: list[str] | None = None) -> None:
                     it["sources"] = it["sources"] + [openfootball.SRC_OF]
     packs, report = finalize(packs, {t.pid(p) for p in t.notable})
     # the historical World Cups are taken aside before every cap and share, and come back at the end (HIST_CAPS)
-    history = {g: [it for it in items if is_history(it)] for g, items in packs.items()}
+    clubs = {g: [it for it in items if is_club_history(it)] for g, items in packs.items()}
+    history = {g: [it for it in items if is_history(it) and not is_club_history(it)] for g, items in packs.items()}
     packs = {g: [it for it in items if not is_history(it)] for g, items in packs.items()}
     # Tiro Secco: its v10 questions keep their own cap; the later families are added on top of them
     fam = {f: [it for it in packs["tiro_secco"] if it.get("tag") == f] for f in TS_FAMILIES}
@@ -311,6 +330,8 @@ def main(only: list[str] | None = None) -> None:
             nat = sum(1 for it in packs[g] if is_national(it))
             room = min(room, max(0, int((NAT_SHARE * len(packs[g]) - nat) / (1 - NAT_SHARE))))
         packs[g] += cap(items, room)
+    for g, items in clubs.items():
+        packs[g] += cap(items, CLUB_HIST_CAPS.get(g, 0))
     # L'Incrocio counts the grids its universe can give, not the items of its pack (one universe)
     grids = gen_incrocio.estimate_grids(packs["incrocio"][0]) if packs["incrocio"] else 0
     size = lambda g, v: grids if g == "incrocio" else len(v)  # noqa: E731
@@ -355,6 +376,11 @@ def main(only: list[str] | None = None) -> None:
              "url": "https://en.wikipedia.org/wiki/UEFA_European_Championship",
              "licence": (f"CC BY-SA 4.0 ({CC_BY_SA}), autori delle voci di Wikipedia (dati modificati: abbinati a Transfermarkt); "
                          "le domande che li usano sono CC BY-SA 4.0. Voci e revisioni usate: data/static/intl_lineups.json (about.euro.pages) "
+                         "nel repository del progetto")},
+            {"family": "wikipedia", "label": "Wikipedia in italiano (gol della Serie A dal 1929/30, voci di stagione dei club a revisioni fissate)",
+             "url": "https://it.wikipedia.org/wiki/Serie_A",
+             "licence": (f"CC BY-SA 4.0 ({CC_BY_SA}), autori delle voci di Wikipedia (dati modificati: tabellini riconciliati fra le voci delle due "
+                         "squadre e contati); le domande che li usano sono CC BY-SA 4.0. Voci e revisioni usate: data/static/club_history.json (pages) "
                          "nel repository del progetto")},
             {"family": "football-logos", "label": "luukhopman/football-logos (loghi delle squadre, vedi assets-manifest.json)",
              "url": "https://github.com/luukhopman/football-logos", "licence": "non dichiarata: usati per decisione dell'utente (SPEC §0.8)"},
