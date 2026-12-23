@@ -9,9 +9,9 @@ from __future__ import annotations
 
 import csv
 import io
-from collections import Counter, defaultdict
+from collections import defaultdict
 
-from . import build, comps, declared, facts, wiki
+from . import comps, declared, facts, wiki
 from .clubs import BY_KEY
 
 DOMAINS = ("matches", "result", "scorers")
@@ -56,8 +56,7 @@ def matrix(data: dict, club: str, with_pages: bool = True) -> list[dict]:
             d = dec.get(comp)
             exp, basis = (d["played"], "tabella della voce") if d else (None, "")
             if comp == "IT1" and y in facts.SERIE_A_SIZE:
-                extra = sum(1 for m in ms if "spareggio" in (m["r"] or "").lower())
-                exp, basis = 2 * (facts.SERIE_A_SIZE[y] - 1) + extra, "formula del campionato" + (" + spareggio" if extra else "")
+                exp, basis = 2 * (facts.SERIE_A_SIZE[y] - 1), "formula del campionato"
             gf = sum(m["sc"][m["ak"] == club] for m in ms)
             ga = sum(m["sc"][m["hk"] == club] for m in ms)
             full = sum(m["gs"] in ("1", "2", "t") for m in ms)
@@ -70,49 +69,21 @@ def matrix(data: dict, club: str, with_pages: bool = True) -> list[dict]:
                          "awarded": aw, "scorers_disputed": disputed, "scorers_incomplete": sum(m["gs"] == "i" for m in ms),
                          "two_accounts": sum(len({s[0].split(":")[0] for s in m["src"]}) == 2 for m in ms), "gf": gf, "ga": ga,
                          "declared": f"{d['played']}/{d['gf']}/{d['ga']}" if d else "", "table_agrees": goals_ok,
+                         "open_totals": len(data["open"].get(club, {}).get(season, {}).get(comp, [])),
                          "matches_state": state(len(ms), exp, clash),
                          "scorers_state": "in conflitto" if disputed else state(full + aw, len(ms) if exp is None else exp),
                          "lineups_state": "completo (Transfermarkt)" if y >= MODERN and comp in ("IT1", "CIT", "CL", "EL", "ECL", "SCI") else "assente"})
     return rows
 
 
-def player_check(data: dict, club: str) -> list[dict]:
-    """Season by season, the goals the matches give a player against the goals his row of the table declares."""
-    people = data["people"]
-    title_of = {p: v["n"] for p, v in people.items()}
-    c = facts.con(data)
-    got: dict[tuple, int] = {}
-    for s, comp, pid, n in c.execute("""select season, comp, pid, sum(goals)::int from scorers_by_season where club = ?
-                                        group by all having sum(goals) > 0""", [club]).fetchall():
-        got[(s, comp, pid)] = n
-    known = {t: v for t, v in data["titles"].items()} if "titles" in data else {}
+def open_totals(data: dict, club: str) -> list[dict]:
+    """Every player whose goals in a season and competition are not certain, with the numbers that disagree (audit.py)."""
     out = []
-    for season in sorted(data["pages"].get(club, {})):
-        table = expected(club, season, data["pages"], people)[1]
-        if not table:
-            continue
-        # a row is tied to a scorer by the article, or by the name among this season's scorers of the club, when one only fits
-        here = {pid for (s, _, pid) in got if s == season}
-        names = defaultdict(set)
-        for pid in here:
-            for n in {title_of.get(pid, pid), *people.get(pid, {}).get("al", [])}:
-                names[build.norm(n)].add(pid)
-                names[build.norm(n).split(" ")[-1]].add(pid)
-        dec: Counter = Counter()
-        for who, row in table.items():
-            pid = known.get(who)
-            if pid not in here:
-                fit = names.get(build.norm(who)) or names.get(build.norm(who).split(" ")[-1]) or set()
-                pid = next(iter(fit)) if len(fit) == 1 else f"?{who}"
-            for comp, (_, g) in row.items():
-                if g:
-                    dec[(comp, pid)] += g
-        comps_told = {comp for row in table.values() for comp in row}
-        mine = {(comp, pid): n for (s, comp, pid), n in got.items() if s == season and comp in comps_told}
-        for k in sorted(set(mine) | set(dec), key=str):
-            if mine.get(k, 0) != dec.get(k, 0):
-                out.append({"club": club, "season": season, "comp": k[0], "player": title_of.get(k[1], k[1]), "matches": mine.get(k, 0),
-                            "table": dec.get(k, 0)})
+    for season, by in sorted(data["open"].get(club, {}).items()):
+        for comp, rows in sorted(by.items()):
+            for p, n, t, more in rows:
+                out.append({"club": club, "season": season, "comp": comp, "player": "(gol senza marcatore)" if p == "*" else data["people"][p]["n"],
+                            "matches": n, "table": "" if t is None else t, "doubtful": more})
     return out
 
 

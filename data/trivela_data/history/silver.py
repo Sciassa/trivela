@@ -119,9 +119,9 @@ def load(con, d: dict, version: str, ts: str, wc: dict | None = None) -> dict[st
                      comps.COMPS[m["c"]][1], " ".join(note) or None, status,
                      f"https://it.wikipedia.org/w/index.php?oldid={rev[m['src'][0][0]]}", i))
         src = "|".join(f"{p}#{n}" for p, n in m["src"])
-        if m["st"] == "x":
+        if m["st"] in "xt":
             clash.append((f"{PROV}:{m['id']}:score", "match", match[m["id"]], "score", m["src"][0][0], "-".join(map(str, m["sc"])), m["src"][-1][0],
-                          "-".join(map(str, m["sc2"])), "kept apart: feeds nothing"))
+                          "-".join(map(str, m["sc2"])), "kept apart: feeds nothing" if m["st"] == "x" else "the scorers confirm the first"))
         if m["gs"] in "xt":
             say = lambda gs: "; ".join(f"{g[0]}:{d['people'][g[1]]['n']} {g[2] or '?'}{g[4]}" for g in gs)  # noqa: E731
             clash.append((f"{PROV}:{m['id']}:scorers", "match_events", match[m["id"]], "scorers", m["src"][0][0], say(m["g"]), m["src"][-1][0],

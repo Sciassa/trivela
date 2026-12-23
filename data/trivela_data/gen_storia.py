@@ -51,6 +51,7 @@ class Storia:
         self.out: dict[str, list[dict]] = defaultdict(list)
         self._identities()
         self.near: dict[str, list[set[str]]] = defaultdict(list)
+        self.today: set[str] = set()                                    # surnames of the players of the index
         self.last: dict[str, int] = {}                                  # the last season each man scored in the Serie A
         for (_, y, comp), row in self.tot.rows.items():
             if comp == "IT1":
@@ -66,10 +67,11 @@ class Storia:
 
     # ---- people and clubs -------------------------------------------------------------------------------------------
     def _identities(self) -> None:
-        """One person, one id across the app: the Transfermarkt profile his Wikidata item names; the manager the app already
-        knows with the same Wikidata item; the person of the World Cup file with the same name and date of birth; else his
-        own Wikidata item. The name is the title of his article, or the English label when only that one contains the name
-        he played under (Mancini, for Alessandro Faiolhe Amantino); someone neither names is never an answer to write."""
+        """One person, one id across the app, the one it already asks him by: the Transfermarkt profile his Wikidata item
+        names, if he is in the index of players; the person of the World Cup file with the same name and date of birth; the
+        manager with the same Wikidata item; the profile all the same; else his own Wikidata item. The name is the title of
+        his article, or the English label when only that one contains the name he played under (Mancini, for Alessandro
+        Faiolhe Amantino); someone neither names is never an answer to write."""
         cup: dict[tuple, set[str]] = defaultdict(set)
         for i, v in wc_history.load()["people"].items():
             if v.get("dob"):
@@ -77,7 +79,7 @@ class Storia:
         bench = json.loads((facts.FILE.parent / "managers.json").read_text(encoding="utf-8"))["people"]
         mids = {norm(n): n for (n,) in self.t.q("""select distinct home_club_manager_name from games where home_club_manager_name is not null
                                                   union select distinct away_club_manager_name from games where away_club_manager_name is not null""")} if self.t else {}
-        self.ids, self.names, self.surnames, self.unwritten = {}, {}, {}, set()
+        self.ids, self.names, self.surnames, self.alts, self.unwritten = {}, {}, {}, {}, set()
         for p, v in self.people.items():
             word = (hnorm(v.get("s") or v["n"]).split() or [""])[-1]
             name = next((n for n in (v["n"], v.get("en")) if n and word in hnorm(n).split()), None)
@@ -86,22 +88,29 @@ class Storia:
                 name = v["n"]
             same = set().union(*(cup.get((hnorm(n), v.get("dob")), set()) for n in {v["n"], v.get("en") or v["n"]})) if v.get("dob") else set()
             boss = {mids[x] for x in bench.get(p, {}).get("labels", []) if x in mids}
-            if v.get("tm") and self.t is not None and self.t.known(int(v["tm"])):
-                self.ids[p], name = f"tm:p:{int(v['tm'])}", self.t.pname(int(v["tm"]))
-                self.unwritten.discard(p)
-            elif len(boss) == 1:
-                name = next(iter(boss))
-                self.ids[p] = TM.mid(name)
+            tm = int(v["tm"]) if v.get("tm") and self.t is not None and self.t.known(int(v["tm"])) else None
+            if tm is not None and tm in self.t.notable:
+                self.ids[p], name = f"tm:p:{tm}", self.t.pname(tm)
                 self.unwritten.discard(p)
             elif len(same) == 1:
                 self.ids[p] = i = next(iter(same))
                 name = self.cup_name(i, name)
+            elif len(boss) == 1:
+                name = next(iter(boss))
+                self.ids[p] = TM.mid(name)
+                self.unwritten.discard(p)
+            elif tm is not None:
+                self.ids[p], name = f"tm:p:{tm}", self.t.pname(tm)
+                self.unwritten.discard(p)
             else:
                 self.ids[p] = f"x:p:{p.lower()}" if p.startswith("Q") else f"x:p:it-{hnorm(p.split(':')[-1]).replace(' ', '-')}"
             self.names[p] = name
+            self.alts[p] = [*sorted(same), *sorted(TM.mid(b) for b in boss), *([f"tm:p:{tm}"] if tm is not None else [])]
             self.surnames[p] = v.get("s") or name.split()[-1]
         n = Counter(self.ids.values())
         self.shared = {p for p, i in self.ids.items() if n[i] > 1}      # two items behind one profile: nobody's id
+        m = Counter(i for v in self.alts.values() for i in set(v))
+        self.alts = {p: [i for i in v if m[i] == 1 and i != self.ids[p] and n[i] == 0] for p, v in self.alts.items()}
 
     def cup_name(self, i: str, name: str) -> str:
         """An id the app already uses keeps the name it has there."""
@@ -132,10 +141,27 @@ class Storia:
     def ents(self, clubs=(), pids=()) -> list[str]:
         return ["comp:IT1", *(self.cid(c) for c in clubs), *(self.ids[p] for p in pids)]
 
+    def namesake(self, p: str) -> bool:
+        """His surname alone already names a player of today (Weah, Chiesa, Maldini): the judge wants his full name."""
+        from .generate import index_norm
+
+        if self.t is None or self.ids[p].startswith("tm:p:") and int(self.ids[p].split(":")[2]) in self.t.notable:
+            return False
+        if not self.today:
+            self.today = {index_norm(self.t.surname(q)) for q in self.t.notable}
+        return index_norm(self.surnames[p]) in self.today
+
     def playable(self, game: str, pids, alike: float) -> bool:
-        """Names a player can find: at least half scored in the Serie A from 1970 on and half are known scorers; and not
-        nearly the list of another question of the same game (shared names over all the names)."""
+        """Names a player can find: at least half scored in the Serie A from 1970 on, half are known scorers and at most a
+        quarter need the full name; and not nearly the list of another question of the same game (shared names over all)."""
         s = set(pids)
+        alone = [p for p in s if self.namesake(p)]
+        if len(alone) * 4 > len(s):
+            return False
+        # judged on his full name alone, Enrico Chiesa would also take the «Federico Chiesa» written for his son
+        family = Counter(hnorm(self.surnames[p]) for p in s)
+        if any(family[hnorm(self.surnames[p])] > 1 for p in alone):
+            return False
         if sum(self.last[p] >= 1970 for p in s) * 2 < len(s) or sum(self.fame[p] >= 60 for p in s) * 2 < len(s):
             return False
         if any(len(s & o) / len(s | o) > alike for o in self.near[game]):
@@ -342,6 +368,25 @@ class Storia:
 
 
 INDEX: dict[str, dict] = {}                                 # what generate.build_entities needs to know of the new people
+ALTS: dict[str, list[str]] = {}                             # the other ids of the same man (his entry as a manager…)
+
+
+def settle_ids(packs: dict[str, list[dict]], index: set[str]) -> None:
+    """A man the index of names already holds is asked by the id he has there. Montella is a manager in the index and a
+    player in the World Cup file, which has given way to him: only the first id lets «Montella» alone be right."""
+    to = {i: next(a for a in alts if a in index) for i, alts in ALTS.items() if i not in index and any(a in index for a in alts)}
+
+    def swap(x):
+        if isinstance(x, dict):
+            return {k: to.get(v, v) if k == "id" and isinstance(v, str) else swap(v) for k, v in x.items()}
+        if isinstance(x, list):
+            return [to.get(v, v) if isinstance(v, str) else swap(v) for v in x]
+        return x
+
+    for items in packs.values():
+        for n, it in enumerate(items):
+            if it["generator"].startswith("st_"):
+                items[n] = swap(it)
 
 
 def generate(t: TM) -> dict[str, list[dict]]:
@@ -349,4 +394,6 @@ def generate(t: TM) -> dict[str, list[dict]]:
     out = s.run()
     INDEX.clear()
     INDEX.update(s.index())
+    ALTS.clear()
+    ALTS.update({s.ids[p]: v for p, v in s.alts.items() if v and p not in s.shared})
     return out

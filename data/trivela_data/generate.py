@@ -332,6 +332,7 @@ def main(only: list[str] | None = None) -> None:
         packs[g] += cap(items, room)
     for g, items in clubs.items():
         packs[g] += cap(items, CLUB_HIST_CAPS.get(g, 0))
+    gen_storia.settle_ids(packs, {e["id"] for e in build_entities(t, {g: [it for it in v if not is_club_history(it)] for g, v in packs.items()})})
     # L'Incrocio counts the grids its universe can give, not the items of its pack (one universe)
     grids = gen_incrocio.estimate_grids(packs["incrocio"][0]) if packs["incrocio"] else 0
     size = lambda g, v: grids if g == "incrocio" else len(v)  # noqa: E731

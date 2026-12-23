@@ -3,7 +3,8 @@
 A league match between two followed clubs is told by two articles, written season by season by different hands: they are
 two readings to compare, never two matches and never a vote. What the two say is kept in the status of the match:
 
-- `st` (score): `2` the two articles agree · `1` only one article tells the match · `x` they disagree (`sc2` keeps the other);
+- `st` (score): `2` the two articles agree · `1` only one article tells the match · `x` they disagree (`sc2` keeps the other) ·
+  `t` they did, and the scorers tell which one is right (`sc2` keeps the other);
 - `gs` (scorers): `2` agree on every scorer · `1` one complete account · `x` two complete accounts that differ (`g2` keeps the
   other) · `t` they differed and the season table of the scoring club confirms the one kept (settle) · `i` the goals told do not add up to the score · `a` they do not because the match was awarded (0-2, 0-3 by decision).
 
@@ -299,7 +300,9 @@ def merge(rs: list[dict], people: People) -> dict:
         elif [g[2] for g in goals[0]] != [g[2] for g in goals[1]]:
             m["min2"] = 1                                   # same scorers, some minute differs
     elif m["st"] == "x" and kinds[0] == "ok" != kinds[1] and _who(goals[0]) == _who(goals[1]):
-        m["gs"], best = "2", 0                              # one score mistyped: both name the same scorers
+        m["gs"], m["st"], best = "2", "t", 0                # one score mistyped: both name the same scorers
+    elif m["st"] == "x" and kinds == ["ok", "ok"]:
+        m["gs"], best, m["g2"] = "x", 0, goals[1]           # two whole accounts of two scores: settle() may tell which
     elif "ok" in kinds and m["st"] != "x":
         m["gs"], best = "1", kinds.index("ok")
     else:
@@ -316,7 +319,7 @@ def settle(matches: list[dict], pages: dict[str, dict[str, dict]], people: Peopl
     """A third reading for the goals two accounts give to different players: the summary table of the scoring club's own
     article says how many goals each of them has in that competition. If for every player in the dispute the table fits
     one account and not the other, the match takes that account (`gs` = `t`, the other stays in `g2`). The table never
-    adds a goal: both goals were told by an article, and one of the two is confirmed. Repeated until nothing moves."""
+    adds a goal: both goals were told by an article, and one of the two is confirmed; when the two also differ on the score, the score goes with them. Repeated until nothing moves."""
     from . import declared
 
     tables: dict[tuple, dict[tuple, int]] = {}
@@ -332,6 +335,7 @@ def settle(matches: list[dict], pages: dict[str, dict[str, dict]], people: Peopl
                 for comp, (_, g) in row.items():
                     out[(p, comp)] += g
             tables[k] = {x: n for x, n in out.items() if len(seen[x[0]]) == 1}
+            tables[k] |= {("*", comp): 1 for _, comp in out}            # the competitions the table tells
         return tables[k]
 
     by: dict[tuple, list[dict]] = defaultdict(list)         # club, season, competition -> its matches
@@ -368,15 +372,23 @@ def settle(matches: list[dict], pages: dict[str, dict[str, dict]], people: Peopl
                     if m["s"] not in pages.get(club, {}):
                         asked = -99
                         continue
-                    want, rest = table(club, m["s"]).get((p, m["c"])), count(p, club, m)
+                    t = table(club, m["s"])
+                    want, rest = t.get((p, m["c"])), count(p, club, m)
+                    if want is None and ("*", m["c"]) in t and not p.startswith("n:"):
+                        want = 0                            # a table that tells everybody else's goals: he has none
+                    elif want is not None:
+                        asked += 1
                     if want is None or rest is None:
                         asked = -99
                         continue
-                    asked += 1
                     fits = [f and rest + n[p] == want for f, n in zip(fits, (a, b))]
             if asked > 0 and fits[0] != fits[1]:
                 if fits[1]:
                     m["g"], m["g2"] = m["g2"], m["g"]
+                    if m["st"] == "x":
+                        m["sc"], m["sc2"] = m["sc2"], m["sc"]
+                if m["st"] == "x":
+                    m["st"] = "t"
                 m["gs"] = "t"
                 done += 1
                 moved = True

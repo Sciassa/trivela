@@ -137,7 +137,8 @@ def make(pins: dict, known: dict) -> dict:
         # a player only a summary table gives a goal to: he has no goal here, but his interval is open
         ppl[p] = {"n": base_name(art.get(p, p.split(":")[-1])), "table": 1} | {k: facts_of[p][k] for k in ("tm", "dob") if facts_of.get(p, {}).get(k)}
     ppl = dict(sorted(ppl.items()))
-    links = {t: ({"q": v["q"], **({"to": v["to"]} if v.get("to") else {})} if v.get("q") and not v.get("no") else
+    # a man no goal is given to (his link was wrong) is not in `people`: his date of birth stays with the link
+    links = {t: ({"q": v["q"], **{k: v[k] for k in ("to", *(() if v["q"] in ppl else ("dob",))) if v.get(k)}} if v.get("q") and not v.get("no") else
                  {k: v[k] for k in ("no", "dis", "q", "to") if k in v}) for t, v in known.items()}
     return {"about": {
                 "source": "Wikipedia in italiano, voci di stagione dei club («Associazione Sportiva Roma 1927-1928»…), alle revisioni in `pages`",
@@ -145,7 +146,7 @@ def make(pins: dict, known: dict) -> dict:
                 "changes": "tabellini letti dal template {{Incontro di club}}, riconciliati fra le voci delle due squadre e collegati a Wikidata (CC0)",
                 "perimeter": "prime squadre maschili dei club elencati per elemento Wikidata in history/clubs.py",
                 "seasons": [FIRST_SEASON, LAST_SEASON],
-                "legend": {"st": "1 una voce, 2 due voci concordi, x risultato in conflitto (sc2)",
+                "legend": {"st": "1 una voce, 2 due voci concordi, x risultato in conflitto (sc2), t conflitto sul risultato risolto dai marcatori (sc2 l'altro)",
                            "gs": "1 una voce completa, 2 due voci concordi, x marcatori in conflitto (g2), t conflitto risolto dalla tabella di stagione del club (g2 l'altra lettura), i incompleti, a gara a tavolino",
                            "open": "totali non certi (history/audit.py): club, stagione, competizione, [persona, gol delle partite, gol della tabella]",
                            "g": "[lato 0 casa/1 trasferta per cui vale il gol, persona, minuto, recupero, '' | p rigore | o autogol]"}},

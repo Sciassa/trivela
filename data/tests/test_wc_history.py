@@ -178,7 +178,7 @@ def test_every_question_is_a_world_cup_before_2006_with_a_wc_generator(out):
     for game, items in out[1].items():
         assert game in generate.HIST_CAPS
         for it in items:
-            assert generate.is_history(it) and "comp:FIWC" in it["entities"] and 1930 <= it["yearMin"] <= it["yearMax"] <= 2002
+            assert it["generator"].startswith("wc_") and generate.is_history(it) and "comp:FIWC" in it["entities"] and 1930 <= it["yearMin"] <= it["yearMax"] <= 2002
             assert it["sources"] and it["sources"][0]["family"] == "fjelstul"
 
 
@@ -275,9 +275,11 @@ def test_goal_rankings_exclude_own_goals_and_shootouts(data, out):
 def test_the_history_has_its_own_allowance_and_takes_no_approved_place():
     packs = {g: json.loads((generate.PACKS_OUT / "games" / f"{g}.json").read_text(encoding="utf-8")) for g in generate.HIST_CAPS}
     for g, items in packs.items():
-        hist = [it for it in items if generate.is_history(it)]
+        clubs = [it for it in items if generate.is_club_history(it)]            # M03: an allowance of their own
+        hist = [it for it in items if generate.is_history(it) and not generate.is_club_history(it)]
         assert 0 < len(hist) <= generate.HIST_CAPS[g], g
-        assert len(items) - len(hist) <= generate.CAPS[g] + sum(v for k, v in generate.CAPS.items() if k.startswith(f"{g}_")), g
+        assert len(clubs) <= generate.CLUB_HIST_CAPS.get(g, 0), g
+        assert len(items) - len(hist) - len(clubs) <= generate.CAPS[g] + sum(v for k, v in generate.CAPS.items() if k.startswith(f"{g}_")), g
 
 
 def test_a_newcomer_of_the_old_world_cups_never_takes_a_name_away():
@@ -287,7 +289,8 @@ def test_a_newcomer_of_the_old_world_cups_never_takes_a_name_away():
     ents = json.loads((generate.PACKS_OUT / "entities.json").read_text(encoding="utf-8"))
     used, old = {}, {}
     for f in sorted((generate.PACKS_OUT / "games").glob("*.json")):
-        items = json.loads(f.read_text(encoding="utf-8"))
+        # M03: the men of the club history give way to these too (test_club_history.py)
+        items = [it for it in json.loads(f.read_text(encoding="utf-8")) if not generate.is_club_history(it)]
         generate.collect_ids(items, used)
         generate.collect_ids([it for it in items if not generate.is_history(it)], old)
     newcomers = {i for i in used if i not in old}

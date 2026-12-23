@@ -146,12 +146,17 @@ def scorers(field: str) -> tuple[list[dict], list[str]]:
             nonlocal loose
             k = _AFTER.search(t)
             if k:                                           # «{{Goal|69}} (rig.)»: of the one goal beside it
-                kind, t = k.group(1).lower(), t[:k.start()] + " " + t[k.end():]
-                near = [x for x in toks[-1:] if x[0] == "g"]
-                if near and len(near[0][1][0]) == 1:
-                    near[0][1][0][0]["pen" if kind == "rig" else "og"] = 1
+                kind, before = k.group(1).lower(), plain(t[:k.start()]).strip(" ,;.-–:()'")
+                last = toks[-1] if toks else ("", None)
+                # after its goal, or after the name when the goal comes first («{{Goal|52}} Pizarro (rig.)»)
+                beside = last[0] == "g" and len(last[1][0]) == 1 and (not before or [x for x, _ in toks].count("g") == 1 or toks[-2][0] == "p")
+                if before:
+                    words(t[:k.start()])
+                if beside:
+                    last[1][0][0]["pen" if kind == "rig" else "og"] = 1
                 else:
                     toks.append(("k", kind))
+                return words(t[k.end():])
             if plain(t).strip(" ,;.-–:()'") not in ("", "e"):
                 toks.append(("p", t))
                 loose = loose or len(_LINK.findall(t)) > 1
@@ -167,7 +172,8 @@ def scorers(field: str) -> tuple[list[dict], list[str]]:
                     loose = True
             pos = m.end()
         words(re.sub(r"(?i)\bgoal\s*$", "", seg[pos:]))
-        toks = [t for i, t in enumerate(toks) if t[0] != "k"]
+        loose = loose or any(k == "k" for k, _ in toks)     # a «rig.» no single goal takes
+        toks = [t for t in toks if t[0] != "k"]
         if not toks:
             continue
         shape = "".join(k for k, _ in toks)
