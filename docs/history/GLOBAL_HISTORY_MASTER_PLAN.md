@@ -19,9 +19,9 @@ Obiettivo del proprietario: il database più completo possibile della storia del
 | H02 | Modello canonico, riconciliazione, matrice | fatto e in uso (`HISTORICAL_DATA_MODEL.md`) |
 | H03 | Italia | risultati Serie A completi, marcatori quasi; campionati 1898–1929 integrati dalle voci del campionato (marcatori parziali); da fare: formazioni |
 | H04 | Inghilterra | risultati completi; marcatori da completare dopo il 1992 e nelle coppe |
-| H05 | Spagna | risultati quasi completi; marcatori circa a metà |
+| H05 | Spagna | campionato con risultati quasi completi e marcatori circa a metà; Copa del Rey con 13.024 partite, marcatori in un terzo |
 | H06 | Germania | Bundesliga quasi completa; da fare: campionato prima del 1963 |
-| H07 | Francia | risultati quasi completi; marcatori circa a metà |
+| H07 | Francia | campionato con risultati quasi completi e marcatori a metà; Coupe de France con 12.560 partite, marcatori in un terzo; formazioni quasi solo del Saint-Étienne |
 | H08 | Coppe europee | in gran parte presenti; buchi in Coppa delle Fiere, Coppa delle Coppe, Intertoto |
 | H09 | Mondiali, Europei, qualificazioni | risultati e marcatori delle fasi finali completi, formazioni dei Mondiali quasi tutte, degli Europei solo dal 2008; qualificazioni con risultati e marcatori parziali |
 | H10 | Coppe nazionali | parziali: numero di partite attese ancora da stabilire per molte edizioni |
@@ -34,7 +34,7 @@ Obiettivo del proprietario: il database più completo possibile della storia del
 ## Ordine del lavoro che segue
 
 1. **Formazioni.** È il buco più grande. Fatte le finali con le due formazioni (Wikipedia in inglese, italiano e tedesco) e il Mondiale per club 2000–2011 (openfootball, 67 partite). Poi serve una fonte per i campionati: prima del 2012 si è trovato solo il Manchester United. Due decisioni del proprietario ne sbloccano altre (`HISTORICAL_LICENSING.md`, punti 5 e 6).
-2. **Marcatori di Spagna e Francia** prima del 2008 e **coppe inglesi**.
+2. **Coppe inglesi**. Le coppe di Spagna e Francia sono lette; per i marcatori dei due campionati prima del 2008 non c'è un'altra fonte libera nota.
 3. **Roma da asromaultras.org**: lettura in corso, solo per verifica (`HISTORICAL_LICENSING.md`, punto 8). Il Barcellona dalle voci catalane è fatto.
 4. **Partite attese delle coppe**, edizione per edizione, dal regolamento e dal tabellone: senza, una coppa resta «non verificata».
 5. **Coppa delle Fiere 1964–71, Coppa delle Coppe 1972–81, Intertoto 1961–94**, con voci in altre lingue.

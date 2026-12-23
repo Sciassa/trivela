@@ -113,7 +113,7 @@ def load(con, reg: Register) -> dict:
         ids = {}
         for code, (article, shown) in names.items():
             q = clubs.linked(items.get(article) if article else None, shown, country[comp[:3]], y, SOURCE)
-            ids[code] = reg.team(name=shown, qid=q, tm=clubs.load().get(q or "", {}).get("tm"), key=f"{SOURCE}:{article or shown}", country=country[comp[:3]])
+            ids[code] = reg.team(name=shown, qid=q, tm=clubs.known(q).get("tm"), key=f"{SOURCE}:{article or shown}", country=country[comp[:3]])
         for (h, a), sc in sorted(cells.items()):
             if sc is not None:
                 b.add("match", key=f"{comp}|{y}|{h}|{a}", doc=f"en:{t}", comp=comp, season=comps.label(comp, y), home_id=ids[h], away_id=ids[a], home_name=names[h][1], away_name=names[a][1],

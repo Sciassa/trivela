@@ -44,7 +44,7 @@ def team(reg: Register, names: dict, source: str, name: str, y: int, english: bo
         q, _why = clubs.resolve(name, land, None, source)
         if not q and english:                                       # Chester until 2010 and the club founded that year share the name
             q, _why = clubs.resolve(name, land, y, source)
-        c = clubs.load().get(q or "", {})
+        c = clubs.known(q)
         names[name, english, y] = reg.team(name=name, qid=q, tm=c.get("tm"), key=f"{source}:{name}", country=c.get("country"))
     return names[name, english, y]
 

@@ -17,7 +17,7 @@ from __future__ import annotations
 
 import re
 from collections import Counter, defaultdict
-from datetime import date
+from datetime import date, timedelta
 from difflib import SequenceMatcher
 
 from ..platform.ids import canonical_id
@@ -27,9 +27,9 @@ from .store import Register, bulk
 
 NEAR = 40                                     # days between two dates of one match (a postponement kept under the old date)
 # who is asked first when sources differ one against one on something other than the score
-PRIORITY = ("transfermarkt", "fjelstul_worldcup", "international_results", "wikipedia_it_clubs", "wikipedia_en_cups", "wikipedia_en_finals", "wikipedia_it_finals", "wikipedia_de", "wikipedia_it_before", "wikipedia_en_clubs", "openfootball_worldcup", "openfootball_club_worldcup",
-            "wikipedia_it_clubs_abroad", "wikipedia_fr_clubs", "wikipedia_ca_clubs", "wikipedia_en_grids", "fjelstul_england", "openfootball", "elvidge_england", "mufc_dataset", "asromaultras",      # names without an identity last
-            "wikipedia_it_clubs_2", "wikipedia_en_clubs_2", "wikipedia_it_clubs_abroad_2", "wikipedia_fr_clubs_2")
+PRIORITY = ("transfermarkt", "fjelstul_worldcup", "international_results", "wikipedia_it_clubs", "wikipedia_en_cups", "wikipedia_en_finals", "wikipedia_it_finals", "wikipedia_de", "wikipedia_it_before", "wikipedia_fr_cups", "wikipedia_es_cups", "wikipedia_en_clubs", "openfootball_worldcup", "openfootball_club_worldcup",
+            "wikipedia_it_clubs_abroad", "wikipedia_fr_clubs", "wikipedia_ca_clubs", "wikipedia_es_clubs", "wikipedia_en_grids", "fjelstul_england", "openfootball", "elvidge_england", "mufc_dataset", "asromaultras",      # names without an identity last
+            "wikipedia_it_clubs_2", "wikipedia_en_clubs_2", "wikipedia_it_clubs_abroad_2", "wikipedia_fr_clubs_2", "wikipedia_ca_clubs_2", "wikipedia_es_clubs_2")
 
 
 def _rank(s: str) -> tuple[int, str]:
@@ -71,7 +71,7 @@ HITS = {"name": 1, "wikidata": 3}             # matches needed to say that a clu
 
 def by_opponent(con, share: float = 0.9) -> int:
     """Clubs that are the same because they play the same matches: same competition, edition, day, side and score against the same known
-    opponent. A club plays one match a day, so one match is enough for a mere name; two clubs that both have an identifier need three.
+    opponent. A club plays one match a day, so one match is enough for a mere name; two clubs that both have an identifier need three, and no source that has both on one day.
     The weaker identifier becomes the stronger one, in every source; a club whose candidates play different
     matches is left alone (candidates that play the same ones are one club under several names). Returns the clubs joined."""
     rows = con.execute("""with s as (
@@ -80,8 +80,15 @@ def by_opponent(con, share: float = 0.9) -> int:
         c as (select s.*, t.anchor from s join team t on t.team_id = s.id where t.kind = 'club')
         select a.id, a.anchor, b.id, b.anchor, list(distinct a.d || a.opp) from c a join c b on a.comp = b.comp and a.season = b.season and a.d = b.d and a.side = b.side and a.opp = b.opp and a.s <> b.s
             and a.f = b.f and a.a = b.a and a.id <> b.id group by 1, 2, 3, 4""").fetchall()
+    # a club plays one match a day: two items that one source has on the same day in two matches, or one against the other, are two clubs, even when
+    # another source mistakes one for the other (Andorra CF of Teruel and FC Andorra). Two items in one edition are not enough: PSG has two.
+    apart = set(con.execute("""with s as (select source_id, date, home_id id, away_id opp from claim.match where date is not null union select source_id, date, away_id, home_id from claim.match where date is not null),
+        c as (select s.* from s join team t on t.team_id = s.id where t.kind = 'club' and t.anchor <> 'name')
+        select distinct a.id, b.id from c a join c b using (source_id, date) where a.id <> b.id and a.opp <> b.opp""").fetchall()) if rows else set()
     found: dict[str, list] = defaultdict(list)
     for i, ia, b, ba, played in rows:
+        if (i, b) in apart:
+            continue
         if ANCHORS[ia] < ANCHORS[ba] or (ia == ba == "name" and i > b):
             found[i].append((set(played), b, ia, ANCHORS[ba]))
     join: dict[str, tuple[str, int]] = {}
@@ -108,16 +115,17 @@ def by_opponent(con, share: float = 0.9) -> int:
 
 def by_day(con) -> int:
     """What by_opponent leaves apart: two sources give the same club, in the same competition, on the same day and side, with the same score,
-    against two different clubs. It is one match all the same, so for that match the club is the one of the most trusted source that identifies it; the clubs stay
+    against two different clubs. It is one match all the same, so for that match the club is the one of the most trusted source that identifies it, or the
+    second team when a source says so (the others link the club); the clubs stay
     two everywhere else (a second team linked to the first, a refounded club). A claim of that match without a day, or with another one, follows.
     Where one source has that opponent against both clubs in the season, they are two matches and one of the days is wrong. Returns the claims changed."""
     con.execute("create or replace temp table _rank(s varchar, r integer)")
     bulk(con, "_rank", [{"s": s, "r": _rank(s)[0]} for (s,) in con.execute("select distinct source_id from claim.match").fetchall()])
     n = 0
     for col, opp in (("home_id", "away_id"), ("away_id", "home_id"), ("home_id", "away_id")):
-        con.execute(f"""create or replace temp table _day as with c as (select m.*, m.{col} x, m.{opp} y, r, t.anchor from claim.match m join _rank on _rank.s = m.source_id join team t on t.team_id = m.{col}
+        con.execute(f"""create or replace temp table _day as with c as (select m.*, m.{col} x, m.{opp} y, r, t.anchor, regexp_matches(t.name, '( II|[(]A[)]|Amateure)$') is_ii from claim.match m join _rank on _rank.s = m.source_id join team t on t.team_id = m.{col}
                 where hs is not null and date is not null and t.kind = 'club'),
-            g as (select comp, season, date, y, hs, a_s, arg_min(x, (anchor = 'name', r, source_id, x)) best from c group by all having count(distinct x) > 1),
+            g as (select comp, season, date, y, hs, a_s, arg_min(x, (not is_ii, anchor = 'name', r, source_id, x)) best from c group by all having count(distinct x) > 1),
             twice as (select distinct comp, season, date, y, hs, a_s from c group by comp, season, date, y, hs, a_s, source_id having count(distinct x) > 1)
             , moved as (select c.comp, c.season, y, hs, a_s, c.x, arg_min(g.best, (c.date, g.best)) best from g join c using (comp, season, date, y, hs, a_s) anti join twice using (comp, season, date, y, hs, a_s)
                 where c.x <> g.best and not exists (select 1 from c p join c q using (source_id, comp, season, y) where p.comp = c.comp and p.season = c.season and p.y = c.y and p.x = c.x and q.x = g.best) group by all)
@@ -166,6 +174,24 @@ def groups(claims: list[dict]) -> list[list[tuple[dict, bool]]]:
     return matches
 
 
+def turned(matches: list[list[tuple[dict, bool]]]) -> list[list[tuple[dict, bool]]]:
+    """A tie of a cup that one source writes the other way round and without a day («Lille-Lorient 1-0» for «Lorient-Lille 0-1»): the same score
+    mirrored, told by sources that never have both, is one match. A league and a tie of two legs have both in the same source."""
+    out: list[list[tuple[dict, bool]]] = []
+    for m in matches:
+        c, told = m[0][0], {x["source_id"] for x, _ in m}
+        for o in out:
+            p = o[0][0]
+            days = [x["date"] for x, _ in o + m if x["date"]]
+            near = not c["date"] or not p["date"] or max(days) - min(days) <= timedelta(10)
+            if c["hs"] is not None and c["home_id"] == p["away_id"] and (c["hs"], c["a_s"]) == (p["a_s"], p["hs"]) and near and not told & {x["source_id"] for x, _ in o}:
+                o += [(x, not sw) for x, sw in m]
+                break
+        else:
+            out.append(m)
+    return out
+
+
 def _view(c: dict, swap: bool) -> dict:
     if not swap:
         return c
@@ -195,7 +221,7 @@ def decide(vals: list[tuple[str, str, object]]) -> tuple[object, str, str]:
 FULL = {"complete": 2, "incomplete": 1, "partial": 1, "none": 0, None: 0}
 
 
-OWN_ARTICLE = {"wikipedia_en_cups", "wikipedia_en_grids", "wikipedia_en_finals", "wikipedia_it_finals", "wikipedia_it_before", "wikipedia_de"}      # these read the article of the edition itself
+OWN_ARTICLE = {"wikipedia_en_cups", "wikipedia_en_grids", "wikipedia_en_finals", "wikipedia_it_finals", "wikipedia_it_before", "wikipedia_de", "wikipedia_fr_cups", "wikipedia_es_cups"}      # these read the article of the edition itself
 
 
 def one_day(con) -> int:
@@ -277,7 +303,7 @@ def run(con) -> dict[str, int]:
     con.execute("create temp table _link(source_id varchar, key varchar, match_id varchar)")
     bulk(con, "_link", link)
     con.execute("update claim.match m set match_id = l.match_id from _link l where l.source_id = m.source_id and l.key = m.key")
-    return {"claims": len(link), "in another edition": moved, "namesakes by age": apart, "matches": len(out), "conflicts": len(conflicts), "people joined by their goals": sum(by_goals(con) for _ in range(3)) + by_same_goal(con), "by their national team": by_nation(con), "disputed scorers": scorers(con)}
+    return {"claims": len(link), "in another edition": moved, "namesakes by age": apart, "matches": len(out), "conflicts": len(conflicts), "people joined by their goals": sum(by_goals(con) for _ in range(3)) + by_same_goal(con), "one man under two identifiers": by_bridge(con), "by their national team": by_nation(con), "disputed scorers": scorers(con)}
 
 
 def _same_name(xs: set[str], ys: set[str]) -> str | None:
@@ -381,6 +407,22 @@ def by_same_goal(con) -> int:
             if x != y:
                 up[y] = x
     return _join_people(con, [{"a": a, "b": first(a), "n": seen[a]} for a in sorted(up)], "same goals")
+
+
+def by_bridge(con, minimum: int = 2) -> int:
+    """One man under two identifiers that nobody links: the item of an article and a Transfermarkt profile with the same name, who scored the
+    same goals (match, side, minute) at least `minimum` times, and neither with anybody else of that name. Returns the people joined."""
+    rows = con.execute("""with g as (select m.match_id, case when c.home_id = m.home_id then g.side else 1 - g.side end side, g.minute, g.person_id, p.name, p.qid, p.tm
+            from claim.goal g join claim.match c on c.source_id = g.source_id and c.key = g.key join match m on m.match_id = c.match_id
+            join person p on p.person_id = g.person_id where g.kind is distinct from 'o' and g.minute is not null)
+        select a.person_id, a.qid, a.name, b.person_id, b.name, count(distinct a.match_id || a.minute) n from g a join g b on a.match_id = b.match_id and a.side = b.side and a.minute = b.minute
+        where a.qid is not null and a.tm is null and b.tm is not null and b.qid is null group by all having n >= ? order by all""", [minimum]).fetchall()
+    name = lambda x: norm(re.sub(r"\s*\([^)]*\)$", "", x or ""))
+    same = [r for r in rows if name(r[2]) == name(r[4])]
+    a, b = Counter(r[0] for r in same), Counter(r[3] for r in same)
+    join = [r for r in same if a[r[0]] == b[r[3]] == 1]
+    con.executemany("update person set qid = ? where person_id = ?", [(r[1], r[3]) for r in join]) if join else None
+    return _join_people(con, [{"a": r[0], "b": r[3], "n": r[5]} for r in join], "same goals")
 
 
 def by_nation(con, years: int = 6) -> int:
@@ -500,7 +542,7 @@ def groups_split(claims: list[dict]) -> list[list[tuple[dict, bool]]]:
                 break
         else:
             merged.append(list(m))
-    return merged
+    return turned(merged)
 
 
 def _show(v) -> str:

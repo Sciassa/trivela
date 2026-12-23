@@ -92,12 +92,42 @@ Ordine completo del lavoro in `GLOBAL_HISTORY_MASTER_PLAN.md`.
 
 **Prossimo passo**: continuare la lettura di asromaultras.org (499 pagine su circa 4.000; un comando che riprende da dove era); marcatori di Spagna e Francia e coppe inglesi.
 
+## 23 dicembre 2026 (seguito): coppe di Spagna e Francia
+
+**Fatto**
+- **Lettori nuovi**: `romance_cups` (303 voci francesi e 189 spagnole di coppe e supercoppe, più 275 voci inglesi della Copa del Rey e della Coupe de France), `spanish` (riquadri spagnoli), `french_lineups` (formazioni scritte nelle voci francesi), lingua spagnola nelle voci di stagione dei club (127 voci).
+
+| Competizione | Partite prima | Partite ora | Con tutti i marcatori prima | Ora |
+|---|---|---|---|---|
+| Coupe de France | 2.425 | 12.560 | 1.786 | 4.039 |
+| Copa del Rey | 3.550 | 13.024 | 2.911 | 4.600 |
+| Coupe de la Ligue | 804 | 969 | 677 | 852 |
+| Ligue 1 | 8.842 | 8.842 | 7.547 | 7.715 |
+| Liga | 27.694 | 27.694 | 13.464 | 13.515 |
+| Division 1 | 21.666 | 21.666 | 6.030 | 6.077 |
+
+- **Formazioni francesi**: le partite prima del 2012 con i due undici passano da 128 a 1.908, pubblicabili. Quasi tutte vengono dalle voci del Saint-Étienne (1938–2012): è la storia di un club, non del campionato.
+- **Identità**: un cognome francese o spagnolo diventa una persona solo se in quella rosa e in quella stagione è uno solo (`Squads.short`); sullo stesso gol concorda con le altre fonti nel 97–98% dei casi. 78 persone divise tra Wikidata e Transfermarkt riunite (`by_bridge`).
+- **Calcio femminile trovato e tolto**: due voci di stagione dell'OL Lyonnes erano nell'elenco inglese dal primo giro e davano 10 partite a competizioni maschili. Tolte le voci; ora la ricostruzione si ferma se una squadra femminile compare.
+- **Doppioni tolti**: partite scritte al contrario senza giorno, mesi sbagliati, club con due elementi. Zero casi rimasti di risultato rovesciato raccontato da fonti separate.
+- **Seconde squadre**: le riserve tedesche collegate alla voce del club contavano come prima squadra.
+
+**Provato e non riuscito**
+- Marcatori dei **campionati** di Spagna e Francia prima del 2008: le voci di stagione in spagnolo e francese aggiungono poche decine di partite. Le altre raccolte trovate non sono libere o bloccano la lettura automatica (BDFutbol), e non si aggirano.
+- Vietare l'unione di due club solo perché una fonte li ha nella stessa edizione: il PSG ha due elementi e si divideva. La regola giusta è lo stesso giorno.
+
+**Resta aperto**
+- Copa del Rey e Coupe de France: molte partite dei primi turni non hanno giorno o marcatori, e il numero di partite attese non è ancora stabilito.
+- Una ventina di club sono uniti al loro successore (Halifax Town, Badajoz, Dukla Praga, Union Solingen): elenco e scelta in `HISTORICAL_GAPS.md`.
+
+**Prossimo passo**: coppe inglesi; Roma in lettura; partite attese delle coppe.
+
 ## Limiti e costi misurati
 
 | Voce | Misura |
 |---|---|
-| Magazzino `history.duckdb` | circa 260 MB, ricostruito in poco meno di tre minuti |
+| Magazzino `history.duckdb` | circa 290 MB, ricostruito in circa quattro minuti e mezzo |
 | Cache scaricata (voci e file fissati) | non versionata; si rifà con `fetch` |
-| File versionati in `data/history` | circa 9,6 MB (revisioni, elementi, tabelle controllate) |
+| File versionati in `data/history` | circa 14 MB (revisioni, elementi, tabelle controllate) |
 | Memoria per una ricostruzione | circa 3 GB |
 | Riproducibilità | due ricostruzioni complete confrontate tabella per tabella: uguali partite, gol, formazioni, persone, club e matrice; la lettura dei marcatori discordi non aveva un ordine (2 righe di differenza), corretta e riprovata sulle due copie |

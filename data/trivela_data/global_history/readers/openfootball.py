@@ -54,7 +54,7 @@ def load(con, reg: Register) -> dict:
         land = CC.get(cc or "", country)
         if (raw, land) not in names:
             q, _ = clubs.resolve(raw, land, y, SOURCE)
-            names[raw, land] = reg.team(name=raw, qid=q, tm=clubs.load().get(q or "", {}).get("tm"), key=f"{SOURCE}:{land}:{raw}", country=land)
+            names[raw, land] = reg.team(name=raw, qid=q, tm=clubs.known(q).get("tm"), key=f"{SOURCE}:{land}:{raw}", country=land)
         return names[raw, land]
 
     for repo, (country, _) in FILES.items():

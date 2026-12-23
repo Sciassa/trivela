@@ -209,9 +209,9 @@ def load_lang(con, reg: Register, lang: str) -> dict:
 
     def team(article: str | None, name: str, comp: str) -> str:
         q = items.get(article) if article else None
-        q = q if q in clubs.load() or q in clubs.same() else None
+        q = q if clubs.known(q) or q in clubs.same() else None
         q = q or (clubs.linked(None, name, where[comp], None, src) if comp in where else None) or clubs.linked(None, name, None, None, src)
-        x = clubs.load().get(q or "", {})
+        x = clubs.known(q)
         return reg.team(name=name or article, qid=q, tm=x.get("tm"), key=f"{lang}:{article or name}", country=x.get("country"))
 
     def person(link: str | None, name: str, whose: str, season: str) -> str:

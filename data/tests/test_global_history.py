@@ -15,11 +15,14 @@ from trivela_data.global_history.readers import (
     cup_articles,
     england,
     finals,
+    french_lineups,
     german_articles,
     italy_before,
     itwiki_seasons,
     league_grids,
     openfootball,
+    romance_cups,
+    spanish,
 )
 
 
@@ -839,3 +842,159 @@ def test_a_goal_scored_before_the_man_was_born_is_of_a_namesake(con, monkeypatch
 def test_the_english_table_has_one_club_for_a_name_that_changed():
     for name, qid in (("Ardwick", "Q50602"), ("Clapton Orient", "Q19595"), ("Swansea Town", "Q18659"), ("Chesterfield Town", "Q48935"), ("South Shields", "Q22098386")):
         assert clubs.resolve(name, "United Kingdom", None, "fjelstul_england")[0] == qid
+
+
+def test_a_surname_is_a_man_of_the_squad_only_when_nobody_else_can_be_meant(monkeypatch, tmp_path):
+    names = {"H": ["Hervé Revelli"], "P": ["Patrick Revelli"], "J": ["Jérémie Janot"], "C": ["Ivan Ćurković"], "X": ["Alain Merle"], "Y": ["Paul Merle"]}
+    s = _squads(monkeypatch, tmp_path, [["H", 1964, 1978], ["P", 1969, 1978], ["J", 1996, 2012], ["C", 1972, 1981], ["X", 1970, 1975], ["Y", None, None]], names)
+    assert s.short("C", "Revelli H", 1973) == ("H", "surname + initial + club + season") and s.short("C", "P. Revelli", 1973)[0] == "P"
+    assert s.short("C", "Revelli", 1973)[0] is None and s.short("C", "Revelli", 1965) == ("H", "surname + club + season")
+    assert s.short("C", "J.Janot", 2009)[0] == "J" and s.short("C", "K. Janot", 2009)[0] is None and s.short("C", "J. Janot", 1980)[0] is None
+    assert s.short("C", "Curkovic", 1975)[0] == "C"
+    assert s.short("C", "Merle", 1972)[0] is None and s.short("C", "A. Merle", 1972)[0] == "X"      # Paul Merle was there too, when is not known
+
+
+def test_the_two_sides_of_a_french_box():
+    s = french_lineups.side("Castaneda, Primard, Françoise {{yel|51}}, Mermet-Maréchal ({{suboff}}{{subon|65}} Clavelloux G.), [[Hervé Revelli|Revelli H]], K.Mirallas (D.Payet, {{70e}} (M.Rivière, {{84e}}))")
+    assert [p["name"] for p in s["start"]] == ["Castaneda", "Primard", "Françoise", "Mermet-Maréchal", "Revelli H", "K. Mirallas"] and s["start"][4]["link"] == "Hervé Revelli"
+    assert [(p["name"], p["on"], p["off"]) for p in s["bench"]] == [("Clavelloux G", 65, None), ("D. Payet", 70, 84), ("M. Rivière", 84, None)] and s["start"][3]["off"] == 65
+    lines = "A.Gorius – A. Casy, P. Garonnaire – L. Croccignani, J. Snella, N. Hibst – M. Mielkarek, I. Tax, A. Richier, J. Lauer, C. Roure"
+    assert len(french_lineups.side(lines)["start"]) == 11
+    men = "".join("{{Joueur feuille de match| {{FRA-d}} [[Homme " + c + "]] | numéro = 7 | sortie = 66 }} " for c in "ABCDEFGHIJK")
+    got = french_lineups.sides({"joueurs 1": men, "effectif 2": lines + ", D. Douze"})
+    assert len(got[0]["start"]) == 11 and got[0]["start"][0]["off"] == 66 and not got[1]["start"]             # twelve names: no line-up
+    assert not french_lineups.side("'''{{1re|mi-temps}} :''' Maisonnial, Dabo")["start"]
+
+
+def test_goals_written_before_the_man():
+    f = lambda x: [(g["name"], g["minute"], g["kind"]) for g in cup_articles.scorers(club_articles.goals_first(x))[0]]
+    assert f("{{but|15}} Diarrassouba<br>{{but|33}} {{but|65}} [[Wissam Ben Yedder|Ben Yedder]]") == [("Diarrassouba", 15, ""), ("Ben Yedder", 33, ""), ("Ben Yedder", 65, "")]
+    assert f("{{csc|9}} Daniokho <br> {{but|90+2|p}} Archimbaud") == [("Daniokho", 9, "o"), ("Archimbaud", 90, "p")]
+    assert f("[[Jean Baratte|Baratte]] {{But|52|3 = 86}}") == [("Baratte", 52, ""), ("Baratte", 86, "")]
+    assert not cup_articles.scorers(club_articles.goals_first("Thioune {{but|10}} <br /> {{but|24}}"))[1]        # the second goal has nobody
+
+
+def test_a_spanish_box_reads_like_an_english_one():
+    t = """{{Partidos
+|competición = Vuelta
+|fecha = {{fecha|12|10|1975}}
+|local = [[Real Club Deportivo Espanyol|R. C. D. Espanyol]]
+|resultado = 2:3''' (0:1)
+|visita = [[Club Atlético de Madrid|C. Atlético de Madrid]]
+|goleslocal = * {{gol|57}} [[Dani del Pozo]]
+* <small>({{asistencia}} [[Celso Borges]])</small> [[Emre Çolak|Çolak]] {{gol|63}}
+|golesvisita = [[Sergio Agüero|Agüero]] {{gol|24, 79|[[Tiros desde el punto penal|p.]]}}<br>[[Álvaro Arbeloa|Arbeloa]] {{gol|22|a.g.}}
+|refe = {{bandera|España}} [[Miguel Pérez Lasa]]
+}}"""
+    (m,), _ = cup_articles.parse(spanish.english(t))
+    assert (m["date"], m["score"], m["clean"], m["home"], m["referee"]) == (date(1975, 10, 12), (2, 3), True, "Real Club Deportivo Espanyol", "Miguel Pérez Lasa")
+    assert [[(g["name"], g["minute"], g["kind"]) for g in s] for s in m["goals"]] == [[("Dani del Pozo", 57, ""), ("Çolak", 63, "")], [("Agüero", 24, ""), ("Agüero", 79, "p"), ("Arbeloa", 22, "o")]]
+    assert spanish.english("|fecha = 6 de enero de 2011, 20:00") == "|date = 6 January 2011, 20:00"
+
+
+def test_the_editions_of_the_french_and_spanish_cups():
+    e = romance_cups.edition
+    assert e("fr", "Coupe de France de football 1957-1958") == ("FRA.CUP", 1957) and e("fr", "Finale de la Coupe de France de football 1957") == ("FRA.CUP", 1956)
+    assert e("fr", "Trophée des champions 1997") == ("FRA.SC", 1997) and e("fr", "Challenge des champions 1955") is None and e("fr", "Coupe de France féminine 2010-2011") is None
+    assert e("es", "Copa del Generalísimo de fútbol 1943") == ("ESP.CUP", 1942) and e("es", "Copa del Rey de fútbol 1986-87") == ("ESP.CUP", 1986) and e("es", "Copa de la Reina 2010") is None
+
+
+def test_a_second_team_is_not_the_club_and_a_division_is_not_a_name():
+    assert romance_cups.second("Olympique lyonnais", "Olympique lyonnais (b)") == "Olympique lyonnais B" and romance_cups.second("Athletic Club", "Athletic Club") is None
+    assert romance_cups.second("Real Madrid B", "Real Madrid B") is None
+    assert cup_articles.tidy("Lille OSC (D1)") == "Lille OSC" and cup_articles.tidy("Girondins de Bordeaux (Ligue 1)") == "Girondins de Bordeaux" and cup_articles.tidy("Red Star (Paris)") == "Red Star (Paris)"
+
+
+def test_a_french_table_of_results():
+    f = lambda x: [(m["home_name"], m["away_name"], m["score"], m["aet"], m["pens"]) for m in romance_cups.rows(x)]
+    assert f("""|-
+|[[Championnat de France de football 1946-1947|Division 1]] (D1)
+|align="center" bgcolor={{fc|c3 qualifié}}|'''[[Le Havre Athletic Club (football)|Le Havre AC]]'''
+|1 - 0
+|[[Football Club de Rouen 1899|FC Rouen]]
+|[[Championnat de France de football 1946-1947|Division 1]] (D1)
+|-
+| [[Clermont Foot Auvergne 63|Clermont Foot]] (Nat.) || 0 - 0 {{ap}}, 5-4 {{tab}} || '''[[RC Strasbourg]]''' (D1)
+|}""") == [("Le Havre AC", "FC Rouen", (1, 0), None, None), ("Clermont Foot (Nat.)", "RC Strasbourg (D1)", (0, 0), True, (5, 4))]
+    two = "|[[Division 1]] (D1)\n|bgcolor={{fc|c3}}|[[Toulouse Football Club|'''Toulouse FC''']]\n| 2 - 0 || '''5 - 3''' || 3 - 3 ||[[FC Sochaux]]\n|[[Division 1]] (D1)"
+    assert f(two) == [("Toulouse FC", "FC Sochaux", (2, 0), None, None), ("FC Sochaux", "Toulouse FC", (3, 3), None, None)]
+    assert f(two.replace("5 - 3", "5 - 2")) == [] and f("|Total\n|2 - 1\n|3") == []
+
+
+def test_an_item_and_a_profile_are_one_man_when_they_scored_the_same_goals(con):
+    persons(con, ("Q1", "Cédric Barbosa", "Q1"), ("t1", "Cédric Barbosa", None), ("Q2", "Rod Fanni", "Q2"), ("t2", "Rod Fanni", None), ("Q3", "Alan Smith", "Q3"), ("t3", "John Smith", None))
+    con.execute("update person set tm = substr(person_id, 2), qid = null where person_id like 't%'")
+    goals = lambda who: [[(0, who[0], ""), (0, who[2], "")], [(0, who[0], ""), (0, who[1], ""), (0, who[2], "")]]
+    for s, who in (("transfermarkt", ("t1", "t2", "t3")), ("wikipedia_fr_clubs", ("Q1", "Q2", "Q3"))):
+        x, y = goals(who)
+        fill(con, (s, "1", "h", "a", 2, 0, "2001-09-02", "complete", x), (s, "2", "h", "b", 3, 0, "2001-10-02", "complete", y))
+    con.execute("update claim.goal set name = null, minute = case person_id when 't1' then 18 when 'Q1' then 18 when 't2' then 40 when 'Q2' then 40 else 70 end")
+    assert reconcile.run(con)["one man under two identifiers"] == 1                             # one goal in common, or another first name, is not enough
+    assert con.execute("select qid from person where person_id = 't1'").fetchall() == [("Q1",)]
+    assert {r[0] for r in con.execute("select distinct person_id from claim.goal").fetchall()} == {"t1", "Q2", "t2", "Q3", "t3"}
+
+
+def test_a_month_written_wrong_is_the_same_match():
+    slip = club_articles.wrong_day
+    assert slip(date(2020, 7, 19), date(2020, 8, 19), (0, 0)) and slip(date(2020, 12, 5), date(2021, 1, 5), (1, 1)) and slip(date(2016, 3, 15), date(2016, 4, 13), (2, 0))
+    assert not slip(date(2020, 7, 19), date(2020, 8, 3), (1, 1)) and not slip(date(2020, 7, 19), date(2020, 9, 19), (2, 0))
+
+
+def test_a_tie_written_the_other_way_round_is_one_match():
+    c = lambda s, h, a, hs, a_s, d: {"source_id": s, "key": f"{s}{h}{hs}{d}", "home_id": h, "away_id": a, "hs": hs, "a_s": a_s, "date": d, "goals_told": "none"}
+    day = date(2006, 2, 1)
+    (m,) = reconcile.groups_split([c("wikipedia_en_clubs", "lorient", "lille", 0, 1, day), c("wikipedia_en_cups", "lille", "lorient", 1, 0, None)])
+    assert {x["source_id"]: sw for x, sw in m} == {"wikipedia_en_clubs": False, "wikipedia_en_cups": True} or {x["source_id"]: sw for x, sw in m} == {"wikipedia_en_clubs": True, "wikipedia_en_cups": False}
+    two = [c("wikipedia_en_cups", "a", "b", 1, 0, None), c("wikipedia_en_cups", "b", "a", 0, 1, None)]
+    assert len(reconcile.groups_split(two)) == 2 and len(reconcile.groups_split([*two, c("wikipedia_en_clubs", "a", "b", 1, 0, day)])) == 2          # two legs
+    assert len(reconcile.groups_split([c("wikipedia_en_clubs", "a", "b", 1, 0, day), c("wikipedia_en_cups", "b", "a", 0, 2, None)])) == 2
+
+
+def test_a_reserve_side_known_by_a_link_never_answers_to_a_name():
+    assert clubs.known("Q12217")["tm"] == "6767" and "Q12217" not in clubs.load() and clubs.known(None) == {}
+    assert clubs.resolve("Real Madrid Castilla", "Spain", 1980)[0] != "Q12217"
+
+
+def test_a_second_team_linked_to_the_article_of_the_club_is_not_the_club():
+    assert clubs.second("FC St. Pauli", "FC St. Pauli II") and clubs.second("FC Bayern München", "Bayern München Amat.")
+    assert not any(clubs.second(a, n) for a, n in (("VfB Stuttgart II", "VfB Stuttgart II"), (None, "VfB Stuttgart II"), ("Willem II (club)", "Willem II"), ("FC St. Pauli", "St. Pauli")))
+    assert german_articles.reserve("FC Bayern München", "Bayern München Amat.") == "FC Bayern München II"
+
+
+def test_the_names_of_a_womens_side_are_told_from_those_of_men():
+    assert all(clubs.WOMEN.search(x) for x in ("Arsenal W.F.C.", "OL Lyonnes", "VfL Wolfsburg (women)", "FC Barcelona Femení", "Football Club Féminin Juvisy Essonne"))
+    assert not any(clubs.WOMEN.search(x) for x in ("Wolverhampton Wanderers F.C.", "Olympique lyonnais", "Olympique de Marseille", "AFC Wimbledon", "W Connection F.C."))
+
+
+def test_two_clubs_that_play_on_the_same_day_are_never_joined(con):
+    store.bulk(con, "team", [{"team_id": i, "kind": "club", "name": i, "anchor": a} for i, a in (("fc andorra", "transfermarkt"), ("andorra cf", "wikidata"), *((x, "transfermarkt") for x in "abcd"))])
+    right = [("wikipedia_es_cups", str(n), "andorra cf", x, 1, n, f"1990-10-0{n}", "none", []) for n, x in enumerate("abc", 1)]
+    wrong = [("wikipedia_en_cups", str(n), "fc andorra", x, 1, n, f"1990-10-0{n}", "none", []) for n, x in enumerate("abc", 1)]
+    fill(con, *right, *wrong)
+    con.execute("begin")
+    assert reconcile.by_opponent(con) == 1                                                      # nobody has both: one club under two items
+    con.execute("rollback")
+    con.execute("begin")
+    con.execute("insert into claim.match by name select * replace ('9' as key, 'fc andorra' as home_id, 'd' as away_id, date '1990-10-09' as date) from claim.match where source_id = 'wikipedia_es_cups' and key = '1'")
+    assert reconcile.by_opponent(con) == 1                                                      # two links for one club in one article
+    con.execute("rollback")
+    con.execute("insert into claim.match by name select * replace ('9' as key, 'fc andorra' as home_id, 'd' as away_id) from claim.match where source_id = 'wikipedia_es_cups' and key = '1'")
+    assert reconcile.by_opponent(con) == 0
+
+
+def test_a_small_namesake_does_not_take_the_matches_of_the_known_club():
+    assert clubs.resolve("RCD Español", "Spain")[0] == clubs.resolve("Espanol", None)[0] == "Q8780" and clubs.resolve("Oviedo", "Spain", 1950)[0] == "Q271574"
+    assert clubs.resolve("Astur CF", "Spain")[0] == "Q2292703"
+
+
+def test_the_spanish_super_cup_of_january_closes_the_season():
+    e = cup_articles.edition
+    assert e("2022 Supercopa de España") == ("ESP.SC", 2021) and e("2018 Supercopa de España") == ("ESP.SC", 2018) and romance_cups.edition("es", "Supercopa de España 2020") == ("ESP.SC", 2019)
+    assert club_articles.OUT.search("Supercopa de Cataluña") and not club_articles.OUT.search("Supercopa de España")
+
+
+def test_a_match_of_the_second_team_is_not_given_to_the_club(con):
+    store.bulk(con, "team", [{"team_id": i, "kind": "club", "name": n, "anchor": a} for i, n, a in (("jena", "Carl Zeiss Jena", "transfermarkt"), ("jena ii", "Carl Zeiss Jena II", "name"), ("bayern", "Bayern", "transfermarkt"))])
+    fill(con, ("wikipedia_en_clubs", "1", "jena", "bayern", 0, 2, "1993-08-25", "none", []), ("wikipedia_de", "1", "jena ii", "bayern", 0, 2, "1993-08-25", "none", []))
+    reconcile.by_day(con)
+    assert {r[0] for r in con.execute("select home_id from claim.match").fetchall()} == {"jena ii"}

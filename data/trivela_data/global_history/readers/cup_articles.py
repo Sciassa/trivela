@@ -52,6 +52,10 @@ def edition(title: str) -> tuple[str, int] | None:
         y -= 0 if "tschammer" in title.lower() else 1  # «1956 European Cup Final» closes 1955/56; the Tschammerpokal ran from summer to winter
     if comp == "GER.CH" and not m.group(2):
         y -= 1                                         # «1903 German football championship» was played in the spring that closes 1902/03
+    if comp == "ESP.CUP" and not m.group(2) and "final" not in title.lower():
+        y -= 1                                         # «1930 Copa del Rey»: a cup of the spring, after the league
+    if comp == "ESP.SC" and y >= 2020 and not m.group(2):
+        y -= 1                                         # since 2020 the Spanish Super Cup is played in January
     if comp == "EUR.EC" and y >= 1992:
         return None
     return comp, y
@@ -196,6 +200,14 @@ def _name(t: str) -> str | None:
     return t if re.search(r"[^\W\d_]{2,}", t) and not re.fullmatch(r"(?:pen|og|o\.g|aet|and|min)\.?", t, re.IGNORECASE) else None
 
 
+DIVISION = re.compile(r"\s*(?:\((?:[DLRN]\s?\d|DH[^()]*|DHR|CFA\s?2?|Ligue \d|N|Nat\w*[^()]*|\d|\d(?:th|e)\b[^()]{0,14}|am\.?|PH[R]?|PL)\)|20px\|\S+)$")
+
+
+def tidy(name: str) -> str:
+    """«Lille OSC (D1)», «US Fougères (5)»: the division is not part of the name."""
+    return DIVISION.sub("", name)
+
+
 def number(s: str) -> int | None:
     m = re.search(r"\d[\d.,\s]*", plain(s).split("(")[0])
     n = int(re.sub(r"\D", "", m.group())) if m else 0
@@ -222,7 +234,7 @@ def parse(text: str) -> tuple[list[dict], list[dict]]:
         g1, c1 = scorers(f.get("goals1", ""))
         g2, c2 = scorers(f.get("goals2", ""))
         pens = score(f.get("penaltyscore", ""))
-        box.append({"pos": a, "date": day(f.get("date", "")), "home": link(f["team1"]), "away": link(f["team2"]), "home_name": plain(f["team1"]), "away_name": plain(f["team2"]), "score": sc,
+        box.append({"pos": a, "date": day(f.get("date", "")), "home": link(f["team1"]), "away": link(f["team2"]), "home_name": tidy(plain(f["team1"])), "away_name": tidy(plain(f["team2"])), "score": sc,
                     "goals": [g1, g2], "clean": c1 and c2, "aet": f.get("aet", "").strip().lower() in ("y", "yes", "aet", "true", "1") or bool(re.search(r"a\.?e\.?t", plain(f.get("score", "")))) or None,
                     "pens": pens, "referee": plain(f.get("referee", "")).split(" (")[0] or None, "attendance": number(f.get("attendance", "")), "venue": plain(f.get("stadium", "")) or None,
                     "round": plain(f.get("round", "")) or None, "note": plain(f.get("score", ""))})
@@ -244,7 +256,7 @@ def parse(text: str) -> tuple[list[dict], list[dict]]:
                     if (sc := score(str(v))) and x and y:
                         h, w = (x, y) if n == 0 else (y, x)
                         sc = sc[::-1] if n and mirror else sc
-                        only.append({"pos": a, "home": link(h), "away": link(w), "home_name": plain(h), "away_name": plain(w), "score": sc, "leg": n + 1 if two else None})
+                        only.append({"pos": a, "home": link(h), "away": link(w), "home_name": tidy(plain(h)), "away_name": tidy(plain(w)), "score": sc, "leg": n + 1 if two else None})
     return box, only
 
 
@@ -256,13 +268,14 @@ def load(con, reg: Register) -> dict:
     labels: dict[str, set[str]] = {}                   # what a name without a link is linked to elsewhere in these articles
 
     def team(article: str | None, name: str) -> str:
+        article = None if clubs.second(article, name) else article
         k = article or name
         if k not in teams:
             q = items.get(article) if article else None
             if not article and len(labels.get(name, ())) == 1:
                 q = next(iter(labels[name]))
             q = clubs.linked(q, name, None, None, SOURCE)
-            teams[k] = reg.team(name=name or article, qid=q, tm=clubs.load().get(q or "", {}).get("tm"), key=f"en:{k}", country=clubs.load().get(q or "", {}).get("country"))
+            teams[k] = reg.team(name=name or article, qid=q, tm=clubs.known(q).get("tm"), key=f"en:{k}", country=clubs.known(q).get("country"))
         return teams[k]
 
     seen: dict[tuple, dict] = {}
@@ -278,7 +291,7 @@ def load(con, reg: Register) -> dict:
         box, only = parse(pages.text(asked))
         for m in [*box, *only]:
             for a, n in ((m["home"], m["home_name"]), (m["away"], m["away_name"])):
-                if a and items.get(a):
+                if a and items.get(a) and not clubs.second(a, n):
                     labels.setdefault(n, set()).add(items.get(a))
         articles.append((asked, final, *e, box, only))
     # the clubs are named after every article is read: «AS Roma» and «A.S. Roma» are one club when the same match is told twice

@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import csv
 import json
+import re
 import time
 import urllib.parse
 import urllib.request
@@ -258,3 +259,34 @@ class Squads:
             if hits:
                 return None, f"ambiguous: {len(hits)}"
         return None, "unknown"
+
+    def short(self, club: str | None, name: str, year: int) -> tuple[str | None, str]:
+        """«J. Janot», «Revelli H», «Curkovic»: a surname, with or without initials, of a man who was at the club that season. Only when no
+        other man of the club could be the one written, those whose years are not known included."""
+        q, how = self.find(club, name, (year, year))
+        if q or how.startswith("ambiguous"):
+            return q, how
+        key = (club or "", "~" + norm(name), year, year)
+        if self.decided:
+            return self.decided.get(key, (None, "unknown"))
+        words = re.findall(r"[^\W\d_](?:[^\W\d_]|['’])*\.?", name)
+        first = [w.rstrip(".") for w in words if w.endswith(".") or len(w) == 1]
+        last = norm(" ".join(w for w in words if not (w.endswith(".") or len(w) == 1))).split()
+        if not last or len(" ".join(last)) < 3 or len(first) > 2:
+            return None, "unknown"
+        men, unsure = set(), set()
+        for n, xs in self.of.get(club or "", {}).items():
+            w = n.split()
+            if len(w) <= len(last) and first or w[-len(last):] != last or (first and w[0][:1] != norm(first[0])[:1]):
+                continue
+            for p, a, b in xs:
+                if not a and not b:
+                    unsure.add(p)
+                elif (a is None or a <= year + 1) and (b is None or b >= year):
+                    men.add(p)
+        if len(men) != 1 or unsure - men:
+            return None, "unknown" if not men else "ambiguous"
+        q, how = next(iter(men)), "surname + initial + club + season" if first else "surname + club + season"
+        if self.shared:
+            ASKED[key] = (q, how)
+        return q, how

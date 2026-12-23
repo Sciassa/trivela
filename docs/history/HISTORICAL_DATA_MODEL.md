@@ -62,6 +62,15 @@ Stati (`status`): `played`, `awarded` (a tavolino), `abandoned`, `void`, `not_pl
 
 Nessun valore si media e nessun gol si aggiunge per far tornare un totale.
 
+## Quando due righe sono la stessa partita, lo stesso club o la stessa persona
+
+- **Partita scritta al contrario**: in una coppa, lo stesso risultato rovesciato e senza giorno («Lille–Lorient 1-0» per «Lorient–Lille 0-1») è la stessa partita se nessuna fonte le ha tutte e due (`reconcile.turned`). Andata e ritorno stanno sempre insieme nella stessa fonte.
+- **Mese o anno sbagliato**: due voci della stessa lingua con la stessa partita a un mese (o un anno) di distanza sono una partita (`club_articles.wrong_day`). Un pareggio può essere stato rigiocato sullo stesso campo, quindi lì vale solo lo stesso giorno di un altro mese.
+- **Club diversi**: due club che una fonte fa giocare lo stesso giorno in due partite non si uniscono mai, anche se un'altra fonte li confonde.
+- **Seconda squadra**: «St. Pauli II» collegato alla voce del St. Pauli è la seconda squadra. Le riserve note solo da un collegamento stanno in `data/history/clubs_linked.csv`: hanno un'identità, ma nessun nome porta a loro.
+- **Una persona con due identificativi**: un elemento Wikidata senza Transfermarkt e un profilo Transfermarkt senza elemento sono la stessa persona se hanno lo stesso nome, almeno due gol uguali (partita, lato, minuto) e nessun altro candidato (`reconcile.by_bridge`).
+- **Solo uomini**: la ricostruzione si ferma con un errore se una partita ha una squadra femminile (`clubs.WOMEN`); le persone collegate si controllano su Wikidata con il comando `men`.
+
 ## Stati della matrice
 
 | Stato | Quando |

@@ -43,7 +43,7 @@ def api(lang: str, **params) -> dict:
 
 
 COLLECTIONS = {"league_seasons": "en", "cups_en": "en", "club_seasons_en": "en", "club_seasons_it": "it", "club_seasons_fr": "fr", "club_seasons_ca": "ca",
-               "finals_en": "en", "finals_it": "it", "finals_de": "de", "italy_before_1929": "it"}      # data/history/wiki_<name>.json
+               "finals_en": "en", "finals_it": "it", "finals_de": "de", "italy_before_1929": "it", "cups_fr": "fr", "cups_es": "es", "club_seasons_es": "es"}      # data/history/wiki_<name>.json
 
 
 class Pages:

@@ -6,10 +6,10 @@ import csv
 import importlib
 import time
 
-from . import coverage, people, reconcile
+from . import clubs, coverage, people, reconcile
 from .store import DB, HERE, PLATFORM, Register, bulk, create
 
-READERS = ("existing", "early_world_cups", "england", "united", "league_grids", "openfootball", "internationals", "cup_articles", "finals", "german_articles", "club_world_cup", "italy_before", "club_articles", "itwiki_seasons", "asroma")  # modules of readers/, in order: the anchors of identity first
+READERS = ("existing", "early_world_cups", "england", "united", "league_grids", "openfootball", "internationals", "cup_articles", "finals", "german_articles", "club_world_cup", "italy_before", "club_articles", "romance_cups", "itwiki_seasons", "asroma")  # modules of readers/, in order: the anchors of identity first
 
 
 def catalogue() -> list[dict]:
@@ -44,6 +44,9 @@ def build(path=None, readers=READERS, log=print):
     unknown = con.execute("select distinct source_id from claim.match where source_id not in (select source_id from source)").fetchall()
     if unknown:
         raise ValueError(f"claims of sources without a line in sources.csv: {unknown}")
+    women = [r for r in con.execute("select distinct source_id, doc, home_name, away_name from claim.match").fetchall() if clubs.WOMEN.search(r[2] or "") or clubs.WOMEN.search(r[3] or "")]
+    if women:
+        raise ValueError(f"women's football in a men's warehouse: {women[:5]}")
     log(f"names decided with the squads of Wikidata: {people.record()}")
     reg.write()
     con.execute("""insert into team_name select source_id, nm, null, id, min(y), max(y), null from (

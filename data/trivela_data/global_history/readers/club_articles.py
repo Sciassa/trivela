@@ -21,36 +21,39 @@ from concurrent.futures import ProcessPoolExecutor
 
 from ...history import parse as itparse
 from ...wp_euro import _templates
-from .. import clubs, comps
+from .. import clubs, comps, people
 from ..store import Batch, Register
 from ..wiki import Items, Pages
 from . import cup_articles as cup
+from . import french_lineups, spanish
+from .french_lineups import eleven
 
-LANGS = ("en", "it", "fr", "ca")
-SOURCES = {"en": "wikipedia_en_clubs", "it": "wikipedia_it_clubs_abroad", "fr": "wikipedia_fr_clubs", "ca": "wikipedia_ca_clubs"}
+LANGS = ("en", "it", "fr", "ca", "es")
+SOURCES = {"en": "wikipedia_en_clubs", "it": "wikipedia_it_clubs_abroad", "fr": "wikipedia_fr_clubs", "ca": "wikipedia_ca_clubs", "es": "wikipedia_es_clubs"}
 REJECT = 3
 GRIDS = {"ENG.D1", "ENG.PL", "ENX.2", "ENX.3", "ENX.4", "ESP.L", "FRA.D1", "FRA.L1", "GER.BL", "ITA.A"}
 LEAGUE_OF = {"Monaco": "France", "Andorra": "Spain"}      # clubs that play in the league of another country
 
 OUT = re.compile(r"friendl|pre-?season|preseason|amical|amichevol|préparation|preparation|précampionato|precampionato|tourn[ée]e|\btour\b|testimonial|reserve|réserve|youth|academy|under-|\bU-?\d\d"
-                 r"|jeunes|gambardella|women|ladies|fémin|femminil|équipe de france|catalunya|catalogne|regional|régional|mancomunado|ligapokal|premier league cup|premier league asia|emirates cup|audi cup"
-                 r"|trofeo|trophy(?! final)|trophée (?!des champions)|copa de la liga|hat-trick|tripl|debut|first goal|appearances", re.IGNORECASE)
+                 r"|jeunes|gambardella|women|ladies|fémin|femminil|équipe de france|catalunya|catalu[nñ]a|catalogne|regional|régional|mancomunado|ligapokal|premier league cup|premier league asia|emirates cup|audi cup"
+                 r"|amistos|pretemporada|filial|juvenil|femenin|\bgira\b|copa catalu|mancomunad|trofeo|trophy(?! final)|trophée (?!des champions)|copa de la liga|hat-trick|tripl|debut|first goal|appearances", re.IGNORECASE)
 CUP: tuple[tuple[str, str], ...] = (
-    (r"conference league|ligue (europa )?conférence", "EUR.UECL"), (r"europa league|ligue europa|c3 europa", "EUR.UEL"), (r"intertoto", "EUR.IT"),
-    (r"(uefa|european) super ?cup|supercoppa (uefa|europea|d'europa)|supercoupe (de l'uefa|d'europe|de l'union)", "EUR.SC"),
-    (r"champions league|ligue des champions|european cup(?! winners)|coppa dei campioni|coupe des (clubs )?champions|coupe d'europe des clubs champions", "EUR.UCL"),
-    (r"cup winners|coppa delle coppe|coupe des (vainqueurs de )?coupes|coupe d'europe des vainqueurs", "EUR.CWC"), (r"fairs cup|coppa delle fiere|villes de foires", "EUR.FC"),
-    (r"uefa cup|coppa uefa|coupe (de l')?uefa|coupe de l'union", "EUR.UC"), (r"intercontinental", "WOR.IC"), (r"club world (cup|championship)|mondiale? per club|coupe du monde des clubs|mondial des clubs", "WOR.CWC"),
-    (r"supercopa de españa|supercopa|supercoppa di spagna|supercoupe d'espagne", "ESP.SC"), (r"copa del rey|copa del general[ií]simo|coppa del re\b|coppa del general|coppa di spagna|coupe du roi|coupe d'espagne|copa del presidente", "ESP.CUP"),
+    (r"conference league|ligue (europa )?conférence|liga (europa )?conferencia", "EUR.UECL"), (r"europa league|ligue europa|c3 europa|liga europa", "EUR.UEL"), (r"intertoto", "EUR.IT"),
+    (r"(uefa|european) super ?cup|supercoppa (uefa|europea|d'europa)|supercoupe (de l'uefa|d'europe|de l'union)|supercopa de (europa|la uefa)", "EUR.SC"),
+    (r"champions league|ligue des champions|european cup(?! winners)|coppa dei campioni|coupe des (clubs )?champions|coupe d'europe des clubs champions|liga de campeones|copa de (europa|campeones)", "EUR.UCL"),
+    (r"cup winners|coppa delle coppe|coupe des (vainqueurs de )?coupes|coupe d'europe des vainqueurs|recopa", "EUR.CWC"), (r"fairs cup|coppa delle fiere|villes de foires|copa de ferias|ciudades en feria", "EUR.FC"),
+    (r"uefa cup|coppa uefa|coupe (de l')?uefa|coupe de l'union|copa de la uefa", "EUR.UC"), (r"intercontinental", "WOR.IC"), (r"club world (cup|championship)|mondiale? per club|coupe du monde des clubs|mondial des clubs|mundial de clubes", "WOR.CWC"),
+    (r"supercopa de españa|supercopa|supercoppa di spagna|supercoupe d'espagne", "ESP.SC"), (r"copa del rey|copa del general[ií]simo|coppa del re\b|coppa del general|coppa di spagna|coupe du roi|coupe d'espagne|copa del presidente|copa de españa|copa de s\. ?m", "ESP.CUP"),
     (r"troph[ée]e des champions|challenge des champions|supercoppa di francia", "FRA.SC"), (r"coupe de la ligue|coppa di lega|coppa della lega", "FRA.LC"), (r"coupe de france|coppa di francia", "FRA.CUP"),
     (r"\bfa cup\b", "ENG.FAC"), (r"league cup|efl cup|milk cup|littlewoods|rumbelows|coca[- ]cola cup|worthington cup|carling cup|capital one cup|carabao cup", "ENG.LC"),
     (r"(charity|community) shield", "ENG.CS"), (r"dfb[- ]?pokal|german cup|coppa di germania|coupe d'allemagne", "GER.CUP"), (r"(dfl|dfb|german|beckenbauer)[- ]super ?cup", "GER.SC"),
     (r"coppa italia|coupe d'italie", "ITA.CUP"), (r"supercoppa italiana", "ITA.SC"),
 )
 LEAGUE = re.compile(r"liga|ligue 1|ligue 2|division|championnat|primera|segunda|premier league|bundesliga|championship|\bleague\b|campionato|girone d|girone di (andata|ritorno)|serie a"
-                    r"|matchs? (aller|retour)|matches (aller|retour)|journée|matchday|\bround \d|\bj\d", re.IGNORECASE)
+                    r"|matchs? (aller|retour)|matches (aller|retour)|journée|matchday|jornada|\bround \d|\bj\d", re.IGNORECASE)
 TITLE = {"en": re.compile(r"^(\d{4})(?:[–-]\d{2,4})?(?: in)? (.+?) season$"), "fr": re.compile(r"^Saison (\d{4})(?:-\d{2,4})? (?:du |de la |de l'|de l’|des |de |d')(.+)$"),
-         "it": re.compile(r"^(.+?) (\d{4})(?:-\d{2,4})?$"), "ca": re.compile(r"^Temporada (\d{4})(?:-\d{2,4})? (?:del |de la |de l'|de )(.+)$")}
+         "it": re.compile(r"^(.+?) (\d{4})(?:-\d{2,4})?$"), "ca": re.compile(r"^Temporada (\d{4})(?:-\d{2,4})? (?:del |de la |de l'|de )(.+)$"),
+         "es": re.compile(r"^(?:Anexo:)?Temporada (\d{4})(?:[-–/]\d{2,4})? (?:del |de la |de los |de )(.+)$")}
 # Catalan headings, closest first. A heading that names nothing here («Resultats», «Fase final») leaves the question open: the match counts only
 # when another source has it with the same clubs and the same score.
 CA: tuple[tuple[str, str | None], ...] = (
@@ -64,7 +67,7 @@ CA_MONTHS = {"gener": "January", "febrer": "February", "març": "March", "abril"
 
 def subject(lang: str, title: str) -> tuple[str, int] | None:
     """(club as the title names it, first year); None for an article of another kind."""
-    if re.search(r"women|feme|fémin|femminile|ladies|rugby|basket|reserves|\bB season| B$|under|youth", title, re.IGNORECASE):
+    if re.search(r"women|feme|fémin|femminile|ladies|lyonnes|marseillaises|rugby|basket|reserves|\bB season| B$|under|youth", title, re.IGNORECASE):
         return None
     m = TITLE[lang].match(title)
     if not m:
@@ -165,7 +168,7 @@ def fr_day(s: str, y0: int):
     if m and m.group(2) in FR_MONTHS:
         mo = FR_MONTHS[m.group(2)]
         y = int(m.group(3)) if m.group(3) else y0 if mo >= 7 else y0 + 1
-    elif m := re.search(r"\b(\d{1,2})/(\d{1,2})/(\d{4})\b", p):
+    elif m := re.search(r"\b(\d{1,2})[/ ](\d{1,2})[/ ](\d{4})\b", p):
         mo, y = int(m.group(2)), int(m.group(3))
     else:
         return None
@@ -175,6 +178,25 @@ def fr_day(s: str, y0: int):
         return None
 
 
+def wrong_day(a, b, score) -> bool:
+    """«19 juillet» for the semi-final of 19 August, 15 March for 13 April: two articles give the same match two days. The same day of the month
+    before or after, or of another year, is a slip; so is any day within a month when somebody won (only a draw is played again on the same ground)."""
+    return a.day == b.day and abs((a.year - b.year) * 12 + a.month - b.month) in (1, 12) or score[0] != score[1] and abs((a - b).days) <= 31
+
+
+def goals_first(field: str) -> str:
+    """«{{but|52}} [[Lefebvre]]»: the only man of a line is written after his goals; here he is put before them."""
+    s = re.sub(r"\{\{\s*lien\s*\|([^{}]*)\}\}", lambda m: next((x.split("=", 1)[1] for k in ("texte", "trad", "fr") for x in m[1].split("|") if x.strip().startswith(k + "=")), m[1].split("|")[0]), field or "", flags=re.IGNORECASE)
+    s = re.sub(r"(\{\{\s*(?:but|goal)\b[^{}]*)", lambda m: re.sub(r"\|\s*\d\s*=\s*", "|", m[1]), s, flags=re.IGNORECASE)
+    s = re.sub(r"\{\{\s*csc\s*(?=[|}])", "{{ogoal", s, flags=re.IGNORECASE)
+    s = re.sub(r"(\{\{\s*(?:but|goal)\b[^{}]*\|)\s*p\.?\s*(?=[|}])", r"\1pen", s, flags=re.IGNORECASE)
+    out = []
+    for line in re.split(r"<br\s*/?\s*>|\{\{\s*clr\s*\}\}|\n", s, flags=re.IGNORECASE):
+        m = re.fullmatch(r"\s*\*?\s*((?:\{\{\s*(?:but|goal|ogoal)\b[^{}]*\}\}[\s,]*(?:et\s)?)+)(\[\[[^\[\]]+\]\]|[^\[\]{}<>|(]+)((?:\s*\([^()]*\))*(?:\s*\{\{[^{}]*\}\})*\s*)", line, re.IGNORECASE)
+        out.append(f"{m[2].strip()} {m[1]}{m[3]}" if m and re.search(r"[^\W\d_]{2}", m[2]) else line)
+    return "<br>".join(out)
+
+
 def feuilles(text: str, y0: int) -> list[dict]:
     """The `{{Feuille de match}}` of a French article, in the shape of `cup_articles.parse`."""
     t, out = re.sub(r"<!--.*?-->", "", text, flags=re.DOTALL), []
@@ -182,9 +204,9 @@ def feuilles(text: str, y0: int) -> list[dict]:
         tn, f = cup.fields(t[a + 2:b - 2])
         if tn != "feuille de match" or not (f.get("équipe 1") and f.get("équipe 2")):
             continue
-        g1, c1 = cup.scorers(f.get("buts 1", ""))
-        g2, c2 = cup.scorers(f.get("buts 2", ""))
-        out.append({"pos": a, "date": fr_day(f.get("date", ""), y0), "home": cup.link(f["équipe 1"]), "away": cup.link(f["équipe 2"]), "home_name": cup.plain(f["équipe 1"]), "away_name": cup.plain(f["équipe 2"]),
+        g1, c1 = cup.scorers(goals_first(f.get("buts 1", "")))
+        g2, c2 = cup.scorers(goals_first(f.get("buts 2", "")))
+        out.append({"pos": a, "sides": french_lineups.sides(f), "date": fr_day(f.get("date", ""), y0), "home": cup.link(f["équipe 1"]), "away": cup.link(f["équipe 2"]), "home_name": cup.plain(f["équipe 1"]), "away_name": cup.plain(f["équipe 2"]),
                     "score": cup.score(re.sub(r"\{\{\s*(?:rouge|vert|orange|gagné|score)\s*\|([^{}]*)\}\}", r"\1", f.get("score", ""))), "goals": [g1, g2], "clean": c1 and c2,
                     "aet": bool(re.search(r"a\.?\s?p\.?|prolong", cup.plain(f.get("score", "")), re.IGNORECASE)) or None, "pens": cup.score(f.get("score tab", "") or f.get("tirs au but", "")),
                     "referee": cup.plain(f.get("arbitre", "")).split(" (")[0].removeprefix("Mr. ").removeprefix("M. ") or None, "attendance": cup.number(f.get("affluence", "")),
@@ -219,7 +241,7 @@ def read(job: tuple[str, str, int, str]) -> list[dict]:
     if lang == "it":
         found = incontri(text)
     else:
-        text = catalan(text) if lang == "ca" else text
+        text = catalan(text) if lang == "ca" else spanish.english(text) if lang == "es" else text
         found = feuilles(text, y0) if lang == "fr" else cup.parse(text)[0]
         hs = headings(re.sub(r"<!--.*?-->", "", text, flags=re.DOTALL))
         for m in found:
@@ -230,7 +252,7 @@ def read(job: tuple[str, str, int, str]) -> list[dict]:
         code = (classify_ca if lang == "ca" else classify)(m["heads"], m["round"])
         if code is None or not m["score"]:
             continue
-        for g in (g for side in m["goals"] for g in side):
+        for g in (*(g for side in m["goals"] for g in side), *(p for s in m.get("sides", ()) for p in (*s["start"], *s["bench"]))):
             if not g["link"] and g["name"] in known:
                 g["link"] = known[g["name"]]
         m["comp"] = code
@@ -269,6 +291,7 @@ def load(con, reg: Register) -> dict:
 
 def load_lang(con, reg: Register, lang: str, grid: dict, known_cups: dict) -> dict:
     items, src = Items(lang), SOURCES[lang]
+    squads = people.Squads() if lang in ("fr", "es") else None
     b, second = Batch(src), Batch(src + "_2")
     for d in Pages(f"club_seasons_{lang}", lang).documents(src):
         b.docs[d["doc"]] = d
@@ -278,29 +301,30 @@ def load_lang(con, reg: Register, lang: str, grid: dict, known_cups: dict) -> di
     for _a, ms in data:
         for m in ms:
             for art, n in ((m["home"], m["home_name"]), (m["away"], m["away_name"])):
-                if art and items.get(art) in clubs.load():
+                if art and clubs.known(items.get(art)) and not clubs.second(art, n):
                     labels[n][items.get(art)] += 1
     ids: dict[tuple, str] = {}
 
     def team(article: str | None, name: str, country: str | None) -> str:
+        article = None if clubs.second(article, name) else article
         k = (article, name, country)
         if k not in ids:
             q = items.get(article) if article else None
-            q = q if q in clubs.load() or q in clubs.same() else None
+            q = q if clubs.known(q) or q in clubs.same() else None
             if not q and country:
                 q = clubs.linked(None, name, country, None, src)
             if not q and (c := labels.get(name)):
                 best, n = c.most_common(1)[0]
                 q = best if n >= 0.95 * c.total() else None
             q = q or clubs.linked(None, name, None, None, src)
-            x = clubs.load().get(q or "", {})
+            x = clubs.known(q)
             ids[k] = reg.team(name=name or article, qid=q, tm=x.get("tm"), key=f"{lang}:{article or name}", country=x.get("country"))
         return ids[k]
 
     seen: dict[tuple, list[dict]] = defaultdict(list)
     for (asked, _final, club, y), ms in data:
         q = clubs.linked(items.get(club), club, None, None, src)
-        country = clubs.load().get(q or "", {}).get("country")
+        country = clubs.known(q).get("country")
         country = LEAGUE_OF.get(country, country)
         season = f"{y}/{(y + 1) % 100:02d}"
         league, cups, wrong = [], [], 0
@@ -344,6 +368,12 @@ def load_lang(con, reg: Register, lang: str, grid: dict, known_cups: dict) -> di
 
     keys: Counter = Counter()
 
+    def person(p: dict, club: str, season: str) -> str:
+        q, why = items.get(p["link"]) if p["link"] else None, f"{lang}.wikipedia link"
+        if not q and squads:
+            q, why = squads.short(reg.teams[club]["qid"], p["name"], int(season[:4]))
+        return reg.person(name=re.sub(r"\s*\([^)]*\)$", "", p["link"]) if p["link"] else p["name"], qid=q, key=(f"{lang}wiki", p["link"] or f"{club}|{season}|{p['name']}"), evidence=why)
+
     def write(out: Batch, m: dict) -> None:
         key = f"{m['comp']}|{m['season']}|{m['date'] or ''}|{m['home_name']}|{m['away_name']}|{m['score'][0]}-{m['score'][1]}"
         keys[out.source_id, key] += 1
@@ -351,23 +381,25 @@ def load_lang(con, reg: Register, lang: str, grid: dict, known_cups: dict) -> di
         n = sum(map(len, m["goals"]))
         out.add("match", key=key, doc=m["doc"], comp=m["comp"], season=m["season"], round=m["round"], date=m["date"], home_id=m["h"], away_id=m["a"], home_name=m["home"] or m["home_name"], away_name=m["away"] or m["away_name"],
                 hs=m["score"][0], a_s=m["score"][1], aet=m["aet"], pen_h=m["pens"][0] if m["pens"] else None, pen_a=m["pens"][1] if m["pens"] else None, status="played", venue=m["venue"], referee=m["referee"],
-                attendance=m["attendance"], goals_told="complete" if m["ok"] else "incomplete" if n else "none", lineup_told="none")
+                attendance=m["attendance"], goals_told="complete" if m["ok"] else "incomplete" if n else "none", lineup_told=("none", "partial", "complete")[sum(bool(s["start"]) for s in m.get("sides", ()))])
         i = 0
         for s, side in enumerate(m["goals"]):
             for g in side:
                 i += 1
-                q = items.get(g["link"]) if g["link"] else None
                 whose = m["a"] if (s == 0) == (g["kind"] == "o") else m["h"]
-                who = reg.person(name=re.sub(r"\s*\([^)]*\)$", "", g["link"]) if g["link"] else g["name"], qid=q, key=(f"{lang}wiki", g["link"] or f"{whose}|{m['season']}|{g['name']}"), evidence=f"{lang}.wikipedia link")
-                out.add("goal", key=key, n=i, side=s, person_id=who, name=g["name"], minute=g["minute"], added=g["added"], kind=g["kind"])
+                out.add("goal", key=key, n=i, side=s, person_id=person(g, whose, m["season"]), name=g["name"], minute=g["minute"], added=g["added"], kind=g["kind"])
+
+        eleven(out, key, m.get("sides", []), lambda p, s: person(p, (m["h"], m["a"])[s], m["season"]))
 
     rank = lambda m: (m["ok"], sum(bool(g["link"]) for side in m["goals"] for g in side), m["date"] is not None, m["referee"] is not None, m["attendance"] is not None, m["doc"])
     for _k, ms in sorted(seen.items(), key=lambda x: tuple(map(str, x[0]))):
         days: list[list[dict]] = []                    # the same score twice in a season (a replay on another ground) are two matches
         for m in sorted(ms, key=rank, reverse=True):
-            near = next((d for d in days if not m["date"] or not d[0]["date"] or abs((m["date"] - d[0]["date"]).days) <= 10), None)
+            near = next((d for d in days if not m["date"] or not d[0]["date"] or abs((m["date"] - d[0]["date"]).days) <= 10 or wrong_day(m["date"], d[0]["date"], m["score"])), None)
             near.append(m) if near else days.append([m])
         for d in days:
+            if any(m.get("sides") for m in d):         # one article tells the scorers best, another the men
+                d[0]["sides"] = [max((m["sides"][s] for m in d), key=lambda x: (len(x["start"]), sum(bool(p["link"]) for p in x["start"]), len(x["bench"]))) for s in (0, 1)]
             write(b, d[0])
             stats["told twice"] += len(d) - 1
             who = lambda m: Counter((s, items.get(g["link"]) or g["name"]) for s, side in enumerate(m["goals"]) for g in side)
@@ -388,4 +420,5 @@ def wanted(lang: str) -> list[str]:
         out.add(club)
         for m in ms:
             out |= {x for x in (m["home"], m["away"]) if x} | {g["link"] for side in m["goals"] for g in side if g["link"]}
+            out |= {p["link"] for s in m.get("sides", ()) for p in (*s["start"], *s["bench"]) if p["link"]}
     return sorted(out)

@@ -255,9 +255,9 @@ def parse(text: str, comp: str, y: int) -> tuple[list[dict], list[dict]]:
 
 def reserve(article: str | None, name: str) -> str | None:
     """The name of the second team when the lists link it to the article of the club: «[[VfB Stuttgart]] (A)». «(II)» is a division, not a team."""
-    if not re.search(r"\((?:A|Am\.?|Amateure)\)$|\b(?:Amateure|Am\.|II)$", name) or re.search(r"\bII\b|Amateure", article or ""):
+    if not re.search(r"\((?:A|Am\.?|Amateure)\)$|\b(?:Amateure|Am(?:at)?\.|II)$", name) or re.search(r"\bII\b|Amateure", article or ""):
         return None
-    return re.sub(r"\s*\([^)]*\)$", "", article or re.sub(r"\s*(?:\((?:A|Am\.?|Amateure)\)|Amateure|Am\.|II)$", "", name)) + " II"
+    return re.sub(r"\s*\([^)]*\)$", "", article or re.sub(r"\s*(?:\((?:A|Am\.?|Amateure)\)|Amateure|Am(?:at)?\.|II)$", "", name)) + " II"
 
 
 def place(m: tuple, day: date | None, known: list[tuple], german: bool) -> str:
@@ -290,7 +290,7 @@ def load(con, reg: Register) -> dict:
     for *_, box, only in all_:
         for m in (*box, *only):
             for a, n in ((m["home"], m["home_name"]), (m["away"], m["away_name"])):
-                if a and items.get(a):
+                if a and items.get(a) and not reserve(a, n):
                     labels.setdefault(n, set()).add(items.get(a))
     teams: dict[tuple, str] = {}
 
@@ -301,7 +301,7 @@ def load(con, reg: Register) -> dict:
         if (article or name, land) not in teams:
             q = items.get(article) if article else next(iter(labels[name])) if len(labels.get(name, ())) == 1 else None
             q = clubs.linked(q, name, land, None, SOURCE)
-            x = clubs.load().get(q or "", {})
+            x = clubs.known(q)
             teams[article or name, land] = reg.team(name=name or article, qid=q, tm=x.get("tm"), key=f"de:{article or name}", country=x.get("country") or land)
         return teams[article or name, land]
 

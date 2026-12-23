@@ -305,7 +305,7 @@ def load(con, reg: Register) -> dict:
     found, stats = read_all()
 
     def team(name: str, qid: str | None) -> str:
-        x = clubs.load().get(qid or "", {})
+        x = clubs.known(qid)
         return reg.team(name=name, qid=qid, tm=x.get("tm"), key=f"it-before:{clubs.norm(name)}", country="Italy")
 
     used: Counter = Counter()

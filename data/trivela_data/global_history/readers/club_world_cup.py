@@ -142,7 +142,7 @@ def load(con, reg: Register) -> dict:
             assert isinstance(m["date"], date)
             key = f"{y}:{n}"
             q = [clubs.resolve(t, None, y, SOURCE)[0] for t in (m["home"], m["away"])]
-            ids = [reg.team(name=t, qid=x, tm=clubs.load().get(x or "", {}).get("tm"), key=f"{SOURCE}:{t}", country=clubs.load().get(x or "", {}).get("country")) for t, x in zip((m["home"], m["away"]), q, strict=True)]
+            ids = [reg.team(name=t, qid=x, tm=clubs.known(x).get("tm"), key=f"{SOURCE}:{t}", country=clubs.known(x).get("country")) for t, x in zip((m["home"], m["away"]), q, strict=True)]
             full = all(sum(p["on"] is None for p in s) == 11 for s in m["sides"])
             told = [len(g) for g in m["goals"]] == list(m["score"])
             count["matches"] += 1

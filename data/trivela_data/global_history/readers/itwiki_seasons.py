@@ -173,7 +173,7 @@ def load_abroad(con, reg: Register) -> dict:
         if "tatistiche dei giocatori" not in text:
             continue
         q = clubs.linked(items.get(club), club, None, None, src)
-        x = clubs.load().get(q or "", {})
+        x = clubs.known(q)
         tid, season = reg.team(name=club, qid=q, tm=x.get("tm"), key=f"it:{club}", country=x.get("country")), f"{y}/{(y + 1) % 100:02d}"
         doc = b.doc(f"it:{asked}", final, *pages.refs[asked][1:])
         name = partial(_column, club_articles.LEAGUE_OF.get(x.get("country"), x.get("country")), y, played.get((tid, season), set()))

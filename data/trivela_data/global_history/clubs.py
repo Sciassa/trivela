@@ -27,6 +27,7 @@ LANGS = ("it", "en", "es", "fr", "de", "pt", "nl")
 FILE = OUT / "clubs.json"
 TABLE = OUT / "club_names.csv"
 SAME = OUT / "club_same.csv"                          # two items of Wikidata for one club, checked by hand: item, the item kept, its Transfermarkt id, why
+LINKED = OUT / "clubs_linked.csv"                      # what articles link as a side that played and clubs.json leaves out: reserve sides, items nobody dated
 CLASSES = ("Q476028", "Q94579592", "Q15944511", "Q103229495", "Q103231176", "Q847017", "Q13580678")
 # never a men's senior club: women's, reserve and youth sides, national teams, other sports (labels read on Wikidata, not remembered)
 EXCLUDED = ("Q28140340", "Q51481377", "Q606060", "Q2412834", "Q131453774", "Q1711289", "Q44417630", "Q135408445", "Q14645593", "Q2887217", "Q20892731", "Q20900739",
@@ -44,6 +45,8 @@ COUNTRIES = {"Q38": "Italy", "Q145": "United Kingdom", "Q21": "United Kingdom", 
              "Q96": "Mexico", "Q30": "United States", "Q17": "Japan", "Q884": "South Korea", "Q148": "China", "Q851": "Saudi Arabia", "Q878": "United Arab Emirates",
              "Q79": "Egypt", "Q1028": "Morocco", "Q948": "Tunisia", "Q262": "Algeria", "Q974": "DR Congo", "Q408": "Australia", "Q664": "New Zealand",
              "Q258": "South Africa", "Q794": "Iran", "Q783": "Honduras", "Q800": "Costa Rica", "Q846": "Qatar"}
+# the names of women's sides, for the articles that link one and for the check at the end of a build: this warehouse is men's football only
+WOMEN = re.compile(r"\(women\)|\(w\)|\bw\.?f\.?c\b|\bwomen\b|\bladies\b|f[ée]min|femen|femmin|frauen|damen\b|OL Lyonnes|Les Marseillaises", re.IGNORECASE)
 # words that say «football club» and nothing about which one
 GENERIC = {"fc", "ac", "as", "us", "cf", "sc", "ssc", "afc", "cfc", "ssd", "asd", "acf", "bc", "fbc", "calcio", "football", "club", "futbol", "fussball", "fußball", "ud", "cd", "sd",
            "rcd", "rc", "sv", "tsv", "vfb", "vfl", "vfr", "tsg", "spvgg", "spvg", "ss", "uc", "usd", "polisportiva", "associazione", "societa", "sportiva", "de", "the", "f", "c", "a", "s"}
@@ -83,6 +86,20 @@ def same() -> dict[str, tuple[str, str | None]]:
 
 
 @lru_cache(maxsize=1)
+def more() -> dict[str, dict]:
+    """Sides known only through a link. They have an identity of their own and never answer to a name (`resolve` does not see them)."""
+    if not LINKED.exists():
+        return {}
+    with LINKED.open(encoding="utf-8") as f:
+        return {r["qid"]: {"names": [r["name"]], "country": r["country"] or None, "tm": r["tm"] or None} for r in csv.DictReader(f)}
+
+
+def known(qid: str | None) -> dict:
+    """Country and Transfermarkt id of an item, {} when it is not a club of ours."""
+    return load().get(qid or "") or more().get(qid or "") or {}
+
+
+@lru_cache(maxsize=1)
 def index() -> dict[str, dict[tuple[str, str], list[str]]]:
     """full / core -> {(country, name) -> items}."""
     out: dict[str, dict[tuple[str, str], list[str]]] = {"full": {}, "core": {}}
@@ -114,13 +131,18 @@ def resolve(name: str, country: str | None, y: int | None = None, source: str = 
     return None, f"ambiguous:{len(seen)}" if seen else "unknown"
 
 
+def second(article: str | None, name: str) -> bool:
+    """«FC St. Pauli II», «Bayern München Amat.» linked to the article of the club: the name is the second team's, the article is not."""
+    return bool(re.search(r"\S\s+(?:II|III|Amateure|Amat\.|Am\.)$", name or "") and not re.search(r"\bIII?\b|Amateur", article or "II"))
+
+
 def linked(article_item: str | None, name: str, country: str | None, y: int | None, source: str) -> str | None:
     """The item of a club that a source links to an article: the table first (a link may lead to the successor club), then the item when it is
     a club (a link to a season or to a city is not), then the name."""
     for src in (source, "*"):
         if q := table().get((src, country or "", norm(name))):
             return None if q == "-" else q
-    if article_item and (article_item in load() or article_item in same()):
+    if article_item and (article_item in load() or article_item in same() or article_item in more()):
         return article_item
     return resolve(name, country, y, source)[0]
 
