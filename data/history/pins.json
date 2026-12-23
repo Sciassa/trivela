@@ -1,0 +1,32 @@
+{
+ "elvidge_england": {
+  "files": {
+   "Club_Managers.csv": {
+    "sha256": "fd1c3f72d7afc6a9e2b5f9dda04b4acc3e1bb07cf6a55b9ce311b7d04830bd9c",
+    "url": "https://raw.githubusercontent.com/seanelvidge/England-football-results/7e2aee96b847b19f698bec3b26a5a3860d327eed/Club_Managers.csv"
+   },
+   "Cup_Results.csv": {
+    "sha256": "56e9f3fed8700698678a7d70aef2fedfcb0aaa3e0654e2324b29afb8b49a793f",
+    "url": "https://raw.githubusercontent.com/seanelvidge/England-football-results/7e2aee96b847b19f698bec3b26a5a3860d327eed/Cup_Results.csv"
+   },
+   "LICENCE.md": {
+    "sha256": "08e4121c0d6646c01d8c24dde762270a03edeb4e05bc9bb0b6a19f99a989efa4",
+    "url": "https://raw.githubusercontent.com/seanelvidge/England-football-results/7e2aee96b847b19f698bec3b26a5a3860d327eed/LICENCE.md"
+   },
+   "League_Results_Additional.csv": {
+    "sha256": "9f12d93e22889a2d967c01a356a328cb7fe689d66cd62f6a8278141b0f554837",
+    "url": "https://raw.githubusercontent.com/seanelvidge/England-football-results/7e2aee96b847b19f698bec3b26a5a3860d327eed/League_Results_Additional.csv"
+   }
+  },
+  "version": "7e2aee96b847b19f698bec3b26a5a3860d327eed"
+ },
+ "fjelstul_england": {
+  "files": {
+   "data-csv/matches.csv": {
+    "sha256": "23968afb4f4dd8bc1234309b11b187f6befbff8bd0769271a1b4c69c58c10b1b",
+    "url": "https://raw.githubusercontent.com/jfjelstul/englishfootball/ff3c37698065476e1852243685da6b756a580b9f/data-csv/matches.csv"
+   }
+  },
+  "version": "ff3c37698065476e1852243685da6b756a580b9f"
+ }
+}

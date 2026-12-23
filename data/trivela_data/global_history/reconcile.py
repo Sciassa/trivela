@@ -1,0 +1,201 @@
+"""From what each source says to one row per real match.
+
+**Same match.** Two claims of different sources are the same match when competition, season and both clubs are the same and
+the pairing is unambiguous: the only one of that pair at that ground in both sources, or the closest date within
+`NEAR` days. Neutral grounds: the pair may be written in the other order; the claim is then read swapped. A replay, a
+repeated match or a second leg is another match: a source that has two claims for a pair has two matches.
+
+**Values.** Nothing is averaged and nothing is lost: a value is chosen by the order of `PRIORITY`, the others stay in
+`claim.*`, and every disagreement on date, score or shoot-out is a row of `conflict` with the decision and its reason. When
+two or more independent origins agree against one, they win; two origins that disagree one against one leave
+`score_state = 'conflict'`, and the match counts for no statistic that needs the score.
+
+**Independence.** `source.origin`: two files copied from the same place are one witness (n_origins, not n_sources).
+"""
+
+from __future__ import annotations
+
+from collections import Counter, defaultdict
+from datetime import date
+
+from ..platform.ids import canonical_id
+from .store import Register, bulk
+
+NEAR = 40                                     # days between two dates of one match (a postponement kept under the old date)
+# who is asked first when sources differ one against one on something other than the score
+PRIORITY = ("transfermarkt", "fjelstul_worldcup", "international_results", "wikipedia_it_clubs")
+
+
+def _rank(s: str) -> tuple[int, str]:
+    return (PRIORITY.index(s) if s in PRIORITY else len(PRIORITY), s)
+
+
+def by_fixtures(con, reg: Register, minimum: int = 12, share: float = 0.9) -> int:
+    """Name the clubs that only their results identify: in a league season, a club of source A without an item is the club
+    of source B with an item when at least `share` of its matches (never fewer than `minimum`) have the same date, side and
+    score there, and no other club of B comes near. Returns the number of names resolved."""
+    rows = con.execute("""with t as (
+        select source_id s, comp, season, home_id id, home_name nm, date d, 0 side, hs f, a_s a from claim.match where hs is not null and date is not null
+        union all select source_id, comp, season, away_id, away_name, date, 1, a_s, hs from claim.match where hs is not null and date is not null),
+        k as (select t.*, team.anchor from t join team on team.team_id = t.id join competition c on c.comp = t.comp where c.class = 'league'),
+        n as (select s, comp, season, id, count(*) n from k group by all),
+        p as (select a.s, a.id, a.nm, a.comp, a.season, b.id bid, count(distinct (a.d, a.side)) hit from k a join k b
+              on a.comp = b.comp and a.season = b.season and a.d = b.d and a.side = b.side and a.f = b.f and a.a = b.a and a.s <> b.s
+              where a.anchor = 'name' and b.anchor <> 'name' group by all)
+        select p.s, p.id, min(p.nm), p.bid, count(distinct p.season), min(p.hit / n.n) from p join n on n.s = p.s and n.id = p.id and n.comp = p.comp and n.season = p.season
+        where p.hit >= ? and p.hit >= ? * n.n group by 1, 2, 4""", [minimum, share]).fetchall()
+    found: dict[tuple[str, str], list] = defaultdict(list)
+    for s, i, nm, b, seasons, worst in rows:
+        found[s, i].append((b, nm, seasons, worst))
+    done = 0
+    for (s, i), xs in sorted(found.items()):
+        if len({x[0] for x in xs}) != 1:
+            continue                          # two candidates: nobody decides
+        b, nm, seasons, worst = xs[0]
+        for col in ("home_id", "away_id"):
+            con.execute(f"update claim.match set {col} = ? where source_id = ? and {col} = ?", [b, s, i])
+        con.execute("update team_name set team_id = ?, evidence = ? where source_id = ? and team_id = ?", [b, f"fixtures:{seasons} seasons, worst {worst:.2f}", s, i])
+        done += 1
+    return done
+
+
+def groups(claims: list[dict]) -> list[list[tuple[dict, bool]]]:
+    """The claims of one pair of clubs in one edition, as matches: [[(claim, swapped), …], …]."""
+    matches: list[list[tuple[dict, bool]]] = []
+    by_source: dict[str, list[dict]] = defaultdict(list)
+    for c in claims:
+        by_source[c["source_id"]].append(c)
+    order = sorted(by_source, key=lambda s: (-len(by_source[s]), _rank(s)))
+    for s in order:
+        mine = sorted(by_source[s], key=lambda c: (c["date"] or date.max, c["key"]))
+        free = list(range(len(matches)))
+        pairs = []
+        for n, c in enumerate(mine):
+            for k in free:
+                o, _ = matches[k][0]
+                swap = o["home_id"] != c["home_id"]
+                same_score = (o["hs"], o["a_s"]) == ((c["a_s"], c["hs"]) if swap else (c["hs"], c["a_s"])) and c["hs"] is not None
+                gap = abs((o["date"] - c["date"]).days) if o["date"] and c["date"] else None
+                if gap is not None and gap > NEAR and not (len(mine) == 1 and len(free) == 1 and not swap and same_score):
+                    continue
+                if swap and (gap is None or gap > 1):
+                    continue                  # the other order is the return match, unless the day is the same
+                pairs.append((swap, gap if gap is not None else 999, not same_score, k, n))
+        used_k, used_n = set(), set()
+        for swap, _gap, _score, k, n in sorted(pairs):
+            if k not in used_k and n not in used_n:
+                matches[k].append((mine[n], swap))
+                used_k.add(k), used_n.add(n)
+        matches += [[(c, False)] for n, c in enumerate(mine) if n not in used_n]
+    return matches
+
+
+def _view(c: dict, swap: bool) -> dict:
+    if not swap:
+        return c
+    c = dict(c)
+    for a, b in (("home_id", "away_id"), ("hs", "a_s"), ("ht_h", "ht_a"), ("pen_h", "pen_a")):
+        c[a], c[b] = c[b], c[a]
+    return c
+
+
+def decide(vals: list[tuple[str, str, object]]) -> tuple[object, str, str]:
+    """(value, source, state) from (source, origin, value) without nulls; state: agreed | single | majority | conflict."""
+    if not vals:
+        return None, "", "none"
+    origins: dict[object, set[str]] = defaultdict(set)
+    for _, o, v in vals:
+        origins[v].add(o)
+    first = min(vals, key=lambda x: _rank(x[0]))
+    if len(origins) == 1:
+        return first[2], first[0], "agreed" if len(origins[first[2]]) > 1 else "single"
+    top = sorted(origins.items(), key=lambda x: (-len(x[1]), str(x[0])))
+    if len(top[0][1]) > len(top[1][1]):
+        v = top[0][0]
+        return v, min((x for x in vals if x[2] == v), key=lambda x: _rank(x[0]))[0], "majority"
+    return first[2], first[0], "conflict"
+
+
+FULL = {"complete": 2, "incomplete": 1, "partial": 1, "none": 0, None: 0}
+
+
+def run(con) -> dict[str, int]:
+    origin = dict(con.execute("select source_id, coalesce(origin, source_id) from source").fetchall())
+    verdict = dict(con.execute("select source_id, verdict from source").fetchall())
+    cards = {tuple(r) for r in con.execute("select distinct source_id, key from claim.card").fetchall()}
+    cur = con.execute("select * from claim.match order by comp, season, source_id, key")
+    cols = [d[0] for d in cur.description]
+    pairs: dict[tuple, list[dict]] = defaultdict(list)
+    for r in cur.fetchall():
+        c = dict(zip(cols, r, strict=True))
+        pairs[c["comp"], c["season"], *sorted((c["home_id"], c["away_id"]))].append(c)
+    out, conflicts, link = [], [], []
+    for key in sorted(pairs):
+        ms = groups_split(pairs[key])
+        ms.sort(key=lambda m: (m[0][0]["date"] or date.max, m[0][0]["key"]))
+        seq: Counter = Counter()
+        for m in ms:
+            vs = [_view(c, s) for c, s in m]
+            lead = min(vs, key=lambda c: _rank(c["source_id"]))
+            pair = (lead["home_id"], lead["away_id"])
+            seq[pair] += 1
+            mid = canonical_id("match", "history", "|".join((lead["comp"], lead["season"], *pair, str(seq[pair]))))
+            told = lambda f, vs=vs: [(c["source_id"], origin.get(c["source_id"], c["source_id"]), f(c)) for c in vs if f(c) is not None]
+            score, s_src, s_state = decide(told(lambda c: (c["hs"], c["a_s"]) if c["hs"] is not None else None))
+            day, d_src, d_state = decide(told(lambda c: c["date"]))
+            pens, _, p_state = decide(told(lambda c: (c["pen_h"], c["pen_a"]) if c["pen_h"] is not None else None))
+            for field, (v, src, state), f in (("score", (score, s_src, s_state), lambda c: (c["hs"], c["a_s"]) if c["hs"] is not None else None),
+                                              ("date", (day, d_src, d_state), lambda c: c["date"]),
+                                              ("shoot-out", (pens, _, p_state), lambda c: (c["pen_h"], c["pen_a"]) if c["pen_h"] is not None else None)):
+                if state in ("majority", "conflict"):
+                    for s, _o, other in told(f):
+                        if other != v:
+                            conflicts.append({"match_id": mid, "field": field, "source_a": src, "value_a": _show(v), "source_b": s, "value_b": _show(other),
+                                              "decision": "open" if state == "conflict" and field != "date" else src,
+                                              "reason": "one origin against one" if state == "conflict" else "more independent origins"})
+            agree = [c for c in vs if c["hs"] is None or (c["hs"], c["a_s"]) == score]
+            g = max(agree, key=lambda c: (FULL[c["goals_told"]], tuple(-x if isinstance(x, int) else 0 for x in _rank(c["source_id"])[:1])))
+            ln = max(vs, key=lambda c: (FULL[c["lineup_told"]], -_rank(c["source_id"])[0]))
+            first = lambda f, vs=vs: next((c[f] for c in sorted(vs, key=lambda c: _rank(c["source_id"])) if c[f] is not None), None)
+            srcs = {c["source_id"] for c in vs}
+            out.append({"match_id": mid, "comp": lead["comp"], "season": lead["season"], "y": int(lead["season"][:4]), "date": day, "home_id": pair[0], "away_id": pair[1],
+                        "hs": score[0] if score else None, "a_s": score[1] if score else None, "pen_h": pens[0] if pens else None, "pen_a": pens[1] if pens else None,
+                        **{f: first(f) for f in ("stage", "round", "grp", "leg", "neutral", "ht_h", "ht_a", "aet", "status", "venue", "city", "referee", "attendance")},
+                        "n_sources": len(srcs), "n_origins": len({origin.get(s, s) for s in srcs}), "score_state": s_state, "score_source": s_src or None,
+                        "goal_source": g["source_id"] + "|" + g["key"] if FULL[g["goals_told"]] else None, "goal_state": g["goals_told"] or "none",
+                        "lineup_source": ln["source_id"] + "|" + ln["key"] if FULL[ln["lineup_told"]] else None,
+                        "card_source": next((c["source_id"] + "|" + c["key"] for c in vs if (c["source_id"], c["key"]) in cards), None),
+                        "publishable": any(verdict.get(s) == "publishable" for s in srcs)})
+            link += [{"source_id": c["source_id"], "key": c["key"], "match_id": mid} for c, _ in m]
+    bulk(con, "match", out)
+    bulk(con, "conflict", conflicts)
+    con.execute("create temp table _link(source_id varchar, key varchar, match_id varchar)")
+    bulk(con, "_link", link)
+    con.execute("update claim.match m set match_id = l.match_id from _link l where l.source_id = m.source_id and l.key = m.key")
+    return {"claims": len(link), "matches": len(out), "conflicts": len(conflicts)}
+
+
+def groups_split(claims: list[dict]) -> list[list[tuple[dict, bool]]]:
+    """Home and away legs apart (the usual case), then what is left together: a neutral ground can be written either way."""
+    a = min(c["home_id"] for c in claims)
+    if all(c["home_id"] == a for c in claims):
+        return groups(claims)
+    sides = [[c for c in claims if (c["home_id"] == a) == s] for s in (True, False)]
+    out = groups(sides[0]) + groups(sides[1])
+    # one-source matches of the two orders on the same day are one match on neutral ground
+    merged: list[list[tuple[dict, bool]]] = []
+    for m in sorted(out, key=lambda m: (min(_rank(c["source_id"]) for c, _ in m), str(m[0][0]["date"]))):
+        c = m[0][0]
+        for o in merged:
+            p = o[0][0]
+            if (p["home_id"] != c["home_id"] and p["date"] and c["date"] and abs((p["date"] - c["date"]).days) <= 1
+                    and not ({x["source_id"] for x, _ in o} & {x["source_id"] for x, _ in m})):
+                o += [(x, not s) for x, s in m]
+                break
+        else:
+            merged.append(list(m))
+    return merged
+
+
+def _show(v) -> str:
+    return "–".join(map(str, v)) if isinstance(v, tuple) else str(v)
