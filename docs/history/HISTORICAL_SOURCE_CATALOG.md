@@ -17,6 +17,7 @@ Ogni riga è una fonte esaminata, anche se scartata. «Non verificata» vuol dir
 
 | Fonte | Licenza | Verdetto | Competizioni | Stagioni | Partite | Marcatori | Formazioni | Note |
 |---|---|---|---|---|---|---|---|---|
+| [it.wikipedia: campionato prima del 1929](https://it.wikipedia.org) | CC BY-SA 4.0 | pubblicabile | ITA1 | 1897/98–1928/29 |  |  |  | calendars of the championship articles checked against their own tables of results; scorers from the club season articles |
 | [it.wikipedia: fields of {{Incontro di club}}](https://it.wikipedia.org) | CC BY-SA 4.0 | pubblicabile | ITA1 ITA2 ITAC ITASC EC UEL CWC … | 1926/27–2026/27 | 48531 |  | 0% | no line-ups in any template; percentages over the distinct matches |
 | [it.wikipedia: season tables of the player articles](https://it.wikipedia.org/wiki/Francesco_Totti) | CC BY-SA 4.0 | pubblicabile | clubs of the whole career |  |  |  |  | 159 of 400 sampled articles have a table my parser reads: could fill part of the 265 club seasons without a table |
 | [it.wikipedia: championship and club season articles 1898-1929](https://it.wikipedia.org/wiki/Prima_Categoria_1912-1913) | CC BY-SA 4.0 | pubblicabile | Italian championship 1898-1929, all levels, cups, friendlies | 1898–1928/29 | 7142 | 85.3% | 0% | 1,019 pages: 100% read; scorers complete: 37% of championship matches 1898-1908, 81% 1908-1915, 89% 1919-1926, 92% 1926-1929 |
@@ -27,6 +28,7 @@ Ogni riga è una fonte esaminata, anche se scartata. «Non verificata» vuol dir
 | [LazioWiki](https://www.laziowiki.org) | CC BY-NC-ND 2.5 IT | solo verifica | SS Lazio all competitions, friendlies, youth | 1908–2025/26 | 8363 |  |  | NC and ND: not usable for integration; 18 random match pages read: elevens and scorers already in 1912; bench, changes, cards from 1973/74 |
 | [RSSSF Italy season pages (Maurizio Mariani and others)](https://www.rsssf.org/tablesi/italhist.html) | custom | solo verifica | ITA1 ITAC finals | 1898–2003/04 |  | 98.9% | 0% | round-by-round scorers with minutes measured in 1929/30 1930/31 1940/41 1945/46 1957/58 1974/75 1994/95; ital26 crosstable only; ital28/29 almost no scorers; ital04 results only; line-ups of the finals 1898-1925 |
 | [Internet Archive, texts](https://archive.org) | per item | non verificata | Italian newspapers and almanacs |  |  |  |  | title searches: Il Littoriale 1 issue (25 July 1933, CC BY 4.0), Guerin Sportivo 9 items (none a run of the seasons), Panini almanac 1 (2009, no licence): no usable run |
+| [asromaultras.org](https://www.asromaultras.org) | nessuna sui testi; immagini libere per scopi non commerciali | non verificata | ITA1 ITAC EC UEL | 1927/28–2025/26 |  |  |  | one page a match. Sample of 20 match pages 1928-2024: 10 give both elevens with coaches, referee and minutes at the first reading, the others have other layouts, one is blank. About 2,400 match pages, not downloaded. Not a second witness for the matches the It |
 | [calcio-seriea.net](http://calcio-seriea.net) | unverified | non verificata | ITA1 | 1929/30 |  |  |  | the TLS handshake is reset; the site probably answers only over plain http, which our proxy does not carry; cited by 11,711 match templates of it.wikipedia |
 
 ## Inghilterra
@@ -72,6 +74,7 @@ Ogni riga è una fonte esaminata, anche se scartata. «Non verificata» vuol dir
 | [openfootball/europe, folder france (openfootball/france is the same repository)](https://github.com/openfootball/europe) | CC0 1.0 | pubblicabile | FRA1;CDF | 2014/15–2026/27 | 12 complete Ligue 1 seasons + 1 cup |  |  | full file only 2025-26_fr1-full.txt (306 matches); 2024-25_frcup.txt 200 results |
 | [Club season articles, Spain, union of es/fr/en/it](https://en.wikipedia.org) | CC BY-SA 4.0 | pubblicabile | ESP1 | 1928/29–2025/26 | 15328 | 48.1% | 0.0% | share of all 27716 league matches; scorers = both sides complete |
 | [Club season articles, France, union of es/fr/en/it](https://en.wikipedia.org) | CC BY-SA 4.0 | pubblicabile | FRA1 | 1933/34–2025/26 | 16761 | 46.1% | 6.3% | share of all 29905 league matches; scorers = both sides complete |
+| [Catalan Wikipedia, Barcelona seasons](https://ca.wikipedia.org) | CC BY-SA 4.0 | pubblicabile | ESP1;CDR | 1899 |  |  |  | 128 season articles of FC Barcelona (men) and 120 of RCD Espanyol listed on 2026-12-23. Of three Barcelona seasons read, 1939/40 and 1950/51 have scorers (222 and 168 goal marks), 1973/74 has results only; five Espanyol seasons 1928-1989 have neither. Women's  |
 | [CDF editions, en.wikipedia (74 articles)](https://en.wikipedia.org) | CC BY-SA 4.0 | pubblicabile | CDF | 1914–2026 | 5591 | 95.2% |  | 2654 match templates, 2526 with every scorer; line-ups in 0 of 74 articles; scorers_pct is on the templates only |
 | [CDF finals, en.wikipedia (108 articles)](https://en.wikipedia.org) | CC BY-SA 4.0 | pubblicabile | CDF | 1918–2026 | 112 | 100.0% | 99.1% | 112 match templates, 112 with every scorer; line-ups in 107 of 108 articles; scorers_pct is on the templates only |
 | [CDLF finals, en.wikipedia (26 articles)](https://en.wikipedia.org) | CC BY-SA 4.0 | pubblicabile | CDLF | 1995–2020 | 26 | 100.0% | 100.0% | 26 match templates, 26 with every scorer; line-ups in 26 of 26 articles; scorers_pct is on the templates only |
@@ -103,7 +106,6 @@ Ogni riga è una fonte esaminata, anche se scartata. «Non verificata» vuol dir
 | [footballcsv/france = cache of Soccerverse](https://github.com/footballcsv/france) | CC0 1.0 declared | non verificata | ESP1;FRA1;others | 1928/29–2018/19 |  | 0% | 0% | results only |
 | [Small Messi/Ronaldo goal lists (3 repositories)](https://github.com/raym26/messi-800-goals-dataset) | none seen | non verificata |  |  |  |  |  | GitHub access not enabled for this session; not opened, not needed: Wikipedia season articles give the same goals |
 | [La Liga results 1929/30-2019/20 (Kaggle)](https://baselight.app/u/kaggle/dataset/dxtnikhil_la_liga_historical) | non letta | non verificata | ESP1 | 1929/30–2019/20 |  |  |  | seen only in a search excerpt; results and tables, no scorers mentioned |
-| [Catalan Wikipedia, Barcelona seasons](https://ca.wikipedia.org) | CC BY-SA 4.0 | non verificata | ESP1;CDR | 1899 |  |  |  | could fill Barcelona and Espanyol holes; content not seen |
 | [La Liga Stats 2021](https://zenodo.org/records/5636156) | CC BY 4.0 | non verificata | ESP1 |  |  |  |  | team averages: out of scope |
 | [Clasificacion_por_Jornadas_LaLiga_21-22](https://zenodo.org/records/5652052) | CC BY 4.0 | non verificata | ESP1 |  |  |  |  | tables of one season: out of scope |
 | [Laliga Players Stats (2023-04-03)](https://zenodo.org/records/7795945) | CC BY 4.0 | non verificata | ESP1 |  |  |  |  | one-day player table: out of scope |
@@ -126,17 +128,17 @@ Ogni riga è una fonte esaminata, anche se scartata. «Non verificata» vuol dir
 | [pt.wiki, competition articles](https://pt.wikipedia.org) | CC BY-SA 4.0 | pubblicabile | EC UEL UECL USC CWCF DFBP | 1955/56–2026/27 | EC 7349 | EC 43 |  | Third reading only. |
 | [engsoccerdata champs.csv](https://github.com/jalapic/engsoccerdata) | GPL (>= 2) for the package | solo verifica | EC | 1955/56–2015/16 | 6556 | 0% | 0% | 1-2 matches a season different from RSSSF in 11 seasons (walkovers, replays). |
 | [engsoccerdata germany.csv](https://github.com/jalapic/engsoccerdata) | GPL (>= 2) for the package | solo verifica | GER1 GER2 | 1963/64–2024/25 | 38918 | 0% | 0% | 1991/92 has 340 of 380. dfbpokal.csv holds 4 rows. |
+| [OpenLigaDB](https://api.openligadb.de) | ODbL 1.0 | solo verifica | GER1 DFBP | 2026/27–2026/27 | 182 | 95.6% |  | two seasons read: Bundesliga 2026/27 126 finished matches to 20 Dec 2026, all with every scorer; DFB-Pokal 2026/27 56 finished, 48 complete. Older seasons listed from 2001/02, not measured. ODbL asks attribution and share-alike of a derived database: decision  |
 | [RSSSF European Cups details](https://www.rsssf.org/ec/) | RSSSF notice | solo verifica | EC ICFC UEL | 1955/56–2008/09 | EC 2147; ICFC 1030; 2002-09 about 3069 (EC+UEL) | 99.6% | 0 before 1992; about 100 in 2002-09 | Detail pages 1992/93-2001/02 and from 2009/10 return 404. 2002-09 is the only free set of European line-ups found; count from an approximate reader. Needs a written confirmation to publish. |
 | [RSSSF Germany (championship 1903-1963, cup finals, Oberligen)](https://www.rsssf.org/tablesd/duitchamp.html) | RSSSF notice | solo verifica | GER0 | 1902/03–1962/63 |  | 0% | 0% | 5 pages opened: results only; Oberliga 1945-63 page has tables only. |
 | [schochastics/football-data goals_time](https://github.com/schochastics/football-data) | ODC-By (claimed by the repository) | solo verifica | GER1 DFBP EC UEL | 1963/64–2024/25 | GER1 17488; DFBP 4204; EC 3461; UEL 2757 | 99-100 | 0% | Goalless matches are absent. EC 2010/11 missing, 2008/09 partial. |
+| [DFB Datencenter](https://datencenter.dfb.de) | riservata | non utilizzabile | GER1 DFBP |  |  |  |  | imprint of dfb.de: contents for private use only, any other use needs the DFB's consent; nothing else read |
 | [football-data.co.uk](https://www.football-data.co.uk) | site terms | non utilizzabile | GER1 |  |  |  |  | No download made. |
 | [GhntSergio/UEFA-Champions-League-Historical-Dataset](https://github.com/GhntSergio/UEFA-Champions-League-Historical-Dataset) | MIT | non utilizzabile |  |  | 0 |  |  | README only, no data. |
 | [weltfussball.de / worldfootball.net](https://www.weltfussball.de) | non letta | non utilizzabile | GER1 DFBP |  |  |  |  | origin of the it.wiki links; not usable as a direct source |
 | [Zenodo 55767](https://zenodo.org/records/55767) | MIT | non utilizzabile | GER1 |  |  | 0% |  | Copy of football.db results; archive deleted, nothing to add. |
-| [DFB Datencenter](https://datencenter.dfb.de) | non letta | non verificata | GER1 DFBP |  |  |  |  | seen only as a search result |
 | [fussballdaten.de](https://www.fussballdaten.de) | non letta | non verificata | GER1 DFBP |  |  |  |  | terms not read |
 | [Kaggle: mexwell/allbundesligagamesever, joovasco/bundesliga-attendance](https://www.kaggle.com) | non letta | non verificata | GER1 |  |  |  |  | Seen only in search excerpts: results 1963-2019, no scorers or line-ups. |
-| [OpenLigaDB](https://api.openligadb.de) | non letta | non verificata | GER1 DFBP |  |  |  |  | licence not read; host refused by our proxy |
 
 ## Archivi, hub di dati e ricerca accademica
 

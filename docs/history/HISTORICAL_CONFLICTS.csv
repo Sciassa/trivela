@@ -1,7 +1,7 @@
 comp,season,date,home,away,field,source_a,value_a,source_b,value_b,decision,reason
-ENG.CS,1969/70,1969-08-03,Leeds United,Manchester City,date,wikipedia_en_clubs,1969-08-03,elvidge_england,1969-08-02,wikipedia_en_clubs,one origin against one
-ENG.CS,1992/93,1992-08-08,Liverpool FC,Leeds United,date,wikipedia_en_clubs,1992-08-08,wikipedia_it_clubs_abroad,1992-08-09,wikipedia_en_clubs,one origin against one
-ENG.CS,2001/02,2001-08-12,Liverpool FC,Manchester United,date,wikipedia_en_clubs,2001-08-12,wikipedia_it_clubs_abroad,2001-08-18,wikipedia_en_clubs,more independent origins
+ENG.CS,1969/70,1969-08-02,Leeds United,Manchester City,date,wikipedia_en_finals,1969-08-02,wikipedia_en_clubs,1969-08-03,wikipedia_en_finals,more independent origins
+ENG.CS,1992/93,1992-08-08,Leeds United,Liverpool FC,date,wikipedia_en_finals,1992-08-08,wikipedia_it_clubs_abroad,1992-08-09,wikipedia_en_finals,one origin against one
+ENG.CS,2001/02,2001-08-12,Liverpool FC,Manchester United,date,wikipedia_en_finals,2001-08-12,wikipedia_it_clubs_abroad,2001-08-18,wikipedia_en_finals,more independent origins
 ENG.D1,1888/89,1888-12-01,West Bromwich Albion,Everton FC,score,wikipedia_en_grids,1–0,elvidge_england,4–1,open,one origin against one
 ENG.D1,1888/89,1889-01-26,Wolverhampton Wanderers,Everton FC,score,wikipedia_en_clubs,5–0,fjelstul_england,4–0,wikipedia_en_clubs,more independent origins
 ENG.D1,1888/89,1889-01-26,Wolverhampton Wanderers,Everton FC,score,wikipedia_en_clubs,5–0,wikipedia_en_grids,4–0,wikipedia_en_clubs,more independent origins
@@ -39,7 +39,6 @@ ENG.D1,1969/70,1969-11-01,Derby County,Liverpool FC,scorers,wikipedia_en_clubs,O
 ENG.D1,1969/70,1969-12-27,Derby County,West Bromwich Albion,scorers,wikipedia_en_clubs,"O Hare, O Hare",elvidge_england,"O'Hare, O’Hare",open,two full lists of scorers differ
 ENG.D1,1969/70,1970-01-17,Derby County,Sheffield Wednesday,scorers,wikipedia_en_clubs,O Hare,elvidge_england,O’Hare,open,two full lists of scorers differ
 ENG.D1,1969/70,1970-03-07,Derby County,West Ham United,scorers,wikipedia_en_clubs,O Hare,elvidge_england,O'Hare,open,two full lists of scorers differ
-ENG.D1,1969/70,1970-03-07,Manchester City,West Bromwich Albion,date,wikipedia_en_clubs,1970-03-07,elvidge_england,1969-10-04,wikipedia_en_clubs,more independent origins
 ENG.D1,1969/70,1970-04-14,Burnley FC,Chelsea FC,date,wikipedia_en_clubs,1970-04-14,elvidge_england,1970-04-15,wikipedia_en_clubs,one origin against one
 ENG.D1,1971/72,1971-11-03,Stoke City,Derby County,date,wikipedia_en_clubs,1971-11-03,elvidge_england,1972-03-25,wikipedia_en_clubs,one origin against one
 ENG.D1,1971/72,1971-11-03,Stoke City,Derby County,date,wikipedia_en_clubs,1971-11-03,wikipedia_en_clubs,1972-03-25,wikipedia_en_clubs,one origin against one
@@ -77,7 +76,7 @@ ENG.D1,1990/91,1991-04-06,Tottenham Hotspur,Everton FC,date,wikipedia_en_clubs,1
 ENG.D1,1990/91,1991-04-16,Norwich City,Chelsea FC,date,wikipedia_en_clubs,1991-04-16,elvidge_england,1991-04-17,wikipedia_en_clubs,one origin against one
 ENG.D1,1991/92,1991-12-15,Liverpool FC,Nottingham Forest,date,wikipedia_en_clubs,1991-12-15,elvidge_england,1991-12-14,wikipedia_en_clubs,one origin against one
 ENG.FAC,1884/85,1884-11-03,Aston Villa,Wednesbury Town,date,wikipedia_en_clubs,1884-11-03,elvidge_england,1884-11-01,wikipedia_en_clubs,one origin against one
-ENG.FAC,1891/92,1892-03-19,West Bromwich Albion,Aston Villa,score,wikipedia_en_clubs,0–3,elvidge_england,3–0,open,one origin against one
+ENG.FAC,1891/92,1892-03-19,West Bromwich Albion,Aston Villa,score,wikipedia_en_finals,3–0,wikipedia_en_clubs,0–3,wikipedia_en_finals,more independent origins
 ENG.FAC,1898/99,1899-02-01,Manchester United,Tottenham Hotspur,scorers,wikipedia_en_clubs,"Joyce, McKay",mufc_dataset,"Jack Jones, James McNaught",open,two full lists of scorers differ
 ENG.FAC,1899/00,1900-02-17,Southampton FC,Newcastle United,score,wikipedia_en_clubs,1–4,elvidge_england,4–1,open,one origin against one
 ENG.FAC,1902/03,1902-11-15,Manchester United,Oswaldtwistle Rovers,date,elvidge_england,1902-11-15,mufc_dataset,1902-11-13,elvidge_england,one origin against one
@@ -96,7 +95,9 @@ ENG.FAC,1933/34,1934-01-17,Northampton Town,Southampton FC,date,wikipedia_en_clu
 ENG.FAC,1945/46,1946-01-10,Newport County,Southampton FC,date,wikipedia_en_clubs,1946-01-10,elvidge_england,1946-01-09,wikipedia_en_clubs,one origin against one
 ENG.FAC,1945/46,1946-03-09,Derby County,Aston Villa,date,wikipedia_en_clubs,1946-03-09,elvidge_england,1946-03-06,wikipedia_en_clubs,one origin against one
 ENG.FAC,1970/71,1971-02-13,Manchester City,Arsenal FC,date,wikipedia_it_clubs_abroad,1971-02-13,elvidge_england,1971-02-17,wikipedia_it_clubs_abroad,one origin against one
-ENG.FAC,1970/71,1971-04-08,Arsenal FC,Liverpool FC,date,wikipedia_it_clubs_abroad,1971-04-08,elvidge_england,1971-05-08,wikipedia_it_clubs_abroad,one origin against one
+ENG.FAC,1970/71,1971-05-08,Arsenal FC,Liverpool FC,date,wikipedia_en_finals,1971-05-08,wikipedia_it_clubs_abroad,1971-04-08,wikipedia_en_finals,more independent origins
+ENG.FAC,1970/71,1971-05-08,Arsenal FC,Liverpool FC,scorers,wikipedia_en_finals,Graham,wikipedia_en_clubs,Kelly,open,two full lists of scorers differ
+ENG.FAC,1970/71,1971-05-08,Arsenal FC,Liverpool FC,scorers,wikipedia_en_finals,Graham,wikipedia_it_clubs_abroad,Kelly,open,two full lists of scorers differ
 ENG.FAC,1976/77,1977-01-08,Bristol Rovers,Nottingham Forest,date,wikipedia_en_clubs,1977-01-08,elvidge_england,1977-01-11,wikipedia_en_clubs,one origin against one
 ENG.FAC,1983/84,1984-01-06,Blackpool FC,Manchester City,date,wikipedia_en_clubs,1984-01-06,elvidge_england,1984-01-07,wikipedia_en_clubs,one origin against one
 ENG.FAC,1984/85,1985-01-04,Coventry City,Manchester City,date,wikipedia_en_clubs,1985-01-04,elvidge_england,1985-01-05,wikipedia_en_clubs,one origin against one
@@ -304,7 +305,7 @@ ENG.LC,2013/14,2013-08-27,Liverpool FC,Notts County,scorers,wikipedia_en_clubs,P
 ENG.LC,2014/15,2014-08-13,Brighton & Hove Albion,Cheltenham Town,date,wikipedia_en_clubs,2014-08-13,elvidge_england,2014-08-12,wikipedia_en_clubs,one origin against one
 ENG.LC,2014/15,2014-08-13,Portsmouth FC,Peterborough United,date,wikipedia_en_clubs,2014-08-13,elvidge_england,2014-08-12,wikipedia_en_clubs,one origin against one
 ENG.LC,2014/15,2014-09-23,Manchester City,Sheffield Wednesday,date,wikipedia_en_clubs,2014-09-23,elvidge_england,2014-09-24,wikipedia_en_clubs,one origin against one
-ENG.LC,2014/15,2015-03-01,Chelsea FC,Tottenham Hotspur,scorers,wikipedia_en_clubs,Walker,wikipedia_en_clubs_2,Costa,open,two full lists of scorers differ
+ENG.LC,2014/15,2015-03-01,Chelsea FC,Tottenham Hotspur,scorers,wikipedia_en_finals,Costa,wikipedia_en_clubs,Walker,open,two full lists of scorers differ
 ENG.LC,2016/17,2016-08-08,Leyton Orient,Fulham FC,date,wikipedia_en_clubs,2016-08-08,elvidge_england,2016-08-09,wikipedia_en_clubs,one origin against one
 ENG.LC,2016/17,2016-08-08,Reading FC,Plymouth Argyle,date,wikipedia_en_clubs,2016-08-08,elvidge_england,2016-08-09,wikipedia_en_clubs,one origin against one
 ENG.LC,2016/17,2016-08-22,Fulham FC,Middlesbrough FC,date,wikipedia_en_clubs,2016-08-22,elvidge_england,2016-08-24,wikipedia_en_clubs,one origin against one
@@ -346,6 +347,7 @@ ENG.PL,1993/94,1994-03-13,Sheffield United,Leeds United,date,openfootball,1994-0
 ENG.PL,1995/96,1995-08-26,Tottenham Hotspur,Liverpool FC,scorers,wikipedia_en_clubs,Barnes,wikipedia_it_clubs_abroad,Calderwood,open,two full lists of scorers differ
 ENG.PL,1995/96,1995-09-09,Wimbledon,Liverpool FC,scorers,wikipedia_en_clubs,Babb,elvidge_england,Mick Harford,open,two full lists of scorers differ
 ENG.PL,1995/96,1995-09-09,Wimbledon,Liverpool FC,scorers,wikipedia_en_clubs,Babb,wikipedia_it_clubs_abroad,Harford,open,two full lists of scorers differ
+ENG.PL,1996/97,1996-09-28,Southampton FC,Middlesbrough FC,scorers,wikipedia_en_clubs,Le Tissier,elvidge_england,Matthew Oakley,open,two full lists of scorers differ
 ENG.PL,1998/99,1999-05-16,Southampton FC,Everton FC,date,openfootball,1999-05-16,wikipedia_en_clubs,1999-05-15,openfootball,more independent origins
 ENG.PL,1999/00,2000-01-16,Newcastle United,Southampton FC,scorers,wikipedia_en_clubs,Monk,wikipedia_en_clubs_2,Dabizas,open,two full lists of scorers differ
 ENG.PL,1999/00,2000-03-12,Bradford City,Leeds United,date,openfootball,2000-03-12,wikipedia_en_clubs,2000-03-16,openfootball,more independent origins
@@ -811,12 +813,15 @@ ENX.4,2024/25,2024-12-29,Grimsby Town,Port Vale FC,scorers,wikipedia_en_clubs,Sv
 ENX.4,2024/25,2025-04-01,Notts County,Milton Keynes Dons,date,wikipedia_en_clubs,2025-04-01,elvidge_england,2025-04-02,wikipedia_en_clubs,one origin against one
 ENX.4,2025/26,2025-11-23,Swindon Town,Grimsby Town,date,wikipedia_en_clubs,2025-11-23,elvidge_england,2025-11-22,wikipedia_en_clubs,one origin against one
 ENX.4,2026/27,2026-12-01,Gillingham FC,Swindon Town,scorers,wikipedia_en_clubs,Dodds,elvidge_england,Logan Dobbs,open,two full lists of scorers differ
-ESP.CUP,1973/74,1974-06-28,Real Madrid,FC Barcelona,date,wikipedia_en_clubs,1974-06-28,wikipedia_it_clubs_abroad,1974-06-29,wikipedia_en_clubs,one origin against one
+ESP.CUP,1923/24,1924-05-04,Real Unión Club,Real Madrid,date,wikipedia_en_finals,1924-05-04,wikipedia_en_clubs,1924-04-06,wikipedia_en_finals,one origin against one
+ESP.CUP,1965/66,1966-05-29,Real Zaragoza,Athletic Bilbao,scorers,wikipedia_en_finals,Lapetra,wikipedia_it_clubs_abroad,Cardona,open,two full lists of scorers differ
+ESP.CUP,1973/74,1974-06-28,Real Madrid,FC Barcelona,date,wikipedia_en_finals,1974-06-28,wikipedia_it_clubs_abroad,1974-06-29,wikipedia_en_finals,one origin against one
 ESP.CUP,1975/76,1976-06-06,Atlético de Madrid,FC Barcelona,date,wikipedia_en_clubs,1976-06-06,wikipedia_it_clubs_abroad,1976-06-05,wikipedia_en_clubs,one origin against one
 ESP.CUP,1981/82,1982-01-05,Deportivo Alavés,Atlético de Madrid,date,wikipedia_en_clubs,1982-01-05,wikipedia_it_clubs_abroad,1982-01-06,wikipedia_en_clubs,one origin against one
 ESP.CUP,1981/82,1982-01-12,Atlético de Madrid,Deportivo Alavés,date,wikipedia_en_clubs,1982-01-12,wikipedia_it_clubs_abroad,1982-01-13,wikipedia_en_clubs,one origin against one
 ESP.CUP,1981/82,1982-01-19,Atlético de Madrid,FC Barcelona,date,wikipedia_en_clubs,1982-01-19,wikipedia_it_clubs_abroad,1982-01-20,wikipedia_en_clubs,one origin against one
 ESP.CUP,1981/82,1982-01-26,FC Barcelona,Atlético de Madrid,date,wikipedia_en_clubs,1982-01-26,wikipedia_it_clubs_abroad,1982-01-27,wikipedia_en_clubs,one origin against one
+ESP.CUP,1987/88,1988-03-31,FC Barcelona,Real Sociedad,date,wikipedia_en_finals,1988-03-31,wikipedia_en_clubs,1988-03-30,wikipedia_en_finals,one origin against one
 ESP.CUP,1989/90,1989-11-07,Atlético de Madrid,Real Madrid,date,wikipedia_en_clubs,1989-11-07,wikipedia_it_clubs_abroad,1989-11-08,wikipedia_en_clubs,one origin against one
 ESP.CUP,1989/90,1989-11-29,Real Madrid,Atlético de Madrid,date,wikipedia_en_clubs,1989-11-29,wikipedia_it_clubs_abroad,1989-11-30,wikipedia_en_clubs,one origin against one
 ESP.CUP,1990/91,1991-02-20,Atlético de Madrid,Real Madrid,date,wikipedia_en_clubs,1991-02-20,wikipedia_it_clubs_abroad,1991-02-27,wikipedia_en_clubs,one origin against one
@@ -870,6 +875,7 @@ ESP.CUP,2013/14,2013-12-19,Athletic Bilbao,Celta de Vigo,date,transfermarkt,2013
 ESP.CUP,2013/14,2014-01-07,Valencia CF,Atlético de Madrid,date,transfermarkt,2014-01-07,wikipedia_en_clubs,2014-01-08,transfermarkt,more independent origins
 ESP.CUP,2013/14,2014-01-14,UD Almería,Racing Santander,scorers,transfermarkt,", ",wikipedia_it_clubs_abroad,"Durán, Mariano",open,two full lists of scorers differ
 ESP.CUP,2013/14,2014-04-16,FC Barcelona,Real Madrid,date,transfermarkt,2014-04-16,wikipedia_en_clubs,2014-04-15,transfermarkt,more independent origins
+ESP.CUP,2013/14,2014-04-16,FC Barcelona,Real Madrid,date,transfermarkt,2014-04-16,wikipedia_en_finals,2014-04-15,transfermarkt,more independent origins
 ESP.CUP,2014/15,2014-10-29,UE Cornellà,Real Madrid,scorers,transfermarkt,,wikipedia_en_clubs,Muñoz,open,two full lists of scorers differ
 ESP.CUP,2014/15,2014-10-29,UE Cornellà,Real Madrid,scorers,transfermarkt,,wikipedia_it_clubs_abroad,Muñoz,open,two full lists of scorers differ
 ESP.CUP,2014/15,2014-12-02,CD Alcoyano,Athletic Bilbao,scorers,transfermarkt,,wikipedia_en_clubs,Francis,open,two full lists of scorers differ
@@ -1768,8 +1774,8 @@ ESP.L,2025/26,2026-05-02,Villarreal CF,Levante UD,date,transfermarkt,2026-05-02,
 ESP.L,2025/26,2026-05-12,Celta de Vigo,Levante UD,date,transfermarkt,2026-05-12,wikipedia_en_clubs,2026-05-13,transfermarkt,more independent origins
 ESP.L,2025/26,2026-05-12,Celta de Vigo,Levante UD,scorers,transfermarkt,Adrián Dela,wikipedia_it_clubs_abroad,De La Torre,open,two full lists of scorers differ
 ESP.L,2025/26,2026-05-13,Villarreal CF,Sevilla FC,date,transfermarkt,2026-05-13,wikipedia_it_clubs_abroad,2026-05-10,transfermarkt,more independent origins
-ESP.SC,1996/97,1996-08-28,Atlético de Madrid,FC Barcelona,scorers,wikipedia_en_clubs,Sergi,wikipedia_it_clubs_abroad,Esnáider,open,two full lists of scorers differ
-ESP.SC,2012/13,2012-08-23,FC Barcelona,Real Madrid,date,wikipedia_en_clubs,2012-08-23,transfermarkt,2012-08-22,wikipedia_en_clubs,more independent origins
+ESP.SC,1996/97,1996-08-28,Atlético de Madrid,FC Barcelona,scorers,wikipedia_en_finals,Sergi,wikipedia_it_clubs_abroad,López,open,two full lists of scorers differ
+ESP.SC,2012/13,2012-08-23,FC Barcelona,Real Madrid,date,wikipedia_en_finals,2012-08-23,transfermarkt,2012-08-22,wikipedia_en_finals,more independent origins
 ESP.SC,2023/24,2024-01-10,Real Madrid,Atlético de Madrid,scorers,transfermarkt,Stefan Savic,wikipedia_en_clubs,Joselu,open,two full lists of scorers differ
 ESP.SC,2023/24,2024-01-10,Real Madrid,Atlético de Madrid,scorers,transfermarkt,Stefan Savic,wikipedia_it_clubs_abroad,Joselu,open,two full lists of scorers differ
 EUR.CWC,1960/61,1960-11-23,FC Luzern,ACF Fiorentina,scorers,wikipedia_it_clubs,Kurt Hamrin,wikipedia_en_cups,Petris,open,two full lists of scorers differ
@@ -1797,7 +1803,7 @@ EUR.CWC,1976/77,1976-11-03,SSC Napoli,APOEL Nicosia,date,wikipedia_it_clubs,1976
 EUR.CWC,1976/77,1977-04-05,SSC Napoli,RSC Anderlecht,date,wikipedia_it_clubs,1977-04-05,wikipedia_en_cups,1977-04-06,wikipedia_it_clubs,one origin against one
 EUR.CWC,1978/79,1978-10-18,Inter Milan,Fotballklubben Bodø/Glimt,scorers,wikipedia_it_clubs,Alessandro Altobelli,wikipedia_en_cups,Beccalossi,open,two full lists of scorers differ
 EUR.CWC,1978/79,1979-03-21,K.S.K. Beveren,Inter Milan,scorers,wikipedia_it_clubs,Jean Janssens,wikipedia_en_cups,Stevens,open,two full lists of scorers differ
-EUR.CWC,1981/82,1981-09-16,Ballymena United,Associazione Sportiva Roma,scorers,wikipedia_it_clubs,Carlo Ancelotti,wikipedia_en_cups,Chierico,open,two full lists of scorers differ
+EUR.CWC,1981/82,1981-09-16,Ballymena United FC,Associazione Sportiva Roma,scorers,wikipedia_it_clubs,Carlo Ancelotti,wikipedia_en_cups,Chierico,open,two full lists of scorers differ
 EUR.CWC,1981/82,1981-09-30,SC Bastia,KTP,score,wikipedia_en_cups,5–0,wikipedia_it_clubs_abroad,2–1,open,one origin against one
 EUR.CWC,1983/84,1984-04-11,Manchester United,Juventus FC,scorers,wikipedia_it_clubs,Graeme Hogg,mufc_dataset,Paulo Rossi,open,two full lists of scorers differ
 EUR.CWC,1983/84,1984-04-11,Manchester United,Juventus FC,scorers,wikipedia_it_clubs,Graeme Hogg,wikipedia_en_cups,Rossi,open,two full lists of scorers differ
@@ -1830,10 +1836,10 @@ EUR.CWC,1997/98,1997-09-18,ÍBV Vestmannaeyjar,VfB Stuttgart,scorers,wikipedia_e
 EUR.CWC,1998/99,1999-03-04,Panionios Athens,Società Sportiva Lazio S.p.A.,scorers,wikipedia_it_clubs,Marcelo Salas,wikipedia_en_cups,Gazis,open,two full lists of scorers differ
 EUR.EC,1956/57,1956-09-26,Athletic Bilbao,FC Porto,scorers,wikipedia_en_cups,Jaburú,wikipedia_it_clubs_abroad,Matos,open,two full lists of scorers differ
 EUR.EC,1956/57,1956-10-24,Rangers FC,OGC Nice,score,wikipedia_en_cups,2–1,wikipedia_it_clubs_abroad,1–1,open,one origin against one
-EUR.EC,1957/58,1958-05-29,Real Madrid,AC Milan,date,wikipedia_it_clubs,1958-05-29,wikipedia_en_clubs,1958-05-28,wikipedia_it_clubs,one origin against one
-EUR.EC,1957/58,1958-05-29,Real Madrid,AC Milan,date,wikipedia_it_clubs,1958-05-29,wikipedia_en_cups,1958-05-28,wikipedia_it_clubs,one origin against one
+EUR.EC,1957/58,1958-05-28,Real Madrid,AC Milan,date,wikipedia_en_cups,1958-05-28,wikipedia_it_clubs,1958-05-29,wikipedia_en_cups,more independent origins
 EUR.EC,1958/59,1959-04-15,Real Madrid,Atlético de Madrid,date,wikipedia_en_cups,1959-04-15,wikipedia_it_clubs_abroad,1959-04-23,wikipedia_en_cups,one origin against one
 EUR.EC,1959/60,1959-09-23,AC Milan,Olympiakos Syndesmos Filathlon Peiraios,scorers,wikipedia_it_clubs,Īlias Yfantīs,wikipedia_en_cups,Psihos,open,two full lists of scorers differ
+EUR.EC,1959/60,1959-09-30,Vorwärts Berlin,Wolverhampton Wanderers,date,wikipedia_en_cups,1959-09-30,wikipedia_en_clubs,1959-09-20,wikipedia_en_cups,more independent origins
 EUR.EC,1959/60,1960-03-02,Wolverhampton Wanderers,FC Barcelona,scorers,wikipedia_en_cups,Kocsis,wikipedia_en_clubs,Martínez,open,two full lists of scorers differ
 EUR.EC,1959/60,1960-04-21,Real Madrid,FC Barcelona,date,wikipedia_en_cups,1960-04-21,wikipedia_en_clubs,1960-04-15,wikipedia_en_cups,one origin against one
 EUR.EC,1959/60,1960-04-27,FC Barcelona,Real Madrid,date,wikipedia_en_cups,1960-04-27,wikipedia_en_clubs,1960-05-06,wikipedia_en_cups,one origin against one
@@ -1948,6 +1954,9 @@ EUR.IT,2005/06,2005-07-17,ZTS Dubnica,Newcastle United,scorers,wikipedia_en_cups
 EUR.IT,2006/07,2006-07-16,Hertha BSC,FC Moscow,date,wikipedia_en_cups,2006-07-16,wikipedia_en_clubs,2006-07-15,wikipedia_en_cups,more independent origins
 EUR.IT,2007/08,2007-07-28,RC Lens,Chornomorets Odesa,scorers,wikipedia_en_cups,Venhlynskyi,wikipedia_fr_clubs,Venglinsky,open,two full lists of scorers differ
 EUR.SC,2013,2013-08-30,Bayern Munich,Chelsea FC,score,wikipedia_en_cups,2–2,transfermarkt,7–6,wikipedia_en_cups,more independent origins
+EUR.UC,1971/72,1971-09-16,Atlético de Madrid,Panionios Athens,scorers,wikipedia_en_cups,Irureta,wikipedia_it_clubs_abroad,Gárate,open,two full lists of scorers differ
+EUR.UC,1971/72,1971-10-27,Juventus FC,Aberdeen FC,date,wikipedia_it_clubs,1971-10-27,wikipedia_en_cups,1971-10-21,wikipedia_it_clubs,one origin against one
+EUR.UC,1971/72,1971-11-17,Aberdeen FC,Juventus FC,date,wikipedia_it_clubs,1971-11-17,wikipedia_en_cups,1971-11-04,wikipedia_it_clubs,one origin against one
 EUR.UC,1972/73,1972-09-27,Cagliari Calcio,Olympiakos Syndesmos Filathlon Peiraios,scorers,wikipedia_it_clubs,Comunardo Niccolai,wikipedia_en_cups,Gioutsos,open,two full lists of scorers differ
 EUR.UC,1972/73,1972-11-29,FC Ararat Yerevan,1.FC Kaiserslautern,scorers,wikipedia_en_cups,Reinders,wikipedia_it_clubs_abroad,Kazaryan,open,two full lists of scorers differ
 EUR.UC,1972/73,1972-11-29,Vitória Setúbal,Inter Milan,scorers,wikipedia_it_clubs,Duda,wikipedia_en_cups,Machado,open,two full lists of scorers differ
@@ -2254,6 +2263,7 @@ EUR.UCL,2012/13,2012-07-03,Valletta FC,FC Lusitanos,scorers,transfermarkt,", ",w
 EUR.UCL,2012/13,2012-07-10,B36 Tórshavn,Linfield FC,score,transfermarkt,3–4,wikipedia_en_cups,0–0,open,one origin against one
 EUR.UCL,2012/13,2012-07-10,FC Lusitanos,Valletta FC,scorers,transfermarkt,,wikipedia_en_cups,Jhonnattann,open,two full lists of scorers differ
 EUR.UCL,2012/13,2012-07-18,BATE Borisov,Vardar Skopje,scorers,transfermarkt,,wikipedia_en_cups,Mazalewski,open,two full lists of scorers differ
+EUR.UCL,2012/13,2012-07-24,FC Zestafoni,Neftchi Baku,scorers,transfermarkt,,wikipedia_en_cups,Dvali,open,two full lists of scorers differ
 EUR.UCL,2012/13,2012-07-24,Fußballclub Red Bull Salzburg,F91 Dudelange,scorers,transfermarkt,", ",wikipedia_en_cups,"Steimetz, Steimetz",open,two full lists of scorers differ
 EUR.UCL,2012/13,2012-07-24,Ironi Kiryat Shmona,MSK Zilina,scorers,transfermarkt,,wikipedia_en_cups,Leitner,open,two full lists of scorers differ
 EUR.UCL,2012/13,2012-07-24,Shakhter Karaganda,FC Slovan Liberec,scorers,transfermarkt,,wikipedia_en_cups,Kukeyev,open,two full lists of scorers differ
@@ -2321,6 +2331,7 @@ EUR.UCL,2016/17,2016-10-18,Real Madrid,Legia Warszawa,scorers,transfermarkt,,wik
 EUR.UCL,2016/17,2016-10-18,Real Madrid,Legia Warszawa,scorers,transfermarkt,,wikipedia_it_clubs_abroad,Jodłowiec,open,two full lists of scorers differ
 EUR.UCL,2016/17,2016-11-22,Borussia Dortmund,Legia Warszawa,scorers,transfermarkt,,wikipedia_fr_clubs,Reus,open,two full lists of scorers differ
 EUR.UCL,2016/17,2017-04-12,Borussia Dortmund,AS Monaco,scorers,transfermarkt,Shinji Kagawa,wikipedia_fr_clubs,Ginter,open,two full lists of scorers differ
+EUR.UCL,2017/18,2017-06-27,Hibernians FC,FCI Tallinn,scorers,transfermarkt,,wikipedia_en_cups,Kristensen,open,two full lists of scorers differ
 EUR.UCL,2017/18,2017-06-27,The New Saints,Europa FC,scorers,transfermarkt,,wikipedia_en_cups,Gómez,open,two full lists of scorers differ
 EUR.UCL,2017/18,2017-06-27,Víkingur Gøta,KF Trepca 89,scorers,transfermarkt,,wikipedia_en_cups,Hajdari,open,two full lists of scorers differ
 EUR.UCL,2017/18,2017-07-04,Europa FC,The New Saints,scorers,transfermarkt,,wikipedia_en_cups,Moya,open,two full lists of scorers differ
@@ -2416,34 +2427,379 @@ EUR.UCL,2025/26,2025-07-29,HSK Zrinjski Mostar,Slovan Bratislava,scorers,transfe
 EUR.UCL,2025/26,2025-07-30,FCSB,Shkendija Tetovo,scorers,transfermarkt,,wikipedia_en_cups,Krstevski,open,two full lists of scorers differ
 EUR.UCL,2025/26,2025-07-30,Qarabağ FK,Shelbourne FC,scorers,transfermarkt,,wikipedia_en_cups,Martin,open,two full lists of scorers differ
 EUR.UCL,2025/26,2025-08-12,Qarabağ FK,Shkendija Tetovo,scorers,transfermarkt,,wikipedia_en_cups,Tamba,open,two full lists of scorers differ
+EUR.UCL,2025/26,2025-11-26,FC Copenhagen,Kairat Almaty,scorers,transfermarkt,,wikipedia_en_cups,Baybek,open,two full lists of scorers differ
 EUR.UCL,2025/26,2026-03-11,Paris Saint-Germain,Chelsea FC,date,transfermarkt,2026-03-11,wikipedia_it_clubs_abroad,2026-03-10,transfermarkt,more independent origins
 EUR.UCL,2025/26,2026-03-17,Chelsea FC,Paris Saint-Germain,date,transfermarkt,2026-03-17,wikipedia_it_clubs_abroad,2026-03-18,transfermarkt,more independent origins
+EUR.UECL,2021/22,2021-07-06,FK Podgorica,KF Laçi,scorers,transfermarkt,,wikipedia_en_cups,Vujović,open,two full lists of scorers differ
+EUR.UECL,2021/22,2021-07-06,Mons Calpe SC,FC Santa Coloma,scorers,transfermarkt,", ",wikipedia_en_cups,"Bellart, Hernández",open,two full lists of scorers differ
+EUR.UECL,2021/22,2021-07-06,Mosta FC,Spartak Trnava,scorers,transfermarkt,,wikipedia_en_cups,Evo,open,two full lists of scorers differ
+EUR.UECL,2021/22,2021-07-08,FC Drita,FK Decic Tuzi,scorers,transfermarkt,,wikipedia_en_cups,Camaj,open,two full lists of scorers differ
+EUR.UECL,2021/22,2021-07-08,FC RFS,KÍ Klaksvík,scorers,transfermarkt,,wikipedia_en_cups,Sumareh,open,two full lists of scorers differ
+EUR.UECL,2021/22,2021-07-08,FCI Levadia,St Joseph's FC,scorers,transfermarkt,,wikipedia_en_cups,Pecci,open,two full lists of scorers differ
+EUR.UECL,2021/22,2021-07-08,FK Partizani,FK Sfîntul Gheorghe Suruceni (- 2023),scorers,transfermarkt,,wikipedia_en_cups,Solodovnicov,open,two full lists of scorers differ
+EUR.UECL,2021/22,2021-07-08,FK Sutjeska Niksic,FC Gagra,scorers,transfermarkt,,wikipedia_en_cups,M. Vuković,open,two full lists of scorers differ
+EUR.UECL,2021/22,2021-07-08,Glentoran FC,The New Saints,scorers,transfermarkt,,wikipedia_en_cups,Smith,open,two full lists of scorers differ
+EUR.UECL,2021/22,2021-07-08,MSK Zilina,FC Dila Gori,scorers,transfermarkt,,wikipedia_en_cups,Nemsadze,open,two full lists of scorers differ
+EUR.UECL,2021/22,2021-07-08,NK Siroki Brijeg,KF Vllaznia,scorers,transfermarkt,", , ",wikipedia_en_cups,"Lukić, Stanić, Stanić",open,two full lists of scorers differ
+EUR.UECL,2021/22,2021-07-08,Racing FC Union Luxembourg,Breidablik Kópavogur,scorers,transfermarkt,,wikipedia_en_cups,Muminović,open,two full lists of scorers differ
+EUR.UECL,2021/22,2021-07-08,Sileks Kratovo,FC Petrocub Hincesti,scorers,transfermarkt,,wikipedia_en_cups,Dodevski,open,two full lists of scorers differ
+EUR.UECL,2021/22,2021-07-08,Stjarnan Gardabaer,Bohemian Football Club,scorers,transfermarkt,Ross Tierney,wikipedia_en_cups,Wilson,open,two full lists of scorers differ
+EUR.UECL,2021/22,2021-07-08,Videoton FC,FC Ararat Yerevan,scorers,transfermarkt,,wikipedia_en_cups,Pobulić,open,two full lists of scorers differ
+EUR.UECL,2021/22,2021-07-15,Coleraine FC,FK Velez Mostar,scorers,transfermarkt,,wikipedia_en_cups,Shevlin,open,two full lists of scorers differ
+EUR.UECL,2021/22,2021-07-15,FC Ararat Yerevan,Videoton FC,scorers,transfermarkt,,wikipedia_en_cups,Pobulić,open,two full lists of scorers differ
+EUR.UECL,2021/22,2021-07-15,FC Llapi,FC Shkupi,scorers,transfermarkt,,wikipedia_en_cups,Fazliu,open,two full lists of scorers differ
+EUR.UECL,2021/22,2021-07-15,FC Santa Coloma,Mons Calpe SC,scorers,transfermarkt,", ",wikipedia_en_cups,"Cisteró, Puerto",open,two full lists of scorers differ
+EUR.UECL,2021/22,2021-07-15,FK Sfîntul Gheorghe Suruceni (- 2023),FK Partizani,scorers,transfermarkt,,wikipedia_en_cups,Solodovnicov,open,two full lists of scorers differ
+EUR.UECL,2021/22,2021-07-15,NSÍ Runavík,FC Honka,scorers,transfermarkt,,wikipedia_en_cups,J. Nielsen,open,two full lists of scorers differ
+EUR.UECL,2021/22,2021-07-15,Struga Trim & Lum,FK Liepaja,scorers,transfermarkt,", ",wikipedia_en_cups,"Effiong, Skenderi",open,two full lists of scorers differ
+EUR.UECL,2021/22,2021-07-15,Swift Hesperange,NK Domzale,scorers,transfermarkt,,wikipedia_en_cups,Séné,open,two full lists of scorers differ
+EUR.UECL,2021/22,2021-07-15,The New Saints,Glentoran FC,scorers,transfermarkt,,wikipedia_en_cups,Smith,open,two full lists of scorers differ
+EUR.UECL,2021/22,2021-07-20,FC Prishtina,Connah's Quay Nomads,scorers,transfermarkt,", ",wikipedia_en_cups,"E. Krasniqi, Moore",open,two full lists of scorers differ
+EUR.UECL,2021/22,2021-07-20,FK Kauno Zalgiris,The New Saints,scorers,transfermarkt,", , ",wikipedia_en_cups,"D. Davies, D. Davies, Smith",open,two full lists of scorers differ
+EUR.UECL,2021/22,2021-07-20,SS Folgore/Falciano,Hibernians FC,scorers,transfermarkt,,wikipedia_en_cups,Fedeli,open,two full lists of scorers differ
+EUR.UECL,2021/22,2021-07-22,Austria Vienna,Breidablik Kópavogur,scorers,transfermarkt,,wikipedia_en_cups,Sigurðarson,open,two full lists of scorers differ
+EUR.UECL,2021/22,2021-07-22,FC Ararat Yerevan,Slask Wroclaw,scorers,transfermarkt,", ",wikipedia_en_cups,"Bravo, Ra. Hakobyan",open,two full lists of scorers differ
+EUR.UECL,2021/22,2021-07-22,FK Velez Mostar,Athlitiki Enosi Konstantinoupoleos,scorers,transfermarkt,,wikipedia_en_cups,Pršeš,open,two full lists of scorers differ
+EUR.UECL,2021/22,2021-07-22,HB Tórshavn,Buducnost Podgorica,scorers,transfermarkt,,wikipedia_en_cups,Petersen,open,two full lists of scorers differ
+EUR.UECL,2021/22,2021-07-22,KF Teuta,Inter Club d'Escaldes,scorers,transfermarkt,", ",wikipedia_en_cups,"Soldevila, Soldevila",open,two full lists of scorers differ
+EUR.UECL,2021/22,2021-07-22,Linfield FC,FK Borac Banja Luka,scorers,transfermarkt,", ",wikipedia_en_cups,"Callacher, Newberry",open,two full lists of scorers differ
+EUR.UECL,2021/22,2021-07-27,Hibernians FC,SS Folgore/Falciano,scorers,transfermarkt,", ",wikipedia_en_cups,"Fedeli, Jassey",open,two full lists of scorers differ
+EUR.UECL,2021/22,2021-07-29,Birkirkara FC,NK Olimpija Ljubljana,scorers,transfermarkt,,wikipedia_en_cups,Venâncio,open,two full lists of scorers differ
+EUR.UECL,2021/22,2021-07-29,CS Fola Esch,Shakhter Soligorsk,scorers,transfermarkt,,wikipedia_en_cups,Delgado,open,two full lists of scorers differ
+EUR.UECL,2021/22,2021-07-29,Connah's Quay Nomads,FC Prishtina,scorers,transfermarkt,", , ",wikipedia_en_cups,"E. Krasniqi, E. Krasniqi, Morris",open,two full lists of scorers differ
+EUR.UECL,2021/22,2021-07-29,Dynamo Brest,FC Viktoria Plzen,scorers,transfermarkt,,wikipedia_en_cups,Řezník,open,two full lists of scorers differ
+EUR.UECL,2021/22,2021-07-29,FK Inter Baku,FK Sochi,scorers,transfermarkt,,wikipedia_en_cups,Hajiyev,open,two full lists of scorers differ
+EUR.UECL,2021/22,2021-07-29,Slask Wroclaw,FC Ararat Yerevan,scorers,transfermarkt,", , ",wikipedia_en_cups,"Kone, Kone, Lewkot",open,two full lists of scorers differ
+EUR.UECL,2021/22,2021-07-29,The New Saints,FK Kauno Zalgiris,scorers,transfermarkt,", , ",wikipedia_en_cups,"D. Davies, Smith, Thuíque",open,two full lists of scorers differ
+EUR.UECL,2021/22,2021-08-03,Linfield FC,CS Fola Esch,scorers,transfermarkt,", ",wikipedia_en_cups,"Bensi, Caron",open,two full lists of scorers differ
+EUR.UECL,2021/22,2021-08-05,Maccabi Haifa,HB Tórshavn,scorers,transfermarkt,,wikipedia_en_cups,Dahl,open,two full lists of scorers differ
+EUR.UECL,2021/22,2021-08-05,The New Saints,FC Viktoria Plzen,scorers,transfermarkt,,wikipedia_en_cups,Hudson,open,two full lists of scorers differ
+EUR.UECL,2021/22,2021-08-10,NK Domzale,Rosenborg Ballklub,scorers,transfermarkt,,wikipedia_en_cups,Podlogar,open,two full lists of scorers differ
+EUR.UECL,2021/22,2021-08-12,CS Fola Esch,Linfield FC,scorers,transfermarkt,,wikipedia_en_cups,B. Correia,open,two full lists of scorers differ
+EUR.UECL,2021/22,2021-08-12,NK Olimpija Ljubljana,CD Santa Clara,scorers,transfermarkt,Carlos Júnior,wikipedia_en_cups,Rui Costa,open,two full lists of scorers differ
 EUR.UECL,2021/22,2021-08-26,Tottenham Hotspur,FC Paços de Ferreira,scorers,transfermarkt,Antunes,wikipedia_en_clubs,Lo Celso,open,two full lists of scorers differ
+EUR.UECL,2021/22,2021-08-26,Tottenham Hotspur,FC Paços de Ferreira,scorers,transfermarkt,Antunes,wikipedia_en_cups,Lo Celso,open,two full lists of scorers differ
 EUR.UECL,2021/22,2021-09-30,FC Copenhagen,Lincoln Red Imps FC,scorers,transfermarkt,,wikipedia_en_cups,Rosa,open,two full lists of scorers differ
+EUR.UECL,2022/23,2022-07-06,Víkingur Gøta,Europa FC,scorers,transfermarkt,,wikipedia_en_cups,Bárðarson,open,two full lists of scorers differ
+EUR.UECL,2022/23,2022-07-07,CS Fola Esch,Tre Fiori FC,scorers,transfermarkt,,wikipedia_en_cups,Núñez,open,two full lists of scorers differ
+EUR.UECL,2022/23,2022-07-07,Dinamo Tbilisi,Paide Linnameeskond,scorers,transfermarkt,,wikipedia_en_cups,Piht,open,two full lists of scorers differ
+EUR.UECL,2022/23,2022-07-07,FC Bruno's Magpies,Crusaders FC,scorers,transfermarkt,", ",wikipedia_en_cups,"Forsythe, Pibe",open,two full lists of scorers differ
+EUR.UECL,2022/23,2022-07-07,FK Sfîntul Gheorghe Suruceni (- 2023),NS Mura,scorers,transfermarkt,,wikipedia_en_cups,Ibrahim,open,two full lists of scorers differ
+EUR.UECL,2022/23,2022-07-07,Pogon Szczecin,KR Reykjavík,scorers,transfermarkt,,wikipedia_en_cups,Lárusson,open,two full lists of scorers differ
+EUR.UECL,2022/23,2022-07-07,SC Gjilani,FK Liepaja,scorers,transfermarkt,,wikipedia_en_cups,Dabiqaj,open,two full lists of scorers differ
+EUR.UECL,2022/23,2022-07-07,SP Tre Penne,FK Tuzla City,scorers,transfermarkt,", ",wikipedia_en_cups,"Nargalić, Nargalić",open,two full lists of scorers differ
+EUR.UECL,2022/23,2022-07-14,Atlètic Club d'Escaldes,Gzira United FC,scorers,transfermarkt,,wikipedia_en_cups,Jefferson,open,two full lists of scorers differ
+EUR.UECL,2022/23,2022-07-14,Breidablik Kópavogur,UE Santa Coloma,scorers,transfermarkt,", ",wikipedia_en_cups,"Paredes, Yeoman",open,two full lists of scorers differ
+EUR.UECL,2022/23,2022-07-14,Europa FC,Víkingur Gøta,scorers,transfermarkt,,wikipedia_en_cups,Jiménez Sánchez,open,two full lists of scorers differ
+EUR.UECL,2022/23,2022-07-14,FC Ararat Yerevan,Shkendija Tetovo,scorers,transfermarkt,,wikipedia_en_cups,Bravo,open,two full lists of scorers differ
+EUR.UECL,2022/23,2022-07-14,FC Differdange 03,NK Olimpija Ljubljana,scorers,transfermarkt,,wikipedia_en_cups,Bedouret,open,two full lists of scorers differ
+EUR.UECL,2022/23,2022-07-14,FC Llapi,Buducnost Podgorica,scorers,transfermarkt,", ",wikipedia_en_cups,"Firmino, Kurtaj",open,two full lists of scorers differ
+EUR.UECL,2022/23,2022-07-14,FK Tuzla City,SP Tre Penne,scorers,transfermarkt,", ",wikipedia_en_cups,"Buric, Šukilović",open,two full lists of scorers differ
+EUR.UECL,2022/23,2022-07-14,Hamrun Spartans,Alashkert Yerevan FC,scorers,transfermarkt,", , ",wikipedia_en_cups,"Dodô, Jonny, Prša",open,two full lists of scorers differ
+EUR.UECL,2022/23,2022-07-14,KR Reykjavík,Pogon Szczecin,scorers,transfermarkt,,wikipedia_en_cups,Hallsson,open,two full lists of scorers differ
+EUR.UECL,2022/23,2022-07-14,Newtown AFC,HB Tórshavn,scorers,transfermarkt,,wikipedia_en_cups,Petersen,open,two full lists of scorers differ
+EUR.UECL,2022/23,2022-07-14,Tre Fiori FC,CS Fola Esch,scorers,transfermarkt,", , , ",wikipedia_en_cups,"B. Correia, Gjurchinoski, Gjurchinoski, Goh",open,two full lists of scorers differ
+EUR.UECL,2022/23,2022-07-21,Gzira United FC,FK Radnicki Nis,scorers,transfermarkt,", , ",wikipedia_en_cups,"Gakou, Maxuell, Maxuell",open,two full lists of scorers differ
+EUR.UECL,2022/23,2022-07-21,Iberia 1999 Tbilisi,FCSB,scorers,transfermarkt,,wikipedia_en_cups,Nonikashvili,open,two full lists of scorers differ
+EUR.UECL,2022/23,2022-07-21,Kuopion Palloseura,FC Milsami Orhei,scorers,transfermarkt,,wikipedia_en_cups,Camara,open,two full lists of scorers differ
+EUR.UECL,2022/23,2022-07-27,FC Gomel,Aris Thessalonikis,scorers,transfermarkt,,wikipedia_en_cups,Gogolashvili,open,two full lists of scorers differ
+EUR.UECL,2022/23,2022-07-27,Inter Club d'Escaldes,CFR Cluj,scorers,transfermarkt,,wikipedia_en_cups,Soldevila,open,two full lists of scorers differ
+EUR.UECL,2022/23,2022-07-28,FC Milsami Orhei,Kuopion Palloseura,scorers,transfermarkt,,wikipedia_en_cups,Bispo,open,two full lists of scorers differ
+EUR.UECL,2022/23,2022-07-28,FCSB,Iberia 1999 Tbilisi,scorers,transfermarkt,,wikipedia_en_cups,Sikharulidze,open,two full lists of scorers differ
+EUR.UECL,2022/23,2022-07-28,FK Radnicki Nis,Gzira United FC,scorers,transfermarkt,", , ",wikipedia_en_cups,"Jefferson, Jefferson, Maxuell",open,two full lists of scorers differ
+EUR.UECL,2022/23,2022-07-28,Hamrun Spartans,FK Velez Mostar,scorers,transfermarkt,,wikipedia_en_cups,Jonny,open,two full lists of scorers differ
+EUR.UECL,2022/23,2022-07-28,NK Osijek,Qyzyljar Petropavlovsk,scorers,transfermarkt,,wikipedia_en_cups,Ivaniadze,open,two full lists of scorers differ
+EUR.UECL,2022/23,2022-07-28,Shkendija Tetovo,Valmiera FC,scorers,transfermarkt,,wikipedia_en_cups,Ramadani,open,two full lists of scorers differ
+EUR.UECL,2022/23,2022-08-04,Viking Fotballklubb,Sligo Rovers,scorers,transfermarkt,,wikipedia_en_cups,Cawley,open,two full lists of scorers differ
+EUR.UECL,2022/23,2022-08-11,Sligo Rovers,Viking Fotballklubb,scorers,transfermarkt,,wikipedia_en_cups,Fitzgerald,open,two full lists of scorers differ
+EUR.UECL,2022/23,2022-08-11,Universitatea Craiova,Zorya Lugansk,scorers,transfermarkt,Nicușor Bancu,wikipedia_en_cups,Crețu,open,two full lists of scorers differ
+EUR.UECL,2022/23,2022-08-18,FC RFS,Linfield FC,scorers,transfermarkt,,wikipedia_en_cups,Fallon,open,two full lists of scorers differ
+EUR.UECL,2022/23,2022-08-25,F91 Dudelange,Lech Poznan,scorers,transfermarkt,,wikipedia_en_cups,Kirch,open,two full lists of scorers differ
+EUR.UECL,2022/23,2022-08-25,Hamrun Spartans,FK Partizan Belgrade,scorers,transfermarkt,,wikipedia_en_cups,Prša,open,two full lists of scorers differ
+EUR.UECL,2022/23,2022-08-25,Linfield FC,FC RFS,scorers,transfermarkt,,wikipedia_en_cups,Callacher,open,two full lists of scorers differ
 EUR.UECL,2022/23,2022-09-08,Heart of Midlothian FC,Basaksehir FK,scorers,transfermarkt,Stephen Kingsley,wikipedia_en_cups,Okaka,open,two full lists of scorers differ
 EUR.UECL,2022/23,2022-10-06,1.FC Köln,FK Partizan Belgrade,score,transfermarkt,0–1,wikipedia_it_clubs_abroad,0–2,transfermarkt,more independent origins
 EUR.UECL,2022/23,2022-10-06,FC Pyunik Yerevan,FK Zalgiris Vilnius,scorers,transfermarkt,,wikipedia_en_cups,Juninho,open,two full lists of scorers differ
 EUR.UECL,2022/23,2022-10-28,1.FC Slovacko,1.FC Köln,date,wikipedia_en_clubs,2022-10-28,transfermarkt,2022-10-27,wikipedia_en_clubs,more independent origins
 EUR.UECL,2022/23,2022-10-28,1.FC Slovacko,1.FC Köln,date,wikipedia_en_clubs,2022-10-28,wikipedia_en_cups,2022-10-27,wikipedia_en_clubs,more independent origins
+EUR.UECL,2023/24,2023-07-13,FC Haka,Crusaders FC,scorers,transfermarkt,", ",wikipedia_en_cups,"Clarke, Forsythe",open,two full lists of scorers differ
+EUR.UECL,2023/24,2023-07-13,FC Progrès Niederkorn,SC Gjilani,scorers,transfermarkt,", ",wikipedia_en_cups,"Ramadani, Ramadani",open,two full lists of scorers differ
+EUR.UECL,2023/24,2023-07-13,FC Pyunik Yerevan,JK Trans Narva,scorers,transfermarkt,,wikipedia_en_cups,Kraizmer,open,two full lists of scorers differ
+EUR.UECL,2023/24,2023-07-13,FC Vaduz,Neman Grodno,scorers,transfermarkt,,wikipedia_en_cups,Cavegn,open,two full lists of scorers differ
+EUR.UECL,2023/24,2023-07-13,FK Sutjeska Niksic,SS Cosmos,scorers,transfermarkt,,wikipedia_en_cups,Marković,open,two full lists of scorers differ
+EUR.UECL,2023/24,2023-07-13,Gzira United FC,Glentoran FC,scorers,transfermarkt,", , ",wikipedia_en_cups,"B. Borg, Marshall, Wilkson",open,two full lists of scorers differ
+EUR.UECL,2023/24,2023-07-13,Inter Club d'Escaldes,Víkingur Gøta,scorers,transfermarkt,,wikipedia_en_cups,El Haddadi,open,two full lists of scorers differ
+EUR.UECL,2023/24,2023-07-13,KA Akureyri,Connah's Quay Nomads,scorers,transfermarkt,,wikipedia_en_cups,H. M. Steingrímsson,open,two full lists of scorers differ
+EUR.UECL,2023/24,2023-07-13,KF Dukagjini,Europa FC,scorers,transfermarkt,,wikipedia_en_cups,Shabani,open,two full lists of scorers differ
+EUR.UECL,2023/24,2023-07-13,La Fiorita 1967,FC Zimbru Chisinau,scorers,transfermarkt,,wikipedia_en_cups,Căruntu,open,two full lists of scorers differ
+EUR.UECL,2023/24,2023-07-13,Linfield FC,KF Vllaznia,scorers,transfermarkt,", , , ",wikipedia_en_cups,"Jurić, McKee, McKee, Scott",open,two full lists of scorers differ
+EUR.UECL,2023/24,2023-07-13,NK Domzale,Balzan FC,scorers,transfermarkt,", , ",wikipedia_en_cups,"Andrejić, Olawale, Žerjal",open,two full lists of scorers differ
+EUR.UECL,2023/24,2023-07-13,Penybont FC,FC Santa Coloma,scorers,transfermarkt,,wikipedia_en_cups,Mourelo,open,two full lists of scorers differ
+EUR.UECL,2023/24,2023-07-18,Balzan FC,NK Domzale,scorers,transfermarkt,", , ",wikipedia_en_cups,"Fausto, Nwankwo, Pišek",open,two full lists of scorers differ
+EUR.UECL,2023/24,2023-07-20,Arsenal Tivat,Alashkert Yerevan FC,scorers,transfermarkt,", , ",wikipedia_en_cups,"Mensah, Racines, Đorđević",open,two full lists of scorers differ
+EUR.UECL,2023/24,2023-07-20,Connah's Quay Nomads,KA Akureyri,scorers,transfermarkt,,wikipedia_en_cups,E. Aðalsteinsson,open,two full lists of scorers differ
+EUR.UECL,2023/24,2023-07-20,Derry City,HB Tórshavn,scorers,transfermarkt,,wikipedia_en_cups,Diallo,open,two full lists of scorers differ
+EUR.UECL,2023/24,2023-07-20,Dundalk FC,FC Bruno's Magpies,scorers,transfermarkt,", , ",wikipedia_en_cups,"Joe, Martin, dos Santos",open,two full lists of scorers differ
+EUR.UECL,2023/24,2023-07-20,Europa FC,KF Dukagjini,scorers,transfermarkt,,wikipedia_en_cups,Vera,open,two full lists of scorers differ
+EUR.UECL,2023/24,2023-07-20,FC Dila Gori,DAC Dunajska Streda,scorers,transfermarkt,,wikipedia_en_cups,Alef,open,two full lists of scorers differ
+EUR.UECL,2023/24,2023-07-20,FC RFS,Makedonija Gjorce Petrov,scorers,transfermarkt,", , ",wikipedia_en_cups,"Kouadio, Kouadio, Stojkoski",open,two full lists of scorers differ
+EUR.UECL,2023/24,2023-07-20,FC Santa Coloma,Penybont FC,scorers,transfermarkt,,wikipedia_en_cups,Garrido,open,two full lists of scorers differ
+EUR.UECL,2023/24,2023-07-20,Glentoran FC,Gzira United FC,shoot-out,transfermarkt,11–11,wikipedia_en_cups,13–14,open,one origin against one
+EUR.UECL,2023/24,2023-07-20,Haverfordwest County,Shkendija Tetovo,scorers,transfermarkt,,wikipedia_en_cups,Jenkins,open,two full lists of scorers differ
+EUR.UECL,2023/24,2023-07-20,JK Trans Narva,FC Pyunik Yerevan,scorers,transfermarkt,,wikipedia_en_cups,Juninho,open,two full lists of scorers differ
+EUR.UECL,2023/24,2023-07-20,KF Egnatia,FC Ararat-Armenia,scorers,transfermarkt,,wikipedia_en_cups,Bueno,open,two full lists of scorers differ
+EUR.UECL,2023/24,2023-07-20,SC Gjilani,FC Progrès Niederkorn,scorers,transfermarkt,,wikipedia_en_cups,Mazure,open,two full lists of scorers differ
+EUR.UECL,2023/24,2023-07-20,SS Cosmos,FK Sutjeska Niksic,scorers,transfermarkt,", ",wikipedia_en_cups,"Krstović, Nisi",open,two full lists of scorers differ
+EUR.UECL,2023/24,2023-07-20,Víkingur Gøta,Inter Club d'Escaldes,scorers,transfermarkt,,wikipedia_en_cups,Andreu,open,two full lists of scorers differ
+EUR.UECL,2023/24,2023-07-20,Víkingur Reykjavík,Riga FC,scorers,transfermarkt,,wikipedia_en_cups,Guðjónsson,open,two full lists of scorers differ
+EUR.UECL,2023/24,2023-07-25,FC Ballkani,Larne FC,scorers,transfermarkt,,wikipedia_en_cups,Kryeziu,open,two full lists of scorers differ
+EUR.UECL,2023/24,2023-07-25,The New Saints,Swift Hesperange,scorers,transfermarkt,,wikipedia_en_cups,Martins,open,two full lists of scorers differ
+EUR.UECL,2023/24,2023-07-27,Beşiktaş Jimnastik Kulübü,KF Tirana,scorers,transfermarkt,,wikipedia_en_cups,Kainã,open,two full lists of scorers differ
+EUR.UECL,2023/24,2023-07-27,FK Sutjeska Niksic,FC Santa Coloma,scorers,transfermarkt,", ",wikipedia_en_cups,"Striković, Šaletić",open,two full lists of scorers differ
+EUR.UECL,2023/24,2023-07-27,FK Zeljeznicar Sarajevo,Neftchi Baku,scorers,transfermarkt,,wikipedia_en_cups,Amoah,open,two full lists of scorers differ
+EUR.UECL,2023/24,2023-07-27,Gzira United FC,F91 Dudelange,scorers,transfermarkt,,wikipedia_en_cups,Scerri,open,two full lists of scorers differ
+EUR.UECL,2023/24,2023-07-27,KA Akureyri,Dundalk FC,scorers,transfermarkt,", , , ",wikipedia_en_cups,"B. Aðalsteinsson, Hauksson, Hauksson, Kelly",open,two full lists of scorers differ
+EUR.UECL,2023/24,2023-07-27,Kalmar Fotbollförening,FC Pyunik Yerevan,scorers,transfermarkt,,wikipedia_en_cups,Bravo,open,two full lists of scorers differ
+EUR.UECL,2023/24,2023-07-27,Kecskeméti TE,Riga FC,scorers,transfermarkt,,wikipedia_en_cups,Pálinkás,open,two full lists of scorers differ
+EUR.UECL,2023/24,2023-08-01,Buducnost Podgorica,Struga Trim & Lum,scorers,transfermarkt,,wikipedia_en_cups,Sekulović,open,two full lists of scorers differ
+EUR.UECL,2023/24,2023-08-01,Swift Hesperange,The New Saints,scorers,transfermarkt,,wikipedia_en_cups,Martins,open,two full lists of scorers differ
+EUR.UECL,2023/24,2023-08-01,Valmiera FC,SP Tre Penne,scorers,transfermarkt,", ",wikipedia_en_cups,"Kayramani, Nigretti",open,two full lists of scorers differ
+EUR.UECL,2023/24,2023-08-02,F91 Dudelange,Gzira United FC,scorers,transfermarkt,,wikipedia_en_cups,Wilkson,open,two full lists of scorers differ
+EUR.UECL,2023/24,2023-08-03,Dundalk FC,KA Akureyri,scorers,transfermarkt,", ",wikipedia_en_cups,"H. M. Steingrimsson, Martin",open,two full lists of scorers differ
+EUR.UECL,2023/24,2023-08-03,FC Dila Gori,Vorskla Poltava,scorers,transfermarkt,,wikipedia_en_cups,Parulava,open,two full lists of scorers differ
+EUR.UECL,2023/24,2023-08-03,FC Santa Coloma,FK Sutjeska Niksic,scorers,transfermarkt,", ",wikipedia_en_cups,"Garrido, Mourelo",open,two full lists of scorers differ
+EUR.UECL,2023/24,2023-08-03,Haverfordwest County,B36 Tórshavn,scorers,transfermarkt,,wikipedia_en_cups,Fawcett,open,two full lists of scorers differ
+EUR.UECL,2023/24,2023-08-03,Hibernian FC,Inter Club d'Escaldes,scorers,transfermarkt,,wikipedia_en_cups,De La Torre,open,two full lists of scorers differ
+EUR.UECL,2023/24,2023-08-03,Kuopion Palloseura,Derry City,scorers,transfermarkt,,wikipedia_en_cups,Diallo,open,two full lists of scorers differ
+EUR.UECL,2023/24,2023-08-03,Larne FC,FC Ballkani,scorers,transfermarkt,,wikipedia_en_cups,Kryeziu,open,two full lists of scorers differ
+EUR.UECL,2023/24,2023-08-03,Riga FC,Kecskeméti TE,scorers,transfermarkt,", ",wikipedia_en_cups,"Mankenda, Vágó",open,two full lists of scorers differ
+EUR.UECL,2023/24,2023-08-10,Club Brugge KV,KA Akureyri,scorers,transfermarkt,,wikipedia_en_cups,Willard,open,two full lists of scorers differ
+EUR.UECL,2023/24,2023-08-10,Fenerbahce,NK Maribor,scorers,transfermarkt,,wikipedia_en_cups,Strajnar,open,two full lists of scorers differ
+EUR.UECL,2023/24,2023-08-10,Valmiera FC,FK Partizani,scorers,transfermarkt,,wikipedia_en_cups,Gustavo,open,two full lists of scorers differ
+EUR.UECL,2023/24,2023-08-17,Debreceni VSC,Rapid Vienna,scorers,transfermarkt,,wikipedia_en_cups,Baranyai,open,two full lists of scorers differ
+EUR.UECL,2023/24,2023-08-17,KA Akureyri,Club Brugge KV,scorers,transfermarkt,,wikipedia_en_cups,Petersen,open,two full lists of scorers differ
+EUR.UECL,2023/24,2023-08-17,Lincoln Red Imps FC,FC Ballkani,scorers,transfermarkt,,wikipedia_en_cups,Juampe,open,two full lists of scorers differ
+EUR.UECL,2023/24,2023-08-17,Swift Hesperange,Struga Trim & Lum,scorers,transfermarkt,,wikipedia_en_cups,Hemkemeier,open,two full lists of scorers differ
+EUR.UECL,2023/24,2023-08-24,FC Ballkani,BATE Borisov,scorers,transfermarkt,", ",wikipedia_en_cups,"Tolaj, Tolaj",open,two full lists of scorers differ
 EUR.UECL,2023/24,2023-08-24,Levski Sofia,Eintracht Frankfurt,scorers,transfermarkt,,wikipedia_it_clubs_abroad,Fadiga,open,two full lists of scorers differ
 EUR.UECL,2023/24,2023-09-21,HSK Zrinjski Mostar,AZ Alkmaar,scorers,transfermarkt,,wikipedia_en_cups,Hrvanović,open,two full lists of scorers differ
 EUR.UECL,2023/24,2023-10-05,FC Ballkani,GNK Dinamo Zagreb,scorers,transfermarkt,,wikipedia_en_cups,Kryeziu,open,two full lists of scorers differ
+EUR.UECL,2024/25,2024-07-10,FK Auda,B36 Tórshavn,scorers,transfermarkt,,wikipedia_en_cups,Traore,open,two full lists of scorers differ
+EUR.UECL,2024/25,2024-07-10,FK Velez Mostar,Inter Club d'Escaldes,scorers,transfermarkt,,wikipedia_en_cups,Lohan,open,two full lists of scorers differ
+EUR.UECL,2024/25,2024-07-11,Bala Town,Paide Linnameeskond,scorers,transfermarkt,", ",wikipedia_en_cups,"Medić, Ukek",open,two full lists of scorers differ
+EUR.UECL,2024/25,2024-07-11,Caernarfon Town,Crusaders FC,scorers,transfermarkt,", ",wikipedia_en_cups,"Clarke, Owen",open,two full lists of scorers differ
+EUR.UECL,2024/25,2024-07-11,FC Bruno's Magpies,Derry City,scorers,transfermarkt,,wikipedia_en_cups,Zúñiga,open,two full lists of scorers differ
+EUR.UECL,2024/25,2024-07-11,Floriana FC,SP Tre Penne,scorers,transfermarkt,,wikipedia_en_cups,Guidi,open,two full lists of scorers differ
+EUR.UECL,2024/25,2024-07-11,Kalev Tallinn,FC Urartu Yerevan,scorers,transfermarkt,", , ",wikipedia_en_cups,"Movsesyan, Movsesyan, Teeväli",open,two full lists of scorers differ
+EUR.UECL,2024/25,2024-07-11,La Fiorita 1967,Isloch Minsk Region,scorers,transfermarkt,,wikipedia_en_cups,Butsko,open,two full lists of scorers differ
+EUR.UECL,2024/25,2024-07-11,NK Bravo,Connah's Quay Nomads,scorers,transfermarkt,,wikipedia_en_cups,Maher,open,two full lists of scorers differ
+EUR.UECL,2024/25,2024-07-11,Shelbourne FC,St Joseph's FC,scorers,transfermarkt,", ",wikipedia_en_cups,"Coyle, Javi Paul",open,two full lists of scorers differ
+EUR.UECL,2024/25,2024-07-11,Stjarnan Gardabaer,Linfield FC,scorers,transfermarkt,,wikipedia_en_cups,McKee,open,two full lists of scorers differ
+EUR.UECL,2024/25,2024-07-11,Tikves Kavadarci,Breidablik Kópavogur,scorers,transfermarkt,", , ",wikipedia_en_cups,"Léo Guerra, Stojanov, Stojkoski",open,two full lists of scorers differ
+EUR.UECL,2024/25,2024-07-11,Torpedo-BelAZ Zhodino,FC Milsami Orhei,scorers,transfermarkt,", ",wikipedia_en_cups,"Camara, Sharkovskiy",open,two full lists of scorers differ
+EUR.UECL,2024/25,2024-07-11,Valur Reykjavík,KF Vllaznia,scorers,transfermarkt,", ",wikipedia_en_cups,"Heimisson, Tryggvason",open,two full lists of scorers differ
+EUR.UECL,2024/25,2024-07-17,B36 Tórshavn,FK Auda,scorers,transfermarkt,,wikipedia_en_cups,Talla,open,two full lists of scorers differ
+EUR.UECL,2024/25,2024-07-17,Crusaders FC,Caernarfon Town,scorers,transfermarkt,", , ",wikipedia_en_cups,"Kennedy, Larmour, Mendes",open,two full lists of scorers differ
+EUR.UECL,2024/25,2024-07-18,Breidablik Kópavogur,Tikves Kavadarci,scorers,transfermarkt,,wikipedia_en_cups,Spahiu,open,two full lists of scorers differ
+EUR.UECL,2024/25,2024-07-18,FC Urartu Yerevan,Kalev Tallinn,scorers,transfermarkt,", ",wikipedia_en_cups,"Mirzoyan, Mirzoyan",open,two full lists of scorers differ
+EUR.UECL,2024/25,2024-07-18,FK Sarajevo,FC Aktobe,scorers,transfermarkt,,wikipedia_en_cups,Tanzharikov,open,two full lists of scorers differ
+EUR.UECL,2024/25,2024-07-18,Inter Club d'Escaldes,FK Velez Mostar,scorers,transfermarkt,", , ",wikipedia_en_cups,"Andreu, Domi, Domi",open,two full lists of scorers differ
+EUR.UECL,2024/25,2024-07-18,Isloch Minsk Region,La Fiorita 1967,scorers,transfermarkt,,wikipedia_en_cups,J. Semprini,open,two full lists of scorers differ
+EUR.UECL,2024/25,2024-07-18,KF Vllaznia,Valur Reykjavík,scorers,transfermarkt,,wikipedia_en_cups,Tryggvason,open,two full lists of scorers differ
+EUR.UECL,2024/25,2024-07-18,Linfield FC,Stjarnan Gardabaer,scorers,transfermarkt,", ",wikipedia_en_cups,"Fitzpatrick, Orr",open,two full lists of scorers differ
+EUR.UECL,2024/25,2024-07-18,Marsaxlokk FC,FK Partizani,scorers,transfermarkt,,wikipedia_en_cups,Keko,open,two full lists of scorers differ
+EUR.UECL,2024/25,2024-07-18,Paide Linnameeskond,Bala Town,scorers,transfermarkt,,wikipedia_en_cups,Peate,open,two full lists of scorers differ
+EUR.UECL,2024/25,2024-07-18,SP Tre Penne,Floriana FC,scorers,transfermarkt,,wikipedia_en_cups,Boccioletti,open,two full lists of scorers differ
+EUR.UECL,2024/25,2024-07-24,Athlitiki Enosi Konstantinoupoleos,Inter Club d'Escaldes,scorers,transfermarkt,,wikipedia_en_cups,Andreu,open,two full lists of scorers differ
+EUR.UECL,2024/25,2024-07-24,Cliftonville FC,FK Auda,scorers,transfermarkt,,wikipedia_en_cups,Ogunniyi,open,two full lists of scorers differ
+EUR.UECL,2024/25,2024-07-24,Dinamo Batumi,FK Decic Tuzi,scorers,transfermarkt,", ",wikipedia_en_cups,"Camaj, Striković",open,two full lists of scorers differ
+EUR.UECL,2024/25,2024-07-24,Struga Trim & Lum,FC Pyunik Yerevan,scorers,transfermarkt,,wikipedia_en_cups,Villela,open,two full lists of scorers differ
+EUR.UECL,2024/25,2024-07-25,Basaksehir FK,La Fiorita 1967,scorers,transfermarkt,,wikipedia_en_cups,Greco,open,two full lists of scorers differ
+EUR.UECL,2024/25,2024-07-25,FC Milsami Orhei,FC Astana,scorers,transfermarkt,,wikipedia_en_cups,Lupano,open,two full lists of scorers differ
+EUR.UECL,2024/25,2024-07-25,FC Noah Yerevan,Sliema Wanderers,scorers,transfermarkt,,wikipedia_en_cups,Alcino,open,two full lists of scorers differ
+EUR.UECL,2024/25,2024-07-25,HSK Zrinjski Mostar,NK Bravo,scorers,transfermarkt,,wikipedia_en_cups,Ivanšek,open,two full lists of scorers differ
+EUR.UECL,2024/25,2024-07-25,Iberia 1999 Tbilisi,FK Partizani,scorers,transfermarkt,,wikipedia_en_cups,Sylla,open,two full lists of scorers differ
+EUR.UECL,2024/25,2024-07-25,KAA Gent,Víkingur Gøta,scorers,transfermarkt,,wikipedia_en_cups,Nielsen,open,two full lists of scorers differ
+EUR.UECL,2024/25,2024-07-25,Legia Warszawa,Caernarfon Town,scorers,transfermarkt,Stephen McMullan,wikipedia_en_cups,Morishita,open,two full lists of scorers differ
+EUR.UECL,2024/25,2024-07-25,Zira FC,DAC Dunajska Streda,scorers,transfermarkt,,wikipedia_en_cups,Júnior,open,two full lists of scorers differ
+EUR.UECL,2024/25,2024-07-30,FC Drita,Breidablik Kópavogur,scorers,transfermarkt,,wikipedia_en_cups,Selmani,open,two full lists of scorers differ
+EUR.UECL,2024/25,2024-07-30,FC Flora Tallinn,AC Virtus Acquaviva,scorers,transfermarkt,", ",wikipedia_en_cups,"Benincasa, Mema",open,two full lists of scorers differ
+EUR.UECL,2024/25,2024-07-31,BK Häcken,F91 Dudelange,scorers,transfermarkt,,wikipedia_en_cups,Decker,open,two full lists of scorers differ
+EUR.UECL,2024/25,2024-07-31,FK Auda,Cliftonville FC,scorers,transfermarkt,,wikipedia_en_cups,Ogunniyi,open,two full lists of scorers differ
+EUR.UECL,2024/25,2024-08-01,FC Ararat-Armenia,FC Zimbru Chisinau,scorers,transfermarkt,,wikipedia_en_cups,Duarte,open,two full lists of scorers differ
+EUR.UECL,2024/25,2024-08-01,FC Copenhagen,FC Bruno's Magpies,scorers,transfermarkt,,wikipedia_en_cups,Bayode,open,two full lists of scorers differ
+EUR.UECL,2024/25,2024-08-01,FC Llapi,Bröndby IF,scorers,transfermarkt,,wikipedia_en_cups,Gashijan,open,two full lists of scorers differ
+EUR.UECL,2024/25,2024-08-01,FC Vaduz,St. Patrick's Athletic,scorers,transfermarkt,", ",wikipedia_en_cups,"Cavegn, Cavegn",open,two full lists of scorers differ
+EUR.UECL,2024/25,2024-08-01,Ordabasy Shymkent,FC Differdange 03,scorers,transfermarkt,,wikipedia_en_cups,Brusco,open,two full lists of scorers differ
+EUR.UECL,2024/25,2024-08-08,FC Ballkani,Larne FC,scorers,transfermarkt,,wikipedia_en_cups,Donnelly,open,two full lists of scorers differ
+EUR.UECL,2024/25,2024-08-08,Kilmarnock FC,Tromsø Idrettslag,scorers,transfermarkt,Lasse Nordås,wikipedia_en_cups,Romsaas,open,two full lists of scorers differ
+EUR.UECL,2024/25,2024-08-15,FC Drita,FK Auda,scorers,transfermarkt,", ",wikipedia_en_cups,"Dabiqaj, Talla",open,two full lists of scorers differ
+EUR.UECL,2024/25,2024-08-15,Puskás Akadémia FC,FC Ararat-Armenia,scorers,transfermarkt,,wikipedia_en_cups,Duarte,open,two full lists of scorers differ
+EUR.UECL,2024/25,2024-08-15,Wisla Kraków,Spartak Trnava,shoot-out,transfermarkt,11–9,wikipedia_en_cups,12–11,open,one origin against one
+EUR.UECL,2024/25,2024-08-22,FC Pyunik Yerevan,NK Celje,scorers,transfermarkt,,wikipedia_en_cups,Buhari,open,two full lists of scorers differ
+EUR.UECL,2024/25,2024-08-22,FK Panevezys,The New Saints,scorers,transfermarkt,", ",wikipedia_en_cups,"Clark, Davies",open,two full lists of scorers differ
+EUR.UECL,2024/25,2024-08-22,Lincoln Red Imps FC,Larne FC,scorers,transfermarkt,", , ",wikipedia_en_cups,"Gómez, Lusty, Oliver",open,two full lists of scorers differ
+EUR.UECL,2024/25,2024-08-29,NK Olimpija Ljubljana,HNK Rijeka,scorers,transfermarkt,", , ",wikipedia_en_cups,"Kojić, Thalisson, Thalisson",open,two full lists of scorers differ
+EUR.UECL,2024/25,2024-10-24,Larne FC,Shamrock Rovers,scorers,transfermarkt,", ",wikipedia_en_cups,"Cosgrove, Gallagher",open,two full lists of scorers differ
+EUR.UECL,2024/25,2024-11-07,HJK Helsinki,NK Olimpija Ljubljana,scorers,transfermarkt,", ",wikipedia_en_cups,"Agba, Brest",open,two full lists of scorers differ
+EUR.UECL,2024/25,2024-11-07,Víkingur Reykjavík,FK Borac Banja Luka,scorers,transfermarkt,,wikipedia_en_cups,Gunnarsson,open,two full lists of scorers differ
+EUR.UECL,2024/25,2024-12-19,Larne FC,KAA Gent,scorers,transfermarkt,,wikipedia_en_cups,Cosgrove,open,two full lists of scorers differ
+EUR.UECL,2024/25,2024-12-19,NK Celje,The New Saints,scorers,transfermarkt,,wikipedia_en_cups,Davies,open,two full lists of scorers differ
 EUR.UECL,2024/25,2025-02-13,Víkingur Reykjavík,Panathinaikos Athlitikos Omilos,scorers,transfermarkt,,wikipedia_en_cups,Atlason,open,two full lists of scorers differ
+EUR.UECL,2025/26,2025-07-08,Floriana FC,Haverfordwest County,scorers,transfermarkt,,wikipedia_en_cups,Ahmun,open,two full lists of scorers differ
+EUR.UECL,2025/26,2025-07-10,Atlètic Club d'Escaldes,F91 Dudelange,scorers,transfermarkt,", ",wikipedia_en_cups,"Gemelson, Yeray Carpio",open,two full lists of scorers differ
+EUR.UECL,2025/26,2025-07-10,FC Bruno's Magpies,Paide Linnameeskond,scorers,transfermarkt,,wikipedia_en_cups,Del Rio,open,two full lists of scorers differ
+EUR.UECL,2025/26,2025-07-10,FK Borac Banja Luka,FC Santa Coloma,scorers,transfermarkt,", ",wikipedia_en_cups,"Cisteró, Mario Mourelo",open,two full lists of scorers differ
+EUR.UECL,2025/26,2025-07-10,FK Kauno Zalgiris,Penybont FC,scorers,transfermarkt,,wikipedia_en_cups,Kircough,open,two full lists of scorers differ
+EUR.UECL,2025/26,2025-07-10,FK Sutjeska Niksic,Dynamo Brest,scorers,transfermarkt,,wikipedia_en_cups,Juković,open,two full lists of scorers differ
+EUR.UECL,2025/26,2025-07-10,KF Vllaznia,BFC Daugavpils,scorers,transfermarkt,,wikipedia_en_cups,Valerijs Lizunovs,open,two full lists of scorers differ
+EUR.UECL,2025/26,2025-07-10,NSÍ Runavík,HJK Helsinki,scorers,transfermarkt,", ",wikipedia_en_cups,"E. Joensen, Ness",open,two full lists of scorers differ
+EUR.UECL,2025/26,2025-07-10,Racing FC Union Luxembourg,FC Dila Gori,scorers,transfermarkt,,wikipedia_en_cups,Andronikashvili,open,two full lists of scorers differ
+EUR.UECL,2025/26,2025-07-10,SJK Seinäjoki,KÍ Klaksvík,scorers,transfermarkt,,wikipedia_en_cups,Tellechea,open,two full lists of scorers differ
+EUR.UECL,2025/26,2025-07-10,Torpedo Kutaisi,Ordabasy Shymkent,scorers,transfermarkt,,wikipedia_en_cups,Luka Imnadze,open,two full lists of scorers differ
+EUR.UECL,2025/26,2025-07-10,Tre Fiori FC,FC Pyunik Yerevan,scorers,transfermarkt,,wikipedia_en_cups,Manfroni,open,two full lists of scorers differ
+EUR.UECL,2025/26,2025-07-10,Vardar Skopje,La Fiorita 1967,scorers,transfermarkt,,wikipedia_en_cups,Omeragić,open,two full lists of scorers differ
+EUR.UECL,2025/26,2025-07-16,FK Auda,Larne FC,scorers,transfermarkt,", , ",wikipedia_en_cups,"McKendry, O'Neill, Traore",open,two full lists of scorers differ
+EUR.UECL,2025/26,2025-07-17,BFC Daugavpils,KF Vllaznia,scorers,transfermarkt,", ",wikipedia_en_cups,"Williams, Yago",open,two full lists of scorers differ
+EUR.UECL,2025/26,2025-07-17,Cliftonville FC,St Joseph's FC,scorers,transfermarkt,", , , ",wikipedia_en_cups,"Glynn, González, Jesslén, Rodríguez",open,two full lists of scorers differ
+EUR.UECL,2025/26,2025-07-17,Dynamo Brest,FK Sutjeska Niksic,scorers,transfermarkt,,wikipedia_en_cups,Ćavor,open,two full lists of scorers differ
+EUR.UECL,2025/26,2025-07-17,F91 Dudelange,Atlètic Club d'Escaldes,scorers,transfermarkt,", , , , ",wikipedia_en_cups,"Agostinho, Emanoel, Garcia, Rotundo, Valero",open,two full lists of scorers differ
+EUR.UECL,2025/26,2025-07-17,FC Koper,FK Zeljeznicar Sarajevo,scorers,transfermarkt,", , ",wikipedia_en_cups,"Longonda, Manseri, Mijailović",open,two full lists of scorers differ
+EUR.UECL,2025/26,2025-07-17,FC Petrocub Hincesti,Birkirkara FC,scorers,transfermarkt,,wikipedia_en_cups,Rotaru,open,two full lists of scorers differ
+EUR.UECL,2025/26,2025-07-17,FC Pyunik Yerevan,Tre Fiori FC,scorers,transfermarkt,,wikipedia_en_cups,Moretti,open,two full lists of scorers differ
+EUR.UECL,2025/26,2025-07-17,FC Santa Coloma,FK Borac Banja Luka,scorers,transfermarkt,,wikipedia_en_cups,Perić,open,two full lists of scorers differ
+EUR.UECL,2025/26,2025-07-17,FK Partizani,Kalju FC,scorers,transfermarkt,,wikipedia_en_cups,Ivanov,open,two full lists of scorers differ
+EUR.UECL,2025/26,2025-07-17,Haverfordwest County,Floriana FC,scorers,transfermarkt,", ",wikipedia_en_cups,"Ahmun, Walters",open,two full lists of scorers differ
+EUR.UECL,2025/26,2025-07-17,La Fiorita 1967,Vardar Skopje,scorers,transfermarkt,", ",wikipedia_en_cups,"Felipe, Jankulov",open,two full lists of scorers differ
+EUR.UECL,2025/26,2025-07-17,Ordabasy Shymkent,Torpedo Kutaisi,scorers,transfermarkt,,wikipedia_en_cups,Abilayhan Zhumabek,open,two full lists of scorers differ
+EUR.UECL,2025/26,2025-07-17,Paide Linnameeskond,FC Bruno's Magpies,scorers,transfermarkt,", , ",wikipedia_en_cups,"Cham, Corr, Corr",open,two full lists of scorers differ
+EUR.UECL,2025/26,2025-07-17,Sileks Kratovo,FK Decic Tuzi,scorers,transfermarkt,", , ",wikipedia_en_cups,"Alić, Hrvanović, Striković",open,two full lists of scorers differ
+EUR.UECL,2025/26,2025-07-17,Víkingur Reykjavík,FC Malisheva,scorers,transfermarkt,", , ",wikipedia_en_cups,"Hafsteinsson, Jónasson, S. Þorkelsson",open,two full lists of scorers differ
+EUR.UECL,2025/26,2025-07-22,FC Ballkani,Floriana FC,scorers,transfermarkt,", , ",wikipedia_en_cups,"Jah, Tolaj, Tolaj",open,two full lists of scorers differ
+EUR.UECL,2025/26,2025-07-23,Silkeborg IF,KA Akureyri,scorers,transfermarkt,,wikipedia_en_cups,Ha. Steingrímsson,open,two full lists of scorers differ
+EUR.UECL,2025/26,2025-07-24,Atlètic Club d'Escaldes,FC Dinamo City,scorers,transfermarkt,,wikipedia_en_cups,Gemelson,open,two full lists of scorers differ
+EUR.UECL,2025/26,2025-07-24,Dinamo Minsk,KF Egnatia,scorers,transfermarkt,,wikipedia_en_cups,Bakayoko,open,two full lists of scorers differ
+EUR.UECL,2025/26,2025-07-24,FK Polissya Zhytomyr,FC Santa Coloma,scorers,transfermarkt,,wikipedia_en_cups,Crespo,open,two full lists of scorers differ
+EUR.UECL,2025/26,2025-07-24,Hibernians FC,Spartak Trnava,scorers,transfermarkt,,wikipedia_en_cups,Charleston,open,two full lists of scorers differ
+EUR.UECL,2025/26,2025-07-24,KF Vllaznia,Víkingur Reykjavík,scorers,transfermarkt,,wikipedia_en_cups,Gunnarsson,open,two full lists of scorers differ
+EUR.UECL,2025/26,2025-07-24,St Joseph's FC,Shamrock Rovers,scorers,transfermarkt,,wikipedia_en_cups,McGovern,open,two full lists of scorers differ
+EUR.UECL,2025/26,2025-07-24,Vardar Skopje,Football Club Lausanne-Sport,scorers,transfermarkt,,wikipedia_en_cups,Omeragić,open,two full lists of scorers differ
+EUR.UECL,2025/26,2025-07-29,Iberia 1999 Tbilisi,FCI Levadia,scorers,transfermarkt,", ",wikipedia_en_cups,"Goshteliani, Torres",open,two full lists of scorers differ
+EUR.UECL,2025/26,2025-07-31,Dungannon Swifts FC,FC Vaduz,scorers,transfermarkt,", ",wikipedia_en_cups,"Eberhard, Hammerich",open,two full lists of scorers differ
+EUR.UECL,2025/26,2025-07-31,FC Dila Gori,Riga FC,scorers,transfermarkt,", ",wikipedia_en_cups,"João Araújo, Musah",open,two full lists of scorers differ
+EUR.UECL,2025/26,2025-07-31,FC Dinamo City,Atlètic Club d'Escaldes,scorers,transfermarkt,,wikipedia_en_cups,Berlanga,open,two full lists of scorers differ
+EUR.UECL,2025/26,2025-07-31,FC Koper,Viking Fotballklubb,scorers,transfermarkt,,wikipedia_en_cups,Manseri,open,two full lists of scorers differ
+EUR.UECL,2025/26,2025-07-31,FC Milsami Orhei,Buducnost Podgorica,scorers,transfermarkt,,wikipedia_en_cups,Bojović,open,two full lists of scorers differ
+EUR.UECL,2025/26,2025-07-31,FC Universitatea Cluj,FC Ararat-Armenia,scorers,transfermarkt,,wikipedia_en_cups,Ayongo,open,two full lists of scorers differ
+EUR.UECL,2025/26,2025-07-31,HJK Helsinki,Arda Kardzhali,scorers,transfermarkt,,wikipedia_en_cups,Idowu,open,two full lists of scorers differ
+EUR.UECL,2025/26,2025-07-31,KA Akureyri,Silkeborg IF,scorers,transfermarkt,,wikipedia_en_cups,Ha. Steingrímsson,open,two full lists of scorers differ
+EUR.UECL,2025/26,2025-07-31,KF Egnatia,Dinamo Minsk,scorers,transfermarkt,,wikipedia_en_cups,Selmani,open,two full lists of scorers differ
+EUR.UECL,2025/26,2025-07-31,Kalju FC,St. Patrick's Athletic,scorers,transfermarkt,,wikipedia_en_cups,Patrikejevs,open,two full lists of scorers differ
+EUR.UECL,2025/26,2025-07-31,Linfield FC,FK Zalgiris Vilnius,scorers,transfermarkt,,wikipedia_en_cups,Fitzpatrick,open,two full lists of scorers differ
+EUR.UECL,2025/26,2025-07-31,NK Maribor,Paksi FC,scorers,transfermarkt,,wikipedia_en_cups,Tshipamba,open,two full lists of scorers differ
+EUR.UECL,2025/26,2025-07-31,Neman Grodno,FC Kosice,scorers,transfermarkt,,wikipedia_en_cups,Domik,open,two full lists of scorers differ
+EUR.UECL,2025/26,2025-07-31,Rapid Vienna,FK Decic Tuzi,scorers,transfermarkt,", ",wikipedia_en_cups,"Sekulović, Striković",open,two full lists of scorers differ
+EUR.UECL,2025/26,2025-07-31,Spartak Trnava,Hibernians FC,scorers,transfermarkt,,wikipedia_en_cups,Pedrão,open,two full lists of scorers differ
+EUR.UECL,2025/26,2025-08-07,AC Sparta Prague,FC Ararat-Armenia,scorers,transfermarkt,Patrik Vydra,wikipedia_en_cups,Haraslín,open,two full lists of scorers differ
+EUR.UECL,2025/26,2025-08-07,FC Milsami Orhei,AC Virtus Acquaviva,scorers,transfermarkt,,wikipedia_en_cups,Khali,open,two full lists of scorers differ
+EUR.UECL,2025/26,2025-08-07,Riga FC,Beitar Jerusalem,scorers,transfermarkt,,wikipedia_en_cups,Musah,open,two full lists of scorers differ
+EUR.UECL,2025/26,2025-08-07,Víkingur Gøta,Linfield FC,scorers,transfermarkt,", ",wikipedia_en_cups,"Fitzpatrick, Jonhardsson",open,two full lists of scorers differ
+EUR.UECL,2025/26,2025-08-14,AC Virtus Acquaviva,FC Milsami Orhei,scorers,transfermarkt,", ",wikipedia_en_cups,"Buonocunto, Buonocunto",open,two full lists of scorers differ
+EUR.UECL,2025/26,2025-08-14,FC Dinamo City,HNK Hajduk Split,scorers,transfermarkt,,wikipedia_en_cups,H. Berisha,open,two full lists of scorers differ
+EUR.UECL,2025/26,2025-08-14,FCI Levadia,FC Differdange 03,scorers,transfermarkt,", , ",wikipedia_en_cups,"Andreas Buch, Andreas Buch, Tambedou",open,two full lists of scorers differ
+EUR.UECL,2025/26,2025-08-14,Linfield FC,Víkingur Gøta,scorers,transfermarkt,,wikipedia_en_cups,Ari Olsen,open,two full lists of scorers differ
+EUR.UECL,2025/26,2025-08-21,Breidablik Kópavogur,AC Virtus Acquaviva,scorers,transfermarkt,,wikipedia_en_cups,Valgeirsson,open,two full lists of scorers differ
+EUR.UECL,2025/26,2025-08-21,CD Santa Clara,Shamrock Rovers,scorers,transfermarkt,,wikipedia_en_cups,Grant,open,two full lists of scorers differ
+EUR.UECL,2025/26,2025-08-21,FC Drita,FC Differdange 03,scorers,transfermarkt,", ",wikipedia_en_cups,"Buch, Dabiqaj",open,two full lists of scorers differ
+EUR.UECL,2025/26,2025-08-21,Hamrun Spartans,FC RFS,scorers,transfermarkt,,wikipedia_en_cups,Thioune,open,two full lists of scorers differ
+EUR.UECL,2025/26,2025-08-28,AC Virtus Acquaviva,Breidablik Kópavogur,scorers,transfermarkt,", ",wikipedia_en_cups,"Ingvarsson, Niang",open,two full lists of scorers differ
+EUR.UECL,2025/26,2025-08-28,FC RFS,Hamrun Spartans,scorers,transfermarkt,", ",wikipedia_en_cups,"Polito, Thioune",open,two full lists of scorers differ
+EUR.UECL,2025/26,2025-10-02,HSK Zrinjski Mostar,Lincoln Red Imps FC,scorers,transfermarkt,,wikipedia_en_cups,Duje Dujmović,open,two full lists of scorers differ
+EUR.UECL,2025/26,2025-10-02,Kuopion Palloseura,FC Drita,scorers,transfermarkt,,wikipedia_en_cups,Dabiqaj,open,two full lists of scorers differ
+EUR.UECL,2025/26,2025-10-23,Lincoln Red Imps FC,Lech Poznan,scorers,transfermarkt,,wikipedia_en_cups,Gómez,open,two full lists of scorers differ
+EUR.UECL,2025/26,2025-10-24,HNK Rijeka,AC Sparta Prague,date,transfermarkt,2025-10-24,wikipedia_en_cups,2025-10-23,transfermarkt,one origin against one
+EUR.UECL,2025/26,2025-11-06,Football Club Lausanne-Sport,Omonia Nicosia,scorers,transfermarkt,,wikipedia_en_cups,Neophytou,open,two full lists of scorers differ
+EUR.UECL,2025/26,2025-11-06,Lincoln Red Imps FC,HNK Rijeka,scorers,transfermarkt,,wikipedia_en_cups,Gómez,open,two full lists of scorers differ
+EUR.UECL,2025/26,2025-11-27,Breidablik Kópavogur,Samsunspor,scorers,transfermarkt,,wikipedia_en_cups,Ingvarsson,open,two full lists of scorers differ
+EUR.UECL,2025/26,2025-11-27,Hamrun Spartans,Lincoln Red Imps FC,scorers,transfermarkt,,wikipedia_en_cups,El Fanis,open,two full lists of scorers differ
+EUR.UECL,2025/26,2025-11-27,Omonia Nicosia,Dynamo Kyiv,scorers,transfermarkt,,wikipedia_en_cups,Neophytou,open,two full lists of scorers differ
+EUR.UECL,2025/26,2025-11-27,"SK Sigma Olomouc, a.s.",NK Celje,scorers,transfermarkt,,wikipedia_en_cups,Vidović,open,two full lists of scorers differ
+EUR.UECL,2025/26,2025-12-11,Rapid Vienna,Omonia Nicosia,scorers,transfermarkt,,wikipedia_en_cups,Neophytou,open,two full lists of scorers differ
+EUR.UECL,2025/26,2025-12-18,Shamrock Rovers,Hamrun Spartans,scorers,transfermarkt,", ",wikipedia_en_cups,"Grant, McGovern",open,two full lists of scorers differ
 EUR.UECL,2025/26,2026-02-19,HSK Zrinjski Mostar,Crystal Palace,scorers,transfermarkt,,wikipedia_en_clubs,Abramović,open,two full lists of scorers differ
 EUR.UECL,2025/26,2026-02-19,HSK Zrinjski Mostar,Crystal Palace,scorers,transfermarkt,,wikipedia_en_cups,Abramović,open,two full lists of scorers differ
 EUR.UECL,2025/26,2026-02-26,NK Celje,FC Drita,scorers,transfermarkt,", ",wikipedia_en_cups,"Dabiqaj, Hrka",open,two full lists of scorers differ
-EUR.UEL,2009/10,2009-08-20,SV Werder Bremen,FC Aktobe,scorers,wikipedia_en_clubs,Pizarro,wikipedia_it_clubs_abroad,Özil,open,two full lists of scorers differ
+EUR.UEL,2009/10,2009-08-20,SV Werder Bremen,FC Aktobe,scorers,wikipedia_en_cups,Pizarro,wikipedia_it_clubs_abroad,Özil,open,two full lists of scorers differ
 EUR.UEL,2009/10,2010-02-25,Olympique Marseille,FC Copenhagen,scorers,wikipedia_en_cups,Aílton,wikipedia_it_clubs_abroad,Almeida,open,two full lists of scorers differ
 EUR.UEL,2010/11,2010-12-16,Debreceni VSC,UC Sampdoria,scorers,wikipedia_it_clubs,Péter Kabát,wikipedia_en_cups,Volta,open,two full lists of scorers differ
 EUR.UEL,2010/11,2010-12-16,VfB Stuttgart,Odense BK,scorers,wikipedia_en_cups,Møller Christensen,wikipedia_it_clubs_abroad,Pogrebnjak,open,two full lists of scorers differ
 EUR.UEL,2010/11,2011-02-23,FC Porto,Sevilla FC,scorers,wikipedia_en_cups,Luís Fabiano,wikipedia_en_clubs,&nbsp &nbsp &nbsp,open,two full lists of scorers differ
 EUR.UEL,2010/11,2011-03-17,Villarreal CF,Bayer 04 Leverkusen,scorers,wikipedia_en_cups,Derdiyok,wikipedia_it_clubs_abroad,Rodríguez,open,two full lists of scorers differ
+EUR.UEL,2011/12,2011-08-18,Red Star Belgrade,Stade Rennais FC,scorers,wikipedia_en_cups,Cadú,wikipedia_fr_clubs,Kadu,open,two full lists of scorers differ
 EUR.UEL,2011/12,2011-10-20,AEK Larnaca,FC Schalke 04,scorers,wikipedia_en_cups,Höwedes,wikipedia_en_clubs,Matip,open,two full lists of scorers differ
 EUR.UEL,2011/12,2011-10-20,AEK Larnaca,FC Schalke 04,scorers,wikipedia_en_cups,Höwedes,wikipedia_it_clubs_abroad,Matip,open,two full lists of scorers differ
 EUR.UEL,2011/12,2012-03-08,Valencia CF,PSV Eindhoven,scorers,wikipedia_en_cups,Soldado,wikipedia_en_clubs,Manolev,open,two full lists of scorers differ
+EUR.UEL,2012/13,2012-07-03,Víkingur Gøta,FC Gomel,scorers,transfermarkt,", ",wikipedia_en_cups,"Kashewski, Lyavitski",open,two full lists of scorers differ
+EUR.UEL,2012/13,2012-07-05,EB/Streymur,Gandzasar Kapan,scorers,transfermarkt,,wikipedia_en_cups,Correia,open,two full lists of scorers differ
+EUR.UEL,2012/13,2012-07-05,FC Pyunik Yerevan,FK Zeta Golubovac,scorers,transfermarkt,,wikipedia_en_cups,Z. Peličić,open,two full lists of scorers differ
+EUR.UEL,2012/13,2012-07-05,FK Borac Banja Luka,FK Celik Niksic,scorers,transfermarkt,", , ",wikipedia_en_cups,"Agović, Bojić, Stokić",open,two full lists of scorers differ
+EUR.UEL,2012/13,2012-07-05,JK Trans Narva,FK Inter Baku,scorers,transfermarkt,", ",wikipedia_en_cups,"Adamia, Hajiyev",open,two full lists of scorers differ
+EUR.UEL,2012/13,2012-07-05,NK Olimpija Ljubljana,Jeunesse Esch,scorers,transfermarkt,,wikipedia_en_cups,Ivelja,open,two full lists of scorers differ
+EUR.UEL,2012/13,2012-07-05,Renova Dzepciste,AC Libertas,scorers,transfermarkt,,wikipedia_en_cups,Skenderi,open,two full lists of scorers differ
+EUR.UEL,2012/13,2012-07-05,Torpedo Kutaisi,FC Aktobe,scorers,transfermarkt,,wikipedia_en_cups,Sabanadze,open,two full lists of scorers differ
+EUR.UEL,2012/13,2012-07-05,Xäzär Länkäran,Kalju FC,scorers,transfermarkt,,wikipedia_en_cups,Subašić,open,two full lists of scorers differ
+EUR.UEL,2012/13,2012-07-10,Floriana FC,Idrottsföreningen Elfsborg,scorers,transfermarkt,,wikipedia_en_cups,Mobaeck,open,two full lists of scorers differ
+EUR.UEL,2012/13,2012-07-10,Kalju FC,Xäzär Länkäran,scorers,transfermarkt,,wikipedia_en_cups,Subašić,open,two full lists of scorers differ
+EUR.UEL,2012/13,2012-07-10,Portadown FC,Shkendija Tetovo,scorers,transfermarkt,", ",wikipedia_en_cups,"Lecky, Redman",open,two full lists of scorers differ
+EUR.UEL,2012/13,2012-07-12,AC Libertas,Renova Dzepciste,scorers,transfermarkt,", ",wikipedia_en_cups,"Ismaili, Nuhi",open,two full lists of scorers differ
+EUR.UEL,2012/13,2012-07-12,Daugava Daugavpils,FK Suduva Marijampole,scorers,transfermarkt,,wikipedia_en_cups,Šoblinskas,open,two full lists of scorers differ
+EUR.UEL,2012/13,2012-07-12,FC Gomel,Víkingur Gøta,scorers,transfermarkt,,wikipedia_en_cups,Kashewski,open,two full lists of scorers differ
+EUR.UEL,2012/13,2012-07-12,FK Inter Baku,JK Trans Narva,scorers,transfermarkt,,wikipedia_en_cups,Hajiyev,open,two full lists of scorers differ
+EUR.UEL,2012/13,2012-07-12,FK Zeta Golubovac,FC Pyunik Yerevan,scorers,transfermarkt,", , ",wikipedia_en_cups,"M. B. Radulović, Poghosyan, Tatoyan",open,two full lists of scorers differ
+EUR.UEL,2012/13,2012-07-12,Gandzasar Kapan,EB/Streymur,scorers,transfermarkt,", ",wikipedia_en_cups,"H. Avagyan, Lomba",open,two full lists of scorers differ
+EUR.UEL,2012/13,2012-07-12,Hibernians FC,FK Sarajevo,scorers,transfermarkt,", ",wikipedia_en_cups,"Dias, Dias",open,two full lists of scorers differ
+EUR.UEL,2012/13,2012-07-12,Liepajas Metalurgs,La Fiorita 1967,scorers,transfermarkt,,wikipedia_en_cups,Afanasjevs,open,two full lists of scorers differ
+EUR.UEL,2012/13,2012-07-12,Llanelli AFC,Kuopion Palloseura,scorers,transfermarkt,,wikipedia_en_cups,L. Bowen,open,two full lists of scorers differ
+EUR.UEL,2012/13,2012-07-12,Metalurgi Rustavi,KF Teuta,scorers,transfermarkt,", , , ",wikipedia_en_cups,"Getsadze, Mikaberidze, Tekturmanidze, Tekturmanidze",open,two full lists of scorers differ
+EUR.UEL,2012/13,2012-07-12,NSÍ Runavík,FC Differdange 03,scorers,transfermarkt,,wikipedia_en_cups,Albanese,open,two full lists of scorers differ
+EUR.UEL,2012/13,2012-07-12,Stabæk Fotball,JJK Jyväskylä,scorers,transfermarkt,,wikipedia_en_cups,Innanen,open,two full lists of scorers differ
+EUR.UEL,2012/13,2012-07-12,Thór Akureyri,Bohemian Football Club,scorers,transfermarkt,", , , , ",wikipedia_en_cups,"Hjaltalín, Kristjánsson, Kristjánsson, Kristjánsson, Scully",open,two full lists of scorers differ
+EUR.UEL,2012/13,2012-07-12,ÍBV Vestmannaeyjar,St. Patrick's Athletic,scorers,transfermarkt,", ",wikipedia_en_cups,"Birgisson, Garner",open,two full lists of scorers differ
+EUR.UEL,2012/13,2012-07-19,APOEL Nicosia,FK Senica (- 2022),scorers,transfermarkt,,wikipedia_en_cups,Alexandrou,open,two full lists of scorers differ
+EUR.UEL,2012/13,2012-07-19,FC Milsami Orhei,FC Aktobe,scorers,transfermarkt,", , ",wikipedia_en_cups,"Kapadze, Smakov, Wellington",open,two full lists of scorers differ
+EUR.UEL,2012/13,2012-07-19,FC Rapid 1923,Myllykosken Pallo -47,scorers,transfermarkt,,wikipedia_en_cups,Grigore,open,two full lists of scorers differ
+EUR.UEL,2012/13,2012-07-19,FK Inter Baku,A.G.S Asteras Tripolis,scorers,transfermarkt,Emanuel Perrone,wikipedia_en_cups,Usero,open,two full lists of scorers differ
+EUR.UEL,2012/13,2012-07-19,JJK Jyväskylä,FK Zeta Golubovac,scorers,transfermarkt,,wikipedia_en_cups,M. B. Radulović,open,two full lists of scorers differ
+EUR.UEL,2012/13,2012-07-19,Liepajas Metalurgs,Legia Warszawa,scorers,transfermarkt,,wikipedia_en_cups,Kļava,open,two full lists of scorers differ
+EUR.UEL,2012/13,2012-07-19,Ruch Chorzow,Metalurg Skopje,scorers,transfermarkt,,wikipedia_en_cups,Stawarczyk,open,two full lists of scorers differ
+EUR.UEL,2012/13,2012-07-19,Slaven Belupo Koprivnica,Portadown FC,scorers,transfermarkt,,wikipedia_en_cups,Breen,open,two full lists of scorers differ
+EUR.UEL,2012/13,2012-07-19,Slovan Bratislava,Videoton FC,scorers,transfermarkt,,wikipedia_en_cups,Filipe Oliveira,open,two full lists of scorers differ
+EUR.UEL,2012/13,2012-07-19,Xäzär Länkäran,Lech Poznan,scorers,transfermarkt,,wikipedia_en_cups,Subašić,open,two full lists of scorers differ
+EUR.UEL,2012/13,2012-07-26,A.G.S Asteras Tripolis,FK Inter Baku,score,transfermarkt,5–3,wikipedia_en_cups,1–1,open,one origin against one
+EUR.UEL,2012/13,2012-07-26,Anorthosis Famagusta,FCI Levadia,scorers,transfermarkt,,wikipedia_en_cups,Okkas,open,two full lists of scorers differ
+EUR.UEL,2012/13,2012-07-26,FC Gomel,Renova Dzepciste,scorers,transfermarkt,,wikipedia_en_cups,Asani,open,two full lists of scorers differ
+EUR.UEL,2012/13,2012-07-26,FC Zimbru Chisinau,BSC Young Boys,score,transfermarkt,2–4,wikipedia_en_cups,1–0,open,one origin against one
+EUR.UEL,2012/13,2012-07-26,FK Celik Niksic,Metalurg Donetsk (- 2015),scorers,transfermarkt,,wikipedia_en_cups,Jovović,open,two full lists of scorers differ
+EUR.UEL,2012/13,2012-07-26,Gandzasar Kapan,Servette FC,scorers,transfermarkt,,wikipedia_en_cups,H. Avagyan,open,two full lists of scorers differ
+EUR.UEL,2012/13,2012-07-26,Kuopion Palloseura,Maccabi Netanya,scorers,transfermarkt,,wikipedia_en_cups,Saba'a,open,two full lists of scorers differ
+EUR.UEL,2012/13,2012-07-26,Metalurg Skopje,Ruch Chorzow,scorers,transfermarkt,,wikipedia_en_cups,Straka,open,two full lists of scorers differ
+EUR.UEL,2012/13,2012-07-26,Portadown FC,Slaven Belupo Koprivnica,scorers,transfermarkt,,wikipedia_en_cups,Lecky,open,two full lists of scorers differ
+EUR.UEL,2012/13,2012-07-26,Red Star Belgrade,Naftan Novopolotsk,scorers,transfermarkt,", ",wikipedia_en_cups,"Kovalenko, Sorokin",open,two full lists of scorers differ
+EUR.UEL,2012/13,2012-07-26,St. Patrick's Athletic,NK Siroki Brijeg,scorers,transfermarkt,,wikipedia_en_cups,Russell,open,two full lists of scorers differ
+EUR.UEL,2012/13,2012-08-02,FC Dila Gori,Anorthosis Famagusta,scorers,transfermarkt,,wikipedia_en_cups,Okkas,open,two full lists of scorers differ
+EUR.UEL,2012/13,2012-08-02,FK Sarajevo,FK Zeta Golubovac,scorers,transfermarkt,,wikipedia_en_cups,Božović,open,two full lists of scorers differ
+EUR.UEL,2012/13,2012-08-09,Anorthosis Famagusta,FC Dila Gori,scorers,transfermarkt,,wikipedia_en_cups,Salukvadze,open,two full lists of scorers differ
+EUR.UEL,2012/13,2012-08-09,FC Aktobe,KRC Genk,scorers,transfermarkt,,wikipedia_en_cups,Kenzhesariev,open,two full lists of scorers differ
+EUR.UEL,2012/13,2012-08-09,FK Zeta Golubovac,FK Sarajevo,scorers,transfermarkt,,wikipedia_en_cups,Burzanović,open,two full lists of scorers differ
 EUR.UEL,2012/13,2012-08-09,Hannover 96,St. Patrick's Athletic,date,transfermarkt,2012-08-09,wikipedia_en_clubs,2012-08-08,transfermarkt,more independent origins
+EUR.UEL,2012/13,2012-08-09,KAA Gent,Videoton FC,scorers,transfermarkt,,wikipedia_en_cups,Oliveira,open,two full lists of scorers differ
+EUR.UEL,2012/13,2012-08-09,Omonia Nicosia,Red Star Belgrade,score,transfermarkt,5–6,wikipedia_en_cups,0–0,open,one origin against one
+EUR.UEL,2012/13,2012-08-09,Slaven Belupo Koprivnica,Athletic Bilbao,scorers,transfermarkt,", ",wikipedia_en_cups,"Gregurina, Maras",open,two full lists of scorers differ
 EUR.UEL,2012/13,2012-08-23,Slask Wroclaw,Hannover 96,scorers,transfermarkt,,wikipedia_en_clubs,Jodłowiec,open,two full lists of scorers differ
+EUR.UEL,2012/13,2012-08-23,Slask Wroclaw,Hannover 96,scorers,transfermarkt,,wikipedia_en_cups,Jodłowiec,open,two full lists of scorers differ
 EUR.UEL,2012/13,2012-08-23,Slask Wroclaw,Hannover 96,scorers,transfermarkt,", ",wikipedia_it_clubs_abroad,"Jodłowiec, Patejuk",open,two full lists of scorers differ
+EUR.UEL,2012/13,2012-08-30,APOEL Nicosia,Neftchi Baku,scorers,transfermarkt,Rəşad Əbülfəz Sadıqov,wikipedia_en_cups,Imamverdiyev,open,two full lists of scorers differ
+EUR.UEL,2012/13,2012-08-30,Videoton FC,Trabzonspor,score,transfermarkt,4–2,wikipedia_en_cups,0–0,open,one origin against one
 EUR.UEL,2012/13,2012-10-04,Ironi Kiryat Shmona,Olympique Lyon,scorers,transfermarkt,,wikipedia_en_clubs,Levi,open,two full lists of scorers differ
 EUR.UEL,2012/13,2012-10-04,Ironi Kiryat Shmona,Olympique Lyon,scorers,transfermarkt,,wikipedia_en_cups,Levi,open,two full lists of scorers differ
 EUR.UEL,2012/13,2012-10-04,Ironi Kiryat Shmona,Olympique Lyon,scorers,transfermarkt,,wikipedia_it_clubs_abroad,Levi,open,two full lists of scorers differ
@@ -2455,9 +2811,59 @@ EUR.UEL,2012/13,2012-12-06,AEL Limassol,Olympique Marseille,scorers,transfermark
 EUR.UEL,2012/13,2013-02-21,FCSB,Ajax Amsterdam,score,transfermarkt,3–0,wikipedia_en_cups,2–0,open,one origin against one
 EUR.UEL,2012/13,2013-04-11,FC Basel 1893,Tottenham Hotspur,score,wikipedia_en_cups,2–2,transfermarkt,6–3,wikipedia_en_cups,more independent origins
 EUR.UEL,2012/13,2013-04-25,FC Basel 1893,Chelsea FC,scorers,transfermarkt,Victor Moses,wikipedia_en_clubs,Lampard,open,two full lists of scorers differ
+EUR.UEL,2013/14,2013-07-02,Bala Town,FCI Levadia,scorers,transfermarkt,,wikipedia_en_cups,Sheridan,open,two full lists of scorers differ
+EUR.UEL,2013/14,2013-07-02,JK Trans Narva,Gefle IF,scorers,transfermarkt,,wikipedia_en_cups,Dubõkin,open,two full lists of scorers differ
+EUR.UEL,2013/14,2013-07-02,Sliema Wanderers,Xäzär Länkäran,scorers,transfermarkt,,wikipedia_en_cups,Nildo,open,two full lists of scorers differ
+EUR.UEL,2013/14,2013-07-04,Airbus UK Broughton,JFK Ventspils,scorers,transfermarkt,,wikipedia_en_cups,Budrys,open,two full lists of scorers differ
+EUR.UEL,2013/14,2013-07-04,Breidablik Kópavogur,FC Santa Coloma,scorers,transfermarkt,", , ",wikipedia_en_cups,"Hreinsson, Hreinsson, Hreiðarsson",open,two full lists of scorers differ
+EUR.UEL,2013/14,2013-07-04,FC Flora Tallinn,FK Kukësi,scorers,transfermarkt,,wikipedia_en_cups,Post,open,two full lists of scorers differ
+EUR.UEL,2013/14,2013-07-04,FK Inter Baku,IFK Mariehamn,scorers,transfermarkt,,wikipedia_en_cups,Adlam,open,two full lists of scorers differ
+EUR.UEL,2013/14,2013-07-04,FK Suduva Marijampole,FK Horizont Turnovo,scorers,transfermarkt,,wikipedia_en_cups,Basič,open,two full lists of scorers differ
+EUR.UEL,2013/14,2013-07-04,Hibernians FC,FK Vojvodina Novi Sad,scorers,transfermarkt,,wikipedia_en_cups,Obiefule,open,two full lists of scorers differ
+EUR.UEL,2013/14,2013-07-04,Jeunesse Esch,Turun Palloseura,scorers,transfermarkt,,wikipedia_en_cups,Benichou,open,two full lists of scorers differ
+EUR.UEL,2013/14,2013-07-04,KF Laçi,FC Differdange 03,scorers,transfermarkt,,wikipedia_en_cups,Lebresne,open,two full lists of scorers differ
+EUR.UEL,2013/14,2013-07-04,La Fiorita 1967,Valletta FC,scorers,transfermarkt,,wikipedia_en_cups,Zammit,open,two full lists of scorers differ
+EUR.UEL,2013/14,2013-07-04,Prestatyn Town,Liepajas Metalurgs,scorers,transfermarkt,", ",wikipedia_en_cups,"Parkinson, Šadčins",open,two full lists of scorers differ
+EUR.UEL,2013/14,2013-07-04,UE Santa Coloma,HSK Zrinjski Mostar,scorers,transfermarkt,,wikipedia_en_cups,Popović,open,two full lists of scorers differ
+EUR.UEL,2013/14,2013-07-04,Videoton FC,Mladost Podgorica,scorers,transfermarkt,,wikipedia_en_cups,Marković,open,two full lists of scorers differ
+EUR.UEL,2013/14,2013-07-09,MIKA Ashtarak,Rudar Pljevlja,scorers,transfermarkt,,wikipedia_en_cups,Ghazaryan,open,two full lists of scorers differ
+EUR.UEL,2013/14,2013-07-09,Turun Palloseura,Jeunesse Esch,scorers,transfermarkt,,wikipedia_en_cups,Vitali,open,two full lists of scorers differ
+EUR.UEL,2013/14,2013-07-11,AC Libertas,FK Sarajevo,scorers,transfermarkt,,wikipedia_en_cups,Morelli,open,two full lists of scorers differ
+EUR.UEL,2013/14,2013-07-11,FC Aktobe,Gandzasar Kapan,scorers,transfermarkt,", ",wikipedia_en_cups,"Kapadze, Kapadze",open,two full lists of scorers differ
+EUR.UEL,2013/14,2013-07-11,FC Inter Turku,Víkingur Gøta,scorers,transfermarkt,,wikipedia_en_cups,H. Jacobsen,open,two full lists of scorers differ
+EUR.UEL,2013/14,2013-07-11,FCI Levadia,Bala Town,scorers,transfermarkt,,wikipedia_en_cups,R. Jones,open,two full lists of scorers differ
+EUR.UEL,2013/14,2013-07-11,FK Horizont Turnovo,FK Suduva Marijampole,score,transfermarkt,7–6,wikipedia_en_cups,2–2,open,one origin against one
+EUR.UEL,2013/14,2013-07-11,Gefle IF,JK Trans Narva,scorers,transfermarkt,", ",wikipedia_en_cups,"Hansson, Lvov",open,two full lists of scorers differ
+EUR.UEL,2013/14,2013-07-11,HB Tórshavn,ÍBV Vestmannaeyjar,scorers,transfermarkt,,wikipedia_en_cups,Bergsson,open,two full lists of scorers differ
+EUR.UEL,2013/14,2013-07-11,IFK Mariehamn,FK Inter Baku,scorers,transfermarkt,,wikipedia_en_cups,Javadov,open,two full lists of scorers differ
+EUR.UEL,2013/14,2013-07-11,Liepajas Metalurgs,Prestatyn Town,score,transfermarkt,4–6,wikipedia_en_cups,1–2,open,one origin against one
+EUR.UEL,2013/14,2013-07-11,MSK Zilina,Torpedo Kutaisi,scorers,transfermarkt,,wikipedia_en_cups,Mzevashvili,open,two full lists of scorers differ
+EUR.UEL,2013/14,2013-07-11,Skonto Riga (- 2016),FC Tiraspol,score,transfermarkt,4–3,wikipedia_en_cups,0–1,open,one origin against one
+EUR.UEL,2013/14,2013-07-11,Valletta FC,La Fiorita 1967,scorers,transfermarkt,,wikipedia_en_cups,Zammit,open,two full lists of scorers differ
+EUR.UEL,2013/14,2013-07-18,AO Xanthi,Linfield FC,scorers,transfermarkt,,wikipedia_en_cups,A. Burns,open,two full lists of scorers differ
+EUR.UEL,2013/14,2013-07-18,Chornomorets Odesa,Dacia Chisinau,scorers,transfermarkt,Oleksiy Gay,wikipedia_en_cups,Samodin,open,two full lists of scorers differ
+EUR.UEL,2013/14,2013-07-18,HSK Zrinjski Mostar,Botev Plovdiv,scorers,transfermarkt,,wikipedia_en_cups,Simeunović,open,two full lists of scorers differ
+EUR.UEL,2013/14,2013-07-18,IL Hødd,FC Aktobe,scorers,transfermarkt,,wikipedia_en_cups,Standal,open,two full lists of scorers differ
+EUR.UEL,2013/14,2013-07-18,Mladost Podgorica,FK Senica (- 2022),scorers,transfermarkt,,wikipedia_en_cups,Ishihara,open,two full lists of scorers differ
+EUR.UEL,2013/14,2013-07-18,NK Olimpija Ljubljana,MSK Zilina,scorers,transfermarkt,,wikipedia_en_cups,Ivelja,open,two full lists of scorers differ
+EUR.UEL,2013/14,2013-07-18,Trabzonspor,Derry City,scorers,transfermarkt,,wikipedia_en_cups,Kavanagh,open,two full lists of scorers differ
+EUR.UEL,2013/14,2013-07-25,Chikhura Sachkhere,FC Thun,scorers,transfermarkt,,wikipedia_en_cups,Lomashvili,open,two full lists of scorers differ
+EUR.UEL,2013/14,2013-07-25,FC Milsami Orhei,Shakhter Soligorsk,score,transfermarkt,5–3,wikipedia_en_cups,1–1,open,one origin against one
+EUR.UEL,2013/14,2013-07-25,FC Utrecht,FC Differdange 03,scorers,transfermarkt,,wikipedia_en_cups,Franzoni,open,two full lists of scorers differ
+EUR.UEL,2013/14,2013-07-25,Jeunesse Esch,JFK Ventspils,scorers,transfermarkt,,wikipedia_en_cups,Benichou,open,two full lists of scorers differ
+EUR.UEL,2013/14,2013-07-25,NK Siroki Brijeg,Irtysh Pavlodar (-2020),scorers,transfermarkt,,wikipedia_en_cups,Ivanković,open,two full lists of scorers differ
+EUR.UEL,2013/14,2013-07-25,Piast Gliwice,Qarabağ FK,scorers,transfermarkt,,wikipedia_en_cups,Kapolongo,open,two full lists of scorers differ
+EUR.UEL,2013/14,2013-07-25,Rudar Pljevlja,Slask Wroclaw,scorers,transfermarkt,,wikipedia_en_cups,Bambur,open,two full lists of scorers differ
+EUR.UEL,2013/14,2013-07-25,Sportklub Puntigamer Sturm Graz,Breidablik Kópavogur,scorers,transfermarkt,,wikipedia_en_cups,Hreinsson,open,two full lists of scorers differ
+EUR.UEL,2013/14,2013-08-01,FC Slovan Liberec,FC Zürich,scorers,transfermarkt,Alain Nef,wikipedia_en_cups,Rabušic,open,two full lists of scorers differ
 EUR.UEL,2013/14,2013-08-01,NK Siroki Brijeg,Udinese Calcio,scorers,transfermarkt,,wikipedia_it_clubs,Dino Ćorić,open,two full lists of scorers differ
+EUR.UEL,2013/14,2013-08-08,Breidablik Kópavogur,FC Aktobe,score,transfermarkt,2–2,wikipedia_en_cups,1–0,open,one origin against one
+EUR.UEL,2013/14,2013-08-08,FC Differdange 03,Tromsø Idrettslag,score,transfermarkt,4–4,wikipedia_en_cups,1–0,open,one origin against one
 EUR.UEL,2013/14,2013-08-08,Mladost Podgorica,Sevilla FC,scorers,transfermarkt,,wikipedia_en_clubs,Pavićević,open,two full lists of scorers differ
+EUR.UEL,2013/14,2013-08-08,Mladost Podgorica,Sevilla FC,scorers,transfermarkt,,wikipedia_en_cups,Pavićević,open,two full lists of scorers differ
 EUR.UEL,2013/14,2013-08-08,Mladost Podgorica,Sevilla FC,scorers,transfermarkt,,wikipedia_it_clubs_abroad,Pavićević,open,two full lists of scorers differ
+EUR.UEL,2013/14,2013-08-22,Zulte Waregem,APOEL Nicosia,scorers,transfermarkt,,wikipedia_en_cups,Alexandrou,open,two full lists of scorers differ
+EUR.UEL,2013/14,2013-08-29,KF Skënderbeu,Chornomorets Odesa,score,transfermarkt,6–7,wikipedia_en_cups,1–0,open,one origin against one
 EUR.UEL,2013/14,2013-10-03,APOEL Nicosia,Eintracht Frankfurt,scorers,transfermarkt,,wikipedia_en_clubs,Alexandrou,open,two full lists of scorers differ
 EUR.UEL,2013/14,2013-10-03,APOEL Nicosia,Eintracht Frankfurt,scorers,transfermarkt,,wikipedia_en_cups,Alexandrou,open,two full lists of scorers differ
 EUR.UEL,2013/14,2013-10-03,APOEL Nicosia,Eintracht Frankfurt,scorers,transfermarkt,,wikipedia_it_clubs_abroad,Alexandrou,open,two full lists of scorers differ
@@ -2478,10 +2884,52 @@ EUR.UEL,2013/14,2014-05-01,Valencia CF,Sevilla FC,scorers,transfermarkt,Jonas,wi
 EUR.UEL,2013/14,2014-05-01,Valencia CF,Sevilla FC,scorers,transfermarkt,Jonas,wikipedia_en_cups,Beto,open,two full lists of scorers differ
 EUR.UEL,2013/14,2014-05-01,Valencia CF,Sevilla FC,scorers,transfermarkt,Jonas,wikipedia_it_clubs_abroad,Beto,open,two full lists of scorers differ
 EUR.UEL,2013/14,2014-05-14,Sevilla FC,SL Benfica,score,wikipedia_en_cups,0–0,transfermarkt,4–2,wikipedia_en_cups,more independent origins
+EUR.UEL,2014/15,2014-07-01,Shkendija Tetovo,FC Zimbru Chisinau,scorers,transfermarkt,,wikipedia_en_cups,Mitrov,open,two full lists of scorers differ
+EUR.UEL,2014/15,2014-07-03,Derry City,Aberystwyth Town,scorers,transfermarkt,", ",wikipedia_en_cups,"B. McNamee, P. McEleney",open,two full lists of scorers differ
+EUR.UEL,2014/15,2014-07-03,FC Pyunik Yerevan,FC Astana,scorers,transfermarkt,,wikipedia_en_cups,Nusserbayev,open,two full lists of scorers differ
+EUR.UEL,2014/15,2014-07-03,FC Tiraspol,FK Inter Baku,scorers,transfermarkt,", ",wikipedia_en_cups,"Novicov, Novicov",open,two full lists of scorers differ
+EUR.UEL,2014/15,2014-07-03,FH Hafnarfjördur,Glenavon FC,scorers,transfermarkt,,wikipedia_en_cups,I. Óskarsson,open,two full lists of scorers differ
+EUR.UEL,2014/15,2014-07-03,FK Celik Niksic,FC Koper,scorers,transfermarkt,,wikipedia_en_cups,Guberac,open,two full lists of scorers differ
+EUR.UEL,2014/15,2014-07-03,FK Horizont Turnovo,Chikhura Sachkhere,scorers,transfermarkt,,wikipedia_en_cups,Kutchukhidze,open,two full lists of scorers differ
+EUR.UEL,2014/15,2014-07-03,Fram Reykjavík,Kalju FC,scorers,transfermarkt,,wikipedia_en_cups,Fábio,open,two full lists of scorers differ
+EUR.UEL,2014/15,2014-07-03,Hibernians FC,Spartak Trnava,scorers,transfermarkt,,wikipedia_en_cups,Cohen,open,two full lists of scorers differ
+EUR.UEL,2014/15,2014-07-03,SS Folgore/Falciano,Buducnost Podgorica,scorers,transfermarkt,,wikipedia_en_cups,Perrotta,open,two full lists of scorers differ
+EUR.UEL,2014/15,2014-07-03,Sioni Bolnisi,Flamurtari FC,scorers,transfermarkt,", , ",wikipedia_en_cups,"Isiani, Isiani, Lika",open,two full lists of scorers differ
+EUR.UEL,2014/15,2014-07-03,Stjarnan Gardabaer,Bangor City,scorers,transfermarkt,,wikipedia_en_cups,Björgvinsson,open,two full lists of scorers differ
+EUR.UEL,2014/15,2014-07-03,UE Santa Coloma,Metalurg Skopje,scorers,transfermarkt,", ",wikipedia_en_cups,"Krstev, Stojanovski",open,two full lists of scorers differ
+EUR.UEL,2014/15,2014-07-03,Víkingur Gøta,Daugava Daugavpils,scorers,transfermarkt,,wikipedia_en_cups,Kokins,open,two full lists of scorers differ
+EUR.UEL,2014/15,2014-07-10,Aberystwyth Town,Derry City,scorers,transfermarkt,,wikipedia_en_cups,B. McNamee,open,two full lists of scorers differ
+EUR.UEL,2014/15,2014-07-10,Bangor City,Stjarnan Gardabaer,scorers,transfermarkt,", , ",wikipedia_en_cups,"A. Jóhannsson, Björgvinsson, Björgvinsson",open,two full lists of scorers differ
+EUR.UEL,2014/15,2014-07-10,Buducnost Podgorica,SS Folgore/Falciano,scorers,transfermarkt,", ",wikipedia_en_cups,"Raičević, Tomković",open,two full lists of scorers differ
+EUR.UEL,2014/15,2014-07-10,Chikhura Sachkhere,FK Horizont Turnovo,scorers,transfermarkt,,wikipedia_en_cups,Pandovski,open,two full lists of scorers differ
+EUR.UEL,2014/15,2014-07-10,Daugava Daugavpils,Víkingur Gøta,scorers,transfermarkt,,wikipedia_en_cups,Žatkins,open,two full lists of scorers differ
+EUR.UEL,2014/15,2014-07-10,FC Zimbru Chisinau,Shkendija Tetovo,scorers,transfermarkt,,wikipedia_en_cups,Amani,open,two full lists of scorers differ
+EUR.UEL,2014/15,2014-07-10,FK Atlantas Klaipeda (-2020),FC Differdange 03,scorers,transfermarkt,,wikipedia_en_cups,Gnedojus,open,two full lists of scorers differ
+EUR.UEL,2014/15,2014-07-10,FK Inter Baku,FC Tiraspol,scorers,transfermarkt,,wikipedia_en_cups,Huseynpur,open,two full lists of scorers differ
+EUR.UEL,2014/15,2014-07-10,Ferencvárosi TC,Sliema Wanderers,scorers,transfermarkt,,wikipedia_en_cups,Scozzese,open,two full lists of scorers differ
+EUR.UEL,2014/15,2014-07-10,Flamurtari FC,Sioni Bolnisi,scorers,transfermarkt,,wikipedia_en_cups,Ugulava,open,two full lists of scorers differ
+EUR.UEL,2014/15,2014-07-10,Glenavon FC,FH Hafnarfjördur,scorers,transfermarkt,,wikipedia_en_cups,I. Óskarsson,open,two full lists of scorers differ
+EUR.UEL,2014/15,2014-07-10,Kalju FC,Fram Reykjavík,scorers,transfermarkt,", , ",wikipedia_en_cups,"Felipe Nunes, T. Bjarnason, Ómarsson",open,two full lists of scorers differ
+EUR.UEL,2014/15,2014-07-10,MIKA Ashtarak,RNK Split,scorers,transfermarkt,,wikipedia_en_cups,S. Karapetyan,open,two full lists of scorers differ
+EUR.UEL,2014/15,2014-07-10,Shakhter Karaganda,FC Shirak Gyumri,scorers,transfermarkt,,wikipedia_en_cups,Konysbayev,open,two full lists of scorers differ
+EUR.UEL,2014/15,2014-07-10,Sligo Rovers,FK Banga Gargzdai,scorers,transfermarkt,,wikipedia_en_cups,Cawley,open,two full lists of scorers differ
+EUR.UEL,2014/15,2014-07-17,FC Astana,Hapoel Tel Aviv,scorers,transfermarkt,,wikipedia_en_cups,Nusserbayev,open,two full lists of scorers differ
+EUR.UEL,2014/15,2014-07-17,FK Mlada Boleslav,NK Siroki Brijeg,scorers,transfermarkt,,wikipedia_en_cups,Skalák,open,two full lists of scorers differ
+EUR.UEL,2014/15,2014-07-17,Molde Fotballklubb,ND Gorica,scorers,transfermarkt,,wikipedia_en_cups,Hoseth,open,two full lists of scorers differ
+EUR.UEL,2014/15,2014-07-17,Ruch Chorzow,FC Vaduz,scorers,transfermarkt,", , , Florian Stahel",wikipedia_en_cups,"Stawarczyk, Stawarczyk, Surma, Zieńczuk",open,two full lists of scorers differ
+EUR.UEL,2014/15,2014-07-22,FK Zeljeznicar Sarajevo,Metalurg Skopje,scorers,transfermarkt,", ",wikipedia_en_cups,"Dodevski, Krstev",open,two full lists of scorers differ
+EUR.UEL,2014/15,2014-07-24,Shakhter Karaganda,FK Atlantas Klaipeda (-2020),scorers,transfermarkt,,wikipedia_en_cups,Konysbayev,open,two full lists of scorers differ
+EUR.UEL,2014/15,2014-07-24,Spartak Trnava,FC Zestafoni,scorers,transfermarkt,", ",wikipedia_en_cups,"Janečka, Janečka",open,two full lists of scorers differ
+EUR.UEL,2014/15,2014-07-24,Stjarnan Gardabaer,Motherwell FC,scorers,transfermarkt,,wikipedia_en_cups,A. Jóhannsson,open,two full lists of scorers differ
+EUR.UEL,2014/15,2014-07-30,PSV Eindhoven,SKN St. Pölten,date,transfermarkt,2014-07-30,wikipedia_en_cups,2014-07-31,transfermarkt,one origin against one
+EUR.UEL,2014/15,2014-07-31,FC Astana,Allmänna Idrottsklubben,scorers,transfermarkt,,wikipedia_en_cups,Nusserbayev,open,two full lists of scorers differ
 EUR.UEL,2014/15,2014-07-31,FK Mlada Boleslav,Olympique Lyon,scorers,transfermarkt,,wikipedia_it_clubs_abroad,Rosa,open,two full lists of scorers differ
+EUR.UEL,2014/15,2014-08-07,FC Slovan Liberec,Astra Giurgiu (- 2024),scorers,transfermarkt,,wikipedia_en_cups,Rus,open,two full lists of scorers differ
 EUR.UEL,2014/15,2014-08-07,Olympique Lyon,FK Mlada Boleslav,scorers,transfermarkt,,wikipedia_en_clubs,Milla,open,two full lists of scorers differ
+EUR.UEL,2014/15,2014-08-07,Olympique Lyon,FK Mlada Boleslav,scorers,transfermarkt,,wikipedia_en_cups,Milla,open,two full lists of scorers differ
 EUR.UEL,2014/15,2014-08-07,Olympique Lyon,FK Mlada Boleslav,scorers,transfermarkt,,wikipedia_it_clubs_abroad,Milla,open,two full lists of scorers differ
 EUR.UEL,2014/15,2014-08-21,FK Sarajevo,Borussia Mönchengladbach,scorers,transfermarkt,,wikipedia_it_clubs_abroad,Puzigača,open,two full lists of scorers differ
+EUR.UEL,2014/15,2014-08-21,Idrottsföreningen Elfsborg,Rio Ave FC,scorers,transfermarkt,,wikipedia_en_cups,Mobaeck,open,two full lists of scorers differ
 EUR.UEL,2014/15,2014-09-18,Apollon Limassol,FC Zürich,scorers,transfermarkt,Berat Djimsiti,wikipedia_en_cups,P. Koch,open,two full lists of scorers differ
 EUR.UEL,2014/15,2014-10-23,Borussia Mönchengladbach,Apollon Limassol,scorers,transfermarkt,,wikipedia_it_clubs_abroad,Angeli,open,two full lists of scorers differ
 EUR.UEL,2014/15,2014-10-23,Inter Milan,AS Saint-Étienne,date,transfermarkt,2014-10-23,wikipedia_fr_clubs,2014-09-23,transfermarkt,more independent origins
@@ -2491,12 +2939,54 @@ EUR.UEL,2014/15,2014-11-27,AS Saint-Étienne,Qarabağ FK,scorers,transfermarkt,,
 EUR.UEL,2014/15,2014-11-27,Trabzonspor,Metalist Kharkiv (- 2016),scorers,transfermarkt,Sefa Yilmaz,wikipedia_en_cups,Horyainov,open,two full lists of scorers differ
 EUR.UEL,2014/15,2014-12-11,Dnipro Dnipropetrovsk (-2020),AS Saint-Étienne,scorers,transfermarkt,Artem Fedetskyi,wikipedia_fr_clubs,Fedetsiy,open,two full lists of scorers differ
 EUR.UEL,2014/15,2015-02-26,Dynamo Kyiv,EA Guingamp,date,transfermarkt,2015-02-26,wikipedia_it_clubs_abroad,2015-03-17,transfermarkt,more independent origins
+EUR.UEL,2015/16,2015-07-02,Airbus UK Broughton,NK Lokomotiva Zagreb,scorers,transfermarkt,,wikipedia_en_cups,Riley,open,two full lists of scorers differ
+EUR.UEL,2015/16,2015-07-02,Alashkert Yerevan FC,St. Johnstone FC,scorers,transfermarkt,,wikipedia_en_cups,Manasyan,open,two full lists of scorers differ
+EUR.UEL,2015/16,2015-07-02,Buducnost Podgorica,FK Spartaks Jurmala,scorers,transfermarkt,", ",wikipedia_en_cups,"Mickēvičs, Raičević",open,two full lists of scorers differ
+EUR.UEL,2015/16,2015-07-02,Dinamo Tbilisi,FK Qabala,scorers,transfermarkt,,wikipedia_en_cups,Huseynov,open,two full lists of scorers differ
+EUR.UEL,2015/16,2015-07-02,FC Differdange 03,Bala Town,scorers,transfermarkt,", ",wikipedia_en_cups,"Caron, Sheridan",open,two full lists of scorers differ
+EUR.UEL,2015/16,2015-07-02,FK Riteriai,HB Tórshavn,scorers,transfermarkt,,wikipedia_en_cups,Solominas,open,two full lists of scorers differ
+EUR.UEL,2015/16,2015-07-02,Glenavon FC,Shakhter Soligorsk,scorers,transfermarkt,", ",wikipedia_en_cups,"Kamarowski, Patton",open,two full lists of scorers differ
+EUR.UEL,2015/16,2015-07-02,Glentoran FC,MSK Zilina,scorers,transfermarkt,,wikipedia_en_cups,Kane,open,two full lists of scorers differ
+EUR.UEL,2015/16,2015-07-02,La Fiorita 1967,FC Vaduz,scorers,transfermarkt,,wikipedia_en_cups,Abegglen,open,two full lists of scorers differ
+EUR.UEL,2015/16,2015-07-02,Linfield FC,NSÍ Runavík,scorers,transfermarkt,,wikipedia_en_cups,Bates,open,two full lists of scorers differ
+EUR.UEL,2015/16,2015-07-02,NK Domzale,FK Cukaricki,scorers,transfermarkt,,wikipedia_en_cups,Matić,open,two full lists of scorers differ
+EUR.UEL,2015/16,2015-07-02,Newtown AFC,Valletta FC,scorers,transfermarkt,", ",wikipedia_en_cups,"Boundford, Jhonnattann",open,two full lists of scorers differ
+EUR.UEL,2015/16,2015-07-02,Red Star Belgrade,Kairat Almaty,scorers,transfermarkt,,wikipedia_en_cups,Kuantayev,open,two full lists of scorers differ
+EUR.UEL,2015/16,2015-07-02,Shkendija Tetovo,Aberdeen FC,scorers,transfermarkt,,wikipedia_en_cups,Kirovski,open,two full lists of scorers differ
+EUR.UEL,2015/16,2015-07-02,University College Dublin,F91 Dudelange,scorers,transfermarkt,,wikipedia_en_cups,Swan,open,two full lists of scorers differ
+EUR.UEL,2015/16,2015-07-07,Shamrock Rovers,FC Progrès Niederkorn,scorers,transfermarkt,", , ",wikipedia_en_cups,"Waters, Waters, Webster",open,two full lists of scorers differ
+EUR.UEL,2015/16,2015-07-09,Bala Town,FC Differdange 03,scorers,transfermarkt,,wikipedia_en_cups,Sheridan,open,two full lists of scorers differ
+EUR.UEL,2015/16,2015-07-09,Beroe Stara Zagora,FK Atlantas Klaipeda (-2020),scorers,transfermarkt,,wikipedia_en_cups,Vėževičius,open,two full lists of scorers differ
+EUR.UEL,2015/16,2015-07-09,Dacia Chisinau,Renova Dzepciste,scorers,transfermarkt,,wikipedia_en_cups,Lozoviy,open,two full lists of scorers differ
+EUR.UEL,2015/16,2015-07-09,F91 Dudelange,University College Dublin,scorers,transfermarkt,", ",wikipedia_en_cups,"Nakache, Swan",open,two full lists of scorers differ
+EUR.UEL,2015/16,2015-07-09,FC Koper,Víkingur Reykjavík,scorers,transfermarkt,", ",wikipedia_en_cups,"Kristinsson, Kristinsson",open,two full lists of scorers differ
+EUR.UEL,2015/16,2015-07-09,FK Qabala,Dinamo Tbilisi,scorers,transfermarkt,Sergei Zenjov,wikipedia_en_cups,Mammadov,open,two full lists of scorers differ
+EUR.UEL,2015/16,2015-07-09,HB Tórshavn,FK Riteriai,scorers,transfermarkt,,wikipedia_en_cups,Solomin,open,two full lists of scorers differ
+EUR.UEL,2015/16,2015-07-09,HNK Hajduk Split,JK Sillamäe Kalev,scorers,transfermarkt,", ",wikipedia_en_cups,"Russo, Russo",open,two full lists of scorers differ
+EUR.UEL,2015/16,2015-07-09,KR Reykjavík,Cork City FC,scorers,transfermarkt,,wikipedia_en_cups,Pálmason,open,two full lists of scorers differ
+EUR.UEL,2015/16,2015-07-09,NK Lokomotiva Zagreb,Airbus UK Broughton,scorers,transfermarkt,", ",wikipedia_en_cups,"A. Jones, Budrys",open,two full lists of scorers differ
+EUR.UEL,2015/16,2015-07-09,NSÍ Runavík,Linfield FC,scorers,transfermarkt,", , ",wikipedia_en_cups,"Bates, Joensen, Re. Glendinning",open,two full lists of scorers differ
+EUR.UEL,2015/16,2015-07-09,Shakhter Soligorsk,Glenavon FC,scorers,transfermarkt,,wikipedia_en_cups,Kamarowski,open,two full lists of scorers differ
+EUR.UEL,2015/16,2015-07-09,Valletta FC,Newtown AFC,scorers,transfermarkt,,wikipedia_en_cups,Owen,open,two full lists of scorers differ
+EUR.UEL,2015/16,2015-07-16,FK Kukësi,Mladost Podgorica,scorers,transfermarkt,,wikipedia_en_cups,Lakić,open,two full lists of scorers differ
+EUR.UEL,2015/16,2015-07-16,FK Vojvodina Novi Sad,FK Spartaks Jurmala,scorers,transfermarkt,,wikipedia_en_cups,Mickevičs,open,two full lists of scorers differ
+EUR.UEL,2015/16,2015-07-16,Spartak Trnava,Linfield FC,scorers,transfermarkt,,wikipedia_en_cups,Kee,open,two full lists of scorers differ
+EUR.UEL,2015/16,2015-07-23,Alashkert Yerevan FC,Kairat Almaty,scorers,transfermarkt,,wikipedia_en_cups,Héber,open,two full lists of scorers differ
+EUR.UEL,2015/16,2015-07-23,Debreceni VSC,Skonto Riga (- 2016),scorers,transfermarkt,,wikipedia_en_cups,Rode,open,two full lists of scorers differ
+EUR.UEL,2015/16,2015-07-23,FK Zeljeznicar Sarajevo,Ferencvárosi TC,scorers,transfermarkt,,wikipedia_en_cups,Kokot,open,two full lists of scorers differ
+EUR.UEL,2015/16,2015-07-23,Linfield FC,Spartak Trnava,scorers,transfermarkt,,wikipedia_en_cups,Lowry,open,two full lists of scorers differ
+EUR.UEL,2015/16,2015-07-23,Newtown AFC,FC Copenhagen,scorers,transfermarkt,,wikipedia_en_cups,Goodwin,open,two full lists of scorers differ
+EUR.UEL,2015/16,2015-07-23,Panthessalonikios Athlitikos Omilos Konstantinoupoliton,NK Lokomotiva Zagreb,scorers,transfermarkt,Tomislav Mrcela,wikipedia_en_cups,Andrijašević,open,two full lists of scorers differ
+EUR.UEL,2015/16,2015-07-23,University College Dublin,Slovan Bratislava,scorers,transfermarkt,,wikipedia_en_cups,Swan,open,two full lists of scorers differ
+EUR.UEL,2015/16,2015-07-30,Apollon Limassol,FK Qabala,scorers,transfermarkt,,wikipedia_en_cups,Huseynov,open,two full lists of scorers differ
+EUR.UEL,2015/16,2015-08-06,FK Qabala,Apollon Limassol,scorers,transfermarkt,,wikipedia_en_cups,Huseynov,open,two full lists of scorers differ
 EUR.UEL,2015/16,2015-08-20,FC Milsami Orhei,AS Saint-Étienne,date,transfermarkt,2015-08-20,wikipedia_fr_clubs,2015-08-21,transfermarkt,more independent origins
 EUR.UEL,2015/16,2015-08-20,FC Milsami Orhei,AS Saint-Étienne,scorers,transfermarkt,,wikipedia_fr_clubs,Bud,open,two full lists of scorers differ
 EUR.UEL,2015/16,2015-08-20,MSK Zilina,Athletic Bilbao,scorers,transfermarkt,,wikipedia_fr_clubs,Paur,open,two full lists of scorers differ
 EUR.UEL,2015/16,2015-08-27,AS Saint-Étienne,FC Milsami Orhei,date,transfermarkt,2015-08-27,wikipedia_fr_clubs,2015-08-28,transfermarkt,more independent origins
 EUR.UEL,2015/16,2015-08-27,Borussia Dortmund,Odds BK,scorers,transfermarkt,,wikipedia_it_clubs_abroad,Halvorsen,open,two full lists of scorers differ
 EUR.UEL,2015/16,2015-08-27,Kairat Almaty,FC Girondins Bordeaux,scorers,transfermarkt,Cédric Yambéré,wikipedia_en_clubs,Guilbert,open,two full lists of scorers differ
+EUR.UEL,2015/16,2015-08-27,Kairat Almaty,FC Girondins Bordeaux,scorers,transfermarkt,Cédric Yambéré,wikipedia_en_cups,Guilbert,open,two full lists of scorers differ
 EUR.UEL,2015/16,2015-08-27,Kairat Almaty,FC Girondins Bordeaux,scorers,transfermarkt,Cédric Yambéré,wikipedia_it_clubs_abroad,Guilbert,open,two full lists of scorers differ
 EUR.UEL,2015/16,2015-09-17,FC Midtjylland,Legia Warszawa,scorers,transfermarkt,Michal Kucharczyk,wikipedia_en_cups,Rasmussen,open,two full lists of scorers differ
 EUR.UEL,2015/16,2015-10-01,FC Augsburg,FK Partizan Belgrade,scorers,transfermarkt,Fabrício Silva Dornellas,wikipedia_it_clubs_abroad,Ji,open,two full lists of scorers differ
@@ -2504,12 +2994,116 @@ EUR.UEL,2015/16,2015-11-05,FC Sion,FC Girondins Bordeaux,scorers,transfermarkt,V
 EUR.UEL,2015/16,2015-11-05,FC Sion,FC Girondins Bordeaux,scorers,transfermarkt,Veroljub Salatic,wikipedia_en_cups,Chantôme,open,two full lists of scorers differ
 EUR.UEL,2015/16,2015-11-05,FC Sion,FC Girondins Bordeaux,scorers,transfermarkt,Veroljub Salatic,wikipedia_it_clubs_abroad,Chantôme,open,two full lists of scorers differ
 EUR.UEL,2015/16,2015-12-10,Athletic Bilbao,AZ Alkmaar,scorers,transfermarkt,Vincent Janssen,wikipedia_en_cups,Saborit,open,two full lists of scorers differ
+EUR.UEL,2016/17,2016-06-30,Aberdeen FC,CS Fola Esch,scorers,transfermarkt,,wikipedia_en_cups,Klein,open,two full lists of scorers differ
+EUR.UEL,2016/17,2016-06-30,Allmänna Idrottsklubben,Bala Town,scorers,transfermarkt,,wikipedia_en_cups,Johansson,open,two full lists of scorers differ
+EUR.UEL,2016/17,2016-06-30,Balzan FC,Neftchi Baku,scorers,transfermarkt,,wikipedia_en_cups,Hajiyev,open,two full lists of scorers differ
+EUR.UEL,2016/17,2016-06-30,Breidablik Kópavogur,FK Jelgava,scorers,transfermarkt,,wikipedia_en_cups,Redjko,open,two full lists of scorers differ
+EUR.UEL,2016/17,2016-06-30,Europa FC,FC Pyunik Yerevan,scorers,transfermarkt,", ",wikipedia_en_cups,"Carrión, López",open,two full lists of scorers differ
+EUR.UEL,2016/17,2016-06-30,FC Differdange 03,Cliftonville FC,scorers,transfermarkt,,wikipedia_en_cups,Lavery,open,two full lists of scorers differ
+EUR.UEL,2016/17,2016-06-30,FC Vaduz,Sileks Kratovo,scorers,transfermarkt,,wikipedia_en_cups,Mickov,open,two full lists of scorers differ
+EUR.UEL,2016/17,2016-06-30,FCI Levadia,HB Tórshavn,scorers,transfermarkt,,wikipedia_en_cups,Manga,open,two full lists of scorers differ
+EUR.UEL,2016/17,2016-06-30,FK Cukaricki,Ordabasy Shymkent,scorers,transfermarkt,", ",wikipedia_en_cups,"Matić, Matić",open,two full lists of scorers differ
+EUR.UEL,2016/17,2016-06-30,FK Kukësi,Rudar Pljevlja,scorers,transfermarkt,,wikipedia_en_cups,Radanović,open,two full lists of scorers differ
+EUR.UEL,2016/17,2016-06-30,Heart of Midlothian FC,FCI Tallinn,scorers,transfermarkt,,wikipedia_en_cups,Kalimullin,open,two full lists of scorers differ
+EUR.UEL,2016/17,2016-06-30,KR Reykjavík,Glenavon FC,scorers,transfermarkt,,wikipedia_en_cups,Kelly,open,two full lists of scorers differ
+EUR.UEL,2016/17,2016-06-30,NK Domzale,FC Lusitanos,scorers,transfermarkt,,wikipedia_en_cups,Luizão,open,two full lists of scorers differ
+EUR.UEL,2016/17,2016-06-30,Shamrock Rovers,Rovaniemen Palloseura,scorers,transfermarkt,Robert Taylor,wikipedia_en_cups,Lahdenmäki,open,two full lists of scorers differ
+EUR.UEL,2016/17,2016-06-30,UE Santa Coloma,NK Lokomotiva Zagreb,scorers,transfermarkt,,wikipedia_en_cups,Reis,open,two full lists of scorers differ
+EUR.UEL,2016/17,2016-06-30,Valur Reykjavík,Bröndby IF,scorers,transfermarkt,,wikipedia_en_cups,Ingvarsson,open,two full lists of scorers differ
+EUR.UEL,2016/17,2016-07-05,Chikhura Sachkhere,FC Zimbru Chisinau,scorers,transfermarkt,", ",wikipedia_en_cups,"Emerson, Emerson",open,two full lists of scorers differ
+EUR.UEL,2016/17,2016-07-05,Jeunesse Esch,St. Patrick's Athletic,scorers,transfermarkt,", ",wikipedia_en_cups,"Stumpf, Stumpf",open,two full lists of scorers differ
+EUR.UEL,2016/17,2016-07-07,Cork City FC,Linfield FC,scorers,transfermarkt,,wikipedia_en_cups,Stafford,open,two full lists of scorers differ
+EUR.UEL,2016/17,2016-07-07,FC Lusitanos,NK Domzale,scorers,transfermarkt,,wikipedia_en_cups,Luizão,open,two full lists of scorers differ
+EUR.UEL,2016/17,2016-07-07,FC Pyunik Yerevan,Europa FC,scorers,transfermarkt,", ",wikipedia_en_cups,"Joselinho, Ra. Hakobyan",open,two full lists of scorers differ
+EUR.UEL,2016/17,2016-07-07,FK Jelgava,Breidablik Kópavogur,scorers,transfermarkt,", ",wikipedia_en_cups,"Diallo, Hreinsson",open,two full lists of scorers differ
+EUR.UEL,2016/17,2016-07-07,Glenavon FC,KR Reykjavík,scorers,transfermarkt,,wikipedia_en_cups,Fazlagic,open,two full lists of scorers differ
+EUR.UEL,2016/17,2016-07-07,HB Tórshavn,FCI Levadia,scorers,transfermarkt,,wikipedia_en_cups,Kobzar,open,two full lists of scorers differ
+EUR.UEL,2016/17,2016-07-07,NK Lokomotiva Zagreb,UE Santa Coloma,scorers,transfermarkt,,wikipedia_en_cups,Salomó,open,two full lists of scorers differ
+EUR.UEL,2016/17,2016-07-07,Neftchi Baku,Balzan FC,scorers,transfermarkt,", ",wikipedia_en_cups,"Micallef, Micallef",open,two full lists of scorers differ
+EUR.UEL,2016/17,2016-07-07,SS Folgore/Falciano,AEK Larnaca,scorers,transfermarkt,,wikipedia_en_cups,Traini,open,two full lists of scorers differ
+EUR.UEL,2016/17,2016-07-07,Sileks Kratovo,FC Vaduz,scorers,transfermarkt,,wikipedia_en_cups,Mickov,open,two full lists of scorers differ
+EUR.UEL,2016/17,2016-07-07,Stabæk Fotball,Connah's Quay Nomads,scorers,transfermarkt,,wikipedia_en_cups,Morris,open,two full lists of scorers differ
+EUR.UEL,2016/17,2016-07-07,Víkingur Gøta,JFK Ventspils,scorers,transfermarkt,,wikipedia_en_cups,Jemeļins,open,two full lists of scorers differ
+EUR.UEL,2016/17,2016-07-14,ACSM Politehnica Iasi,HNK Hajduk Split,scorers,transfermarkt,,wikipedia_en_cups,Cristea,open,two full lists of scorers differ
+EUR.UEL,2016/17,2016-07-14,Debreceni VSC,Torpedo-BelAZ Zhodino,scorers,transfermarkt,,wikipedia_en_cups,Klopotskiy,open,two full lists of scorers differ
+EUR.UEL,2016/17,2016-07-14,FC Zimbru Chisinau,Ankaraspor,scorers,transfermarkt,,wikipedia_en_cups,Zagaevschi,open,two full lists of scorers differ
+EUR.UEL,2016/17,2016-07-14,FCI Levadia,SK Slavia Prague,scorers,transfermarkt,,wikipedia_en_cups,Gando,open,two full lists of scorers differ
+EUR.UEL,2016/17,2016-07-14,Piast Gliwice,Idrottsföreningen Kamraterna Göteborg,scorers,transfermarkt,Sebastian Eriksson,wikipedia_en_cups,Rogne,open,two full lists of scorers differ
+EUR.UEL,2016/17,2016-07-21,Connah's Quay Nomads,FK Vojvodina Novi Sad,scorers,transfermarkt,,wikipedia_en_cups,Wilde,open,two full lists of scorers differ
+EUR.UEL,2016/17,2016-07-28,Heracles Almelo,FC Arouca,scorers,transfermarkt,Gegé,wikipedia_en_cups,González,open,two full lists of scorers differ
 EUR.UEL,2016/17,2016-08-17,Beitar Jerusalem,AS Saint-Étienne,scorers,transfermarkt,Jesús Rueda,wikipedia_it_clubs_abroad,Pogba,open,two full lists of scorers differ
+EUR.UEL,2016/17,2016-08-25,Qarabağ FK,Idrottsföreningen Kamraterna Göteborg,scorers,transfermarkt,,wikipedia_en_cups,Sadygov,open,two full lists of scorers differ
 EUR.UEL,2016/17,2016-09-15,Qarabağ FK,FC Slovan Liberec,scorers,transfermarkt,,wikipedia_en_cups,Sadygov,open,two full lists of scorers differ
 EUR.UEL,2016/17,2016-10-20,AS Saint-Étienne,FK Qabala,scorers,transfermarkt,,wikipedia_fr_clubs,Ricardinho,open,two full lists of scorers differ
 EUR.UEL,2016/17,2016-11-03,FK Qabala,AS Saint-Étienne,scorers,transfermarkt,,wikipedia_it_clubs_abroad,Gurbanov,open,two full lists of scorers differ
+EUR.UEL,2017/18,2017-06-29,AS Trencin,Torpedo Kutaisi,scorers,transfermarkt,,wikipedia_en_cups,Guruli,open,two full lists of scorers differ
+EUR.UEL,2017/18,2017-06-29,FC Pyunik Yerevan,Slovan Bratislava,scorers,transfermarkt,,wikipedia_en_cups,Shakhnazaryan,open,two full lists of scorers differ
+EUR.UEL,2017/18,2017-06-29,FCI Levadia,Cork City FC,scorers,transfermarkt,,wikipedia_en_cups,Buckley,open,two full lists of scorers differ
+EUR.UEL,2017/18,2017-06-29,Levski Sofia,FK Sutjeska Niksic,scorers,transfermarkt,,wikipedia_en_cups,Marković,open,two full lists of scorers differ
+EUR.UEL,2017/18,2017-06-29,Mladost Podgorica,Gandzasar Kapan,scorers,transfermarkt,,wikipedia_en_cups,Đurišić,open,two full lists of scorers differ
+EUR.UEL,2017/18,2017-06-29,SP Tre Penne,Rabotnicki Skopje,scorers,transfermarkt,,wikipedia_en_cups,Mitrev,open,two full lists of scorers differ
+EUR.UEL,2017/18,2017-07-06,AEL Limassol,St Joseph's FC,scorers,transfermarkt,,wikipedia_en_cups,Kyriakou,open,two full lists of scorers differ
+EUR.UEL,2017/18,2017-07-06,B36 Tórshavn,Kalju FC,scorers,transfermarkt,,wikipedia_en_cups,Heinesen,open,two full lists of scorers differ
+EUR.UEL,2017/18,2017-07-06,Ballymena United FC,Odds BK,scorers,transfermarkt,", ",wikipedia_en_cups,"Haugen, Millar",open,two full lists of scorers differ
+EUR.UEL,2017/18,2017-07-06,Cork City FC,FCI Levadia,scorers,transfermarkt,,wikipedia_en_cups,Kobzar,open,two full lists of scorers differ
+EUR.UEL,2017/18,2017-07-06,Dacia Chisinau,Shkendija Tetovo,scorers,transfermarkt,,wikipedia_en_cups,Zejnullahi,open,two full lists of scorers differ
+EUR.UEL,2017/18,2017-07-06,FK Inter Baku,FK Mladost Lucani,scorers,transfermarkt,,wikipedia_en_cups,Hajiyev,open,two full lists of scorers differ
+EUR.UEL,2017/18,2017-07-06,FK Liepaja,Crusaders FC,scorers,transfermarkt,,wikipedia_en_cups,Eristavi,open,two full lists of scorers differ
+EUR.UEL,2017/18,2017-07-06,FK Suduva Marijampole,Shakhter Soligorsk,scorers,transfermarkt,,wikipedia_en_cups,Jankauskas,open,two full lists of scorers differ
+EUR.UEL,2017/18,2017-07-06,Gandzasar Kapan,Mladost Podgorica,scorers,transfermarkt,", ",wikipedia_en_cups,"Kaluđerović, Petrović",open,two full lists of scorers differ
+EUR.UEL,2017/18,2017-07-06,KF Tirana,Maccabi Tel Aviv,scorers,transfermarkt,,wikipedia_en_cups,Yitzhaki,open,two full lists of scorers differ
+EUR.UEL,2017/18,2017-07-06,ND Gorica,FC Shirak Gyumri,scorers,transfermarkt,,wikipedia_en_cups,Kaba,open,two full lists of scorers differ
+EUR.UEL,2017/18,2017-07-06,Rabotnicki Skopje,SP Tre Penne,scorers,transfermarkt,", ",wikipedia_en_cups,"Velinov, Velinov",open,two full lists of scorers differ
+EUR.UEL,2017/18,2017-07-06,Valur Reykjavík,JFK Ventspils,scorers,transfermarkt,,wikipedia_en_cups,Sigurður,open,two full lists of scorers differ
+EUR.UEL,2017/18,2017-07-13,Valur Reykjavík,NK Domzale,scorers,transfermarkt,,wikipedia_en_cups,Lárusson,open,two full lists of scorers differ
+EUR.UEL,2017/18,2017-07-20,Allmänna Idrottsklubben,FK Zeljeznicar Sarajevo,scorers,transfermarkt,,wikipedia_en_cups,Johansson,open,two full lists of scorers differ
+EUR.UEL,2017/18,2017-07-20,Botev Plovdiv,Beitar Jerusalem,scorers,transfermarkt,,wikipedia_en_cups,Baltanov,open,two full lists of scorers differ
+EUR.UEL,2017/18,2017-07-20,CS Fola Esch,FK Inter Baku,scorers,transfermarkt,,wikipedia_en_cups,Saiti,open,two full lists of scorers differ
+EUR.UEL,2017/18,2017-07-27,FK Suduva Marijampole,FC Sion,scorers,transfermarkt,,wikipedia_en_cups,Janušauskas,open,two full lists of scorers differ
+EUR.UEL,2017/18,2017-08-02,FC Sion,FK Suduva Marijampole,scorers,transfermarkt,,wikipedia_en_cups,Vėževičius,open,two full lists of scorers differ
+EUR.UEL,2017/18,2017-08-03,CS Fola Esch,Östersunds FK,scorers,transfermarkt,,wikipedia_en_cups,Bensi,open,two full lists of scorers differ
+EUR.UEL,2017/18,2017-08-24,Dynamo Kyiv,CS Marítimo,scorers,transfermarkt,Jean Cleber,wikipedia_en_cups,Şen,open,two full lists of scorers differ
 EUR.UEL,2017/18,2017-10-19,BATE Borisov,1.FC Köln,scorers,transfermarkt,,wikipedia_it_clubs_abroad,Rios,open,two full lists of scorers differ
 EUR.UEL,2017/18,2017-12-07,TSG 1899 Hoffenheim,Ludogorets Razgrad,scorers,transfermarkt,,wikipedia_it_clubs_abroad,Wanderson,open,two full lists of scorers differ
+EUR.UEL,2018/19,2018-06-28,B36 Tórshavn,St Joseph's FC,scorers,transfermarkt,,wikipedia_en_cups,Boro,open,two full lists of scorers differ
+EUR.UEL,2018/19,2018-06-28,Cefn Druids,FK Riteriai,scorers,transfermarkt,,wikipedia_en_cups,Davies,open,two full lists of scorers differ
+EUR.UEL,2018/19,2018-06-28,Tre Fiori FC,Bala Town,scorers,transfermarkt,", , ",wikipedia_en_cups,"Miley, Pracucci, Vassallo",open,two full lists of scorers differ
+EUR.UEL,2018/19,2018-06-28,UE Engordany,SS Folgore/Falciano,scorers,transfermarkt,", ",wikipedia_en_cups,"Ruiz, Semeraro",open,two full lists of scorers differ
+EUR.UEL,2018/19,2018-07-05,Bala Town,Tre Fiori FC,scorers,transfermarkt,,wikipedia_en_cups,Burke,open,two full lists of scorers differ
+EUR.UEL,2018/19,2018-07-05,FC Prishtina,Europa FC,scorers,transfermarkt,", ",wikipedia_en_cups,"Mankenda, Pefqeli",open,two full lists of scorers differ
+EUR.UEL,2018/19,2018-07-05,Gzira United FC,UE Sant Julia,scorers,transfermarkt,", ",wikipedia_en_cups,"Bilbao, Méndez",open,two full lists of scorers differ
+EUR.UEL,2018/19,2018-07-05,KÍ Klaksvík,Birkirkara FC,scorers,transfermarkt,,wikipedia_en_cups,Marcelinho,open,two full lists of scorers differ
+EUR.UEL,2018/19,2018-07-05,SS Folgore/Falciano,UE Engordany,scorers,transfermarkt,", ",wikipedia_en_cups,"Sacco, Sartori",open,two full lists of scorers differ
+EUR.UEL,2018/19,2018-07-05,St Joseph's FC,B36 Tórshavn,scorers,transfermarkt,,wikipedia_en_cups,Otero,open,two full lists of scorers differ
+EUR.UEL,2018/19,2018-07-11,FC Urartu Yerevan,FK Sarajevo,scorers,transfermarkt,,wikipedia_en_cups,Ayvazyan,open,two full lists of scorers differ
+EUR.UEL,2018/19,2018-07-11,Glenavon FC,Molde Fotballklubb,scorers,transfermarkt,,wikipedia_en_cups,Marshall,open,two full lists of scorers differ
+EUR.UEL,2018/19,2018-07-11,Rabotnicki Skopje,Budapest Honvéd FC,scorers,transfermarkt,,wikipedia_en_cups,Sharkoski,open,two full lists of scorers differ
+EUR.UEL,2018/19,2018-07-12,Balzan FC,FK Inter Baku,scorers,transfermarkt,,wikipedia_en_cups,Lecão,open,two full lists of scorers differ
+EUR.UEL,2018/19,2018-07-12,Connah's Quay Nomads,Shakhter Soligorsk,scorers,transfermarkt,,wikipedia_en_cups,Morris,open,two full lists of scorers differ
+EUR.UEL,2018/19,2018-07-12,NK Rudar Velenje,Tre Fiori FC,scorers,transfermarkt,", ",wikipedia_en_cups,"Della Valle, Solomun",open,two full lists of scorers differ
+EUR.UEL,2018/19,2018-07-12,UE Engordany,Kairat Almaty,scorers,transfermarkt,,wikipedia_en_cups,Wagner,open,two full lists of scorers differ
+EUR.UEL,2018/19,2018-07-18,FK Zeljeznicar Sarajevo,JK Trans Narva,scorers,transfermarkt,,wikipedia_en_cups,Plotnikov,open,two full lists of scorers differ
+EUR.UEL,2018/19,2018-07-19,BK Häcken,FK Liepaja,scorers,transfermarkt,,wikipedia_en_cups,Gueye,open,two full lists of scorers differ
+EUR.UEL,2018/19,2018-07-19,FC Luftëtari (- 2020),JFK Ventspils,scorers,transfermarkt,,wikipedia_en_cups,Alfa,open,two full lists of scorers differ
+EUR.UEL,2018/19,2018-07-19,FK Zalgiris Vilnius,KÍ Klaksvík,scorers,transfermarkt,,wikipedia_en_cups,Møller-Iversen,open,two full lists of scorers differ
+EUR.UEL,2018/19,2018-07-19,Irtysh Pavlodar (-2020),FK Riteriai,scorers,transfermarkt,,wikipedia_en_cups,Čyžas,open,two full lists of scorers differ
+EUR.UEL,2018/19,2018-07-19,Kairat Almaty,UE Engordany,scorers,transfermarkt,,wikipedia_en_cups,Lafont,open,two full lists of scorers differ
+EUR.UEL,2018/19,2018-07-19,Mladost Podgorica,B36 Tórshavn,scorers,transfermarkt,", , ",wikipedia_en_cups,"Heinesen, Petrović, Radulović",open,two full lists of scorers differ
+EUR.UEL,2018/19,2018-07-19,Tre Fiori FC,NK Rudar Velenje,scorers,transfermarkt,,wikipedia_en_cups,Šimunac,open,two full lists of scorers differ
+EUR.UEL,2018/19,2018-07-25,LASK,Lillestrøm Sportsklubb,date,transfermarkt,2018-07-25,wikipedia_en_cups,2018-07-26,transfermarkt,one origin against one
+EUR.UEL,2018/19,2018-07-26,FK Spartaks Jurmala,La Fiorita 1967,scorers,transfermarkt,", , ",wikipedia_en_cups,"I. Šlampe, Kobzar, Kobzar",open,two full lists of scorers differ
+EUR.UEL,2018/19,2018-07-26,The New Saints,Lincoln Red Imps FC,scorers,transfermarkt,,wikipedia_en_cups,Hudson,open,two full lists of scorers differ
+EUR.UEL,2018/19,2018-08-01,CS Fola Esch,KRC Genk,scorers,transfermarkt,,wikipedia_en_cups,Bensi,open,two full lists of scorers differ
+EUR.UEL,2018/19,2018-08-01,Lillestrøm Sportsklubb,LASK,date,transfermarkt,2018-08-01,wikipedia_en_cups,2018-08-02,transfermarkt,one origin against one
+EUR.UEL,2018/19,2018-08-02,AS Trencin,Górnik Zabrze,scorers,transfermarkt,James Lawrence,wikipedia_en_cups,Angulo,open,two full lists of scorers differ
+EUR.UEL,2018/19,2018-08-02,FC Drita,F91 Dudelange,scorers,transfermarkt,,wikipedia_en_cups,Stumpf,open,two full lists of scorers differ
+EUR.UEL,2018/19,2018-08-02,FC Progrès Niederkorn,Budapest Honvéd FC,scorers,transfermarkt,,wikipedia_en_cups,Matias,open,two full lists of scorers differ
+EUR.UEL,2018/19,2018-08-02,Lincoln Red Imps FC,The New Saints,scorers,transfermarkt,,wikipedia_en_cups,Romero,open,two full lists of scorers differ
+EUR.UEL,2018/19,2018-08-02,Valur Reykjavík,FC Santa Coloma,scorers,transfermarkt,", ",wikipedia_en_cups,"Adolphsson, Lárusson",open,two full lists of scorers differ
+EUR.UEL,2018/19,2018-08-02,Vitesse Arnhem,FCV Farul Constanta,scorers,transfermarkt,Matus Bero,wikipedia_en_cups,Linssen,open,two full lists of scorers differ
+EUR.UEL,2018/19,2018-08-08,Beşiktaş Jimnastik Kulübü,LASK,date,transfermarkt,2018-08-08,wikipedia_en_cups,2018-08-09,transfermarkt,one origin against one
+EUR.UEL,2018/19,2018-08-16,F91 Dudelange,Legia Warszawa,scorers,transfermarkt,,wikipedia_en_cups,Stumpf,open,two full lists of scorers differ
+EUR.UEL,2018/19,2018-08-16,Valur Reykjavík,FC Sheriff Tiraspol,scorers,transfermarkt,,wikipedia_en_cups,Halldórsson,open,two full lists of scorers differ
 EUR.UEL,2018/19,2018-10-04,Bayer 04 Leverkusen,AEK Larnaca,scorers,transfermarkt,,wikipedia_en_cups,Raspas,open,two full lists of scorers differ
 EUR.UEL,2018/19,2018-10-04,Bayer 04 Leverkusen,AEK Larnaca,scorers,transfermarkt,,wikipedia_it_clubs_abroad,Raspas,open,two full lists of scorers differ
 EUR.UEL,2018/19,2018-10-04,FC Astana,Stade Rennais FC,scorers,transfermarkt,,wikipedia_fr_clubs,Marin Tomasov,open,two full lists of scorers differ
@@ -2522,10 +3116,72 @@ EUR.UEL,2018/19,2018-12-13,AEK Larnaca,Bayer 04 Leverkusen,scorers,transfermarkt
 EUR.UEL,2018/19,2019-03-14,SK Slavia Prague,Sevilla FC,scorers,transfermarkt,Simon Kjær,wikipedia_en_clubs,Traoré,open,two full lists of scorers differ
 EUR.UEL,2018/19,2019-03-14,SK Slavia Prague,Sevilla FC,scorers,transfermarkt,Simon Kjær,wikipedia_en_cups,Traoré,open,two full lists of scorers differ
 EUR.UEL,2018/19,2019-03-14,SK Slavia Prague,Sevilla FC,scorers,transfermarkt,Simon Kjær,wikipedia_it_clubs_abroad,Traoré,open,two full lists of scorers differ
-EUR.UEL,2019/20,2019-07-25,RC Strasbourg Alsace,Maccabi Haifa,date,transfermarkt,2019-07-25,wikipedia_en_clubs,2019-07-26,transfermarkt,one origin against one
+EUR.UEL,2019/20,2019-06-27,Ballymena United FC,NSÍ Runavík,scorers,transfermarkt,,wikipedia_en_cups,Millar,open,two full lists of scorers differ
+EUR.UEL,2019/20,2019-06-27,KÍ Klaksvík,Tre Fiori FC,scorers,transfermarkt,,wikipedia_en_cups,J. Johannesen,open,two full lists of scorers differ
+EUR.UEL,2019/20,2019-06-27,UE Sant Julia,Europa FC,scorers,transfermarkt,", , , ",wikipedia_en_cups,"Gallardo, Muñoz, Méndez, Méndez",open,two full lists of scorers differ
+EUR.UEL,2019/20,2019-07-04,Cardiff Metropolitan University,FC Progrès Niederkorn,scorers,transfermarkt,", ",wikipedia_en_cups,"Lam, Rees",open,two full lists of scorers differ
+EUR.UEL,2019/20,2019-07-04,Cliftonville FC,Barry Town United,scorers,transfermarkt,,wikipedia_en_cups,McMenamin,open,two full lists of scorers differ
+EUR.UEL,2019/20,2019-07-04,Europa FC,UE Sant Julia,scorers,transfermarkt,", ",wikipedia_en_cups,"Gallardo, Juampe",open,two full lists of scorers differ
+EUR.UEL,2019/20,2019-07-04,Tre Fiori FC,KÍ Klaksvík,scorers,transfermarkt,,wikipedia_en_cups,J. Johannesen,open,two full lists of scorers differ
+EUR.UEL,2019/20,2019-07-04,UE Engordany,La Fiorita 1967,scorers,transfermarkt,", ",wikipedia_en_cups,"Coca, Gasperoni",open,two full lists of scorers differ
+EUR.UEL,2019/20,2019-07-11,Alashkert Yerevan FC,Makedonija Gjorce Petrov,scorers,transfermarkt,", , ",wikipedia_en_cups,"Bianor, Jasharoski, Tankov",open,two full lists of scorers differ
+EUR.UEL,2019/20,2019-07-11,Balzan FC,NK Domzale,scorers,transfermarkt,", ",wikipedia_en_cups,"Correa, Podlogar",open,two full lists of scorers differ
+EUR.UEL,2019/20,2019-07-11,CS Fola Esch,Chikhura Sachkhere,scorers,transfermarkt,", ",wikipedia_en_cups,"Koripadze, Sardalishvili",open,two full lists of scorers differ
+EUR.UEL,2019/20,2019-07-11,Cork City FC,FC Progrès Niederkorn,scorers,transfermarkt,,wikipedia_en_cups,Muratovic,open,two full lists of scorers differ
+EUR.UEL,2019/20,2019-07-11,Crusaders FC,B36 Tórshavn,scorers,transfermarkt,,wikipedia_en_cups,Hegarty,open,two full lists of scorers differ
+EUR.UEL,2019/20,2019-07-11,Dinamo Tbilisi,UE Engordany,scorers,transfermarkt,,wikipedia_en_cups,Kavtaradze,open,two full lists of scorers differ
+EUR.UEL,2019/20,2019-07-11,FC Pyunik Yerevan,FC Shkupi,scorers,transfermarkt,,wikipedia_en_cups,Ilieski,open,two full lists of scorers differ
+EUR.UEL,2019/20,2019-07-11,FK Zeta Golubovac,Videoton FC,scorers,transfermarkt,,wikipedia_en_cups,Goranović,open,two full lists of scorers differ
+EUR.UEL,2019/20,2019-07-11,Stjarnan Gardabaer,FCI Levadia,scorers,transfermarkt,", ",wikipedia_en_cups,"Ragnarsson, Ragnarsson",open,two full lists of scorers differ
+EUR.UEL,2019/20,2019-07-17,Chikhura Sachkhere,CS Fola Esch,scorers,transfermarkt,", ",wikipedia_en_cups,"Ardazishvili, Sardalishvili",open,two full lists of scorers differ
+EUR.UEL,2019/20,2019-07-18,B36 Tórshavn,Crusaders FC,scorers,transfermarkt,", ",wikipedia_en_cups,"Forsythe, H. Samuelsen",open,two full lists of scorers differ
+EUR.UEL,2019/20,2019-07-18,Buducnost Podgorica,JK Trans Narva,scorers,transfermarkt,", ",wikipedia_en_cups,"Golovljov, Vučić",open,two full lists of scorers differ
+EUR.UEL,2019/20,2019-07-18,Dinamo Minsk,FK Liepaja,scorers,transfermarkt,,wikipedia_en_cups,Raļkevičs,open,two full lists of scorers differ
+EUR.UEL,2019/20,2019-07-18,FC Progrès Niederkorn,Cork City FC,scorers,transfermarkt,,wikipedia_en_cups,Buckley,open,two full lists of scorers differ
+EUR.UEL,2019/20,2019-07-18,FC RFS,NK Olimpija Ljubljana,scorers,transfermarkt,Luka Menalo,wikipedia_en_cups,Savić,open,two full lists of scorers differ
+EUR.UEL,2019/20,2019-07-18,FCI Levadia,Stjarnan Gardabaer,scorers,transfermarkt,", ",wikipedia_en_cups,"Guðjónsson, Ragnarsson",open,two full lists of scorers differ
+EUR.UEL,2019/20,2019-07-18,HNK Hajduk Split,Gzira United FC,scorers,transfermarkt,,wikipedia_en_cups,Jefferson,open,two full lists of scorers differ
+EUR.UEL,2019/20,2019-07-18,Kilmarnock FC,Connah's Quay Nomads,scorers,transfermarkt,", ",wikipedia_en_cups,"Morris, Wignall",open,two full lists of scorers differ
+EUR.UEL,2019/20,2019-07-18,Tobol Kostanay,Jeunesse Esch,scorers,transfermarkt,", ",wikipedia_en_cups,"Arslan, Meddour",open,two full lists of scorers differ
+EUR.UEL,2019/20,2019-07-23,HB Tórshavn,Linfield FC,scorers,transfermarkt,,wikipedia_en_cups,Petersen,open,two full lists of scorers differ
+EUR.UEL,2019/20,2019-07-23,SP Tre Penne,FK Suduva Marijampole,scorers,transfermarkt,,wikipedia_en_cups,Švrljuga,open,two full lists of scorers differ
+EUR.UEL,2019/20,2019-07-24,Slovan Bratislava,KF Feronikeli Drenas,scorers,transfermarkt,,wikipedia_en_cups,M. Hoti,open,two full lists of scorers differ
+EUR.UEL,2019/20,2019-07-25,Chikhura Sachkhere,Aberdeen FC,scorers,transfermarkt,,wikipedia_en_cups,Koripadze,open,two full lists of scorers differ
+EUR.UEL,2019/20,2019-07-25,RC Strasbourg Alsace,Maccabi Haifa,date,transfermarkt,2019-07-25,wikipedia_en_clubs,2019-07-26,transfermarkt,more independent origins
 EUR.UEL,2019/20,2019-08-01,Crusaders FC,Wolverhampton Wanderers,scorers,transfermarkt,,wikipedia_en_clubs,Forsythe,open,two full lists of scorers differ
+EUR.UEL,2019/20,2019-08-01,Crusaders FC,Wolverhampton Wanderers,scorers,transfermarkt,,wikipedia_en_cups,Forsythe,open,two full lists of scorers differ
+EUR.UEL,2019/20,2019-08-01,Gzira United FC,JFK Ventspils,scorers,transfermarkt,", ",wikipedia_en_cups,"Jefferson, Jefferson",open,two full lists of scorers differ
+EUR.UEL,2019/20,2019-08-06,FK Sutjeska Niksic,Linfield FC,scorers,transfermarkt,", ",wikipedia_en_cups,"Millar, Millar",open,two full lists of scorers differ
+EUR.UEL,2019/20,2019-08-08,Neftchi Baku,Bnei Yehuda Tel Aviv,scorers,transfermarkt,,wikipedia_en_cups,Sagas,open,two full lists of scorers differ
+EUR.UEL,2019/20,2019-08-13,Linfield FC,FK Sutjeska Niksic,scorers,transfermarkt,", ",wikipedia_en_cups,"Clarke, Stafford",open,two full lists of scorers differ
+EUR.UEL,2019/20,2019-08-14,FK Spartak Moskva,FC Thun,date,transfermarkt,2019-08-14,wikipedia_en_cups,2019-08-15,transfermarkt,one origin against one
+EUR.UEL,2019/20,2019-08-15,Bnei Yehuda Tel Aviv,Neftchi Baku,scorers,transfermarkt,,wikipedia_en_cups,Sagas,open,two full lists of scorers differ
+EUR.UEL,2019/20,2019-08-15,FK Suduva Marijampole,Maccabi Tel Aviv,scorers,transfermarkt,,wikipedia_en_cups,Švrljuga,open,two full lists of scorers differ
+EUR.UEL,2019/20,2019-08-22,Linfield FC,Qarabağ FK,scorers,transfermarkt,,wikipedia_en_cups,Stafford,open,two full lists of scorers differ
 EUR.UEL,2019/20,2020-02-20,VfL Wolfsburg,Malmö Fotbollförening,scorers,transfermarkt,Isaac Kiese Thelin,wikipedia_it_clubs_abroad,Mehmedi,open,two full lists of scorers differ
-EUR.UEL,2020/21,2020-10-01,Rio Ave FC,AC Milan,shoot-out,transfermarkt,8–8,wikipedia_it_clubs,8–9,open,one origin against one
+EUR.UEL,2020/21,2020-08-18,UE Engordany,FK Zeta Golubovac,scorers,transfermarkt,", ",wikipedia_en_cups,"L. Lambulić, Mi. Lambulić",open,two full lists of scorers differ
+EUR.UEL,2020/21,2020-08-20,Coleraine FC,La Fiorita 1967,scorers,transfermarkt,,wikipedia_en_cups,McLaughlin,open,two full lists of scorers differ
+EUR.UEL,2020/21,2020-08-20,NSÍ Runavík,Barry Town United,scorers,transfermarkt,,wikipedia_en_cups,Løkin,open,two full lists of scorers differ
+EUR.UEL,2020/21,2020-08-20,St Joseph's FC,B36 Tórshavn,scorers,transfermarkt,,wikipedia_en_cups,Boro,open,two full lists of scorers differ
+EUR.UEL,2020/21,2020-08-21,SP Tre Penne,SC Gjilani,scorers,transfermarkt,", ",wikipedia_en_cups,"Gai, Hajdari",open,two full lists of scorers differ
+EUR.UEL,2020/21,2020-08-27,Alashkert Yerevan FC,Renova Dzepciste,scorers,transfermarkt,,wikipedia_en_cups,Mishkovski,open,two full lists of scorers differ
+EUR.UEL,2020/21,2020-08-27,B36 Tórshavn,FCI Levadia,scorers,transfermarkt,,wikipedia_en_cups,R. Samuelsen,open,two full lists of scorers differ
+EUR.UEL,2020/21,2020-08-27,CSKA-Sofia,tm:39803,scorers,transfermarkt,,wikipedia_en_cups,Maxuell,open,two full lists of scorers differ
+EUR.UEL,2020/21,2020-08-27,JFK Ventspils,tm:38921,scorers,transfermarkt,", ",wikipedia_en_cups,"D. Rogac, Villela",open,two full lists of scorers differ
+EUR.UEL,2020/21,2020-08-27,Kairat Almaty,FC Noah Yerevan,scorers,transfermarkt,,wikipedia_en_cups,Bor,open,two full lists of scorers differ
+EUR.UEL,2020/21,2020-08-27,NK Maribor,Coleraine FC,scorers,transfermarkt,,wikipedia_en_cups,McLaughlin,open,two full lists of scorers differ
+EUR.UEL,2020/21,2020-08-27,Shamrock Rovers,Ilves Tampere,shoot-out,transfermarkt,9–10,wikipedia_en_cups,12–11,open,one origin against one
+EUR.UEL,2020/21,2020-08-27,The New Saints,MSK Zilina,scorers,transfermarkt,,wikipedia_en_cups,Smith,open,two full lists of scorers differ
+EUR.UEL,2020/21,2020-09-16,B36 Tórshavn,The New Saints,scorers,transfermarkt,,wikipedia_en_cups,Smith,open,two full lists of scorers differ
+EUR.UEL,2020/21,2020-09-17,Djurgårdens Idrottsförening,Europa FC,scorers,transfermarkt,,wikipedia_en_cups,Gallardo,open,two full lists of scorers differ
+EUR.UEL,2020/21,2020-09-17,FC Ararat-Armenia,CS Fola Esch,scorers,transfermarkt,,wikipedia_en_cups,Bensi,open,two full lists of scorers differ
+EUR.UEL,2020/21,2020-09-17,FC Astana,Buducnost Podgorica,scorers,transfermarkt,,wikipedia_en_cups,Terzić,open,two full lists of scorers differ
+EUR.UEL,2020/21,2020-09-17,Linfield FC,Floriana FC,scorers,transfermarkt,,wikipedia_en_cups,García,open,two full lists of scorers differ
+EUR.UEL,2020/21,2020-09-17,Sileks Kratovo,FC Drita,scorers,transfermarkt,,wikipedia_en_cups,Gërbeshi,open,two full lists of scorers differ
+EUR.UEL,2020/21,2020-09-18,Riga FC,Tre Fiori FC,date,transfermarkt,2020-09-18,wikipedia_en_cups,2020-09-17,transfermarkt,one origin against one
+EUR.UEL,2020/21,2020-09-24,KÍ Klaksvík,Dinamo Tbilisi,scorers,transfermarkt,,wikipedia_en_cups,J. Johannesen,open,two full lists of scorers differ
+EUR.UEL,2020/21,2020-10-01,Dundalk FC,KÍ Klaksvík,scorers,transfermarkt,,wikipedia_en_cups,Kelly,open,two full lists of scorers differ
+EUR.UEL,2020/21,2020-10-01,Rio Ave FC,AC Milan,shoot-out,wikipedia_it_clubs,8–9,transfermarkt,8–8,wikipedia_it_clubs,more independent origins
 EUR.UEL,2020/21,2020-10-29,KAA Gent,TSG 1899 Hoffenheim,scorers,transfermarkt,Munas Dabbur,wikipedia_en_clubs,Baumgartner,open,two full lists of scorers differ
 EUR.UEL,2020/21,2020-10-29,LASK,Ludogorets Razgrad,scorers,transfermarkt,,wikipedia_en_cups,Verdon,open,two full lists of scorers differ
 EUR.UEL,2020/21,2020-10-29,Qarabağ FK,Villarreal CF,date,transfermarkt,2020-10-29,wikipedia_it_clubs_abroad,2020-10-28,transfermarkt,more independent origins
@@ -2559,6 +3215,7 @@ EUR.UEL,2025/26,2025-08-14,Breidablik Kópavogur,HSK Zrinjski Mostar,scorers,tra
 EUR.UEL,2025/26,2025-08-28,Ludogorets Razgrad,Shkendija Tetovo,scorers,transfermarkt,,wikipedia_en_cups,Tamba,open,two full lists of scorers differ
 EUR.UEL,2025/26,2025-08-28,SC Braga,Lincoln Red Imps FC,scorers,transfermarkt,,wikipedia_en_cups,Gómez,open,two full lists of scorers differ
 EUR.UEL,2025/26,2026-03-19,Olympique Lyon,Celta de Vigo,date,transfermarkt,2026-03-19,wikipedia_fr_clubs,2026-03-18,transfermarkt,more independent origins
+FRA.CUP,1959/60,1960-05-15,AS Monaco,AS Saint-Étienne,scorers,wikipedia_en_finals,Ludwikowski,wikipedia_fr_clubs,Ludo,open,two full lists of scorers differ
 FRA.CUP,1970/71,1971-02-07,Louhans-Cuiseaux,Paris Saint-Germain,date,wikipedia_en_clubs,1971-02-07,wikipedia_fr_clubs,1971-01-07,wikipedia_en_clubs,more independent origins
 FRA.CUP,1970/71,1971-06-01,Stade Rennais FC,Olympique Marseille,shoot-out,wikipedia_it_clubs_abroad,4–2,wikipedia_fr_clubs,3–1,open,one origin against one
 FRA.CUP,1973/74,1974-04-03,Paris Saint-Germain,FC Metz,date,wikipedia_en_clubs,1974-04-03,wikipedia_fr_clubs,1974-03-03,wikipedia_en_clubs,one origin against one
@@ -2566,6 +3223,8 @@ FRA.CUP,1974/75,1975-04-12,AS Saint-Étienne,AS Nancy-Lorraine,date,wikipedia_it
 FRA.CUP,1974/75,1975-06-14,SC Bastia,AS Saint-Étienne,date,wikipedia_it_clubs_abroad,1975-06-14,wikipedia_fr_clubs,1975-06-07,wikipedia_it_clubs_abroad,one origin against one
 FRA.CUP,1980/81,1981-02-14,Paris Saint-Germain,Stade Rennais FC,date,wikipedia_en_clubs,1981-02-14,wikipedia_fr_clubs,1981-02-15,wikipedia_en_clubs,one origin against one
 FRA.CUP,1980/81,1981-04-03,AS Nancy-Lorraine,AS Saint-Étienne,date,wikipedia_en_clubs,1981-04-03,wikipedia_fr_clubs,1981-04-04,wikipedia_en_clubs,more independent origins
+FRA.CUP,1992/93,1993-06-12,Paris Saint-Germain,FC Nantes,date,wikipedia_en_clubs,1993-06-12,wikipedia_en_finals,1993-06-13,wikipedia_en_clubs,more independent origins
+FRA.CUP,1996/97,1997-05-10,OGC Nice,EA Guingamp,shoot-out,wikipedia_en_finals,5–4,wikipedia_it_clubs_abroad,4–3,open,one origin against one
 FRA.CUP,2000/01,2001-02-09,Olympique Lyon,AS Saint-Étienne,scorers,wikipedia_en_clubs,Loko,wikipedia_fr_clubs,P.Loko,open,two full lists of scorers differ
 FRA.CUP,2001/02,2001-11-24,Gap,AS Saint-Étienne,scorers,wikipedia_en_clubs,N'Dour,wikipedia_fr_clubs,A.N Dour,open,two full lists of scorers differ
 FRA.CUP,2001/02,2001-12-14,SC Bastia,FC Nantes,date,wikipedia_en_clubs,2001-12-14,wikipedia_it_clubs_abroad,2001-12-15,wikipedia_en_clubs,one origin against one
@@ -2597,7 +3256,7 @@ FRA.CUP,2016/17,2017-03-01,Olympique Marseille,AS Monaco,scorers,wikipedia_en_cl
 FRA.CUP,2017/18,2018-01-07,Olympique Marseille,Valenciennes FC,date,wikipedia_it_clubs_abroad,2018-01-07,wikipedia_en_clubs,2018-01-06,wikipedia_it_clubs_abroad,more independent origins
 FRA.CUP,2017/18,2018-01-24,AS Monaco,Olympique Lyon,scorers,wikipedia_en_clubs,Mariano,wikipedia_it_clubs_abroad,Sidibé,open,two full lists of scorers differ
 FRA.CUP,2018/19,2019-01-06,FC Toulouse,OGC Nice,date,wikipedia_en_clubs,2019-01-06,wikipedia_fr_clubs,2019-01-05,wikipedia_en_clubs,more independent origins
-FRA.CUP,2018/19,2019-04-27,Stade Rennais FC,Paris Saint-Germain,date,wikipedia_en_clubs,2019-04-27,wikipedia_it_clubs_abroad,2019-04-26,wikipedia_en_clubs,more independent origins
+FRA.CUP,2018/19,2019-04-27,Stade Rennais FC,Paris Saint-Germain,date,wikipedia_en_finals,2019-04-27,wikipedia_it_clubs_abroad,2019-04-26,wikipedia_en_finals,more independent origins
 FRA.CUP,2019/20,2020-01-05,US Raon-l'Etape,LOSC Lille,date,wikipedia_en_clubs,2020-01-05,wikipedia_fr_clubs,2020-01-04,wikipedia_en_clubs,one origin against one
 FRA.CUP,2019/20,2020-01-19,FC Lorient,Paris Saint-Germain,date,wikipedia_en_clubs,2020-01-19,wikipedia_it_clubs_abroad,2020-01-18,wikipedia_en_clubs,more independent origins
 FRA.CUP,2019/20,2020-02-12,Dijon FCO,Paris Saint-Germain,date,wikipedia_en_clubs,2020-02-12,wikipedia_it_clubs_abroad,2020-02-13,wikipedia_en_clubs,more independent origins
@@ -3020,7 +3679,7 @@ FRA.LC,2003/04,2004-01-14,AS Saint-Étienne,OGC Nice,scorers,wikipedia_en_clubs,
 FRA.LC,2003/04,2004-02-03,AS Saint-Étienne,FC Sochaux-Montbéliard,date,wikipedia_en_clubs,2004-02-03,wikipedia_fr_clubs,2004-02-04,wikipedia_en_clubs,one origin against one
 FRA.LC,2005/06,2005-10-26,AS Saint-Étienne,LOSC Lille,date,wikipedia_en_clubs,2005-10-26,wikipedia_fr_clubs,2005-10-20,wikipedia_en_clubs,one origin against one
 FRA.LC,2009/10,2010-01-10,LOSC Lille,Stade Rennais FC,date,wikipedia_en_clubs,2010-01-10,wikipedia_fr_clubs,2010-01-13,wikipedia_en_clubs,one origin against one
-FRA.LC,2010/11,2011-04-26,Olympique Marseille,Montpellier HSC,date,wikipedia_en_clubs,2011-04-26,wikipedia_fr_clubs,2011-04-23,wikipedia_en_clubs,one origin against one
+FRA.LC,2010/11,2011-04-23,Olympique Marseille,Montpellier HSC,date,wikipedia_en_finals,2011-04-23,wikipedia_en_clubs,2011-04-26,wikipedia_en_finals,more independent origins
 FRA.LC,2012/13,2012-09-25,Stade Rennais FC,AS Nancy-Lorraine,date,wikipedia_it_clubs_abroad,2012-09-25,wikipedia_fr_clubs,2012-09-26,wikipedia_it_clubs_abroad,one origin against one
 FRA.LC,2012/13,2012-10-31,OGC Nice,Olympique Lyon,date,wikipedia_en_clubs,2012-10-31,wikipedia_fr_clubs,2012-10-30,wikipedia_en_clubs,more independent origins
 FRA.LC,2013/14,2013-12-18,Olympique Marseille,FC Toulouse,date,wikipedia_en_clubs,2013-12-18,wikipedia_it_clubs_abroad,2013-12-17,wikipedia_en_clubs,more independent origins
@@ -3039,8 +3698,9 @@ FRA.LC,2019/20,2019-08-13,Clermont Foot 63,Le Havre AC,score,wikipedia_en_clubs,
 FRA.LC,2019/20,2019-08-13,Clermont Foot 63,Le Havre AC,shoot-out,wikipedia_en_clubs,4–3,wikipedia_it_clubs_abroad,5–4,open,one origin against one
 FRA.LC,2019/20,2019-08-27,RC Lens,Clermont Foot 63,shoot-out,wikipedia_en_clubs,5–4,wikipedia_it_clubs_abroad,7–6,open,one origin against one
 FRA.LC,2019/20,2020-01-08,Olympique Lyon,Brest,score,wikipedia_en_clubs,3–1,wikipedia_it_clubs_abroad,2–1,open,one origin against one
-FRA.SC,2004/05,2004-07-31,Paris Saint-Germain,Olympique Lyon,shoot-out,wikipedia_en_clubs,6–7,wikipedia_fr_clubs,2–4,wikipedia_en_clubs,more independent origins
-FRA.SC,2012/13,2012-07-28,Montpellier HSC,Olympique Lyon,score,wikipedia_en_clubs,2–2,transfermarkt,4–6,wikipedia_en_clubs,more independent origins
+FRA.SC,1999/00,1999-07-24,FC Girondins Bordeaux,FC Nantes,date,wikipedia_en_finals,1999-07-24,wikipedia_en_clubs,1999-07-19,wikipedia_en_finals,one origin against one
+FRA.SC,2004/05,2004-07-31,Paris Saint-Germain,Olympique Lyon,shoot-out,wikipedia_en_finals,6–7,wikipedia_fr_clubs,2–4,wikipedia_en_finals,more independent origins
+FRA.SC,2012/13,2012-07-28,Montpellier HSC,Olympique Lyon,score,wikipedia_en_finals,2–2,transfermarkt,4–6,wikipedia_en_finals,more independent origins
 GER.BL,1963/64,1964-02-22,Eintracht Frankfurt,Borussia Dortmund,scorers,wikipedia_en_clubs,Konietzka,wikipedia_it_clubs_abroad,Eigenbrodt,open,two full lists of scorers differ
 GER.BL,1965/66,1965-10-20,Hamburger SV,Bayern Munich,scorers,wikipedia_en_clubs,Drescher,wikipedia_it_clubs_abroad,Müller,open,two full lists of scorers differ
 GER.BL,1965/66,1966-01-08,Bayern Munich,TSV 1860 Munich,date,wikipedia_en_clubs,1966-01-08,wikipedia_it_clubs_abroad,1966-01-14,wikipedia_en_clubs,one origin against one
@@ -3766,6 +4426,7 @@ GER.CUP,2026/27,2026-08-22,SV Eintracht Trier 05,RB Leipzig,scorers,wikipedia_en
 GER.CUP,2026/27,2026-12-01,Bayern Munich,Hertha BSC,scorers,wikipedia_en_cups,Bischof,wikipedia_en_clubs,Upamecano,open,two full lists of scorers differ
 GER.CUP,2026/27,2026-12-01,Bayern Munich,Hertha BSC,scorers,wikipedia_en_cups,Bischof,wikipedia_it_clubs_abroad,Upamecano,open,two full lists of scorers differ
 GER.CUP,2026/27,2026-12-01,VfB Stuttgart,SG Dynamo Dresden,score,wikipedia_en_cups,2–1,wikipedia_it_clubs_abroad,1–0,open,one origin against one
+GER.SC,1996/97,1996-08-03,Borussia Dortmund,1.FC Kaiserslautern,scorers,wikipedia_en_cups,Marschall,wikipedia_it_finals,Wagner,open,two full lists of scorers differ
 ITA.A,1929/30,1929-10-27,Calcio Padova,US Alessandria Calcio 1912,scorers,wikipedia_it_clubs,Edoardo Avalle,wikipedia_it_clubs_2,Mario Autelli,open,two full lists of scorers differ
 ITA.A,1929/30,1929-11-24,AC Milan,Società Sportiva Lazio S.p.A.,score,wikipedia_it_clubs,2–1,wikipedia_en_grids,2–2,open,one origin against one
 ITA.A,1929/30,1930-01-12,Associazione Sportiva Roma,Juventus FC,scorers,wikipedia_it_clubs,Luigi Cevenini,wikipedia_it_clubs_2,Giovanni Zanni,open,two full lists of scorers differ
@@ -4224,39 +4885,82 @@ ITA.A,2025/26,2026-01-11,US Lecce,Parma Calcio 1913,date,transfermarkt,2026-01-1
 ITA.A,2025/26,2026-01-19,US Cremonese,Hellas Verona,date,transfermarkt,2026-01-19,wikipedia_it_clubs,2026-01-18,transfermarkt,more independent origins
 ITA.A,2025/26,2026-04-05,US Cremonese,Bologna Football Club 1909,date,transfermarkt,2026-04-05,wikipedia_it_clubs,2026-04-04,transfermarkt,more independent origins
 ITA.CH,1927/28,1927-10-02,Torino FC,US Cremonese,score,wikipedia_it_clubs,2–2,wikipedia_it_clubs_2,1–1,open,one origin against one
+ITA.CH,1927/28,1927-10-30,Calcio Padova,SSC Napoli,scorers,wikipedia_it_clubs,Ernesto Ghisi,wikipedia_it_before,Tosini,open,two full lists of scorers differ
 ITA.CH,1927/28,1927-10-30,Calcio Padova,SSC Napoli,scorers,wikipedia_it_clubs,Ernesto Ghisi,wikipedia_it_clubs_2,Oreste Tosini,open,two full lists of scorers differ
 ITA.CH,1927/28,1927-12-04,Calcio Padova,AC Milan,scorers,wikipedia_it_clubs,Giuseppe Marchi,wikipedia_it_clubs_2,Giovanni Vecchina,open,two full lists of scorers differ
+ITA.CH,1927/28,1927-12-04,Torino FC,Brescia Calcio,scorers,wikipedia_it_clubs,Julio Libonatti,wikipedia_it_before,Vezzani,open,two full lists of scorers differ
 ITA.CH,1927/28,1927-12-04,Torino FC,Brescia Calcio,scorers,wikipedia_it_clubs,Julio Libonatti,wikipedia_it_clubs_2,Luciano Vezzani,open,two full lists of scorers differ
+ITA.CH,1927/28,1927-12-08,Bologna Football Club 1909,Novara Calcio 1908,date,wikipedia_it_clubs,1927-12-08,wikipedia_it_before,1927-12-11,wikipedia_it_clubs,one origin against one
+ITA.CH,1927/28,1927-12-08,Hellas Verona,Aurora Pro Patria,date,wikipedia_it_clubs,1927-12-08,wikipedia_it_before,1927-12-11,wikipedia_it_clubs,one origin against one
+ITA.CH,1927/28,1927-12-08,Juventus FC,Inter Milan,date,wikipedia_it_clubs,1927-12-08,wikipedia_it_before,1927-12-11,wikipedia_it_clubs,one origin against one
 ITA.CH,1927/28,1927-12-08,Juventus FC,Inter Milan,scorers,wikipedia_it_clubs,Federico Munerati,wikipedia_it_clubs_2,Valentino Degani,open,two full lists of scorers differ
+ITA.CH,1927/28,1927-12-08,US Alessandria Calcio 1912,US Cremonese,scorers,wikipedia_it_clubs,Renato Cattaneo,wikipedia_it_before,Banchero,open,two full lists of scorers differ
 ITA.CH,1927/28,1927-12-08,US Alessandria Calcio 1912,US Cremonese,scorers,wikipedia_it_clubs,Renato Cattaneo,wikipedia_it_clubs_2,Elvio Banchero,open,two full lists of scorers differ
+ITA.CH,1927/28,1927-12-08,US Livorno 1915,Modena FC,date,wikipedia_it_clubs,1927-12-08,wikipedia_it_before,1927-12-11,wikipedia_it_clubs,one origin against one
+ITA.CH,1927/28,1927-12-18,AC Reggiana 1919,SSC Napoli,scorers,wikipedia_it_clubs,Mario Costa,wikipedia_it_before,C. Gariglio,open,two full lists of scorers differ
 ITA.CH,1927/28,1927-12-18,AC Reggiana 1919,SSC Napoli,scorers,wikipedia_it_clubs,Mario Costa,wikipedia_it_clubs_2,Corrado Gariglio,open,two full lists of scorers differ
+ITA.CH,1927/28,1927-12-25,US Alessandria Calcio 1912,AC Reggiana 1919,scorers,wikipedia_it_clubs,Elvio Banchero,wikipedia_it_before,Cattaneo,open,two full lists of scorers differ
 ITA.CH,1927/28,1927-12-25,US Alessandria Calcio 1912,AC Reggiana 1919,scorers,wikipedia_it_clubs,Elvio Banchero,wikipedia_it_clubs_2,Renato Cattaneo,open,two full lists of scorers differ
+ITA.CH,1927/28,1927-12-26,Associazione Sportiva Roma,Dominante,date,wikipedia_it_clubs,1927-12-26,wikipedia_it_before,1927-12-25,wikipedia_it_clubs,one origin against one
+ITA.CH,1927/28,1928-01-08,AC Reggiana 1919,AC Milan,date,wikipedia_it_clubs,1928-01-08,wikipedia_it_clubs,1928-01-01,wikipedia_it_clubs,one origin against one
 ITA.CH,1927/28,1928-01-15,US Cremonese,AC Reggiana 1919,scorers,wikipedia_it_clubs,"Augusto Maselli, Evolo Musoni",wikipedia_it_clubs_2,"Augusto Maselli, Evolo Musoni",open,two full lists of scorers differ
 ITA.CH,1927/28,1928-01-22,Associazione Sportiva Roma,Bologna Football Club 1909,scorers,wikipedia_it_clubs,Angelo Schiavio,wikipedia_it_clubs_2,Bernardo Perin,open,two full lists of scorers differ
+ITA.CH,1927/28,1928-01-22,Torino FC,US Alessandria Calcio 1912,scorers,wikipedia_it_clubs,Edoardo Avalle,wikipedia_it_before,Cattaneo,open,two full lists of scorers differ
 ITA.CH,1927/28,1928-01-22,Torino FC,US Alessandria Calcio 1912,scorers,wikipedia_it_clubs,Edoardo Avalle,wikipedia_it_clubs_2,Renato Cattaneo,open,two full lists of scorers differ
+ITA.CH,1927/28,1928-01-29,Aurora Pro Patria,Casale,scorers,wikipedia_it_clubs,Andrea Gregar,wikipedia_it_before,Fizzotti,open,two full lists of scorers differ
+ITA.CH,1927/28,1928-01-29,Aurora Pro Patria,Casale,scorers,wikipedia_it_clubs,Andrea Gregar,wikipedia_it_clubs_2,Attilio Fizzotti,open,two full lists of scorers differ
+ITA.CH,1927/28,1928-02-05,Torino FC,AC Reggiana 1919,scorers,wikipedia_it_clubs,Adolfo Baloncieri,wikipedia_it_before,F. Monti,open,two full lists of scorers differ
+ITA.CH,1927/28,1928-02-05,Torino FC,AC Reggiana 1919,scorers,wikipedia_it_clubs,Adolfo Baloncieri,wikipedia_it_clubs_2,Feliciano Monti,open,two full lists of scorers differ
+ITA.CH,1927/28,1928-02-25,Brescia Calcio,FC Pro Vercelli 1892,date,wikipedia_it_clubs,1928-02-25,wikipedia_it_before,1928-02-26,wikipedia_it_clubs,one origin against one
+ITA.CH,1927/28,1928-02-26,US Cremonese,US Alessandria Calcio 1912,scorers,wikipedia_it_clubs,Pietro Sbalzarini,wikipedia_it_before,Corsanini,open,two full lists of scorers differ
 ITA.CH,1927/28,1928-02-26,US Cremonese,US Alessandria Calcio 1912,scorers,wikipedia_it_clubs,Pietro Sbalzarini,wikipedia_it_clubs_2,Walter Corsanini,open,two full lists of scorers differ
 ITA.CH,1927/28,1928-03-11,Inter Milan,Torino FC,scorers,wikipedia_it_clubs,Guido Gianfardoni,wikipedia_it_clubs_2,Gino Rossetti,open,two full lists of scorers differ
+ITA.CH,1927/28,1928-04-01,Bologna Football Club 1909,Torino FC,date,wikipedia_it_clubs,1928-04-01,wikipedia_it_clubs,1928-04-02,wikipedia_it_clubs,one origin against one
+ITA.CH,1927/28,1928-04-08,Inter Milan,Bologna Football Club 1909,date,wikipedia_it_clubs,1928-04-08,wikipedia_it_before,1928-05-06,wikipedia_it_clubs,one origin against one
+ITA.CH,1927/28,1928-04-08,Inter Milan,Bologna Football Club 1909,scorers,wikipedia_it_clubs,Leopoldo Conti,wikipedia_it_before,Zanotto,open,two full lists of scorers differ
 ITA.CH,1927/28,1928-04-08,Inter Milan,Bologna Football Club 1909,scorers,wikipedia_it_clubs,Leopoldo Conti,wikipedia_it_clubs_2,Marco Zanotto,open,two full lists of scorers differ
+ITA.CH,1927/28,1928-05-06,US Alessandria Calcio 1912,Casale,date,wikipedia_it_clubs,1928-05-06,wikipedia_it_clubs,1928-04-08,wikipedia_it_clubs,one origin against one
 ITA.CH,1927/28,1928-07-05,Genoa CFC,Juventus FC,scorers,wikipedia_it_clubs,Giovanni Chiecchi,wikipedia_it_clubs_2,Edoardo Catto,open,two full lists of scorers differ
 ITA.CH,1928/29,1928-10-07,Modena FC,Calcio Padova,score,wikipedia_it_clubs,5–1,wikipedia_it_clubs_2,5–2,open,one origin against one
 ITA.CH,1928/29,1928-10-07,Novara Calcio 1908,Torino FC,scorers,wikipedia_it_clubs,Francesco Franzoni,wikipedia_it_clubs_2,Adolfo Baloncieri,open,two full lists of scorers differ
+ITA.CH,1928/29,1928-10-14,Dominante,Novara Calcio 1908,date,wikipedia_it_clubs,1928-10-14,wikipedia_it_before,1928-10-21,wikipedia_it_clubs,one origin against one
 ITA.CH,1928/29,1928-10-21,Torino FC,US Triestina,scorers,wikipedia_it_clubs,Gino Rossetti,wikipedia_it_clubs_2,Luciano Vezzani,open,two full lists of scorers differ
+ITA.CH,1928/29,1928-10-22,Brescia Calcio,SSC Napoli,date,wikipedia_it_clubs,1928-10-22,wikipedia_it_before,1928-10-21,wikipedia_it_clubs,one origin against one
 ITA.CH,1928/29,1928-11-01,Genoa CFC,Juventus FC,scorers,wikipedia_it_clubs,Luigi Cevenini,wikipedia_it_clubs_2,Antonio Vojak,open,two full lists of scorers differ
+ITA.CH,1928/29,1928-11-04,Juventus FC,Fiumana,scorers,wikipedia_it_clubs,Ignazio Testa,wikipedia_it_before,Ferrero,open,two full lists of scorers differ
+ITA.CH,1928/29,1928-12-08,Aurora Pro Patria,Torino FC,date,wikipedia_it_clubs,1928-12-08,wikipedia_it_before,1928-12-09,wikipedia_it_clubs,one origin against one
 ITA.CH,1928/29,1928-12-16,Aurora Pro Patria,Associazione Sportiva Roma,scorers,wikipedia_it_clubs,"Andrea Gregar, Mario Bossi",wikipedia_it_clubs_2,"Mario Bonivento, Raffaele D'Aquino",open,two full lists of scorers differ
+ITA.CH,1928/29,1928-12-16,Brescia Calcio,Hellas Verona,scorers,wikipedia_it_clubs,Carlo Barbieri,wikipedia_it_before,Chitò,open,two full lists of scorers differ
 ITA.CH,1928/29,1928-12-16,Brescia Calcio,Hellas Verona,scorers,wikipedia_it_clubs,Carlo Barbieri,wikipedia_it_clubs_2,Giosuè Chitò,open,two full lists of scorers differ
 ITA.CH,1928/29,1928-12-23,Juventus FC,SSC Napoli,scorers,wikipedia_it_clubs,"Edmondo Della Valle, Edmondo Della Valle",wikipedia_it_clubs_2,"Ezio Borgo, Ezio Borgo",open,two full lists of scorers differ
 ITA.CH,1928/29,1928-12-23,Novara Calcio 1908,AS Bari,scorers,wikipedia_it_clubs,"Angelo Galli, Augusto Ravetta",wikipedia_it_clubs_2,"Arduino Marchetti, Eugenio Tognazzi",open,two full lists of scorers differ
+ITA.CH,1928/29,1929-01-06,Biellese,Juventus FC,scorers,wikipedia_it_clubs,Domenico Greppi,wikipedia_it_before,Varalda,open,two full lists of scorers differ
+ITA.CH,1928/29,1929-01-09,Legnano,US Triestina,date,wikipedia_it_clubs,1929-01-09,wikipedia_it_before,1929-06-09,wikipedia_it_clubs,one origin against one
+ITA.CH,1928/29,1929-01-20,Società Sportiva Lazio S.p.A.,Juventus FC,scorers,wikipedia_it_clubs,"Antonio Vojak, Carlo Radice",wikipedia_it_before,"Sanero, Spivach",open,two full lists of scorers differ
 ITA.CH,1928/29,1929-01-20,Società Sportiva Lazio S.p.A.,Juventus FC,scorers,wikipedia_it_clubs,"Antonio Vojak, Carlo Radice",wikipedia_it_clubs_2,"Aldo Spivach, Renato Sanero",open,two full lists of scorers differ
+ITA.CH,1928/29,1929-01-27,Bologna Football Club 1909,Brescia Calcio,date,wikipedia_it_clubs,1929-01-27,wikipedia_it_before,1929-03-19,wikipedia_it_clubs,one origin against one
+ITA.CH,1928/29,1929-01-27,Hellas Verona,AC Reggiana 1919,date,wikipedia_it_clubs,1929-01-27,wikipedia_it_before,1929-03-10,wikipedia_it_clubs,one origin against one
+ITA.CH,1928/29,1929-01-27,Inter Milan,Biellese,scorers,wikipedia_it_clubs,Silvio Finotto,wikipedia_it_before,Baggiore,open,two full lists of scorers differ
+ITA.CH,1928/29,1929-02-10,ACF Fiorentina,Juventus FC,scorers,wikipedia_it_clubs,Federico Munerati,wikipedia_it_before,Vojak,open,two full lists of scorers differ
 ITA.CH,1928/29,1929-02-10,ACF Fiorentina,Juventus FC,scorers,wikipedia_it_clubs,Federico Munerati,wikipedia_it_clubs_2,Antonio Vojak,open,two full lists of scorers differ
+ITA.CH,1928/29,1929-03-17,Società Sportiva Lazio S.p.A.,ACF Fiorentina,scorers,wikipedia_it_clubs,Aldo Nichele,wikipedia_it_before,Meucci,open,two full lists of scorers differ
 ITA.CH,1928/29,1929-03-17,Società Sportiva Lazio S.p.A.,ACF Fiorentina,scorers,wikipedia_it_clubs,Aldo Nichele,wikipedia_it_clubs_2,Mario Meucci,open,two full lists of scorers differ
 ITA.CH,1928/29,1929-03-31,AC Milan,US Alessandria Calcio 1912,scorers,wikipedia_it_clubs,Armando Lauro,wikipedia_it_clubs_2,Giuseppe Santagostino,open,two full lists of scorers differ
+ITA.CH,1928/29,1929-04-14,Calcio Padova,Associazione Sportiva Roma,scorers,wikipedia_it_clubs,Rodolfo Volk,wikipedia_it_before,Chini,open,two full lists of scorers differ
 ITA.CH,1928/29,1929-04-14,Calcio Padova,Associazione Sportiva Roma,scorers,wikipedia_it_clubs,Rodolfo Volk,wikipedia_it_clubs_2,Arturo Chini Ludueña,open,two full lists of scorers differ
+ITA.CH,1928/29,1929-04-14,US Alessandria Calcio 1912,Torino FC,date,wikipedia_it_clubs,1929-04-14,wikipedia_it_before,1929-05-09,wikipedia_it_clubs,one origin against one
 ITA.CH,1928/29,1929-05-05,Atalanta BC,US Livorno 1915,scorers,wikipedia_it_clubs,"Bruno Maini, Bruno Maini",wikipedia_it_clubs_2,"Mario Magnozzi, Mario Magnozzi",open,two full lists of scorers differ
+ITA.CH,1928/29,1929-05-12,Casale,AC Milan,date,wikipedia_it_clubs,1929-05-12,wikipedia_it_before,1929-05-23,wikipedia_it_clubs,one origin against one
+ITA.CH,1928/29,1929-05-12,tm:1307,ACF Fiorentina,date,wikipedia_it_clubs,1929-05-12,wikipedia_it_before,1929-04-28,wikipedia_it_clubs,one origin against one
 ITA.CH,1928/29,1929-05-19,Aurora Pro Patria,US Alessandria Calcio 1912,score,wikipedia_it_clubs,4–0,wikipedia_it_clubs_2,0–4,open,one origin against one
+ITA.CH,1928/29,1929-05-19,SSC Napoli,Juventus FC,scorers,wikipedia_it_clubs,Gontrano Innocenti,wikipedia_it_before,Buscaglia,open,two full lists of scorers differ
 ITA.CH,1928/29,1929-05-19,SSC Napoli,Juventus FC,scorers,wikipedia_it_clubs,Gontrano Innocenti,wikipedia_it_clubs_2,Carlo Buscaglia,open,two full lists of scorers differ
+ITA.CH,1928/29,1929-05-30,US Alessandria Calcio 1912,Dominante,date,wikipedia_it_clubs,1929-05-30,wikipedia_it_before,1929-06-02,wikipedia_it_clubs,one origin against one
 ITA.CH,1928/29,1929-06-02,Atalanta BC,Associazione Sportiva Roma,scorers,wikipedia_it_clubs,Cesare Augusto Fasanelli,wikipedia_it_clubs_2,Rodolfo Volk,open,two full lists of scorers differ
 ITA.CH,1928/29,1929-06-09,Juventus FC,Società Sportiva Lazio S.p.A.,scorers,wikipedia_it_clubs,Gino Lamon,wikipedia_it_clubs_2,Aroldo Vaccari,open,two full lists of scorers differ
+ITA.CH,1928/29,1929-06-16,Calcio Padova,AS Bari,scorers,wikipedia_it_clubs,Mario Gallo,wikipedia_it_before,Vecchina,open,two full lists of scorers differ
 ITA.CH,1928/29,1929-06-16,Calcio Padova,AS Bari,scorers,wikipedia_it_clubs,Mario Gallo,wikipedia_it_clubs_2,Giovanni Vecchina,open,two full lists of scorers differ
+ITA.CH,1928/29,1929-06-16,US Cremonese,Juventus FC,date,wikipedia_it_clubs,1929-06-16,wikipedia_it_before,1929-06-29,wikipedia_it_clubs,one origin against one
 ITA.CH,1945/46,1945-12-16,Venezia FC,Juventus FC,scorers,wikipedia_it_clubs,Silvio Piola,wikipedia_it_clubs_2,Carlo Parola,open,two full lists of scorers differ
 ITA.CH,1945/46,1946-02-03,AC Milan,Vicenza Calcio,scorers,wikipedia_it_clubs,Aredio Gimona,wikipedia_it_clubs_2,Giorgio Granata,open,two full lists of scorers differ
 ITA.CH,1945/46,1946-06-30,Torino FC,SSC Napoli,scorers,wikipedia_it_clubs,Valentino Mazzola,wikipedia_it_clubs_2,Eusebio Castigliano,open,two full lists of scorers differ
@@ -4269,8 +4973,10 @@ ITA.CUP,1959/60,1960-06-18,Juventus FC,Società Sportiva Lazio S.p.A.,scorers,wi
 ITA.CUP,1963/64,1963-11-13,Associazione Sportiva Roma,SSC Napoli,scorers,wikipedia_it_clubs,Jürgen Schütz,wikipedia_it_clubs_2,Pedro Manfredini,open,two full lists of scorers differ
 ITA.CUP,1966/67,1967-02-15,UC Sampdoria,tm:5514,scorers,wikipedia_it_clubs,Fulvio Francesconi,wikipedia_it_clubs_2,Giuseppe Bacher,open,two full lists of scorers differ
 ITA.CUP,1973/74,1973-09-16,Parma Calcio 1913,UC Sampdoria,scorers,wikipedia_it_clubs,Loris Boni,wikipedia_it_clubs_2,Fausto Daolio,open,two full lists of scorers differ
+ITA.CUP,1973/74,1974-05-23,Bologna Football Club 1909,Palermo FC,shoot-out,wikipedia_it_clubs,5–4,wikipedia_en_finals,4–3,open,one origin against one
 ITA.CUP,1976/77,1976-09-05,AC Milan,Atalanta BC,scorers,wikipedia_it_clubs,Massimo Silva,wikipedia_it_clubs_2,Giovanni Mei,open,two full lists of scorers differ
 ITA.CUP,1978/79,1979-05-09,Inter Milan,Juventus FC,scorers,wikipedia_it_clubs,Giuseppe Furino,wikipedia_it_clubs_2,Evaristo Beccalossi,open,two full lists of scorers differ
+ITA.CUP,1978/79,1979-06-20,Juventus FC,Palermo FC,date,wikipedia_it_clubs,1979-06-20,wikipedia_en_finals,1979-05-17,wikipedia_it_clubs,one origin against one
 ITA.CUP,1982/83,1982-08-18,Atalanta BC,AS Avellino 1912,scorers,wikipedia_it_clubs,Giovanni Monti,wikipedia_it_clubs_2,Luciano Favero,open,two full lists of scorers differ
 ITA.CUP,1991/92,1991-12-04,SSC Napoli,Associazione Sportiva Roma,scorers,wikipedia_it_clubs,Gianfranco Zola,wikipedia_it_clubs_2,Careca,open,two full lists of scorers differ
 ITA.CUP,1994/95,1994-08-31,AC Reggiana 1919,Brescia Calcio,scorers,wikipedia_it_clubs,Luigi De Agostini,wikipedia_it_clubs_2,Maurizio Neri,open,two full lists of scorers differ
@@ -4336,8 +5042,6 @@ ITX.IT2,1989/90,1990-03-18,Parma Calcio 1913,Torino FC,scorers,wikipedia_it_club
 ITX.IT2,1999/00,2000-04-28,Genoa CFC,Atalanta BC,scorers,wikipedia_it_clubs,"Nicola Caccia, Stefano Rossini",wikipedia_it_clubs_2,"Davide Nicola, Fausto Rossini",open,two full lists of scorers differ
 ITX.IT2,2001/02,2002-01-13,SSC Napoli,Genoa CFC,scorers,wikipedia_it_clubs,Oscar Magoni,wikipedia_it_clubs_2,Marco Malagò,open,two full lists of scorers differ
 ITX.IT2,2005/06,2005-09-17,Atalanta BC,Torino FC,scorers,wikipedia_it_clubs,Enrico Fantini,wikipedia_it_clubs_2,Roberto Stellone,open,two full lists of scorers differ
-ITX.IT3,1927/28,1928-01-29,Aurora Pro Patria,Casale,scorers,wikipedia_it_clubs,Andrea Gregar,wikipedia_it_clubs_2,Attilio Fizzotti,open,two full lists of scorers differ
-ITX.IT3,1927/28,1928-02-05,Torino FC,AC Reggiana 1919,scorers,wikipedia_it_clubs,Adolfo Baloncieri,wikipedia_it_clubs_2,Feliciano Monti,open,two full lists of scorers differ
 ITX.MIN,1970/71,1971-06-23,Associazione Sportiva Roma,Juventus FC,scorers,wikipedia_it_clubs,Pietro Anastasi,wikipedia_it_clubs_2,Aldo Bet,open,two full lists of scorers differ
 ITX.VOID,1968/69,1969-01-26,Hellas Verona,Vicenza Calcio,score,wikipedia_it_clubs,0–0,wikipedia_it_clubs_2,2–1,open,one origin against one
 ITX.WAR,1943/44,1944-02-20,Atalanta BC,Inter Milan,scorers,wikipedia_it_clubs,Giovanni Gaddoni,wikipedia_it_clubs_2,Enrico Candiani,open,two full lists of scorers differ
@@ -4401,27 +5105,43 @@ WOR.CWC,2016,2016-12-08,Kashima Antlers FC,Auckland City FC,scorers,transfermark
 WOR.CWC,2019,2019-12-10,Al-Sadd SC,tm:18393,date,transfermarkt,2019-12-10,wikipedia_en_cups,2019-12-11,transfermarkt,one origin against one
 WOR.CWC,2019,2019-12-10,Al-Sadd SC,tm:18393,scorers,transfermarkt,,wikipedia_en_cups,Roïné,open,two full lists of scorers differ
 WOR.CWC,2025,2025-06-15,Al Ahly FC,Club Internacional de Fútbol Miami,date,transfermarkt,2025-06-15,wikipedia_en_cups,2025-06-14,transfermarkt,one origin against one
+WOR.CWC,2025,2025-06-15,Al Ahly FC,Club Internacional de Fútbol Miami,date,transfermarkt,2025-06-15,wikipedia_en_finals,2025-06-14,transfermarkt,one origin against one
 WOR.CWC,2025,2025-06-16,S. A. F. Botafogo,Seattle Sounders FC,date,transfermarkt,2025-06-16,wikipedia_en_cups,2025-06-15,transfermarkt,one origin against one
+WOR.CWC,2025,2025-06-16,S. A. F. Botafogo,Seattle Sounders FC,date,transfermarkt,2025-06-16,wikipedia_en_finals,2025-06-15,transfermarkt,one origin against one
 WOR.CWC,2025,2025-06-17,CF Monterrey,Inter Milan,date,wikipedia_it_clubs,2025-06-17,transfermarkt,2025-06-18,wikipedia_it_clubs,more independent origins
 WOR.CWC,2025,2025-06-17,Clube de Regatas do Flamengo,Esperance Tunis,date,transfermarkt,2025-06-17,wikipedia_en_cups,2025-06-16,transfermarkt,one origin against one
+WOR.CWC,2025,2025-06-17,Clube de Regatas do Flamengo,Esperance Tunis,date,transfermarkt,2025-06-17,wikipedia_en_finals,2025-06-16,transfermarkt,one origin against one
 WOR.CWC,2025,2025-06-18,Al-Ain FC,Juventus FC,date,wikipedia_it_clubs,2025-06-18,transfermarkt,2025-06-19,wikipedia_it_clubs,more independent origins
 WOR.CWC,2025,2025-06-20,Paris Saint-Germain,S. A. F. Botafogo,date,transfermarkt,2025-06-20,wikipedia_en_clubs,2025-06-19,transfermarkt,one origin against one
 WOR.CWC,2025,2025-06-20,Paris Saint-Germain,S. A. F. Botafogo,date,transfermarkt,2025-06-20,wikipedia_en_cups,2025-06-19,transfermarkt,one origin against one
+WOR.CWC,2025,2025-06-20,Paris Saint-Germain,S. A. F. Botafogo,date,transfermarkt,2025-06-20,wikipedia_en_finals,2025-06-19,transfermarkt,one origin against one
 WOR.CWC,2025,2025-06-21,Bayern Munich,Club Atlético Boca Juniors,date,transfermarkt,2025-06-21,wikipedia_en_clubs,2025-06-20,transfermarkt,one origin against one
 WOR.CWC,2025,2025-06-21,Bayern Munich,Club Atlético Boca Juniors,date,transfermarkt,2025-06-21,wikipedia_en_cups,2025-06-20,transfermarkt,one origin against one
+WOR.CWC,2025,2025-06-21,Bayern Munich,Club Atlético Boca Juniors,date,transfermarkt,2025-06-21,wikipedia_en_finals,2025-06-20,transfermarkt,one origin against one
 WOR.CWC,2025,2025-06-22,Club Atlético River Plate,CF Monterrey,date,transfermarkt,2025-06-22,wikipedia_en_cups,2025-06-21,transfermarkt,one origin against one
+WOR.CWC,2025,2025-06-22,Club Atlético River Plate,CF Monterrey,date,transfermarkt,2025-06-22,wikipedia_en_finals,2025-06-21,transfermarkt,one origin against one
 WOR.CWC,2025,2025-06-22,Manchester City,Al-Ain FC,date,wikipedia_en_cups,2025-06-22,transfermarkt,2025-06-23,wikipedia_en_cups,more independent origins
 WOR.CWC,2025,2025-06-24,Club Internacional de Fútbol Miami,Sociedade Esportiva Palmeiras,date,transfermarkt,2025-06-24,wikipedia_en_cups,2025-06-23,transfermarkt,one origin against one
+WOR.CWC,2025,2025-06-24,Club Internacional de Fútbol Miami,Sociedade Esportiva Palmeiras,date,transfermarkt,2025-06-24,wikipedia_en_finals,2025-06-23,transfermarkt,one origin against one
 WOR.CWC,2025,2025-06-24,Esperance Tunis,Chelsea FC,date,wikipedia_en_cups,2025-06-24,transfermarkt,2025-06-25,wikipedia_en_cups,more independent origins
 WOR.CWC,2025,2025-06-24,FC Porto,Al Ahly FC,date,transfermarkt,2025-06-24,wikipedia_en_cups,2025-06-23,transfermarkt,one origin against one
+WOR.CWC,2025,2025-06-24,FC Porto,Al Ahly FC,date,transfermarkt,2025-06-24,wikipedia_en_finals,2025-06-23,transfermarkt,one origin against one
 WOR.CWC,2025,2025-06-25,Inter Milan,Club Atlético River Plate,date,wikipedia_it_clubs,2025-06-25,transfermarkt,2025-06-26,wikipedia_it_clubs,more independent origins
 WOR.CWC,2025,2025-06-25,Los Angeles Football Club,Clube de Regatas do Flamengo,date,transfermarkt,2025-06-25,wikipedia_en_cups,2025-06-24,transfermarkt,one origin against one
+WOR.CWC,2025,2025-06-25,Los Angeles Football Club,Clube de Regatas do Flamengo,date,transfermarkt,2025-06-25,wikipedia_en_finals,2025-06-24,transfermarkt,one origin against one
 WOR.CWC,2025,2025-06-26,Urawa Red Diamonds,CF Monterrey,date,transfermarkt,2025-06-26,wikipedia_en_cups,2025-06-25,transfermarkt,one origin against one
+WOR.CWC,2025,2025-06-26,Urawa Red Diamonds,CF Monterrey,date,transfermarkt,2025-06-26,wikipedia_en_finals,2025-06-25,transfermarkt,one origin against one
 WOR.CWC,2025,2025-06-27,Al-Hilal Saudi Football Club,CF Pachuca,date,transfermarkt,2025-06-27,wikipedia_en_cups,2025-06-26,transfermarkt,one origin against one
+WOR.CWC,2025,2025-06-27,Al-Hilal Saudi Football Club,CF Pachuca,date,transfermarkt,2025-06-27,wikipedia_en_finals,2025-06-26,transfermarkt,one origin against one
 WOR.CWC,2025,2025-06-27,Fußballclub Red Bull Salzburg,Real Madrid,date,transfermarkt,2025-06-27,wikipedia_en_clubs,2025-06-26,transfermarkt,one origin against one
 WOR.CWC,2025,2025-06-27,Fußballclub Red Bull Salzburg,Real Madrid,date,transfermarkt,2025-06-27,wikipedia_en_cups,2025-06-26,transfermarkt,one origin against one
+WOR.CWC,2025,2025-06-27,Fußballclub Red Bull Salzburg,Real Madrid,date,transfermarkt,2025-06-27,wikipedia_en_finals,2025-06-26,transfermarkt,one origin against one
 WOR.CWC,2025,2025-06-30,Manchester City,Al-Hilal Saudi Football Club,date,wikipedia_en_cups,2025-06-30,transfermarkt,2025-07-01,wikipedia_en_cups,more independent origins
 WOR.CWC,2025,2025-07-02,Borussia Dortmund,CF Monterrey,date,transfermarkt,2025-07-02,wikipedia_en_clubs,2025-07-01,transfermarkt,one origin against one
 WOR.CWC,2025,2025-07-02,Borussia Dortmund,CF Monterrey,date,transfermarkt,2025-07-02,wikipedia_en_cups,2025-07-01,transfermarkt,one origin against one
+WOR.CWC,2025,2025-07-02,Borussia Dortmund,CF Monterrey,date,transfermarkt,2025-07-02,wikipedia_en_finals,2025-07-01,transfermarkt,one origin against one
 WOR.CWC,2025,2025-07-04,Sociedade Esportiva Palmeiras,Chelsea FC,date,wikipedia_en_cups,2025-07-04,transfermarkt,2025-07-05,wikipedia_en_cups,more independent origins
-WOR.IC,1992,1992-12-12,FC Barcelona,São Paulo,date,wikipedia_en_cups,1992-12-12,wikipedia_en_clubs,1992-12-13,wikipedia_en_cups,one origin against one
+WOR.IC,1987,1987-12-13,FC Porto,Peñarol,date,wikipedia_en_cups,1987-12-13,wikipedia_it_finals,1987-12-11,wikipedia_en_cups,one origin against one
+WOR.IC,1992,1992-12-13,FC Barcelona,São Paulo,date,wikipedia_it_finals,1992-12-13,wikipedia_en_cups,1992-12-12,wikipedia_it_finals,more independent origins
+WOR.IC,1992,1992-12-13,FC Barcelona,São Paulo,date,wikipedia_it_finals,1992-12-13,wikipedia_en_finals,1992-12-12,wikipedia_it_finals,more independent origins
+WOR.IC,1998,1998-12-01,Real Madrid,Vasco Da Gama,date,wikipedia_en_cups,1998-12-01,wikipedia_it_finals,1998-12-03,wikipedia_en_cups,one origin against one

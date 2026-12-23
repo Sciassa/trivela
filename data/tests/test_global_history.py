@@ -12,6 +12,8 @@ from trivela_data.global_history.readers import (
     club_articles,
     cup_articles,
     england,
+    finals,
+    italy_before,
     itwiki_seasons,
     league_grids,
     openfootball,
@@ -31,7 +33,7 @@ def test_historical_competitions_keep_their_own_identity():
     assert len({c.code for c in comps.COMPS}) == len(comps.COMPS)
 
 
-@pytest.mark.parametrize("comp, y, n", [("ITA.A", 1929, 306), ("ITA.A", 1946, 380), ("ITA.A", 1947, 420), ("ENG.D1", 1888, 132), ("ENG.PL", 1992, 462), ("ENG.PL", 1995, 380),
+@pytest.mark.parametrize("comp, y, n", [("ITA.CH", 1897, 3), ("ITA.CH", 1927, 276), ("ITA.A", 1929, 306), ("ITA.A", 1946, 380), ("ITA.A", 1947, 420), ("ENG.D1", 1888, 132), ("ENG.PL", 1992, 462), ("ENG.PL", 1995, 380),
                                         ("ESP.L", 1986, 396), ("ESP.L", 1995, 462), ("GER.BL", 1991, 380), ("FRA.D1", 1932, 181), ("FRA.L1", 2019, 279), ("NAT.WC", 1938, 18)])
 def test_the_expected_matches_come_from_the_format(comp, y, n):
     assert comps.expected(comp, y)[1] == n
@@ -429,3 +431,122 @@ def test_a_source_whose_terms_await_a_decision_is_never_publishable():
     with (build.HERE / "sources.csv").open(encoding="utf-8") as f:
         verdict = {r["source_id"]: r["verdict"] for r in csv.DictReader(f)}
     assert verdict["elvidge_england"] == verdict["mufc_dataset"] == "verify_only"
+
+
+# ---- finals with two elevens ---------------------------------------------------------------------------------------------
+
+
+def _eleven(prefix, n=11, bench=1, row="|{pos} ||'''{i}''' ||{{{{flagicon|ENG}}}} [[{p} {i}]]{end}"):
+    rows = [row.format(pos="GK" if i == 1 else "DF", i=i, p=prefix, end=" ([[Captain (association football)|c]]) || {{yel|30}} || {{suboff|60}}" if i == 2 else "") for i in range(1, n + 1)]
+    subs = [f"|DF ||'''{20 + i}''' ||{{{{flagicon|ENG}}}} [[{prefix} {20 + i}]] || || {{{{subon|60}}}}" for i in range(bench)]
+    return "\n|-\n".join(["{| style=\"font-size: 90%\"", *rows, "|colspan=3|'''Substitutes:'''", *subs, "|colspan=3|'''Manager:'''", f"|colspan=4|{{{{flagicon|ENG}}}} [[{prefix} Boss]]", "|}"])
+
+
+def _final(goals1="", goals2="", score="1–0", sides=("Ann", "Bob"), **kw):
+    return f"{{{{Football box\n|date=1 May 1990\n|team1=[[A]]\n|score={score}\n|team2=[[B]]\n|goals1={goals1}\n|goals2={goals2}\n}}}}\n" + "\n".join(_eleven(p, **kw) for p in sides)
+
+
+def test_a_final_gives_two_elevens_with_captain_changes_cards_and_coaches():
+    (m,) = finals.read("en", _final("[[Ann 9]] {{goal|10}}"))
+    assert m["way"] == "same" and [len(s["start"]) for s in m["sides"]] == [11, 11] and [s["coach"] for s in m["sides"]] == ["Ann Boss", "Bob Boss"]
+    second = m["sides"][0]["start"][1]
+    assert (second["number"], second["pos"], second["captain"], second["off"], second["cards"]) == (2, "DF", True, 60, [(30, "Y")])
+    assert [(p["link"], p["on"]) for p in m["sides"][1]["bench"]] == [("Bob 20", 60)]
+
+
+def test_the_scorers_say_whose_table_it_is():
+    assert finals.read("en", _final("[[Bob 9]] {{goal|10}}"))[0]["sides"][0]["start"][0]["link"] == "Bob 1"      # the tables stand the other way round
+    assert finals.read("en", _final("[[Bob 9]] {{goal|10|o.g.}}"))[0]["way"] == "same"                            # an own goal is of the other side
+    assert finals.read("en", _final("[[Ann 9]] {{goal|10}}<br>[[Bob 9]] {{goal|11}}", score="2–0"))[0]["way"] == "mixed"
+    assert finals.read("en", _final(score="0–0"))[0]["way"] == "unknown"
+
+
+def test_ten_men_are_no_eleven():
+    assert finals.read("en", _final("[[Ann 9]] {{goal|10}}", n=10)) == []
+
+
+def test_the_rows_of_a_line_up_in_the_ways_they_are_written():
+    p = finals.player("| ||'''[[Goalkeeper (association football)|GK]]''' ||{{flagicon|ENG}} [[Herby Arthur]]")
+    assert (p["pos"], p["number"], p["link"]) == ("GK", None, "Herby Arthur")
+    p = finals.player("|'''4''' ||{{flagicon|England}} [[Roy Lambert (footballer)|Roy Lambert]] (c)")
+    assert (p["pos"], p["number"], p["link"], p["captain"]) == (None, 4, "Roy Lambert (footballer)", True)
+    p = finals.player("|DF ||'''3'''||{{flagicon|ESP|1945}} {{ill|Alberto Callejo|es}}")
+    assert (p["number"], p["link"], p["name"]) == (3, None, "Alberto Callejo")
+    p = finals.player("|P ||'''0''' ||{{Bandiera|ITA}} [[Dida]] || {{sostout|73}}")
+    assert (p["number"], p["off"]) == (None, 73)                                                                  # zero is no number
+    assert finals.player("|-") is None and finals.player("|colspan=3|'''Manager:'''") is None
+
+
+def test_the_module_of_a_box_is_read_like_the_template():
+    text = "{{#invoke:Football box|main\n|date=1 May 2022\n|team1=[[A]]\n|score=1–0\n|team2=[[B]]\n|goals1=[[X]] {{goal|32}}\n}}"
+    assert [m["score"] for m in cup_articles.parse(text)[0]] == [(1, 0)] and len(cup_articles.one_box(text)) == len(text)
+
+
+# ---- Italy before the single round robin -----------------------------------------------------------------------------------
+
+
+CALENDAR = """== Girone A ==
+{| border=0
+| colspan=2 |'''andata (1ª)'''
+| '''Prima giornata'''
+|-
+| bgcolor=#E0F0FF rowspan=2 |22 ott.||1-2||Esperia-Rivarolese||0-2|| rowspan=1 bgcolor=#E0F0FF |18 feb.
+|- bgcolor=#F5F5F5
+|2-0|| <ref>Vinta a tavolino.</ref> Genoa-Bologna||2-1|| bgcolor=#F0FFFF |4 mar.
+|-
+| 5 nov. ||3-0||Genova 1893-Milan||1-1
+|}
+"""
+
+
+def test_a_line_of_the_calendar_is_two_matches_and_the_return_is_turned_round():
+    rows, _ = italy_before.championship("Prima Divisione 1922-1923", CALENDAR)
+    got = {(r["home"], r["away"]): (r["score"], str(r["date"]), r["awarded"]) for r in rows}
+    assert got["Esperia", "Rivarolese"] == ((1, 2), "1922-10-22", False) and got["Rivarolese", "Esperia"] == ((2, 0), "1923-02-18", False)
+    assert got["Genoa", "Bologna"] == ((2, 0), "1922-10-22", True) and got["Bologna", "Genoa"][:2] == ((1, 2), "1923-03-04")
+    assert got["Milan", "Genova 1893"] == ((1, 1), "None", False)                       # no day told, none invented
+
+
+def test_the_table_of_results_checks_the_calendar():
+    table = """
+{| class=wikitable
+|-
+| Como
+|{{Sfondo|cc}}|–||1-5||2-0
+|-
+| Inter
+| 5-1 ||{{Sfondo|cc}}|–||6-1
+|-
+| Milan
+| 6-1 || 4-0 ||{{Sfondo|cc}}|–
+|}"""
+    (g,) = italy_before.grids(table)
+    assert g["Como", "Inter"] == (1, 5) and g["Inter", "Como"] == (5, 1) and len(g) == 6
+    rows = [{"home": "Como", "away": "Inter", "score": (1, 5), "leg": 1}, {"home": "Inter", "away": "Como", "score": (1, 5), "leg": 2}, {"home": "Inter", "away": "Roma", "score": (1, 0), "leg": 1}]
+    italy_before.check(rows, [g])
+    assert [r["proved"] for r in rows] == [True, False, None]
+
+
+def test_a_final_is_read_with_its_full_date():
+    (r,) = italy_before.ties("== Finalissima ==\n{|\n| [[Juventus]] || 7-1 || Alba Roma || [[Torino]], 8 agosto [[1926]]\n|}")
+    assert (r["home"], r["away"], r["score"], str(r["date"]), r["heads"]) == ("Juventus", "Alba Roma", (7, 1), "1926-08-08", ["Finalissima"])
+
+
+def test_the_same_name_is_another_club_in_another_group():
+    juve, roma = italy_before.item("Juventus", "Prima Categoria 1914-1915 > Gironi di qualificazione", 1914), italy_before.item("Juventus", "Prima Categoria 1914-1915 > Sezione laziale", 1914)
+    assert (juve, roma) == ("Q1422", "Q2929903")
+    assert italy_before.item("Libertas", "Sezione toscana", 1919) != italy_before.item("Libertas", "Sezione lombarda", 1919)
+    assert italy_before.item("Libertas", "Sezione sconosciuta", 1919) is None            # nobody is guessed
+    assert italy_before.item("Gerbi", "Sezione toscana", 1919) is None and italy_before.full("Gerbi", "Sezione toscana") == "Gerbi Pisa"
+
+
+def test_the_first_championships_are_seasons_that_end_in_their_year():
+    assert italy_before.first_year("Campionato Italiano di Football 1898") == ("1897/98", 1897) and italy_before.first_year("Prima Categoria 1909-1910") == ("1909/10", 1909)
+    assert italy_before.day_of("29&nbsp;ago.", 1922, False).year == 1922 and italy_before.day_of("7 set.", 1923, True).year == 1924      # a final played in September
+
+
+def test_a_day_two_club_articles_disagree_on_is_one_match_of_the_calendar_but_the_final_group_is_another(con):
+    fill(con, ("wikipedia_it_before", "1", "h", "a", 0, 2, "1928-01-08", "none", []), ("wikipedia_it_before", "2", "h", "a", 0, 2, "1928-07-01", "none", []),
+         ("wikipedia_it_clubs", "1", "h", "a", 0, 2, "1928-01-01", "none", []), ("wikipedia_it_clubs", "2", "h", "a", 0, 2, "1928-01-08", "none", []), ("wikipedia_it_clubs", "3", "h", "a", 0, 2, "1928-07-01", "none", []))
+    con.execute("update claim.match set comp = 'ITA.CH', season = '1927/28'")
+    assert reconcile.run(con)["matches"] == 2

@@ -30,7 +30,7 @@ class Comp:
 
 
 COMPS: tuple[Comp, ...] = (
-    Comp("ITA.CH", "Campionato italiano (prima del girone unico)", "ITA1", "Italy", "league", 1898, 1928,
+    Comp("ITA.CH", "Campionato italiano (prima del girone unico)", "ITA1", "Italy", "league", 1897, 1928,
          "Prima Categoria, Prima Divisione, Divisione Nazionale; e la Divisione Nazionale 1945/46"),
     Comp("ITA.A", "Serie A", "ITA1", "Italy", "league", 1929),
     Comp("ITA.CUP", "Coppa Italia", "ITAC", "Italy", "cup", 1922),
@@ -78,7 +78,7 @@ YEARLY = {"NAT.WC", "NAT.EC", "NAT.WCQ", "NAT.ECQ", "WOR.IC", "WOR.CWC", "EUR.SC
 # editions of the competitions not played every year (qualifiers carry the year of their final tournament)
 _WC = [1934, 1938, *range(1950, 2027, 4)]
 YEARS: dict[str, list[int]] = {"NAT.WCQ": [*_WC, 2030], "NAT.ECQ": list(range(1960, 2025, 4)), "NAT.NL": list(range(2018, 2027, 2)),
-                               "WOR.CWC": [2000, *range(2005, 2024), 2025]}
+                               "WOR.CWC": [2000, *range(2005, 2024), 2025], "ITA.CH": [*range(1897, 1915), *range(1919, 1929), 1945]}
 
 
 def _spans(*spans: tuple[int, int, int]) -> dict[int, int]:
@@ -101,6 +101,11 @@ SIZE: dict[str, dict[int, int]] = {
 }
 # seasons whose format is not a plain double round robin: (matches, why)
 SPECIAL: dict[tuple[str, int], tuple[int, str]] = {
+    **{("ITA.CH", y): (n, "partite dichiarate dalla voce del campionato") for y, n in
+       {1897: 3, 1898: 3, 1899: 9, 1900: 3, 1901: 11, 1902: 5, 1903: 5, 1904: 12, 1905: 12, 1906: 12, 1909: 73, 1910: 86, 1911: 104}.items()},
+    ("ITA.CH", 1926): (210, "due gironi da 10 (180) più il girone finale a 6 (30)"),
+    ("ITA.CH", 1927): (276, "due gironi da 11 (220) più il girone finale a 8 (56)"),
+    ("ITA.CH", 1928): (484, "due gironi da 16 (480), tre finali e lo spareggio Napoli-Lazio"),
     ("ESP.L", 1986): (396, "18 squadre, doppio girone (306) più tre gironi da 6 di playoff (90)"),
     ("FRA.D1", 1932): (181, "due gironi da 10 (180) più la finale"),
     ("FRA.L1", 2019): (279, "stagione chiusa per la pandemia dopo 28 giornate, una gara in meno"),

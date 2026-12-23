@@ -42,7 +42,7 @@ Due misure diverse, mai sommate: le formazioni partita per partita e le tabelle 
 
 | Giocatore | Perimetro | Riferimento | Dalle formazioni | Dalle tabelle | Nota |
 |---|---|---|---|---|---|
-| Francesco Totti | tutte le competizioni con la Roma | 786 | 108 | 671 | 22 stagioni nelle tabelle |
+| Francesco Totti | tutte le competizioni con la Roma | 786 | 122 | 671 | 22 stagioni nelle tabelle |
 | Paolo Maldini | Serie A | 647 | 0 | 647 | 25 stagioni nelle tabelle |
 | Javier Zanetti | Serie A | 615 | 12 | 616 | 19 stagioni nelle tabelle |
 | Bobby Charlton | tutte le competizioni con il Manchester United | 758 | 758 | 0 | 0 stagioni nelle tabelle |
@@ -62,26 +62,26 @@ Giocatore × stagione × squadra con almeno un gol nella tabella della voce del 
 | League Cup | 117 | 104 (88.9%) | 9 | 4 |
 | Premier League | 455 | 434 (95.4%) | 0 | 21 |
 | Copa del Rey | 768 | 544 (70.8%) | 20 | 204 |
-| La Liga | 1868 | 1265 (67.7%) | 284 | 319 |
+| La Liga | 1868 | 1266 (67.8%) | 284 | 318 |
 | Supercopa de España | 58 | 58 (100.0%) | 0 | 0 |
-| Coppa delle Coppe | 432 | 393 (91.0%) | 8 | 31 |
+| Coppa delle Coppe | 432 | 392 (90.7%) | 8 | 32 |
 | Coppa dei Campioni | 388 | 355 (91.5%) | 0 | 33 |
 | Coppa delle Fiere | 274 | 228 (83.2%) | 7 | 39 |
 | Coppa Intertoto | 231 | 221 (95.7%) | 0 | 10 |
 | Supercoppa UEFA | 6 | 0 (0.0%) | 0 | 6 |
-| Coppa UEFA | 1608 | 1480 (92.0%) | 2 | 126 |
-| Champions League | 2256 | 2106 (93.4%) | 85 | 65 |
-| Conference League | 144 | 116 (80.6%) | 6 | 22 |
-| Europa League | 1205 | 1093 (90.7%) | 28 | 84 |
-| Coupe de France | 517 | 398 (77.0%) | 38 | 81 |
+| Coppa UEFA | 1608 | 1478 (91.9%) | 2 | 128 |
+| Champions League | 2256 | 2187 (96.9%) | 4 | 65 |
+| Conference League | 144 | 135 (93.8%) | 0 | 9 |
+| Europa League | 1205 | 1121 (93.0%) | 0 | 84 |
+| Coupe de France | 517 | 397 (76.8%) | 39 | 81 |
 | Division 1 | 562 | 212 (37.7%) | 145 | 205 |
 | Ligue 1 | 1443 | 1279 (88.6%) | 1 | 163 |
 | Coupe de la Ligue | 590 | 336 (56.9%) | 12 | 242 |
 | Trophée des champions | 26 | 26 (100.0%) | 0 | 0 |
-| Bundesliga | 13603 | 12855 (94.5%) | 3 | 745 |
-| DFB-Pokal | 8283 | 7165 (86.5%) | 26 | 1092 |
+| Bundesliga | 13603 | 12854 (94.5%) | 3 | 746 |
+| DFB-Pokal | 8283 | 7163 (86.5%) | 26 | 1094 |
 | Serie A | 15837 | 15328 (96.8%) | 158 | 351 |
-| Campionato italiano (prima del girone unico) | 410 | 269 (65.6%) | 5 | 136 |
-| Coppa Italia | 4464 | 4290 (96.1%) | 5 | 169 |
+| Campionato italiano (prima del girone unico) | 410 | 275 (67.1%) | 3 | 132 |
+| Coppa Italia | 4464 | 4294 (96.2%) | 5 | 165 |
 | Supercoppa italiana | 93 | 92 (98.9%) | 0 | 1 |
 | Coppa Intercontinentale | 9 | 0 (0.0%) | 0 | 9 |

@@ -6,12 +6,12 @@ Il conteggio per edizione e dominio è in `HISTORICAL_COVERAGE_MATRIX.csv`, il r
 
 | Lacuna | Dove | Fonti esaminate | Causa | Che cosa la chiuderebbe |
 |---|---|---|---|---|
-| **Formazioni dei campionati prima del 2012** | tutti i Paesi; unica eccezione trovata, il Manchester United (solo la sua squadra, solo verifica) | Wikipedia it, en, fr, de, es (zero formazioni nei 79.159 riquadri italiani; circa 1.900 partite francesi, quasi tutte del Saint-Étienne), openfootball, footballcsv, archivi su GitHub | nessuna fonte libera raggiunta le contiene; esaminate anche le raccolte di dati accademiche (Zenodo, Figshare, Hugging Face; Dryad, Mendeley e Kaggle solo in parte) | siti ufficiali o archivi con permesso scritto; giornali digitalizzati; ENFA per l'Inghilterra (a pagamento) |
-| **Marcatori di Liga e Division 1 prima del 2008** | circa metà delle partite | articoli di stagione dei club in quattro lingue | solo i club grandi hanno la stagione partita per partita | ca.wikipedia.org (Barcellona, Espanyol), RSSSF solo come verifica |
+| **Formazioni dei campionati prima del 2012** | tutti i Paesi; unica eccezione trovata, il Manchester United (solo la sua squadra, solo verifica) | Wikipedia it, en, fr, de, es (zero formazioni nei 79.159 riquadri italiani; circa 1.900 partite francesi, quasi tutte del Saint-Étienne), openfootball, footballcsv, archivi su GitHub | nessuna fonte libera raggiunta le contiene; esaminate anche le raccolte di dati accademiche (Zenodo, Figshare, Hugging Face; Dryad, Mendeley e Kaggle solo in parte) | asromaultras.org per la Roma dal 1927 (serve il permesso); siti ufficiali o archivi con permesso scritto; giornali digitalizzati; ENFA per l'Inghilterra (a pagamento) |
+| **Marcatori di Liga e Division 1 prima del 2008** | circa metà delle partite | articoli di stagione dei club in quattro lingue | solo i club grandi hanno la stagione partita per partita | ca.wikipedia.org per il Barcellona (128 stagioni, marcatori in due delle tre lette; l'Espanyol non li ha), RSSSF solo come verifica |
 | **Marcatori della First Division** | la maggior parte delle partite 1888–1992 | Elvidge, articoli dei club | gli articoli completi sono pochi prima del 1960 | altri articoli in inglese, archivi ufficiali |
 | **Date di Liga e Division 1** | circa metà delle partite | griglie di Wikipedia (danno il risultato, non il giorno) | la griglia non ha date | calendari di openfootball dove esistono; articoli dei club |
-| **Italia prima del 1929** | 7.142 partite in 1.019 voci **lette ma non ancora integrate** | it.wikipedia | serve un lettore per i gironi regionali | lavoro nostro, nessuna fonte nuova |
-| **Germania 1903–1963** | 57 partite su 775 con marcatori prima del 1948; Oberligen quasi assenti | de, it, en | i tabellini non sono pubblicati | DFB (sito bloccato dalla nostra rete) |
+| **Italia prima del 1929** | integrata: 5.318 partite di campionato dal 1897/98 al 1928/29, con tutti i marcatori in 4.049; 1.222 hanno solo il risultato e 47 un elenco incompleto | voci del campionato (calendari e griglie) e 959 voci di stagione dei club su it.wikipedia | i club minori non hanno la voce di stagione; tre edizioni non tornano con il totale dichiarato dalla voce e il loro numero atteso resta vuoto: 1912/13 (171 lette con le qualificazioni, 195 dichiarate), 1925/26 (389 contro 385), 1926/27 (210 come da formato, la voce dichiara 218); 8 partite fuori perché calendario e griglia si contraddicono | giornali digitalizzati, altri almanacchi con permesso |
+| **Germania 1903–1963** | 57 partite su 775 con marcatori prima del 1948; Oberligen quasi assenti | de, it, en | i tabellini non sono pubblicati | nessuna fonte libera trovata: il DFB riserva i contenuti all'uso privato |
 | **Coppa delle Fiere 1964–71, Coppa delle Coppe 1972–81** | marcatori | Wikipedia in sei lingue | riquadri senza marcatori in ogni lingua | articoli dei club; RSSSF li ha, ma solo per verifica |
 | **UEFA 1971/72, Fiere 1955/58** | marcatori | en vuota, **fr completa** | lettore francese delle coppe da scrivere | lavoro nostro |
 | **Intertoto 1961–1994** | tutto | en, it, de | solo classifiche dei gironi | da cercare |
@@ -28,8 +28,8 @@ Nessun gol è stato aggiunto per far tornare un totale.
 
 | Giocatore | Contati | Altri | Partita responsabile | Prove | Certezza |
 |---|---|---|---|---|---|
-| Amadei | 110 | 111 | Roma–Anconitana 3-0, 20/1/1946, gol dell'80' | le voci e il resoconto dell'epoca danno Krieziu; RSSSF e un tabellino moderno danno Amadei | partita alta, autore medio-alta |
-| Volk | 104 | 105 | Atalanta–Roma 1-3, 2/6/1929, gol del 31' o 36' | *Il Littoriale* dà Volk, un altro giornale dell'epoca dà Fasanelli | partita alta; autore dubbio per natura |
+| Amadei | 110 | 111 | Roma–Anconitana 3-0, 20/1/1946, gol dell'80' | le voci e il resoconto dell'epoca danno Krieziu; RSSSF, un tabellino moderno e asromaultras.org (48' e 80' Amadei, 86' Krieziu) danno Amadei | partita alta, autore medio-alta |
+| Volk | 104 | 105 | Atalanta–Roma 1-3, 2/6/1929, gol del 31' o 36' | *Il Littoriale* e asromaultras.org (36' Volk) danno Volk, un altro giornale dell'epoca dà Fasanelli | partita alta; autore dubbio per natura |
 | Volk | 104 | 106 | anche Roma–Modena 4-0, 8/2/1931, gol del 63' | due gol per il resoconto dell'epoca, tre per la voce del Modena e RSSSF | alta che siano due |
 | Montella | 101 | 102 | forse Roma–Vitória Setúbal 7-0, 16/9/1999 | due pagine viste solo in un estratto di ricerca gli danno un secondo gol, quattro no | media |
 | Giannini | 74 | 75 | non trovata; resta una partita aperta | – | – |

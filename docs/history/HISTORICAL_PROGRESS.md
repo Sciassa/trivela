@@ -25,7 +25,21 @@ Il più recente in alto. Ogni voce dice che cosa è fatto, che cosa è stato pro
 - Una data fuori dalla stagione vale «ignota».
 - Due elenchi completi di marcatori che non coincidono lasciano la partita «contesa»: i gol restano contati, ma non sono «certi».
 
-**Prossimo passo**: le finali con le due formazioni (voci tedesche e inglesi), poi Italia prima del 1929. Ordine completo in `GLOBAL_HISTORY_MASTER_PLAN.md`.
+Ordine completo del lavoro in `GLOBAL_HISTORY_MASTER_PLAN.md`.
+
+## 23 dicembre 2026 (seguito): sei siti, finali, Italia prima del 1929
+
+**Fatto**
+- Sei siti autorizzati dal proprietario e letti: DFB (due domini) non usabile, OpenLigaDB e asromaultras.org in attesa di una decisione (`HISTORICAL_LICENSING.md`, 7 e 8), ca.wikipedia utile per il Barcellona. Nessun dato di questi siti è nel magazzino.
+- Lettore `finals`: 1.843 letture di finali con i due undici dalle voci in inglese (1.403) e in italiano (440). Le partite con entrambe le formazioni prima del 2012 passano da 802 a 1.925; in tutto da 39.486 a 40.677.
+- Lettore `italy_before`: campionati dal 1897/98 al 1928/29, 5.318 partite; prima ce n'erano solo due edizioni. Nomi ambigui decisi in `data/history/italy_before_names.csv`.
+- Lettore delle coppe: letti anche i riquadri scritti con `#invoke` (da 27.201 a 33.410).
+- Una finale «2022» giocata a gennaio appartiene alla stagione 2021/22; dove il calendario è completo, una riga in più con lo stesso risultato e un giorno vicino è una data sbagliata, non un'altra partita.
+- Collegamenti a persone: 523 elementi Wikidata non sono uomini e vengono ignorati.
+
+**Come leggere la matrice**: molte edizioni passano da «manca» a «parziale» per le formazioni perché ora c'è **una** partita, la finale. Contano le partite, non le edizioni.
+
+**Prossimo passo**: finali dalle voci tedesche, Mondiale per club 2000–2011, Barcellona dalle voci catalane.
 
 ## Limiti e costi misurati
 

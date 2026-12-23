@@ -200,14 +200,23 @@ def number(s: str) -> int | None:
     return n if 0 < n < 250_000 else None
 
 
+MODULE = re.compile(r"\{\{\s*#invoke:\s*football[ _]?box\s*\|\s*\w+", re.IGNORECASE)
+
+
+def one_box(text: str) -> str:
+    """The module («{{#invoke:football box|main») and the underscore written as the plain template, at the same length: positions still hold."""
+    t = MODULE.sub(lambda m: "{{football box".ljust(len(m.group())), text)
+    return re.sub(r"(\{\{\s*football)([ _]?)box_collapsible", r"\1\2box collapsible", t, flags=re.IGNORECASE)
+
+
 def parse(text: str) -> tuple[list[dict], list[dict]]:
     """(boxes, results without details) of one article."""
-    t, box, only = re.sub(r"<!--.*?-->", "", text, flags=re.DOTALL), [], []
+    t, box, only = one_box(re.sub(r"<!--.*?-->", "", text, flags=re.DOTALL)), [], []
     for a, b in _templates(t, "{{football box"):      # any case, with or without the space, collapsible or not
         tn, f = fields(t[a + 2:b - 2])
         if tn not in BOXES or not (f.get("team1") and f.get("team2")):
             continue
-        sc = score(f.get("score", ""))
+        sc = score(f.get("score", "")) or score(f"{f.get('score1', '')}–{f.get('score2', '')}")
         g1, c1 = scorers(f.get("goals1", ""))
         g2, c2 = scorers(f.get("goals2", ""))
         pens = score(f.get("penaltyscore", ""))

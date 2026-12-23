@@ -9,7 +9,7 @@ import time
 from . import coverage, reconcile
 from .store import DB, HERE, PLATFORM, Register, bulk, create
 
-READERS = ("existing", "early_world_cups", "england", "united", "league_grids", "openfootball", "internationals", "cup_articles", "club_articles", "itwiki_seasons")  # modules of readers/, in order: the anchors of identity first
+READERS = ("existing", "early_world_cups", "england", "united", "league_grids", "openfootball", "internationals", "cup_articles", "finals", "italy_before", "club_articles", "itwiki_seasons")  # modules of readers/, in order: the anchors of identity first
 
 
 def catalogue() -> list[dict]:

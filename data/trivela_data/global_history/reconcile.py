@@ -27,7 +27,7 @@ from .store import Register, bulk
 
 NEAR = 40                                     # days between two dates of one match (a postponement kept under the old date)
 # who is asked first when sources differ one against one on something other than the score
-PRIORITY = ("transfermarkt", "fjelstul_worldcup", "international_results", "wikipedia_it_clubs", "wikipedia_en_cups", "wikipedia_en_clubs", "openfootball_worldcup",
+PRIORITY = ("transfermarkt", "fjelstul_worldcup", "international_results", "wikipedia_it_clubs", "wikipedia_en_cups", "wikipedia_en_finals", "wikipedia_it_finals", "wikipedia_it_before", "wikipedia_en_clubs", "openfootball_worldcup",
             "wikipedia_it_clubs_abroad", "wikipedia_fr_clubs", "wikipedia_en_grids", "fjelstul_england", "openfootball", "elvidge_england", "mufc_dataset",      # names without an identity last
             "wikipedia_it_clubs_2", "wikipedia_en_clubs_2", "wikipedia_it_clubs_abroad_2", "wikipedia_fr_clubs_2")
 
@@ -174,7 +174,7 @@ def decide(vals: list[tuple[str, str, object]]) -> tuple[object, str, str]:
 FULL = {"complete": 2, "incomplete": 1, "partial": 1, "none": 0, None: 0}
 
 
-OWN_ARTICLE = {"wikipedia_en_cups", "wikipedia_en_grids"}      # these read the article of the edition itself
+OWN_ARTICLE = {"wikipedia_en_cups", "wikipedia_en_grids", "wikipedia_en_finals", "wikipedia_it_finals", "wikipedia_it_before"}      # these read the article of the edition itself
 
 
 def one_day(con) -> int:
@@ -381,6 +381,24 @@ def _alike(xs: set[str], ys: set[str]) -> bool:
     return bool(xs & ys) or any(len(x) > 4 and len(y) > 4 and SequenceMatcher(None, x, y).ratio() >= 0.84 for x in xs for y in ys)
 
 
+CALENDAR = "wikipedia_it_before"                # the full calendar of a championship played in groups
+
+
+def listed(matches: list[list[tuple[dict, bool]]]) -> list[list[tuple[dict, bool]]]:
+    """Where the calendar lists every match, a line it does not have, with the score of one it has and a day near to it, is that match with
+    another day (two club articles that disagree), not one more. A line with another score stays a match of its own, to be looked at."""
+    known = [m for m in matches if any(c["source_id"] == CALENDAR for c, _ in m)]
+    out = list(known)
+    for m in (m for m in matches if m not in known):
+        c = m[0][0]
+        near = [(abs((o["date"] - c["date"]).days), n) for n, k in enumerate(known) for o in (k[0][0],) if o["date"] and c["date"] and (o["hs"], o["a_s"]) == (c["hs"], c["a_s"])]
+        if near and min(near)[0] <= NEAR:
+            known[min(near)[1]] += m
+        else:
+            out.append(m)
+    return out
+
+
 def groups_split(claims: list[dict]) -> list[list[tuple[dict, bool]]]:
     """Home and away legs apart (the usual case), then what is left together: a neutral ground can be written either way."""
     a = min(c["home_id"] for c in claims)
@@ -388,6 +406,8 @@ def groups_split(claims: list[dict]) -> list[list[tuple[dict, bool]]]:
         # a double round-robin has one match for each pair and ground: another date is a wrong date, never another match
         sides = [[(c, False) for c in claims if (c["home_id"] == a) == s] for s in (True, False)]
         return [m for m in sides if m]
+    if claims[0].get("comp") == "ITA.CH" and any(c["source_id"] == CALENDAR for c in claims):
+        return [m for s in (True, False) for m in listed(groups([c for c in claims if (c["home_id"] == a) == s]))]
     if all(c["home_id"] == a for c in claims):
         return groups(claims)
     sides = [[c for c in claims if (c["home_id"] == a) == s] for s in (True, False)]
