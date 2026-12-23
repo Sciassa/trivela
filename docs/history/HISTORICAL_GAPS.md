@@ -21,7 +21,7 @@ Il conteggio per edizione e dominio è in `HISTORICAL_COVERAGE_MATRIX.csv`, il r
 
 ### Club uniti al successore
 
-Le fonti usano spesso il nome di oggi per le partite del club di allora, e la riconciliazione unisce i due elementi: Halifax Town, King's Lynn, Badajoz, Ceuta, Union Solingen, Viktoria Berlino, Viktoria Colonia (Preußen Dellbrück), Paderborn (Schloß Neuhaus), Ingolstadt (ESV), VfB/Lokomotive Lipsia, Dudelange, AEK Larnaca (Pezoporikos), Alania Vladikavkaz, Dukla Praga, Accrington. Le partite sono giuste, l'identità storica no. Dividerli richiede una data di passaggio per ogni club: è lavoro da fare a mano, non una regola.
+Risolto per i casi noti: `data/history/club_spells.csv` restituisce ogni stagione alla società che giocava (Halifax Town, Accrington, Cesena, Toulouse, Nancy, Troyes, Lleida, Málaga, Badajoz, Burgos, Dukla Praga, Lipsia…), con il motivo di ogni riga. Nessuna partita è stata aggiunta o persa. I casi ancora da guardare sono in `HISTORICAL_CLUB_IDENTITY_CONFLICTS.csv` (stato `OPEN`).
 
 ## 2. Partite di campionato mancanti
 
@@ -37,7 +37,7 @@ Nessun gol è stato aggiunto per far tornare un totale.
 | Volk | 104 | 105 | Atalanta–Roma 1-3, 2/6/1929, gol del 31' o 36' | *Il Littoriale* e asromaultras.org (36' Volk) danno Volk, un altro giornale dell'epoca dà Fasanelli | partita alta; autore dubbio per natura |
 | Volk | 104 | 106 | anche Roma–Modena 4-0, 8/2/1931, gol del 63' | due gol per il resoconto dell'epoca, tre per la voce del Modena e RSSSF | alta che siano due |
 | Montella | 101 | 102 | forse Roma–Vitória Setúbal 7-0, 16/9/1999 | due pagine viste solo in un estratto di ricerca gli danno un secondo gol, quattro no | media |
-| Giannini | 74 | 75 | non trovata; resta una partita aperta | – | – |
+| Giannini | 74 | 75 | Roma–Ilves Tampere 5-2 (6/11/1991), 1º minuto | la voce italiana dà un autogol di Mattila, quella inglese il gol a Giannini. Il 75 precedente veniva dalla scelta della voce inglese; ora vale l'elenco della voce italiana, con i minuti, e il gol è «conteso». Resta anche una partita aperta del 1988/89 | media: serve una cronaca dell'epoca; nessuna correzione a mano |
 | Piola | 272 | 274 | non individuata | sei partite aperte con nove gol senza nome, più altre con marcatori discordi | da studiare |
 | Nordahl | 224 | 225 | Milan–Como 1-1 (18/9/1949), Torino–Milan 1-4 (29/11/1953), Milan–Lazio 3-0 (26/12/1954), Genoa–Roma 4-2 (23/2/1958) | le voci delle due squadre si contraddicono: in due partite l'altra versione gli toglie un gol, in due glielo dà | partite alta; quali versioni siano giuste resta aperto |
 | Del Piero | 289 | 290 | tra le candidate, la partita aperta | un gol senza marcatore certo in una partita con tre gol senza nome. Il totale precedente (291) contava due volte i due gol della Supercoppa UEFA 1996 | da studiare |

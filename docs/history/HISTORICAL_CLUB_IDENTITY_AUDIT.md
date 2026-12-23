@@ -12,7 +12,7 @@ Due società non si sommano mai da sole. Si distinguono quattro cose: la **socie
 | stessa società, due elementi | 10 | 0 |
 | errore di una fonte | 2 | 0 |
 | partite prima della fondazione dichiarata | 2 | 45 |
-| partite dopo la cessazione dichiarata | 2 | 8 |
+| partite dopo la cessazione dichiarata | 3 | 8 |
 | senza elemento Wikidata | 0 | 13 |
 | abbinato per nome nella stagione | 0 | 102 |
 
@@ -57,7 +57,7 @@ Due società non si sommano mai da sole. Si distinguono quattro cose: la **socie
 | FC Viktoria Köln | Preußen Dellbrück | 1912 | 1956 | società distinta, con un'erede | Preußen Dellbrück fino al 1957 |
 | Randers FC | Randers Freja | 1898 | 2002 | società distinta, con un'erede | Randers Freja fino alla nascita del Randers FC (2003) |
 | Nîmes Olympique | SC nîmois | 1901 | 1936 | società distinta, con un'erede | SC Nîmes fino al 1937, poi Nîmes Olympique |
-| FC Viktoria Köln | SC Viktoria Koln | 1957 | 1993 | società distinta, con un'erede | SC Viktoria Köln (1957–1994) |
+| FC Viktoria Köln | Sport-Club Viktoria Köln 1904 | 1957 | 1993 | società distinta, con un'erede | SC Viktoria Köln (1957–1994) |
 | FC Viktoria Köln | Q2205310 | 1994 | 2009 | società distinta, con un'erede | SCB Viktoria Köln (1994–2010) |
 | AD Ceuta FC | Ceuta Sport | 1932 | 1955 | società distinta, con un'erede | SD Ceuta fino al 1956, poi Atlético de Ceuta |
 | Union Solingen | SG Union Solingen | 1949 | 1989 | società distinta, con un'erede | SG Union Solingen (1949–1990) |

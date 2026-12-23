@@ -100,6 +100,7 @@ joined_by_name,OPEN,,,1921,1921,,"Legnaghese: nelle partite di 1 stagioni il clu
 joined_by_name,OPEN,Q48800952,,1920,1920,,"Legnanesi: nelle partite di 1 stagioni il club ha un'altra identità, abbinata per nome"
 joined_by_name,OPEN,Q48800796,,1898,1914,,"Liguria FBC: nelle partite di 1 stagioni il club ha un'altra identità, abbinata per nome"
 joined_by_name,OPEN,Q1298326,,1942,1943,,"MSV Brünn: nelle partite di 2 stagioni il club ha un'altra identità, abbinata per nome"
+joined_by_name,OPEN,Q39604,,1921,1925,,"Maceratese: nelle partite di 1 stagioni il club ha un'altra identità, abbinata per nome"
 joined_by_name,OPEN,,,1921,1921,,"Mantovana: nelle partite di 1 stagioni il club ha un'altra identità, abbinata per nome"
 joined_by_name,OPEN,Q1466165,,1901,1901,,"Mediolanum: nelle partite di 1 stagioni il club ha un'altra identità, abbinata per nome"
 joined_by_name,OPEN,Q4005293,,1921,1925,,"Messinese: nelle partite di 2 stagioni il club ha un'altra identità, abbinata per nome"
@@ -153,7 +154,6 @@ joined_by_name,OPEN,Q1282298,,1943,1943,,"WSV Celle: nelle partite di 1 stagioni
 joined_by_name,OPEN,Q878330,,1927,1933,,"Wacker Halle: nelle partite di 1 stagioni il club ha un'altra identità, abbinata per nome"
 joined_by_name,OPEN,Q470510,,1907,1928,,"Wacker Leipzig: nelle partite di 2 stagioni il club ha un'altra identità, abbinata per nome"
 joined_by_name,OPEN,Q2576229,,1942,1943,,"Wilhelmshaven 05: nelle partite di 2 stagioni il club ha un'altra identità, abbinata per nome"
-joined_by_name,OPEN,Q39604,,1921,1925,,"tm:21474: nelle partite di 1 stagioni il club ha un'altra identità, abbinata per nome"
 no_item,OPEN,,,1901,1919,,Audace (ITA): nessun elemento Wikidata trovato
 no_item,OPEN,,,1921,1921,,FC Macerata (ITA): nessun elemento Wikidata trovato
 no_item,OPEN,,,1914,1914,,Firenze (ITA): nessun elemento Wikidata trovato
@@ -169,6 +169,7 @@ no_item,OPEN,,,1945,1945,,Pro Livorno (ITA): nessun elemento Wikidata trovato
 no_item,OPEN,,,1921,1921,,Virtus Macerata (ITA): nessun elemento Wikidata trovato
 after_the_end,DECIDED,Q856416,,2000,2009,7,"CP Mérida: partite fino al 2009, cessazione dichiarata 2000"
 after_the_end,DECIDED,Q4998669,,1983,2024,2,"Burgos: partite fino al 2024, cessazione dichiarata 1983"
+after_the_end,DECIDED,Q3000537,,1990,1991,1,"Béziers: partite fino al 1991, cessazione dichiarata 1990"
 before_foundation,DECIDED,Q221752,,1962,1991,2,"F91 Dudelange: partite dal 1962, fondazione dichiarata 1991"
 before_foundation,DECIDED,Q695008,,1935,2010,2,"FC Viktoria Köln: partite dal 1935, fondazione dichiarata 2010"
 error,DECIDED,Q48843,Q580259,0,1892,,la classifica perpetua italiana scrive Accrington Stanley per l'Accrington FC (1888–1893): stesse 122 partite delle cinque stagioni

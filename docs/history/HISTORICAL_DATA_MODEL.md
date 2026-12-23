@@ -71,6 +71,8 @@ Nessun valore si media e nessun gol si aggiunge per far tornare un totale.
 - **Una persona con due identificativi**: un elemento Wikidata senza Transfermarkt e un profilo Transfermarkt senza elemento sono la stessa persona se hanno lo stesso nome, almeno due gol uguali (partita, lato, minuto) e nessun altro candidato (`reconcile.by_bridge`).
 - **Solo uomini**: la ricostruzione si ferma con un errore se una partita ha una squadra femminile (`clubs.WOMEN`); le persone collegate si controllano su Wikidata con il comando `men`.
 
+Un club **senza nessun identificatore** prende quello del solo club dello stesso Paese che ha lo stesso nome intero (`by_name`), se non hanno mai due partite nello stesso giorno e non passano più di quindici anni fra le due storie. Non vale per il campionato italiano prima del 1929, dove un nome poteva essere di tre società.
+
 ## Stati della matrice
 
 | Stato | Quando |
@@ -87,6 +89,8 @@ Nessun valore si media e nessun gol si aggiunge per far tornare un totale.
 
 Domini misurati: risultato, data, marcatori, minuti, assist, formazioni (delle due squadre, o di almeno una), cambi, cartellini, arbitro, stadio, spettatori, allenatori, statistiche avanzate.
 
+Per le coppe UEFA con gironi o fase campionato le partite attese vengono dal **regolamento** (`cup_format.regulation`) e contano solo il torneo principale. Preliminare o torneo principale lo decide la **data** (`reconcile.phases`), non il titolo della tabella di una fonte. Se le partite trovate sono più di quelle del regolamento, il numero atteso resta ignoto e il motivo è scritto.
+
 ## Viste statistiche (`stats.py`)
 
 | Vista | Definizione | Esclusioni |
@@ -98,6 +102,32 @@ Domini misurati: risultato, data, marcatori, minuti, assist, formazioni (delle d
 | `v_control` | gol contati contro tabella stagionale della fonte | serve solo da controllo |
 
 Un totale è un numero solo se la sua finestra non ha partite aperte; altrimenti è «almeno N, con M partite aperte» (`stats.total`). A pari merito la posizione è la stessa.
+
+## Il punto di vista dei club
+
+| Tabella | Contenuto | Modulo |
+|---|---|---|
+| `participation` | ogni stagione di massima divisione di ogni club, dagli elenchi delle partecipanti; `status` dice quante letture indipendenti la confermano | `census` |
+| `cup_edition` | partite attese di ogni edizione di coppa e da dove viene il numero | `cup_format` |
+| `fact` | una riga per partita, con ogni dominio e la sua pubblicabilità | `coverage` |
+| `lineup_check` | perché una formazione non è valida (non undici, un nome ripetuto, lo stesso uomo da due parti) | `coverage` |
+| `club_match`, `club_season`, `club_total` | la matrice vista da ogni club | `club_coverage` |
+| `cup_run` | come ogni club di massima divisione è uscito dalle coppe del suo Paese: chiuso, aperto, senza vincitore, gironi, assente | `club_coverage` |
+
+Regole:
+
+- **La pubblicabilità è di un fatto, non di una partita**: il risultato può venire da una fonte libera e il numero degli spettatori da una solo per verifica.
+- **Assist completi** solo se ogni gol che può averne uno lo dichiara; altrimenti «almeno uno». Un rigore, un autogol o un gol senza assist dichiarato non sono la stessa cosa di un dato mancante.
+- **Formazioni complete** solo con undici titolari diversi per parte e nessuno da tutte e due. Due uomini con lo stesso cognome che la fonte scrive uguale restano due posti, uno dei quali senza identità (`reconcile.one_place`).
+- **Marcatore noto e marcatore identificato** sono due domini: «Rossi» completa il tabellino, non la carriera di un Rossi.
+- **Società**: `club_spells.csv` dice in quali stagioni un elemento delle fonti è in realtà un'altra società; `club_same.csv` unisce due elementi della stessa.
+- **Partite attese di una coppa**: dal formato (supercoppa), dal numero dichiarato dalla voce o dal numero di iscritte con il tabellone chiuso. Un tabellone senza buchi, da solo, non basta.
+
+`python -m trivela_data.global_history club "Casale"` risponde per qualunque club alle stesse domande (bilancio, marcatori, presenze, allenatori, avversari, vittorie più larghe) e dichiara per ognuna lo stato: `CLOSED`, `AT_LEAST` o `UNKNOWN`. `--family` aggiunge le società di prima e di dopo, e lo dice.
+
+## Niente si perde
+
+`python -m trivela_data.global_history parity` confronta la ricostruzione con l'ultima accettata (`data/history/warehouse_baseline.json.gz`), edizione per edizione e fonte per fonte, compresi i gol dei giocatori di controllo. Un calo è una perdita finché `data/history/parity_exceptions.csv` non lo spiega. `--accept` scrive la baseline nuova solo se non resta nessuna perdita senza motivo.
 
 ## Interrogare il magazzino
 

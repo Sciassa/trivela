@@ -1031,6 +1031,7 @@ Q1128631,ugo ehiogu,2006,2006,Q1341518,name + club + season
 Q1128631,wilbur cush,1959,1959,Q970419,name + club + age
 Q1128631,willem korsten,1998,1998,Q2475803,name + club + season
 Q1128631,zoumana camara,2003,2003,Q227053,name + club + season
+Q1128631,~~james,2021,2021,Q30689579,surname + club + season
 Q1130849,abe hartley,1897,1897,Q4666395,name + club + season
 Q1130849,abel xavier,2001,2001,Q5024,name + club + season
 Q1130849,adam lallana,2014,2019,Q59719,name + club + season
@@ -1171,6 +1172,7 @@ Q1130849,fred geary,1895,1895,Q5495234,name + club + season
 Q1130849,fred geary,1895,1897,Q5495234,name + club + season
 Q1130849,fred howe,1936,1936,Q3086853,name + club + season
 Q1130849,fred pagnam,1914,1914,Q2901468,name + club + season
+Q1130849,gakpo,2022,2022,Q28801927,name + club + season
 Q1130849,gary ablett,1986,1986,Q520532,name + club + season
 Q1130849,gary gillespie,1987,1987,Q939490,name + club + season
 Q1130849,gary gillespie,1987,1990,Q939490,name + club + season
@@ -2058,6 +2060,7 @@ Q131499,~~augusto,1967,1967,Q1709009,surname + club + season
 Q131499,~~cruz,1967,1967,Q1606421,surname + club + season
 Q131499,~~graca,1967,1967,Q372101,surname + club + season
 Q131499,~~henrique,1967,1967,Q3186324,surname + club + season
+Q131499,~~svilar,2017,2017,Q38245742,surname + club + season
 Q132885,allofs,1987,1987,Q166336,name + club + season
 Q132885,allofs,1988,1988,Q166336,name + club + season
 Q132885,andre franck zambo anguissa,2015,2015,Q21039587,longer name + club + season
@@ -4767,6 +4770,8 @@ Q18509,trevor howard,1976,1976,Q7839225,name + club + age
 Q18509,uche ikpeazu,2016,2017,Q16202368,name + club + season
 Q18509,vic akers,1971,1973,Q1371563,name + club + season
 Q18509,wes hoolahan,2020,2021,Q1100531,name + club + season
+Q18509,~~chadwick,2014,2014,Q1877042,surname + club + season
+Q18509,~~dunk,2014,2014,Q17541187,surname + club + season
 Q18512,aaron collins,2019,2020,Q18125441,name + club + season
 Q18512,alex bray,2017,2017,Q17986054,name + club + season
 Q18512,charlie cooper,2017,2017,Q30449579,name + club + season
@@ -7944,6 +7949,7 @@ Q18656,frank wedge,1897,1897,Q5490285,name + club + age
 Q18656,frank williams,1930,1930,Q5490390,name + club + age
 Q18656,franklin buckley,1906,1906,Q1179993,name + club + season
 Q18656,fred,2018,2022,Q965448,name + club + season
+Q18656,fred,2021,2021,Q965448,name + club + season
 Q18656,fred erentz,1893,1899,Q558319,name + club + season
 Q18656,fred erentz,1893,1901,Q558319,name + club + season
 Q18656,fred hopkin,1919,1919,Q10379931,name + club + season
@@ -9557,6 +9563,7 @@ Q18661,willo flood,2009,2009,Q1399750,name + club + season
 Q18661,yakubu aiyegbeni,2005,2006,Q202410,name + club + season
 Q18661,yanic wildschut,2014,2014,Q795328,name + club + season
 Q18661,yannick bolasie,2020,2020,Q4022527,name + club + age
+Q18661,~~leadbitter,2016,2016,Q727714,surname + club + season
 Q18662,aaron ramsey,2010,2010,Q213427,name + club + season
 Q18662,aaron ramsey,2023,2023,Q213427,name + club + season
 Q18662,aaron wildig,2009,2009,Q4662537,name + club + season
@@ -10649,6 +10656,7 @@ Q18711,willie anderson,1967,1971,Q4020061,name + club + season
 Q18711,willie hamilton,1965,1965,Q8021546,name + club + season
 Q18711,yannick bolasie,2018,2018,Q4022527,name + club + season
 Q18711,youri tielemans,2023,2024,Q14327453,name + club + season
+Q18711,~~sanchez,2015,2015,Q116602,surname + club + season
 Q18716,aaron hughes,1999,2004,Q302130,name + club + season
 Q18716,abdoulaye diagne faye,2007,2007,Q308394,name + club + season
 Q18716,alain goma,2000,2000,Q2298554,name + club + season
@@ -13010,6 +13018,7 @@ Q18736,willie stevenson,1968,1968,Q8021833,name + club + season
 Q18736,willie stevenson,1968,1969,Q8021833,name + club + season
 Q18736,wilmot turner,1891,1892,Q8022842,name + club + season
 Q18736,xherdan shaqiri,2015,2017,Q252190,name + club + season
+Q18736,~~diouf,2015,2015,Q19051,surname + club + season
 Q18739,adam johnson,2012,2015,Q71239,name + club + season
 Q18739,adam matthews,2017,2018,Q350383,name + club + season
 Q18739,adam mclean,1928,1928,Q4679471,name + club + season
@@ -18206,6 +18215,7 @@ Q19453,yankuba minteh,2024,2026,Q115399505,name + club + season
 Q19453,yasin ayari,2024,2026,Q103979811,name + club + season
 Q19453,yves bissouma,2019,2021,Q22683033,name + club + season
 Q19453,zeke rowe,1995,1995,Q8068653,name + club + season
+Q19453,~~pedro,2023,2023,Q64005114,surname + club + season
 Q19456,aaron brown,1999,2003,Q4661878,name + club + season
 Q19456,aaron wilbraham,2014,2016,Q427716,name + club + season
 Q19456,adam locke,1997,1998,Q4679417,name + club + season
@@ -18487,6 +18497,7 @@ Q19456,wesley burns,2013,2015,Q7983858,name + club + season
 Q19456,willie maxwell,1905,1905,Q450103,short first name + club + season
 Q19456,yannick bolasie,2011,2011,Q4022527,name + club + season
 Q19456,zak vyner,2020,2024,Q23463111,name + club + season
+Q19456,~~bryan,2017,2017,Q6208829,surname + club + season
 Q19458,aaron lennon,2018,2021,Q175303,name + club + season
 Q19458,aaron lennon,2021,2021,Q175303,name + club + season
 Q19458,abe hartley,1899,1899,Q4666395,name + club + season
@@ -20873,6 +20884,7 @@ Q19481,youri tielemans,2020,2021,Q14327453,name + club + season
 Q19481,yuki abe,2010,2011,Q331984,name + club + season
 Q19481,yunus akgun,2023,2023,Q56043430,name + club + season
 Q19481,zak whitbread,2012,2012,Q144579,name + club + season
+Q19481,~~soyuncu,2020,2020,Q19612578,surname + club + season
 Q19482,adam nowland,2002,2003,Q4679557,name + club + season
 Q19482,aidan newhouse,1990,1991,Q4696717,name + club + season
 Q19482,alan cork,1977,1991,Q4706416,name + club + season
@@ -24725,6 +24737,7 @@ Q19518,rocheteau,1988,1988,Q433193,name + club + season
 Q19518,soukouna,2011,2011,Q774718,name + club + season
 Q19518,tarantini,1986,1986,Q455135,name + club + season
 Q19518,tarantini,1987,1987,Q455135,name + club + season
+Q19518,umit akdag,2024,2024,Q123182314,name + club + season
 Q19518,~ap~gignac,2008,2008,Q1940,surname + initial + club + season
 Q19518,~ap~gignac,2009,2009,Q1940,surname + initial + club + season
 Q19518,~a~abdennour,2011,2011,Q60597,surname + initial + club + season
@@ -26237,6 +26250,7 @@ Q19523,~~cloet,1980,1980,Q3164914,surname + club + season
 Q19523,~~cloet,1981,1981,Q3164914,surname + club + season
 Q19523,~~cohuet,1975,1975,Q3168423,surname + club + season
 Q19523,~~cohuet,1976,1976,Q3168423,surname + club + season
+Q19523,~~coulibaly,2018,2018,Q16235306,surname + club + season
 Q19523,~~cuffaut,2014,2014,Q3180343,surname + club + season
 Q19523,~~curbelo,1973,1973,Q459498,surname + club + season
 Q19523,~~curbelo,1974,1974,Q459498,surname + club + season
@@ -30905,6 +30919,9 @@ Q19612,willie irvine,1970,1970,Q971110,name + club + season
 Q19612,willie mcintosh,1946,1947,Q4913003,short first name + club + season
 Q19612,willie naughton,1980,1983,Q10534482,name + club + season
 Q19612,youl mawene,2003,2008,Q735422,name + club + season
+Q19612,~~laird,2014,2014,Q7436661,surname + club + season
+Q19612,~~reid,2014,2014,Q1370451,surname + club + season
+Q19612,~~wiseman,2014,2014,Q1101432,surname + club + season
 Q19615,abo eisa,2019,2020,Q51336915,name + club + age
 Q19615,akpo sodje,2012,2012,Q1110257,name + club + season
 Q19615,alan knill,1994,1994,Q4707087,name + club + season
@@ -32237,6 +32254,11 @@ Q19651,tom eaves,2016,2016,Q1113452,name + club + season
 Q19651,tom lawrence,2013,2013,Q16236289,name + club + season
 Q19651,wayne gray,2006,2006,Q7976279,name + club + season
 Q19651,zoltan stieber,2007,2007,Q219026,name + club + season
+Q19651,~~berrett,2014,2014,Q6129724,surname + club + season
+Q19651,~~eaves,2014,2014,Q1113452,surname + club + season
+Q19651,~~foley,2014,2014,Q7407476,surname + club + season
+Q19651,~~hayter,2014,2014,Q1083627,surname + club + season
+Q19651,~~ralph,2014,2014,Q6969298,surname + club + season
 Q201567,ingvar svensson,1961,1961,Q61699449,name + club + age
 Q201567,lennart andersson,1958,1958,Q125253044,name + club + season
 Q203976,maxie mccann,1957,1957,Q16095757,name + club + season
@@ -32272,7 +32294,6 @@ Q208228,agassa,2010,2010,Q245969,name + club + season
 Q208228,akesbi,1961,1961,Q325471,name + club + season
 Q208228,bliard,1955,1955,Q708578,name + club + season
 Q208228,bliard,1957,1957,Q708578,name + club + season
-Q208228,boulaye dia,2018,2018,Q57603663,name + club + season
 Q208228,edwin maanane,2015,2015,Q23008091,name + club + season
 Q208228,flamion,1946,1946,Q1354999,name + club + season
 Q208228,glovacki,1952,1952,Q1351431,name + club + season
@@ -35290,6 +35311,7 @@ Q333838,~~poulsen,2011,2011,Q204141,surname + club + season
 Q333838,~~sorlin,2011,2011,Q45031,surname + club + season
 Q333838,~~toure,2015,2015,Q23800037,surname + club + season
 Q392310,philipp wiesinger,2019,2019,Q19971542,name + club + season
+Q392310,~~wiesinger,2019,2019,Q19971542,surname + club + season
 Q394466,john matthews,1968,1968,Q6267219,short first name + club + season
 Q394466,john matthews,1970,1970,Q6267219,short first name + club + season
 Q4122219,dimitris theofanis,1962,1962,Q12875907,name + club + age
@@ -35337,8 +35359,10 @@ Q4512,~~weidmann,1969,1969,Q113023,surname + club + season
 Q459148,bassila,2008,2008,Q723848,name + club + season
 Q459148,gauclin,2008,2008,Q1553875,name + club + season
 Q459148,gilson silva,2008,2008,Q3286832,name + club + season
+Q459148,junior armando mendes,2024,2024,Q114729571,name + club + age
 Q459148,martins pereira,2015,2015,Q3183418,name + club + season
 Q459148,sankhare,2015,2015,Q1367689,name + club + season
+Q459148,tanguy ahile,2025,2025,Q139565011,name + club + season
 Q459148,~a~guillaume,2000,2000,Q2100068,surname + initial + club + season
 Q459148,~a~guillaume,2001,2001,Q2100068,surname + initial + club + season
 Q459148,~a~tasfaout,2000,2000,Q743655,surname + initial + club + season
@@ -35396,7 +35420,6 @@ Q459148,~~blas,2015,2015,Q22003400,surname + club + season
 Q459148,~~briand,2015,2015,Q342312,surname + club + season
 Q459148,~~cardy,2015,2015,Q2384325,surname + club + season
 Q459148,~~coco,2015,2015,Q19560263,surname + club + season
-Q459148,~~coco,2017,2017,Q19560263,surname + club + season
 Q459148,~~de pauw,2015,2015,Q2073056,surname + club + season
 Q459148,~~dembele,2015,2015,Q3285139,surname + club + season
 Q459148,~~deroff,2008,2008,Q645570,surname + club + season
@@ -35408,7 +35431,6 @@ Q459148,~~jacobsen,2015,2015,Q213134,surname + club + season
 Q459148,~~kerbrat,2015,2015,Q1444860,surname + club + season
 Q459148,~~kone,2008,2008,Q438606,surname + club + season
 Q459148,~~leveque,2015,2015,Q3037021,surname + club + season
-Q459148,~~livolant,2021,2021,Q22006336,surname + club + season
 Q459148,~~lossl,2015,2015,Q1670298,surname + club + season
 Q459148,~~mathis,2008,2008,Q2551989,surname + club + season
 Q459148,~~ogunbiyi,2008,2008,Q25643,surname + club + season
@@ -36184,6 +36206,7 @@ Q48851,sammy moore,2011,2013,Q7409806,name + club + season
 Q48851,sean rigg,2014,2015,Q7441390,name + club + season
 Q48851,stacy long,2012,2012,Q7596046,name + club + season
 Q48851,steve seddon,2018,2025,Q56433884,name + club + season
+Q48851,toby sibbick,2018,2018,Q29479762,name + club + season
 Q48851,tom elliott,2015,2016,Q8952291,name + club + season
 Q48851,will antwi,2013,2013,Q8002679,name + club + season
 Q48851,will nightingale,2017,2022,Q19667173,name + club + season
@@ -38580,6 +38603,7 @@ Q48946,tyrone barnett,2014,2014,Q7861577,name + club + season
 Q48946,wes thomas,2016,2017,Q7983768,name + club + season
 Q48946,wesley burns,2014,2014,Q7983858,name + club + season
 Q48946,xemi fernandez,2017,2017,Q22082473,name + club + season
+Q48946,~~taylor,2019,2019,Q7384575,surname + club + season
 Q48947,adam randell,2021,2024,Q58975091,name + club + age
 Q48947,adrian burrows,1991,1991,Q4684905,name + club + season
 Q48947,adrian littlejohn,1995,1996,Q4685184,name + club + season
@@ -38833,6 +38857,7 @@ Q48947,wilf carter,1957,1961,Q8001650,name + club + season
 Q48947,will atkinson,2011,2011,Q931313,name + club + season
 Q48947,yannick bolasie,2009,2010,Q4022527,name + club + season
 Q48947,zak ansah,2014,2014,Q19938297,name + club + season
+Q48947,~~gillesphey,2021,2021,Q21621364,surname + club + season
 Q48948,a jay leitch smith,2015,2015,Q4652102,name + club + season
 Q48948,aaron lockett,1919,1919,Q4662212,name + club + season
 Q48948,achille campion,2014,2014,Q18631299,name + club + season
@@ -41382,6 +41407,7 @@ Q522283,~~moy,1968,1968,Q2415178,surname + club + season
 Q522283,~~obinna,1999,1999,Q495746,surname + club + season
 Q522283,~~orlanducci,1971,1971,Q2959942,surname + club + season
 Q522283,~~pinel,1928,1928,Q961428,surname + club + season
+Q522283,~~pinel,1934,1934,Q961428,surname + club + season
 Q522283,~~simon,1970,1970,Q762372,surname + club + season
 Q522283,~~sirufo,1999,1999,Q3618534,surname + club + season
 Q522283,~~sliti,2014,2014,Q20641502,surname + club + season
@@ -42785,6 +42811,7 @@ Q704,~~yattara,2014,2014,Q60609,surname + club + season
 Q704,~~zambelli,1982,1982,Q3132191,surname + club + season
 Q704,~~zivaljevic,1979,1979,Q6871392,surname + club + season
 Q7156,cesar,1942,1942,Q348763,name + club + season
+Q7156,coutinho,2018,2018,Q311872,name + club + season
 Q7156,escola,1942,1942,Q517604,name + club + season
 Q7156,luis suarez,2016,2016,Q26517,name + club + season
 Q7156,luis suarez,2019,2019,Q26517,name + club + season
@@ -43197,6 +43224,7 @@ Q75729,~~tome,1974,1974,Q5444943,surname + club + season
 Q760736,emmanuel thibault,2013,2013,Q119850318,name + club + season
 Q760736,kevin perrot,2013,2013,Q6453721,name + club + season
 Q760736,laraignee,1977,1977,Q2008994,name + club + season
+Q760736,noa mupemba,2025,2025,Q118372022,name + club + season
 Q760736,omam biyik,1988,1988,Q703939,name + club + season
 Q760736,richard owubokiri,1986,1986,Q2068779,short first name + club + season
 Q760736,selim ben djemia,2013,2013,Q3954883,name + club + season
@@ -43205,6 +43233,7 @@ Q760736,simondi,1978,1978,Q349189,name + club + season
 Q760736,simondi,1979,1979,Q349189,name + club + season
 Q760736,simondi,1980,1980,Q349189,name + club + season
 Q760736,vahagn militosyan,2013,2013,Q17517224,name + club + season
+Q760736,william benard,2025,2025,Q121724288,name + club + season
 Q760736,~~alberto,1986,1986,Q3013644,surname + club + season
 Q760736,~~alberto,1987,1987,Q3013644,surname + club + season
 Q760736,~~arribart,1978,1978,Q3167080,surname + club + season
@@ -43713,6 +43742,7 @@ Q866884,~~boche,2009,2009,Q2872030,surname + club + season
 Q866884,~~bonnefoi,2009,2009,Q27886,surname + club + season
 Q866884,~~boukaka,2013,2013,Q10549210,surname + club + season
 Q866884,~~bourgaud,2017,2017,Q3052596,surname + club + season
+Q866884,~~cardon,1934,1934,Q3171123,surname + club + season
 Q866884,~~cisse,2009,2009,Q7111366,surname + club + season
 Q866884,~~de parseval,2009,2009,Q3414201,surname + club + season
 Q866884,~~dekoke,2016,2016,Q22958950,surname + club + season
@@ -43758,6 +43788,7 @@ Q866884,~~ndombele,2016,2016,Q27671184,surname + club + season
 Q866884,~~ndombele,2017,2017,Q27671184,surname + club + season
 Q866884,~~ngosso,2016,2016,Q5622510,surname + club + season
 Q866884,~~ngosso,2017,2017,Q5622510,surname + club + season
+Q866884,~~nicolas,1934,1934,Q1352091,surname + club + season
 Q866884,~~nouar,2009,2009,Q7360134,surname + club + season
 Q866884,~~nsame,2014,2014,Q20641240,surname + club + season
 Q866884,~~paass,2009,2009,Q3027139,surname + club + season
@@ -44320,6 +44351,7 @@ Q909189,tommy winship,1922,1922,Q20818856,name + club + season
 Q909189,tommy wright,2006,2007,Q7820028,name + club + season
 Q940001,balmanya,1938,1938,Q512865,name + club + season
 Q940001,escola,1938,1938,Q517604,name + club + season
+Q940001,llense,1933,1933,Q1367583,name + club + season
 Q940001,william cornelius,1922,1922,Q4912391,name + club + season
 Q940001,william cornelius,1923,1923,Q4912391,name + club + season
 Q940001,~a~hamiri,1949,1949,Q2821091,surname + initial + club + season
@@ -44374,8 +44406,12 @@ Q940001,~~antonio,1950,1950,Q3588308,surname + club + season
 Q940001,~~antonio,1951,1951,Q3588308,surname + club + season
 Q940001,~~antonio,1952,1952,Q3588308,surname + club + season
 Q940001,~~arribi,1948,1948,Q3319357,surname + club + season
+Q940001,~~beck,1933,1933,Q537806,surname + club + season
+Q940001,~~benouna,1933,1933,Q2836162,surname + club + season
 Q940001,~~bourtal,1957,1957,Q2921487,surname + club + season
 Q940001,~~brusseaux,1938,1938,Q659978,surname + club + season
+Q940001,~~bukovi,1933,1933,Q282183,surname + club + season
+Q940001,~~capelle,1933,1933,Q1363765,surname + club + season
 Q940001,~~cornelius,1922,1922,Q4912391,surname + club + season
 Q940001,~~cousin,1950,1950,Q3158593,surname + club + season
 Q940001,~~curyl,1951,1951,Q3496659,surname + club + season
@@ -44386,10 +44422,12 @@ Q940001,~~fontaine,1949,1949,Q3131094,surname + club + season
 Q940001,~~fontaine,1950,1950,Q3131094,surname + club + season
 Q940001,~~fontaine,1952,1952,Q3131094,surname + club + season
 Q940001,~~franques,1938,1938,Q3426212,surname + club + season
+Q940001,~~gabrillargues,1933,1933,Q2634817,surname + club + season
 Q940001,~~henric,1928,1928,Q3219281,surname + club + season
 Q940001,~~koranyi,1938,1938,Q901489,surname + club + season
 Q940001,~~koranyi,1946,1946,Q901489,surname + club + season
 Q940001,~~mercier,1938,1938,Q3085346,surname + club + season
+Q940001,~~monsallier,1933,1933,Q3188803,surname + club + season
 Q940001,~~nagy,1951,1951,Q1471602,surname + club + season
 Q940001,~~pironti,1951,1951,Q3092567,surname + club + season
 Q940001,~~schmitt,1938,1938,Q3440252,surname + club + season
@@ -44828,6 +44866,7 @@ Q9616,johnny mcnichol,1952,1952,Q6267264,name + club + season
 Q9616,jon harley,1999,1999,Q2440897,name + club + season
 Q9616,jordan henderson,2026,2026,Q273715,name + club + season
 Q9616,jorginho,2018,2022,Q3810078,name + club + season
+Q9616,jorginho,2021,2021,Q3810078,name + club + season
 Q9616,jorginho,2021,2022,Q3810078,name + club + season
 Q9616,jose bosingwa,2008,2011,Q211996,name + club + season
 Q9616,josh acheampong,2025,2025,Q123411792,name + club + season
@@ -45002,6 +45041,7 @@ Q9616,willian,2013,2019,Q73480,name + club + season
 Q9616,willian,2017,2017,Q73480,name + club + season
 Q9616,willian borges da silva,2017,2017,Q73480,name + club + season
 Q9616,yossi benayoun,2010,2010,Q189449,name + club + season
+Q9616,~~alonso,2018,2018,Q442838,surname + club + season
 Q9617,aaron ramsey,2009,2018,Q213427,name + club + season
 Q9617,aaron ramsey,2010,2010,Q213427,name + club + season
 Q9617,adam haywood,1896,1896,Q4679207,name + club + season
@@ -45044,6 +45084,7 @@ Q9617,arthur worrall,1893,1893,Q4800751,name + club + season
 Q9617,ashley cole,2000,2004,Q133556,name + club + season
 Q9617,ashley cole,2004,2004,Q133556,name + club + season
 Q9617,ben marden,1950,1950,Q19518877,name + club + season
+Q9617,ben white,2021,2021,Q27839155,name + club + season
 Q9617,ben white,2022,2023,Q27839155,name + club + season
 Q9617,bert freeman,1905,1905,Q2464009,name + club + season
 Q9617,bill dodgin jr,1959,1959,Q4908791,name + club + season

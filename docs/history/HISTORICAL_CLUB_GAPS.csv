@@ -31,8 +31,8 @@ ENG.D1,1890/91,Derby County,trv:team:0e10afbf1b9ea28c,22,22,0,0,22,22,mancano ma
 ENG.D1,1890/91,Everton,trv:team:22847b9cebe0847f,22,22,0,0,19,22,mancano marcatori
 ENG.D1,1890/91,Notts County,trv:team:abbcf9bb0dd66e69,22,22,0,0,20,22,mancano marcatori
 ENG.D1,1890/91,Preston North End,trv:team:1cf3a3c78ada1bce,22,22,0,0,19,22,mancano marcatori
-ENG.D1,1890/91,Sunderland,trv:team:eae9ad17370ab094,22,22,0,0,14,22,mancano marcatori
-ENG.D1,1890/91,West Bromwich Albion,trv:team:bc0c52d7546c43fc,22,22,0,0,20,22,mancano marcatori
+ENG.D1,1890/91,Sunderland,trv:team:eae9ad17370ab094,22,22,0,0,13,22,mancano marcatori
+ENG.D1,1890/91,West Bromwich Albion,trv:team:bc0c52d7546c43fc,22,22,0,0,19,22,mancano marcatori
 ENG.D1,1890/91,Wolverhampton Wanderers,trv:team:d730847be44d8b12,22,22,0,0,21,22,mancano marcatori
 ENG.D1,1891/92,Accrington,trv:team:2bd7f1042d6b095d,26,26,0,0,26,26,mancano marcatori
 ENG.D1,1891/92,Aston Villa,trv:team:b4c7234b4220e99e,26,26,0,0,26,26,mancano marcatori
@@ -45,8 +45,8 @@ ENG.D1,1891/92,Everton,trv:team:22847b9cebe0847f,26,26,0,0,24,26,mancano marcato
 ENG.D1,1891/92,Notts County,trv:team:abbcf9bb0dd66e69,26,26,0,0,25,26,mancano marcatori
 ENG.D1,1891/92,Preston North End,trv:team:1cf3a3c78ada1bce,26,26,0,0,25,26,mancano marcatori
 ENG.D1,1891/92,Stoke,trv:team:3353aa1cd66aac57,26,26,0,0,21,26,mancano marcatori
-ENG.D1,1891/92,Sunderland,trv:team:eae9ad17370ab094,26,26,0,0,20,26,mancano marcatori
-ENG.D1,1891/92,West Bromwich Albion,trv:team:bc0c52d7546c43fc,26,26,0,0,22,26,mancano marcatori
+ENG.D1,1891/92,Sunderland,trv:team:eae9ad17370ab094,26,26,0,0,19,26,mancano marcatori
+ENG.D1,1891/92,West Bromwich Albion,trv:team:bc0c52d7546c43fc,26,26,0,0,21,26,mancano marcatori
 ENG.D1,1891/92,Wolverhampton Wanderers,trv:team:d730847be44d8b12,26,26,0,0,25,26,mancano marcatori
 ENG.D1,1892/93,Accrington,trv:team:2bd7f1042d6b095d,30,30,0,0,25,30,mancano marcatori
 ENG.D1,1892/93,Aston Villa,trv:team:b4c7234b4220e99e,30,30,0,0,27,30,mancano marcatori
@@ -1321,27 +1321,27 @@ ENG.D1,1966/67,Sunderland,trv:team:eae9ad17370ab094,42,42,0,0,39,42,mancano marc
 ENG.D1,1966/67,Tottenham Hotspur,trv:team:b88d1486e3971408,42,42,0,0,37,42,mancano marcatori
 ENG.D1,1966/67,West Bromwich Albion,trv:team:bc0c52d7546c43fc,42,42,0,0,38,42,mancano marcatori
 ENG.D1,1966/67,West Ham United,trv:team:6f5e316fdcf5bc1a,42,42,0,0,40,42,mancano marcatori
-ENG.D1,1967/68,Arsenal,trv:team:d4b43d3c6cb743aa,42,42,0,0,38,42,mancano marcatori
-ENG.D1,1967/68,Burnley,trv:team:03e1f4a6eb5a6c6c,42,42,0,0,39,42,mancano marcatori
-ENG.D1,1967/68,Chelsea,trv:team:ef8906e3d7754abf,42,42,0,0,39,42,mancano marcatori
-ENG.D1,1967/68,Coventry City,trv:team:3f74599e079e335a,42,42,0,0,37,42,mancano marcatori
-ENG.D1,1967/68,Everton,trv:team:22847b9cebe0847f,42,42,0,0,37,42,mancano marcatori
-ENG.D1,1967/68,Fulham,trv:team:cbffc3c5640c8e60,42,42,0,0,38,42,mancano marcatori
-ENG.D1,1967/68,Leeds United,trv:team:bcfb2865948deb8d,42,42,0,0,36,42,mancano marcatori
-ENG.D1,1967/68,Leicester City,trv:team:68ba864f4bd7b1e9,42,42,0,0,35,42,mancano marcatori
-ENG.D1,1967/68,Liverpool,trv:team:6ecb90d2f614820e,42,42,0,0,39,42,mancano marcatori
-ENG.D1,1967/68,Manchester City,trv:team:8dffa86aaa3b33aa,42,42,0,0,37,42,mancano marcatori
-ENG.D1,1967/68,Newcastle United,trv:team:9010d239122c1545,42,42,0,0,36,42,mancano marcatori
-ENG.D1,1967/68,Nottingham Forest,trv:team:320c6d54c639c53b,42,42,0,0,36,42,mancano marcatori
-ENG.D1,1967/68,Sheffield United,trv:team:1b6fdc60840a8876,42,42,0,0,39,42,mancano marcatori
-ENG.D1,1967/68,Sheffield Wednesday,trv:team:cc3883dec1d5d202,42,42,0,0,37,42,mancano marcatori
-ENG.D1,1967/68,Southampton,trv:team:cd364e37188d8601,42,42,0,0,36,42,mancano marcatori
-ENG.D1,1967/68,Stoke City,trv:team:3353aa1cd66aac57,42,42,0,0,34,42,mancano marcatori
-ENG.D1,1967/68,Sunderland,trv:team:eae9ad17370ab094,42,42,0,0,38,42,mancano marcatori
-ENG.D1,1967/68,Tottenham Hotspur,trv:team:b88d1486e3971408,42,42,0,0,38,42,mancano marcatori
+ENG.D1,1967/68,Arsenal,trv:team:d4b43d3c6cb743aa,42,42,0,0,36,42,mancano marcatori
+ENG.D1,1967/68,Burnley,trv:team:03e1f4a6eb5a6c6c,42,42,0,0,37,42,mancano marcatori
+ENG.D1,1967/68,Chelsea,trv:team:ef8906e3d7754abf,42,42,0,0,37,42,mancano marcatori
+ENG.D1,1967/68,Coventry City,trv:team:3f74599e079e335a,42,42,0,0,35,42,mancano marcatori
+ENG.D1,1967/68,Everton,trv:team:22847b9cebe0847f,42,42,0,0,35,42,mancano marcatori
+ENG.D1,1967/68,Fulham,trv:team:cbffc3c5640c8e60,42,42,0,0,36,42,mancano marcatori
+ENG.D1,1967/68,Leeds United,trv:team:bcfb2865948deb8d,42,42,0,0,34,42,mancano marcatori
+ENG.D1,1967/68,Leicester City,trv:team:68ba864f4bd7b1e9,42,42,0,0,33,42,mancano marcatori
+ENG.D1,1967/68,Liverpool,trv:team:6ecb90d2f614820e,42,42,0,0,38,42,mancano marcatori
+ENG.D1,1967/68,Manchester City,trv:team:8dffa86aaa3b33aa,42,42,0,0,3,42,mancano marcatori
+ENG.D1,1967/68,Newcastle United,trv:team:9010d239122c1545,42,42,0,0,34,42,mancano marcatori
+ENG.D1,1967/68,Nottingham Forest,trv:team:320c6d54c639c53b,42,42,0,0,34,42,mancano marcatori
+ENG.D1,1967/68,Sheffield United,trv:team:1b6fdc60840a8876,42,42,0,0,37,42,mancano marcatori
+ENG.D1,1967/68,Sheffield Wednesday,trv:team:cc3883dec1d5d202,42,42,0,0,35,42,mancano marcatori
+ENG.D1,1967/68,Southampton,trv:team:cd364e37188d8601,42,42,0,0,35,42,mancano marcatori
+ENG.D1,1967/68,Stoke City,trv:team:3353aa1cd66aac57,42,42,0,0,33,42,mancano marcatori
+ENG.D1,1967/68,Sunderland,trv:team:eae9ad17370ab094,42,42,0,0,36,42,mancano marcatori
+ENG.D1,1967/68,Tottenham Hotspur,trv:team:b88d1486e3971408,42,42,0,0,36,42,mancano marcatori
 ENG.D1,1967/68,West Bromwich Albion,trv:team:bc0c52d7546c43fc,42,42,0,0,33,42,mancano marcatori
-ENG.D1,1967/68,West Ham United,trv:team:6f5e316fdcf5bc1a,42,42,0,0,35,42,mancano marcatori
-ENG.D1,1967/68,Wolverhampton Wanderers,trv:team:d730847be44d8b12,42,42,0,0,39,42,mancano marcatori
+ENG.D1,1967/68,West Ham United,trv:team:6f5e316fdcf5bc1a,42,42,0,0,33,42,mancano marcatori
+ENG.D1,1967/68,Wolverhampton Wanderers,trv:team:d730847be44d8b12,42,42,0,0,38,42,mancano marcatori
 ENG.D1,1968/69,Arsenal,trv:team:d4b43d3c6cb743aa,42,42,0,0,31,42,mancano marcatori
 ENG.D1,1968/69,Burnley,trv:team:03e1f4a6eb5a6c6c,42,42,0,0,38,42,mancano marcatori
 ENG.D1,1968/69,Chelsea,trv:team:ef8906e3d7754abf,42,42,0,0,36,42,mancano marcatori
@@ -1464,22 +1464,21 @@ ENG.D1,1973/74,Tottenham Hotspur,trv:team:b88d1486e3971408,42,42,0,0,31,42,manca
 ENG.D1,1973/74,West Ham United,trv:team:6f5e316fdcf5bc1a,42,42,0,0,31,42,mancano marcatori
 ENG.D1,1973/74,Wolverhampton Wanderers,trv:team:d730847be44d8b12,42,42,0,0,35,42,mancano marcatori
 ENG.D1,1974/75,Arsenal,trv:team:d4b43d3c6cb743aa,42,42,0,0,22,42,mancano marcatori
-ENG.D1,1974/75,Birmingham,trv:team:098460cd7641d3d5,42,42,0,0,31,42,mancano marcatori
+ENG.D1,1974/75,Birmingham,trv:team:098460cd7641d3d5,42,42,0,0,30,42,mancano marcatori
 ENG.D1,1974/75,Burnley,trv:team:03e1f4a6eb5a6c6c,42,42,0,0,35,42,mancano marcatori
 ENG.D1,1974/75,Carlisle United,trv:team:5c028ff80d3d5700,42,42,0,0,33,42,mancano marcatori
 ENG.D1,1974/75,Chelsea,trv:team:ef8906e3d7754abf,42,42,0,0,34,42,mancano marcatori
 ENG.D1,1974/75,Coventry City,trv:team:3f74599e079e335a,42,42,0,0,33,42,mancano marcatori
-ENG.D1,1974/75,Derby County,trv:team:0e10afbf1b9ea28c,42,42,0,0,7,42,mancano marcatori
 ENG.D1,1974/75,Everton,trv:team:22847b9cebe0847f,42,42,0,0,24,42,mancano marcatori
-ENG.D1,1974/75,Ipswich Town,trv:team:6334db99af951d57,42,42,0,0,36,42,mancano marcatori
-ENG.D1,1974/75,Leeds United,trv:team:bcfb2865948deb8d,42,42,0,0,31,42,mancano marcatori
+ENG.D1,1974/75,Ipswich Town,trv:team:6334db99af951d57,42,42,0,0,35,42,mancano marcatori
+ENG.D1,1974/75,Leeds United,trv:team:bcfb2865948deb8d,42,42,0,0,30,42,mancano marcatori
 ENG.D1,1974/75,Leicester City,trv:team:68ba864f4bd7b1e9,42,42,0,0,21,42,mancano marcatori
 ENG.D1,1974/75,Liverpool,trv:team:6ecb90d2f614820e,42,42,0,0,33,42,mancano marcatori
-ENG.D1,1974/75,Manchester City,trv:team:8dffa86aaa3b33aa,42,42,0,0,34,42,mancano marcatori
+ENG.D1,1974/75,Manchester City,trv:team:8dffa86aaa3b33aa,42,42,0,0,32,42,mancano marcatori
 ENG.D1,1974/75,Middlesbrough,trv:team:35022868ed19ba9d,42,42,0,0,30,42,mancano marcatori
 ENG.D1,1974/75,Newcastle United,trv:team:9010d239122c1545,42,42,0,0,32,42,mancano marcatori
-ENG.D1,1974/75,Queens Park Rangers,trv:team:d40a17132bcfbd8c,42,42,0,0,25,42,mancano marcatori
-ENG.D1,1974/75,Sheffield United,trv:team:1b6fdc60840a8876,42,42,0,0,34,42,mancano marcatori
+ENG.D1,1974/75,Queens Park Rangers,trv:team:d40a17132bcfbd8c,42,42,0,0,24,42,mancano marcatori
+ENG.D1,1974/75,Sheffield United,trv:team:1b6fdc60840a8876,42,42,0,0,33,42,mancano marcatori
 ENG.D1,1974/75,Stoke City,trv:team:3353aa1cd66aac57,42,42,0,0,22,42,mancano marcatori
 ENG.D1,1974/75,Tottenham Hotspur,trv:team:b88d1486e3971408,42,42,0,0,33,42,mancano marcatori
 ENG.D1,1974/75,West Ham United,trv:team:6f5e316fdcf5bc1a,42,42,0,0,33,42,mancano marcatori
@@ -1551,7 +1550,7 @@ ENG.D1,1977/78,Wolverhampton Wanderers,trv:team:d730847be44d8b12,42,42,0,0,32,42
 ENG.D1,1978/79,Arsenal,trv:team:d4b43d3c6cb743aa,42,42,0,0,35,42,mancano marcatori
 ENG.D1,1978/79,Aston Villa,trv:team:b4c7234b4220e99e,42,42,0,0,35,42,mancano marcatori
 ENG.D1,1978/79,Birmingham City,trv:team:098460cd7641d3d5,42,42,0,0,36,42,mancano marcatori
-ENG.D1,1978/79,Bolton Wanderers,trv:team:6571a902152379cb,42,42,0,0,35,42,mancano marcatori
+ENG.D1,1978/79,Bolton Wanderers,trv:team:6571a902152379cb,42,42,0,0,34,42,mancano marcatori
 ENG.D1,1978/79,Bristol City,trv:team:79b7260f5e785745,42,42,0,0,33,42,mancano marcatori
 ENG.D1,1978/79,Chelsea,trv:team:ef8906e3d7754abf,42,42,0,0,34,42,mancano marcatori
 ENG.D1,1978/79,Coventry City,trv:team:3f74599e079e335a,42,42,0,0,34,42,mancano marcatori
@@ -1564,12 +1563,11 @@ ENG.D1,1978/79,Manchester City,trv:team:8dffa86aaa3b33aa,42,42,0,0,37,42,mancano
 ENG.D1,1978/79,Manchester United,trv:team:cf085ee4cb66fa82,42,42,0,0,1,42,mancano marcatori
 ENG.D1,1978/79,Middlesbrough,trv:team:35022868ed19ba9d,42,42,0,0,34,42,mancano marcatori
 ENG.D1,1978/79,Norwich City,trv:team:4f0e0cd9966714ba,42,42,0,0,33,42,mancano marcatori
-ENG.D1,1978/79,Nottingham Forest,trv:team:320c6d54c639c53b,42,42,0,0,2,42,mancano marcatori
 ENG.D1,1978/79,Queens Park Rangers,trv:team:d40a17132bcfbd8c,42,42,0,0,34,42,mancano marcatori
 ENG.D1,1978/79,Southampton,trv:team:cd364e37188d8601,42,42,0,0,34,42,mancano marcatori
 ENG.D1,1978/79,Tottenham Hotspur,trv:team:b88d1486e3971408,42,42,0,0,33,42,mancano marcatori
 ENG.D1,1978/79,West Bromwich Albion,trv:team:bc0c52d7546c43fc,42,42,0,0,38,42,mancano marcatori
-ENG.D1,1978/79,Wolverhampton Wanderers,trv:team:d730847be44d8b12,42,42,0,0,38,42,mancano marcatori
+ENG.D1,1978/79,Wolverhampton Wanderers,trv:team:d730847be44d8b12,42,42,0,0,37,42,mancano marcatori
 ENG.D1,1979/80,Arsenal,trv:team:d4b43d3c6cb743aa,42,42,0,0,29,42,mancano marcatori
 ENG.D1,1979/80,Aston Villa,trv:team:b4c7234b4220e99e,42,42,0,0,4,42,mancano marcatori
 ENG.D1,1979/80,Bolton Wanderers,trv:team:6571a902152379cb,42,42,0,0,28,42,mancano marcatori
@@ -1611,7 +1609,7 @@ ENG.D1,1980/81,Tottenham Hotspur,trv:team:b88d1486e3971408,42,42,0,0,34,42,manca
 ENG.D1,1980/81,West Bromwich Albion,trv:team:bc0c52d7546c43fc,42,42,0,0,31,42,mancano marcatori
 ENG.D1,1980/81,Wolverhampton Wanderers,trv:team:d730847be44d8b12,42,42,0,0,31,42,mancano marcatori
 ENG.D1,1981/82,Arsenal,trv:team:d4b43d3c6cb743aa,42,42,0,0,32,42,mancano marcatori
-ENG.D1,1981/82,Aston Villa,trv:team:b4c7234b4220e99e,42,42,0,0,33,42,mancano marcatori
+ENG.D1,1981/82,Aston Villa,trv:team:b4c7234b4220e99e,42,42,0,0,32,42,mancano marcatori
 ENG.D1,1981/82,Birmingham City,trv:team:098460cd7641d3d5,42,42,0,0,30,42,mancano marcatori
 ENG.D1,1981/82,Brighton & Hove Albion,trv:team:b7dab05c59b0fec1,42,42,0,0,31,42,mancano marcatori
 ENG.D1,1981/82,Coventry City,trv:team:3f74599e079e335a,42,42,0,0,31,42,mancano marcatori
@@ -1620,13 +1618,12 @@ ENG.D1,1981/82,Ipswich Town,trv:team:6334db99af951d57,42,42,0,0,35,42,mancano ma
 ENG.D1,1981/82,Leeds United,trv:team:bcfb2865948deb8d,42,42,0,0,30,42,mancano marcatori
 ENG.D1,1981/82,Liverpool,trv:team:6ecb90d2f614820e,42,42,0,0,34,42,mancano marcatori
 ENG.D1,1981/82,Manchester City,trv:team:8dffa86aaa3b33aa,42,42,0,0,33,42,mancano marcatori
-ENG.D1,1981/82,Middlesbrough,trv:team:35022868ed19ba9d,42,42,0,0,28,42,mancano marcatori
+ENG.D1,1981/82,Middlesbrough,trv:team:35022868ed19ba9d,42,42,0,0,27,42,mancano marcatori
 ENG.D1,1981/82,Nottingham Forest,trv:team:320c6d54c639c53b,42,42,0,0,1,42,mancano marcatori
-ENG.D1,1981/82,Notts County,trv:team:abbcf9bb0dd66e69,42,42,0,0,38,42,mancano marcatori
+ENG.D1,1981/82,Notts County,trv:team:abbcf9bb0dd66e69,42,42,0,0,36,42,mancano marcatori
 ENG.D1,1981/82,Southampton,trv:team:cd364e37188d8601,42,42,0,0,34,42,mancano marcatori
 ENG.D1,1981/82,Stoke City,trv:team:3353aa1cd66aac57,42,42,0,0,23,42,mancano marcatori
 ENG.D1,1981/82,Sunderland,trv:team:eae9ad17370ab094,42,42,0,0,30,42,mancano marcatori
-ENG.D1,1981/82,Swansea City,trv:team:bf855172211cc0ea,42,42,0,0,4,42,mancano marcatori
 ENG.D1,1981/82,Tottenham Hotspur,trv:team:b88d1486e3971408,42,42,0,0,32,42,mancano marcatori
 ENG.D1,1981/82,West Bromwich Albion,trv:team:bc0c52d7546c43fc,42,42,0,0,31,42,mancano marcatori
 ENG.D1,1981/82,West Ham United,trv:team:6f5e316fdcf5bc1a,42,42,0,0,32,42,mancano marcatori
@@ -1650,44 +1647,44 @@ ENG.D1,1982/83,Swansea City,trv:team:bf855172211cc0ea,42,42,0,0,30,42,mancano ma
 ENG.D1,1982/83,Tottenham Hotspur,trv:team:b88d1486e3971408,42,42,0,0,31,42,mancano marcatori
 ENG.D1,1982/83,West Bromwich Albion,trv:team:bc0c52d7546c43fc,42,42,0,0,31,42,mancano marcatori
 ENG.D1,1982/83,West Ham United,trv:team:6f5e316fdcf5bc1a,42,42,0,0,34,42,mancano marcatori
-ENG.D1,1983/84,Arsenal,trv:team:d4b43d3c6cb743aa,42,42,0,0,19,42,mancano marcatori
-ENG.D1,1983/84,Aston Villa,trv:team:b4c7234b4220e99e,42,42,0,0,22,42,mancano marcatori
-ENG.D1,1983/84,Birmingham City,trv:team:098460cd7641d3d5,42,42,0,0,28,42,mancano marcatori
-ENG.D1,1983/84,Coventry City,trv:team:3f74599e079e335a,42,42,0,0,31,42,mancano marcatori
-ENG.D1,1983/84,Everton,trv:team:22847b9cebe0847f,42,42,0,0,20,42,mancano marcatori
-ENG.D1,1983/84,Ipswich Town,trv:team:6334db99af951d57,42,42,0,0,24,42,mancano marcatori
-ENG.D1,1983/84,Leicester City,trv:team:68ba864f4bd7b1e9,42,42,0,0,31,42,mancano marcatori
-ENG.D1,1983/84,Liverpool,trv:team:6ecb90d2f614820e,42,42,0,0,27,42,mancano marcatori
-ENG.D1,1983/84,Luton Town,trv:team:0e797db425f2eaf5,42,42,0,0,28,42,mancano marcatori
-ENG.D1,1983/84,Norwich City,trv:team:4f0e0cd9966714ba,42,42,0,0,26,42,mancano marcatori
+ENG.D1,1983/84,Arsenal,trv:team:d4b43d3c6cb743aa,42,42,0,0,18,42,mancano marcatori
+ENG.D1,1983/84,Aston Villa,trv:team:b4c7234b4220e99e,42,42,0,0,4,42,mancano marcatori
+ENG.D1,1983/84,Birmingham City,trv:team:098460cd7641d3d5,42,42,0,0,27,42,mancano marcatori
+ENG.D1,1983/84,Coventry City,trv:team:3f74599e079e335a,42,42,0,0,30,42,mancano marcatori
+ENG.D1,1983/84,Everton,trv:team:22847b9cebe0847f,42,42,0,0,19,42,mancano marcatori
+ENG.D1,1983/84,Ipswich Town,trv:team:6334db99af951d57,42,42,0,0,23,42,mancano marcatori
+ENG.D1,1983/84,Leicester City,trv:team:68ba864f4bd7b1e9,42,42,0,0,29,42,mancano marcatori
+ENG.D1,1983/84,Liverpool,trv:team:6ecb90d2f614820e,42,42,0,0,25,42,mancano marcatori
+ENG.D1,1983/84,Luton Town,trv:team:0e797db425f2eaf5,42,42,0,0,27,42,mancano marcatori
+ENG.D1,1983/84,Norwich City,trv:team:4f0e0cd9966714ba,42,42,0,0,25,42,mancano marcatori
 ENG.D1,1983/84,Nottingham Forest,trv:team:320c6d54c639c53b,42,42,0,0,4,42,mancano marcatori
-ENG.D1,1983/84,Notts County,trv:team:abbcf9bb0dd66e69,42,42,0,0,23,42,mancano marcatori
-ENG.D1,1983/84,Queens Park Rangers,trv:team:d40a17132bcfbd8c,42,42,0,0,20,42,mancano marcatori
+ENG.D1,1983/84,Notts County,trv:team:abbcf9bb0dd66e69,42,42,0,0,21,42,mancano marcatori
+ENG.D1,1983/84,Queens Park Rangers,trv:team:d40a17132bcfbd8c,42,42,0,0,18,42,mancano marcatori
 ENG.D1,1983/84,Stoke City,trv:team:3353aa1cd66aac57,42,42,0,0,23,42,mancano marcatori
 ENG.D1,1983/84,Sunderland,trv:team:eae9ad17370ab094,42,42,0,0,27,42,mancano marcatori
-ENG.D1,1983/84,Tottenham Hotspur,trv:team:b88d1486e3971408,42,42,0,0,31,42,mancano marcatori
-ENG.D1,1983/84,Watford,trv:team:e6f6f8f909e375d7,42,42,0,0,30,42,mancano marcatori
+ENG.D1,1983/84,Tottenham Hotspur,trv:team:b88d1486e3971408,42,42,0,0,30,42,mancano marcatori
+ENG.D1,1983/84,Watford,trv:team:e6f6f8f909e375d7,42,42,0,0,28,42,mancano marcatori
 ENG.D1,1983/84,West Bromwich Albion,trv:team:bc0c52d7546c43fc,42,42,0,0,32,42,mancano marcatori
 ENG.D1,1983/84,West Ham United,trv:team:6f5e316fdcf5bc1a,42,42,0,0,26,42,mancano marcatori
-ENG.D1,1984/85,Arsenal,trv:team:d4b43d3c6cb743aa,42,42,0,0,26,42,mancano marcatori
-ENG.D1,1984/85,Aston Villa,trv:team:b4c7234b4220e99e,42,42,0,0,22,42,mancano marcatori
-ENG.D1,1984/85,Chelsea,trv:team:ef8906e3d7754abf,42,42,0,0,28,42,mancano marcatori
-ENG.D1,1984/85,Coventry City,trv:team:3f74599e079e335a,42,42,0,0,27,42,mancano marcatori
-ENG.D1,1984/85,Everton,trv:team:22847b9cebe0847f,42,42,0,0,21,42,mancano marcatori
-ENG.D1,1984/85,Ipswich Town,trv:team:6334db99af951d57,42,42,0,0,27,42,mancano marcatori
-ENG.D1,1984/85,Leicester City,trv:team:68ba864f4bd7b1e9,42,42,0,0,12,42,mancano marcatori
+ENG.D1,1984/85,Arsenal,trv:team:d4b43d3c6cb743aa,42,42,0,0,25,42,mancano marcatori
+ENG.D1,1984/85,Aston Villa,trv:team:b4c7234b4220e99e,42,42,0,0,20,42,mancano marcatori
+ENG.D1,1984/85,Chelsea,trv:team:ef8906e3d7754abf,42,42,0,0,27,42,mancano marcatori
+ENG.D1,1984/85,Coventry City,trv:team:3f74599e079e335a,42,42,0,0,25,42,mancano marcatori
+ENG.D1,1984/85,Everton,trv:team:22847b9cebe0847f,42,42,0,0,2,42,mancano marcatori
+ENG.D1,1984/85,Ipswich Town,trv:team:6334db99af951d57,42,42,0,0,25,42,mancano marcatori
+ENG.D1,1984/85,Leicester City,trv:team:68ba864f4bd7b1e9,42,42,0,0,11,42,mancano marcatori
 ENG.D1,1984/85,Liverpool,trv:team:6ecb90d2f614820e,42,42,0,0,26,42,mancano marcatori
-ENG.D1,1984/85,Newcastle United,trv:team:9010d239122c1545,42,42,0,0,28,42,mancano marcatori
-ENG.D1,1984/85,Norwich City,trv:team:4f0e0cd9966714ba,42,42,0,0,27,42,mancano marcatori
+ENG.D1,1984/85,Newcastle United,trv:team:9010d239122c1545,42,42,0,0,26,42,mancano marcatori
+ENG.D1,1984/85,Norwich City,trv:team:4f0e0cd9966714ba,42,42,0,0,26,42,mancano marcatori
 ENG.D1,1984/85,Nottingham Forest,trv:team:320c6d54c639c53b,42,42,0,0,1,42,mancano marcatori
 ENG.D1,1984/85,Queens Park Rangers,trv:team:d40a17132bcfbd8c,42,42,0,0,19,42,mancano marcatori
-ENG.D1,1984/85,Sheffield Wednesday,trv:team:cc3883dec1d5d202,42,42,0,0,26,42,mancano marcatori
+ENG.D1,1984/85,Sheffield Wednesday,trv:team:cc3883dec1d5d202,42,42,0,0,25,42,mancano marcatori
 ENG.D1,1984/85,Southampton,trv:team:cd364e37188d8601,42,42,0,0,1,42,mancano marcatori
-ENG.D1,1984/85,Stoke City,trv:team:3353aa1cd66aac57,42,42,0,0,23,42,mancano marcatori
-ENG.D1,1984/85,Sunderland,trv:team:eae9ad17370ab094,42,42,0,0,24,42,mancano marcatori
-ENG.D1,1984/85,Watford,trv:team:e6f6f8f909e375d7,42,42,0,0,28,42,mancano marcatori
+ENG.D1,1984/85,Stoke City,trv:team:3353aa1cd66aac57,42,42,0,0,22,42,mancano marcatori
+ENG.D1,1984/85,Sunderland,trv:team:eae9ad17370ab094,42,42,0,0,22,42,mancano marcatori
+ENG.D1,1984/85,Watford,trv:team:e6f6f8f909e375d7,42,42,0,0,26,42,mancano marcatori
 ENG.D1,1984/85,West Bromwich Albion,trv:team:bc0c52d7546c43fc,42,42,0,0,27,42,mancano marcatori
-ENG.D1,1984/85,West Ham United,trv:team:6f5e316fdcf5bc1a,42,42,0,0,25,42,mancano marcatori
+ENG.D1,1984/85,West Ham United,trv:team:6f5e316fdcf5bc1a,42,42,0,0,24,42,mancano marcatori
 ENG.D1,1985/86,Arsenal,trv:team:d4b43d3c6cb743aa,42,42,0,0,30,42,mancano marcatori
 ENG.D1,1985/86,Aston Villa,trv:team:b4c7234b4220e99e,42,42,0,0,33,42,mancano marcatori
 ENG.D1,1985/86,Birmingham City,trv:team:098460cd7641d3d5,42,42,0,0,27,42,mancano marcatori
@@ -1762,16 +1759,16 @@ ENG.D1,1988/89,Sheffield Wednesday,trv:team:cc3883dec1d5d202,38,38,0,0,20,38,man
 ENG.D1,1988/89,West Ham United,trv:team:6f5e316fdcf5bc1a,38,38,0,0,7,38,mancano marcatori
 ENG.D1,1988/89,Wimbledon,trv:team:a029d047fc7809c8,38,38,0,0,21,38,mancano marcatori
 ENG.D1,1989/90,Arsenal,trv:team:d4b43d3c6cb743aa,38,38,0,0,1,38,mancano marcatori
-ENG.D1,1989/90,Aston Villa,trv:team:b4c7234b4220e99e,38,38,0,0,17,38,mancano marcatori
+ENG.D1,1989/90,Aston Villa,trv:team:b4c7234b4220e99e,38,38,0,0,16,38,mancano marcatori
 ENG.D1,1989/90,Charlton Athletic,trv:team:70f4abb52ec14659,38,38,0,0,15,38,mancano marcatori
 ENG.D1,1989/90,Chelsea,trv:team:ef8906e3d7754abf,38,38,0,0,18,38,mancano marcatori
 ENG.D1,1989/90,Coventry City,trv:team:3f74599e079e335a,38,38,0,0,16,38,mancano marcatori
-ENG.D1,1989/90,Crystal Palace,trv:team:628438996b64ef1b,38,38,0,0,3,38,mancano marcatori
+ENG.D1,1989/90,Crystal Palace,trv:team:628438996b64ef1b,38,38,0,0,1,38,mancano marcatori
 ENG.D1,1989/90,Derby County,trv:team:0e10afbf1b9ea28c,38,38,0,0,5,38,mancano marcatori
 ENG.D1,1989/90,Everton,trv:team:22847b9cebe0847f,38,38,0,0,8,38,mancano marcatori
 ENG.D1,1989/90,Luton Town,trv:team:0e797db425f2eaf5,38,38,0,0,17,38,mancano marcatori
 ENG.D1,1989/90,Manchester City,trv:team:8dffa86aaa3b33aa,38,38,0,0,17,38,mancano marcatori
-ENG.D1,1989/90,Millwall,trv:team:0da73d71395f8744,38,38,0,0,8,38,mancano marcatori
+ENG.D1,1989/90,Millwall,trv:team:0da73d71395f8744,38,38,0,0,7,38,mancano marcatori
 ENG.D1,1989/90,Nottingham Forest,trv:team:320c6d54c639c53b,38,38,0,0,1,38,mancano marcatori
 ENG.D1,1989/90,Queens Park Rangers,trv:team:d40a17132bcfbd8c,38,38,0,0,11,38,mancano marcatori
 ENG.D1,1989/90,Sheffield Wednesday,trv:team:cc3883dec1d5d202,38,38,0,0,13,38,mancano marcatori
@@ -1832,8 +1829,8 @@ ENG.PL,1993/94,Swindon Town,trv:team:15c1f7c2405fe69c,42,42,0,0,11,42,mancano ma
 ENG.PL,1993/94,West Ham United,trv:team:6f5e316fdcf5bc1a,42,42,0,0,9,42,mancano marcatori
 ENG.PL,1993/94,Wimbledon,trv:team:a029d047fc7809c8,42,42,0,0,6,42,mancano marcatori
 ENG.PL,1994/95,Arsenal,trv:team:d4b43d3c6cb743aa,42,42,0,0,2,42,mancano marcatori
-ENG.PL,1994/95,Blackburn Rovers,trv:team:f6f4278f762dbb96,42,42,0,0,2,42,mancano marcatori
-ENG.PL,1994/95,Chelsea,trv:team:ef8906e3d7754abf,42,42,0,0,8,42,mancano marcatori
+ENG.PL,1994/95,Blackburn Rovers,trv:team:f6f4278f762dbb96,42,42,0,0,1,42,mancano marcatori
+ENG.PL,1994/95,Chelsea,trv:team:ef8906e3d7754abf,42,42,0,0,7,42,mancano marcatori
 ENG.PL,1994/95,Coventry City,trv:team:3f74599e079e335a,42,42,0,0,6,42,mancano marcatori
 ENG.PL,1994/95,Everton,trv:team:22847b9cebe0847f,42,42,0,0,2,42,mancano marcatori
 ENG.PL,1994/95,Ipswich Town,trv:team:6334db99af951d57,42,42,0,0,8,42,mancano marcatori
@@ -1846,18 +1843,12 @@ ENG.PL,1994/95,Sheffield Wednesday,trv:team:cc3883dec1d5d202,42,42,0,0,4,42,manc
 ENG.PL,1994/95,Tottenham Hotspur,trv:team:b88d1486e3971408,42,42,0,0,3,42,mancano marcatori
 ENG.PL,1994/95,West Ham United,trv:team:6f5e316fdcf5bc1a,42,42,0,0,3,42,mancano marcatori
 ENG.PL,1994/95,Wimbledon,trv:team:a029d047fc7809c8,42,42,0,0,2,42,mancano marcatori
-ENG.PL,1995/96,Blackburn Rovers,trv:team:f6f4278f762dbb96,38,38,0,0,3,38,mancano marcatori
-ENG.PL,1995/96,Chelsea,trv:team:ef8906e3d7754abf,38,38,0,0,4,38,mancano marcatori
-ENG.PL,1995/96,Coventry City,trv:team:3f74599e079e335a,38,38,0,0,2,38,mancano marcatori
-ENG.PL,1995/96,Everton,trv:team:22847b9cebe0847f,38,38,0,0,3,38,mancano marcatori
-ENG.PL,1995/96,Leeds United,trv:team:bcfb2865948deb8d,38,38,0,0,3,38,mancano marcatori
-ENG.PL,1995/96,Manchester City,trv:team:8dffa86aaa3b33aa,38,38,0,0,3,38,mancano marcatori
-ENG.PL,1995/96,Middlesbrough,trv:team:35022868ed19ba9d,38,38,0,0,4,38,mancano marcatori
-ENG.PL,1995/96,Nottingham Forest,trv:team:320c6d54c639c53b,38,38,0,0,3,38,mancano marcatori
+ENG.PL,1995/96,Blackburn Rovers,trv:team:f6f4278f762dbb96,38,38,0,0,1,38,mancano marcatori
+ENG.PL,1995/96,Coventry City,trv:team:3f74599e079e335a,38,38,0,0,1,38,mancano marcatori
 ENG.PL,1995/96,Queens Park Rangers,trv:team:d40a17132bcfbd8c,38,38,0,0,1,38,mancano marcatori
-ENG.PL,1995/96,Tottenham Hotspur,trv:team:b88d1486e3971408,38,38,0,0,2,38,mancano marcatori
-ENG.PL,1995/96,West Ham United,trv:team:6f5e316fdcf5bc1a,38,38,0,0,6,38,mancano marcatori
-ENG.PL,1995/96,Wimbledon,trv:team:a029d047fc7809c8,38,38,0,0,4,38,mancano marcatori
+ENG.PL,1995/96,Tottenham Hotspur,trv:team:b88d1486e3971408,38,38,0,0,1,38,mancano marcatori
+ENG.PL,1995/96,West Ham United,trv:team:6f5e316fdcf5bc1a,38,38,0,0,1,38,mancano marcatori
+ENG.PL,1995/96,Wimbledon,trv:team:a029d047fc7809c8,38,38,0,0,3,38,mancano marcatori
 ENG.PL,1996/97,Arsenal,trv:team:d4b43d3c6cb743aa,38,38,0,0,1,38,mancano marcatori
 ENG.PL,1996/97,Aston Villa,trv:team:b4c7234b4220e99e,38,38,0,0,1,38,mancano marcatori
 ENG.PL,1996/97,Chelsea,trv:team:ef8906e3d7754abf,38,38,0,0,6,38,mancano marcatori
@@ -1900,9 +1891,8 @@ ENG.PL,1999/00,Watford,trv:team:e6f6f8f909e375d7,38,38,0,0,6,38,mancano marcator
 ENG.PL,1999/00,West Ham United,trv:team:6f5e316fdcf5bc1a,38,38,0,0,1,38,mancano marcatori
 ENG.PL,1999/00,Wimbledon,trv:team:a029d047fc7809c8,38,38,0,0,5,38,mancano marcatori
 ENG.PL,2000/01,Arsenal,trv:team:d4b43d3c6cb743aa,38,38,0,0,5,38,mancano marcatori
-ENG.PL,2000/01,Aston Villa,trv:team:b4c7234b4220e99e,38,38,0,0,1,38,mancano marcatori
 ENG.PL,2000/01,Bradford City,trv:team:7763a529f5f840c0,38,38,0,0,1,38,mancano marcatori
-ENG.PL,2000/01,Charlton Athletic,trv:team:70f4abb52ec14659,38,38,0,0,6,38,mancano marcatori
+ENG.PL,2000/01,Charlton Athletic,trv:team:70f4abb52ec14659,38,38,0,0,5,38,mancano marcatori
 ENG.PL,2000/01,Derby County,trv:team:0e10afbf1b9ea28c,38,38,0,0,3,38,mancano marcatori
 ENG.PL,2000/01,Everton,trv:team:22847b9cebe0847f,38,38,0,0,3,38,mancano marcatori
 ENG.PL,2000/01,Middlesbrough,trv:team:35022868ed19ba9d,38,38,0,0,1,38,mancano marcatori
@@ -1916,23 +1906,17 @@ ENG.PL,2002/03,Birmingham City,trv:team:098460cd7641d3d5,38,38,0,0,1,38,mancano 
 ENG.PL,2002/03,Bolton Wanderers,trv:team:6571a902152379cb,38,38,0,0,1,38,mancano marcatori
 ENG.PL,2002/03,Everton,trv:team:22847b9cebe0847f,38,38,0,0,1,38,mancano marcatori
 ENG.PL,2002/03,Southampton,trv:team:cd364e37188d8601,38,38,0,0,1,38,mancano marcatori
-ENG.PL,2004/05,Manchester City,trv:team:8dffa86aaa3b33aa,38,38,0,0,1,38,mancano marcatori
-ENG.PL,2004/05,Middlesbrough,trv:team:35022868ed19ba9d,38,38,0,0,1,38,mancano marcatori
-ENG.PL,2005/06,Aston Villa,trv:team:b4c7234b4220e99e,38,38,0,0,2,38,mancano marcatori
 ENG.PL,2005/06,Birmingham City,trv:team:098460cd7641d3d5,38,38,0,0,1,38,mancano marcatori
 ENG.PL,2005/06,Blackburn Rovers,trv:team:f6f4278f762dbb96,38,38,0,0,1,38,mancano marcatori
 ENG.PL,2005/06,Charlton Athletic,trv:team:70f4abb52ec14659,38,38,0,0,2,38,mancano marcatori
 ENG.PL,2005/06,Fulham,trv:team:cbffc3c5640c8e60,38,38,0,0,2,38,mancano marcatori
 ENG.PL,2005/06,Manchester City,trv:team:8dffa86aaa3b33aa,38,38,0,0,1,38,mancano marcatori
-ENG.PL,2005/06,Middlesbrough,trv:team:35022868ed19ba9d,38,38,0,0,1,38,mancano marcatori
-ENG.PL,2005/06,Portsmouth,trv:team:defd1aaf38a9940b,38,38,0,0,5,38,mancano marcatori
+ENG.PL,2005/06,Portsmouth,trv:team:defd1aaf38a9940b,38,38,0,0,4,38,mancano marcatori
 ENG.PL,2005/06,Sunderland,trv:team:eae9ad17370ab094,38,38,0,0,1,38,mancano marcatori
 ENG.PL,2006/07,Middlesbrough,trv:team:35022868ed19ba9d,38,38,0,0,1,38,mancano marcatori
 ENG.PL,2006/07,Sheffield United,trv:team:1b6fdc60840a8876,38,38,0,0,1,38,mancano marcatori
-ENG.PL,2008/09,Aston Villa,trv:team:b4c7234b4220e99e,38,38,0,0,2,38,mancano marcatori
-ENG.PL,2008/09,Fulham,trv:team:cbffc3c5640c8e60,38,38,0,0,1,38,mancano marcatori
-ENG.PL,2008/09,Manchester City,trv:team:8dffa86aaa3b33aa,38,38,0,0,2,38,mancano marcatori
-ENG.PL,2008/09,Sunderland,trv:team:eae9ad17370ab094,38,38,0,0,1,38,mancano marcatori
+ENG.PL,2008/09,Aston Villa,trv:team:b4c7234b4220e99e,38,38,0,0,1,38,mancano marcatori
+ENG.PL,2008/09,Manchester City,trv:team:8dffa86aaa3b33aa,38,38,0,0,1,38,mancano marcatori
 ENG.PL,2008/09,West Bromwich Albion,trv:team:bc0c52d7546c43fc,38,38,0,0,2,38,mancano marcatori
 ESP.L,1928/29,Arenas,trv:team:789f685035f4d044,18,18,0,0,15,18,mancano marcatori
 ESP.L,1928/29,Athletic Bilbao,trv:team:35dd7b03b00fbead,18,18,0,0,15,18,mancano marcatori
@@ -3711,7 +3695,7 @@ FRA.D1,1966/67,Stade Français,trv:team:b4a3211950c1275d,38,38,0,0,26,38,mancano
 FRA.D1,1966/67,Strasbourg,trv:team:6b7b14a9ef5ee2b7,38,38,0,0,29,37,mancano marcatori
 FRA.D1,1966/67,Toulouse FC,trv:team:e862d51362f09927,38,38,0,0,35,38,mancano marcatori
 FRA.D1,1966/67,Valenciennes,trv:team:ec0ec771cb2fe0a3,38,38,0,0,26,36,mancano marcatori
-FRA.D1,1967/68,Aix-en-Provence,trv:team:05b79d8384985ff4,38,38,0,0,31,38,mancano marcatori
+FRA.D1,1967/68,Aix-en-Provence,trv:team:05b79d8384985ff4,38,38,0,0,31,36,mancano marcatori
 FRA.D1,1967/68,Ajaccio,trv:team:ec8e73cabdad7286,38,38,0,0,31,37,mancano marcatori
 FRA.D1,1967/68,Angers,trv:team:bba4c66a3ff1e75c,38,38,0,0,32,36,mancano marcatori
 FRA.D1,1967/68,Bordeaux,trv:team:50eeddab5d4f0fb3,38,38,0,0,32,37,mancano marcatori
@@ -3757,7 +3741,7 @@ FRA.D1,1969/70,Metz,trv:team:5de0c94c2153d724,34,34,0,0,26,32,mancano marcatori
 FRA.D1,1969/70,Nantes,trv:team:d92b8337504c0177,34,34,0,0,30,32,mancano marcatori
 FRA.D1,1969/70,Nîmes,trv:team:cdd3fa07fa06e793,34,34,0,0,30,33,mancano marcatori
 FRA.D1,1969/70,RC Paris-Sedan,trv:team:f678c8a5f13ff534,34,34,0,0,26,32,mancano marcatori
-FRA.D1,1969/70,Red Star,trv:team:10cfc40e2bf34da9,34,34,0,0,29,33,mancano marcatori
+FRA.D1,1969/70,Red Star,trv:team:10cfc40e2bf34da9,34,34,0,0,29,32,mancano marcatori
 FRA.D1,1969/70,Rouen,trv:team:b193b4228571c1d3,34,34,0,0,28,33,mancano marcatori
 FRA.D1,1969/70,Sochaux,trv:team:2b30db554369b956,34,34,0,0,29,33,mancano marcatori
 FRA.D1,1969/70,Strasbourg,trv:team:6b7b14a9ef5ee2b7,34,34,0,0,30,33,mancano marcatori
@@ -3773,9 +3757,9 @@ FRA.D1,1970/71,Nancy,trv:team:01494668c9ea08da,38,38,0,0,27,36,mancano marcatori
 FRA.D1,1970/71,Nantes,trv:team:d92b8337504c0177,38,38,0,0,27,37,mancano marcatori
 FRA.D1,1970/71,Nice,trv:team:b912c6b56aab976b,38,38,0,0,29,36,mancano marcatori
 FRA.D1,1970/71,Nîmes,trv:team:cdd3fa07fa06e793,38,38,0,0,32,37,mancano marcatori
-FRA.D1,1970/71,Red Star,trv:team:10cfc40e2bf34da9,38,38,0,0,27,37,mancano marcatori
+FRA.D1,1970/71,Red Star,trv:team:10cfc40e2bf34da9,38,38,0,0,27,36,mancano marcatori
 FRA.D1,1970/71,Reims,trv:team:64e868c786351351,38,38,0,0,30,36,mancano marcatori
-FRA.D1,1970/71,Saint-Étienne,trv:team:4915e55477677f4c,38,38,0,0,1,10,mancano marcatori
+FRA.D1,1970/71,Saint-Étienne,trv:team:4915e55477677f4c,38,38,0,0,1,9,mancano marcatori
 FRA.D1,1970/71,Sedan,trv:team:f678c8a5f13ff534,38,38,0,0,29,37,mancano marcatori
 FRA.D1,1970/71,Sochaux,trv:team:2b30db554369b956,38,38,0,0,29,36,mancano marcatori
 FRA.D1,1970/71,Strasbourg,trv:team:6b7b14a9ef5ee2b7,38,38,0,0,31,37,mancano marcatori
@@ -3805,11 +3789,11 @@ FRA.D1,1972/73,Bordeaux,trv:team:50eeddab5d4f0fb3,38,38,0,0,31,36,mancano marcat
 FRA.D1,1972/73,Lyon,trv:team:d4c70c3065e6938d,38,38,0,0,32,36,mancano marcatori
 FRA.D1,1972/73,Marseille,trv:team:8842c33d93d5b22d,38,38,0,0,28,36,mancano marcatori
 FRA.D1,1972/73,Metz,trv:team:5de0c94c2153d724,38,38,0,0,28,36,mancano marcatori
-FRA.D1,1972/73,Nancy,trv:team:01494668c9ea08da,38,38,0,0,27,37,mancano marcatori
+FRA.D1,1972/73,Nancy,trv:team:01494668c9ea08da,38,38,0,0,27,36,mancano marcatori
 FRA.D1,1972/73,Nantes,trv:team:d92b8337504c0177,38,38,0,0,28,36,mancano marcatori
 FRA.D1,1972/73,Nîmes,trv:team:cdd3fa07fa06e793,38,38,0,0,30,36,mancano marcatori
 FRA.D1,1972/73,Paris FC,trv:team:724dada5e2af1707,38,38,0,0,28,37,mancano marcatori
-FRA.D1,1972/73,Red Star,trv:team:10cfc40e2bf34da9,38,38,0,0,30,37,mancano marcatori
+FRA.D1,1972/73,Red Star,trv:team:10cfc40e2bf34da9,38,38,0,0,30,36,mancano marcatori
 FRA.D1,1972/73,Reims,trv:team:64e868c786351351,38,38,0,0,26,36,mancano marcatori
 FRA.D1,1972/73,Sedan,trv:team:f678c8a5f13ff534,38,38,0,0,31,36,mancano marcatori
 FRA.D1,1972/73,Sochaux,trv:team:2b30db554369b956,38,38,0,0,27,36,mancano marcatori
@@ -3820,17 +3804,17 @@ FRA.D1,1973/74,Bastia,trv:team:fb47bcd0d2a2515d,38,38,0,0,32,36,mancano marcator
 FRA.D1,1973/74,Bordeaux,trv:team:50eeddab5d4f0fb3,38,38,0,0,31,36,mancano marcatori
 FRA.D1,1973/74,Lens,trv:team:1076b0bd86bda97b,38,38,0,0,32,36,mancano marcatori
 FRA.D1,1973/74,Lyon,trv:team:d4c70c3065e6938d,38,38,0,0,32,36,mancano marcatori
-FRA.D1,1973/74,Marseille,trv:team:8842c33d93d5b22d,38,38,0,0,32,37,mancano marcatori
+FRA.D1,1973/74,Marseille,trv:team:8842c33d93d5b22d,38,38,0,0,32,36,mancano marcatori
 FRA.D1,1973/74,Metz,trv:team:5de0c94c2153d724,38,38,0,0,32,36,mancano marcatori
 FRA.D1,1973/74,Monaco,trv:team:03931ab2f55606a4,38,38,0,0,34,37,mancano marcatori
-FRA.D1,1973/74,Nancy,trv:team:01494668c9ea08da,38,38,0,0,31,38,mancano marcatori
+FRA.D1,1973/74,Nancy,trv:team:01494668c9ea08da,38,38,0,0,31,37,mancano marcatori
 FRA.D1,1973/74,Nantes,trv:team:d92b8337504c0177,38,38,0,0,32,36,mancano marcatori
 FRA.D1,1973/74,Nice,trv:team:b912c6b56aab976b,38,38,0,0,34,36,mancano marcatori
 FRA.D1,1973/74,Nîmes,trv:team:cdd3fa07fa06e793,38,38,0,0,27,38,mancano marcatori
 FRA.D1,1973/74,Paris FC,trv:team:724dada5e2af1707,38,38,0,0,34,36,mancano marcatori
 FRA.D1,1973/74,Reims,trv:team:64e868c786351351,38,38,0,0,33,36,mancano marcatori
 FRA.D1,1973/74,Rennes,trv:team:3a361bc5752794f4,38,38,0,0,4,37,mancano marcatori
-FRA.D1,1973/74,Saint-Étienne,trv:team:4915e55477677f4c,38,38,0,0,3,13,mancano marcatori
+FRA.D1,1973/74,Saint-Étienne,trv:team:4915e55477677f4c,38,38,0,0,3,11,mancano marcatori
 FRA.D1,1973/74,Sedan,trv:team:f678c8a5f13ff534,38,38,0,0,34,37,mancano marcatori
 FRA.D1,1973/74,Sochaux,trv:team:2b30db554369b956,38,38,0,0,35,37,mancano marcatori
 FRA.D1,1973/74,Strasbourg,trv:team:6b7b14a9ef5ee2b7,38,38,0,0,33,38,mancano marcatori
@@ -3876,7 +3860,7 @@ FRA.D1,1975/76,Troyes,trv:team:693596fb16bb7d4b,38,38,0,0,36,38,mancano marcator
 FRA.D1,1975/76,Valenciennes,trv:team:ec0ec771cb2fe0a3,38,38,0,0,32,37,mancano marcatori
 FRA.D1,1976/77,Angers,trv:team:bba4c66a3ff1e75c,38,38,0,0,27,37,mancano marcatori
 FRA.D1,1976/77,Bastia,trv:team:fb47bcd0d2a2515d,38,38,0,0,2,36,mancano marcatori
-FRA.D1,1976/77,Bordeaux,trv:team:50eeddab5d4f0fb3,38,38,0,0,26,38,mancano marcatori
+FRA.D1,1976/77,Bordeaux,trv:team:50eeddab5d4f0fb3,38,38,0,0,26,36,mancano marcatori
 FRA.D1,1976/77,Laval,trv:team:72d9a71e13bf3f40,38,38,0,0,30,36,mancano marcatori
 FRA.D1,1976/77,Lens,trv:team:1076b0bd86bda97b,38,38,0,0,30,37,mancano marcatori
 FRA.D1,1976/77,Lille,trv:team:8fd9f9a621304bc3,38,38,0,0,30,37,mancano marcatori
@@ -3890,7 +3874,7 @@ FRA.D1,1976/77,Nîmes,trv:team:cdd3fa07fa06e793,38,38,0,0,28,36,mancano marcator
 FRA.D1,1976/77,Paris SG,trv:team:23cab068427ddc3a,38,38,0,0,2,38,mancano marcatori
 FRA.D1,1976/77,Reims,trv:team:64e868c786351351,38,38,0,0,29,37,mancano marcatori
 FRA.D1,1976/77,Rennes,trv:team:3a361bc5752794f4,38,38,0,0,1,37,mancano marcatori
-FRA.D1,1976/77,Saint-Étienne,trv:team:4915e55477677f4c,38,38,0,0,1,18,mancano marcatori
+FRA.D1,1976/77,Saint-Étienne,trv:team:4915e55477677f4c,38,38,0,0,1,16,mancano marcatori
 FRA.D1,1976/77,Sochaux,trv:team:2b30db554369b956,38,38,0,0,29,36,mancano marcatori
 FRA.D1,1976/77,Troyes,trv:team:693596fb16bb7d4b,38,38,0,0,31,38,mancano marcatori
 FRA.D1,1976/77,Valenciennes,trv:team:ec0ec771cb2fe0a3,38,38,0,0,26,38,mancano marcatori
@@ -3924,7 +3908,7 @@ FRA.D1,1978/79,Marseille,trv:team:8842c33d93d5b22d,38,38,0,0,24,36,mancano marca
 FRA.D1,1978/79,Metz,trv:team:5de0c94c2153d724,38,38,0,0,27,36,mancano marcatori
 FRA.D1,1978/79,Monaco,trv:team:03931ab2f55606a4,38,38,0,0,26,36,mancano marcatori
 FRA.D1,1978/79,Nancy,trv:team:01494668c9ea08da,38,38,0,0,27,36,mancano marcatori
-FRA.D1,1978/79,Nantes,trv:team:d92b8337504c0177,38,38,0,0,28,37,mancano marcatori
+FRA.D1,1978/79,Nantes,trv:team:d92b8337504c0177,38,38,0,0,28,36,mancano marcatori
 FRA.D1,1978/79,Nice,trv:team:b912c6b56aab976b,38,38,0,0,27,36,mancano marcatori
 FRA.D1,1978/79,Nîmes,trv:team:cdd3fa07fa06e793,38,38,0,0,26,36,mancano marcatori
 FRA.D1,1978/79,Paris FC,trv:team:724dada5e2af1707,38,38,0,0,2,36,mancano marcatori
@@ -3982,9 +3966,9 @@ FRA.D1,1981/82,Montpellier,trv:team:64f65d475109f4bd,38,38,0,0,29,36,mancano mar
 FRA.D1,1981/82,Nancy,trv:team:01494668c9ea08da,38,38,0,0,31,36,mancano marcatori
 FRA.D1,1981/82,Nantes,trv:team:d92b8337504c0177,38,38,0,0,32,37,mancano marcatori
 FRA.D1,1981/82,Nice,trv:team:b912c6b56aab976b,38,38,0,0,31,36,mancano marcatori
-FRA.D1,1981/82,Saint-Étienne,trv:team:4915e55477677f4c,38,38,0,0,1,6,mancano marcatori
+FRA.D1,1981/82,Saint-Étienne,trv:team:4915e55477677f4c,38,38,0,0,1,5,mancano marcatori
 FRA.D1,1981/82,Sochaux,trv:team:2b30db554369b956,38,38,0,0,31,36,mancano marcatori
-FRA.D1,1981/82,Strasbourg,trv:team:6b7b14a9ef5ee2b7,38,38,0,0,29,38,mancano marcatori
+FRA.D1,1981/82,Strasbourg,trv:team:6b7b14a9ef5ee2b7,38,38,0,0,29,37,mancano marcatori
 FRA.D1,1981/82,Tours,trv:team:46f6c3a08fa6a8a3,38,38,0,0,33,36,mancano marcatori
 FRA.D1,1981/82,Valenciennes,trv:team:ec0ec771cb2fe0a3,38,38,0,0,29,36,mancano marcatori
 FRA.D1,1982/83,Auxerre,trv:team:45b4b09af4c58918,38,38,0,0,29,36,mancano marcatori
@@ -4115,24 +4099,24 @@ FRA.D1,1988/89,Nantes,trv:team:d92b8337504c0177,38,38,0,0,30,36,mancano marcator
 FRA.D1,1988/89,Nice,trv:team:b912c6b56aab976b,38,38,0,0,33,36,mancano marcatori
 FRA.D1,1988/89,Sochaux,trv:team:2b30db554369b956,38,38,0,0,27,36,mancano marcatori
 FRA.D1,1988/89,Strasbourg,trv:team:6b7b14a9ef5ee2b7,38,38,0,0,32,37,mancano marcatori
-FRA.D1,1988/89,Toulon,trv:team:94d87c8592691338,38,38,0,0,27,37,mancano marcatori
+FRA.D1,1988/89,Toulon,trv:team:94d87c8592691338,38,38,0,0,27,36,mancano marcatori
 FRA.D1,1988/89,Toulouse,trv:team:2e546acd68f7bcb7,38,38,0,0,28,37,mancano marcatori
 FRA.D1,1989/90,Auxerre,trv:team:45b4b09af4c58918,38,38,0,0,31,37,mancano marcatori
 FRA.D1,1989/90,Bordeaux,trv:team:50eeddab5d4f0fb3,38,38,0,0,30,38,mancano marcatori
 FRA.D1,1989/90,Brest,trv:team:a703030a8fd6ba54,38,38,0,0,33,36,mancano marcatori
-FRA.D1,1989/90,Caen,trv:team:a6d54c2b3f7d7d35,38,38,0,0,30,37,mancano marcatori
+FRA.D1,1989/90,Caen,trv:team:a6d54c2b3f7d7d35,38,38,0,0,30,36,mancano marcatori
 FRA.D1,1989/90,Cannes,trv:team:3bc33e393b92d6fc,38,38,0,0,31,37,mancano marcatori
 FRA.D1,1989/90,Lille,trv:team:8fd9f9a621304bc3,38,38,0,0,33,37,mancano marcatori
 FRA.D1,1989/90,Lyon,trv:team:d4c70c3065e6938d,38,38,0,0,29,37,mancano marcatori
 FRA.D1,1989/90,Marseille,trv:team:8842c33d93d5b22d,38,38,0,0,33,36,mancano marcatori
 FRA.D1,1989/90,Metz,trv:team:5de0c94c2153d724,38,38,0,0,25,36,mancano marcatori
-FRA.D1,1989/90,Monaco,trv:team:03931ab2f55606a4,38,38,0,0,25,37,mancano marcatori
+FRA.D1,1989/90,Monaco,trv:team:03931ab2f55606a4,38,38,0,0,25,36,mancano marcatori
 FRA.D1,1989/90,Montpellier,trv:team:64f65d475109f4bd,38,38,0,0,32,36,mancano marcatori
 FRA.D1,1989/90,Mulhouse,trv:team:258891376c18216f,38,38,0,0,30,36,mancano marcatori
 FRA.D1,1989/90,Nantes,trv:team:d92b8337504c0177,38,38,0,0,26,36,mancano marcatori
 FRA.D1,1989/90,Nice,trv:team:b912c6b56aab976b,38,38,0,0,32,36,mancano marcatori
 FRA.D1,1989/90,Racing Paris,trv:team:b14b330f3a408f83,38,38,0,0,30,38,mancano marcatori
-FRA.D1,1989/90,Saint-Étienne,trv:team:4915e55477677f4c,38,38,0,0,1,12,mancano marcatori
+FRA.D1,1989/90,Saint-Étienne,trv:team:4915e55477677f4c,38,38,0,0,1,10,mancano marcatori
 FRA.D1,1989/90,Sochaux,trv:team:2b30db554369b956,38,38,0,0,30,36,mancano marcatori
 FRA.D1,1989/90,Toulon,trv:team:94d87c8592691338,38,38,0,0,29,36,mancano marcatori
 FRA.D1,1989/90,Toulouse,trv:team:2e546acd68f7bcb7,38,38,0,0,28,36,mancano marcatori
@@ -5091,83 +5075,83 @@ ITA.A,1933/34,Napoli,trv:team:08ecc02423f6fe5c,34,34,0,0,1,32,mancano marcatori
 ITA.A,1934/35,Livorno,trv:team:1be88e765ec9751b,30,30,0,0,1,28,mancano marcatori
 ITA.A,1934/35,Napoli,trv:team:08ecc02423f6fe5c,30,30,0,0,1,28,mancano marcatori
 ITA.A,1939/40,Bologna,trv:team:884f83697e84c1db,30,30,0,0,1,28,mancano marcatori
-ITA.A,1939/40,Milano,trv:team:6df2816980ece61e,30,30,0,0,2,29,mancano marcatori
-ITA.A,1939/40,Venezia,trv:team:68586f099a11b918,30,30,0,0,1,29,mancano marcatori
-ITA.A,1940/41,Lazio,trv:team:002b5cd5a29a5ea5,30,30,0,0,1,29,mancano marcatori
+ITA.A,1939/40,Milano,trv:team:6df2816980ece61e,30,30,0,0,2,28,mancano marcatori
+ITA.A,1939/40,Venezia,trv:team:68586f099a11b918,30,30,0,0,1,28,mancano marcatori
+ITA.A,1940/41,Lazio,trv:team:002b5cd5a29a5ea5,30,30,0,0,1,28,mancano marcatori
 ITA.A,1940/41,Napoli,trv:team:08ecc02423f6fe5c,30,30,0,0,1,28,mancano marcatori
-ITA.A,1946/47,Bologna,trv:team:884f83697e84c1db,38,38,0,0,1,38,mancano marcatori
-ITA.A,1946/47,Brescia,trv:team:3f3e382b230fffeb,38,38,0,0,2,38,mancano marcatori
-ITA.A,1946/47,Sampdoria,trv:team:dfbe3bc2252a91dd,38,38,0,0,1,38,mancano marcatori
-ITA.A,1946/47,Venezia,trv:team:68586f099a11b918,38,38,0,0,2,38,mancano marcatori
-ITA.A,1947/48,Bari,trv:team:289dac5575e6222b,40,40,0,0,1,40,mancano marcatori
-ITA.A,1947/48,Genoa,trv:team:e92bbd2c7c9a21cf,40,40,0,0,1,40,mancano marcatori
-ITA.A,1948/49,Bologna,trv:team:884f83697e84c1db,38,38,0,0,1,38,mancano marcatori
-ITA.A,1948/49,Genoa,trv:team:e92bbd2c7c9a21cf,38,38,0,0,1,38,mancano marcatori
-ITA.A,1948/49,Juventus,trv:team:102c309cc02ba5b1,38,38,0,0,1,38,mancano marcatori
-ITA.A,1948/49,Pro Patria,trv:team:e0e6fdc78848cc99,38,38,0,0,1,38,mancano marcatori
-ITA.A,1949/50,Palermo,trv:team:35c1e5a3da16d2ff,38,38,0,0,1,38,mancano marcatori
-ITA.A,1949/50,Triestina,trv:team:17d963a57bfea4b3,38,38,0,0,1,38,mancano marcatori
-ITA.A,1950/51,Juventus,trv:team:102c309cc02ba5b1,38,38,0,2,0,38,risultato da chiarire
-ITA.A,1950/51,Torino,trv:team:33cdf99bd1d24472,38,38,0,2,0,38,risultato da chiarire
+ITA.A,1946/47,Bologna,trv:team:884f83697e84c1db,38,38,0,0,1,36,mancano marcatori
+ITA.A,1946/47,Brescia,trv:team:3f3e382b230fffeb,38,38,0,0,2,36,mancano marcatori
+ITA.A,1946/47,Sampdoria,trv:team:dfbe3bc2252a91dd,38,38,0,0,1,36,mancano marcatori
+ITA.A,1946/47,Venezia,trv:team:68586f099a11b918,38,38,0,0,2,36,mancano marcatori
+ITA.A,1947/48,Bari,trv:team:289dac5575e6222b,40,40,0,0,1,38,mancano marcatori
+ITA.A,1947/48,Genoa,trv:team:e92bbd2c7c9a21cf,40,40,0,0,1,39,mancano marcatori
+ITA.A,1948/49,Bologna,trv:team:884f83697e84c1db,38,38,0,0,1,36,mancano marcatori
+ITA.A,1948/49,Genoa,trv:team:e92bbd2c7c9a21cf,38,38,0,0,1,36,mancano marcatori
+ITA.A,1948/49,Juventus,trv:team:102c309cc02ba5b1,38,38,0,0,1,37,mancano marcatori
+ITA.A,1948/49,Pro Patria,trv:team:e0e6fdc78848cc99,38,38,0,0,1,36,mancano marcatori
+ITA.A,1949/50,Palermo,trv:team:35c1e5a3da16d2ff,38,38,0,0,1,36,mancano marcatori
+ITA.A,1949/50,Triestina,trv:team:17d963a57bfea4b3,38,38,0,0,1,36,mancano marcatori
+ITA.A,1950/51,Juventus,trv:team:102c309cc02ba5b1,38,38,0,2,0,36,risultato da chiarire
+ITA.A,1950/51,Torino,trv:team:33cdf99bd1d24472,38,38,0,2,0,36,risultato da chiarire
 ITA.A,1951/52,Bologna,trv:team:884f83697e84c1db,38,38,0,0,1,38,mancano marcatori
 ITA.A,1951/52,Legnano,trv:team:052cd916b01d9f11,38,38,0,0,1,38,mancano marcatori
-ITA.A,1952/53,Bologna,trv:team:884f83697e84c1db,34,34,0,0,1,34,mancano marcatori
-ITA.A,1952/53,Udinese,trv:team:b62318f4d248fbd3,34,34,0,0,1,34,mancano marcatori
-ITA.A,1953/54,Genoa,trv:team:e92bbd2c7c9a21cf,34,34,0,0,1,34,mancano marcatori
-ITA.A,1953/54,Napoli,trv:team:08ecc02423f6fe5c,34,34,0,0,5,34,mancano marcatori
-ITA.A,1953/54,Novara,trv:team:8e84101b33de20e8,34,34,0,0,6,34,mancano marcatori
+ITA.A,1952/53,Bologna,trv:team:884f83697e84c1db,34,34,0,0,1,32,mancano marcatori
+ITA.A,1952/53,Udinese,trv:team:b62318f4d248fbd3,34,34,0,0,1,32,mancano marcatori
+ITA.A,1953/54,Genoa,trv:team:e92bbd2c7c9a21cf,34,34,0,0,1,33,mancano marcatori
+ITA.A,1953/54,Napoli,trv:team:08ecc02423f6fe5c,34,34,0,0,5,32,mancano marcatori
+ITA.A,1953/54,Novara,trv:team:8e84101b33de20e8,34,34,0,0,6,33,mancano marcatori
 ITA.A,1953/54,Palermo,trv:team:35c1e5a3da16d2ff,34,34,0,0,5,34,mancano marcatori
-ITA.A,1953/54,Triestina,trv:team:17d963a57bfea4b3,34,34,0,0,5,34,mancano marcatori
-ITA.A,1954/55,Bologna,trv:team:884f83697e84c1db,34,34,0,0,1,34,mancano marcatori
-ITA.A,1954/55,Fiorentina,trv:team:97ff34e07763cf11,34,34,0,0,1,34,mancano marcatori
-ITA.A,1954/55,Napoli,trv:team:08ecc02423f6fe5c,34,34,0,0,2,34,mancano marcatori
-ITA.A,1954/55,Novara,trv:team:8e84101b33de20e8,34,34,0,0,3,34,mancano marcatori
-ITA.A,1954/55,Triestina,trv:team:17d963a57bfea4b3,34,34,0,0,3,34,mancano marcatori
-ITA.A,1955/56,Napoli,trv:team:08ecc02423f6fe5c,34,34,0,0,6,34,mancano marcatori
-ITA.A,1955/56,Novara,trv:team:8e84101b33de20e8,34,34,0,0,6,34,mancano marcatori
-ITA.A,1955/56,Padova,trv:team:9869b69166987b88,34,34,0,0,7,34,mancano marcatori
-ITA.A,1955/56,Triestina,trv:team:17d963a57bfea4b3,34,34,0,0,7,34,mancano marcatori
-ITA.A,1955/56,Vicenza,trv:team:04e73335faeab630,34,34,0,0,4,34,mancano marcatori
+ITA.A,1953/54,Triestina,trv:team:17d963a57bfea4b3,34,34,0,0,5,32,mancano marcatori
+ITA.A,1954/55,Bologna,trv:team:884f83697e84c1db,34,34,0,0,1,32,mancano marcatori
+ITA.A,1954/55,Fiorentina,trv:team:97ff34e07763cf11,34,34,0,0,1,33,mancano marcatori
+ITA.A,1954/55,Napoli,trv:team:08ecc02423f6fe5c,34,34,0,0,2,32,mancano marcatori
+ITA.A,1954/55,Novara,trv:team:8e84101b33de20e8,34,34,0,0,3,32,mancano marcatori
+ITA.A,1954/55,Triestina,trv:team:17d963a57bfea4b3,34,34,0,0,3,32,mancano marcatori
+ITA.A,1955/56,Napoli,trv:team:08ecc02423f6fe5c,34,34,0,0,6,32,mancano marcatori
+ITA.A,1955/56,Novara,trv:team:8e84101b33de20e8,34,34,0,0,6,32,mancano marcatori
+ITA.A,1955/56,Padova,trv:team:9869b69166987b88,34,34,0,0,7,32,mancano marcatori
+ITA.A,1955/56,Triestina,trv:team:17d963a57bfea4b3,34,34,0,0,7,32,mancano marcatori
+ITA.A,1955/56,Vicenza,trv:team:04e73335faeab630,34,34,0,0,4,32,mancano marcatori
 ITA.A,1956/57,Padova,trv:team:9869b69166987b88,34,34,0,0,6,34,mancano marcatori
 ITA.A,1956/57,Palermo,trv:team:35c1e5a3da16d2ff,34,34,0,0,8,34,mancano marcatori
 ITA.A,1956/57,Sampdoria,trv:team:dfbe3bc2252a91dd,34,34,0,0,8,34,mancano marcatori
 ITA.A,1956/57,Triestina,trv:team:17d963a57bfea4b3,34,34,0,0,7,34,mancano marcatori
 ITA.A,1956/57,Vicenza,trv:team:04e73335faeab630,34,34,0,0,7,34,mancano marcatori
-ITA.A,1957/58,Napoli,trv:team:08ecc02423f6fe5c,34,34,0,0,1,34,mancano marcatori
-ITA.A,1957/58,Sampdoria,trv:team:dfbe3bc2252a91dd,34,34,0,0,3,34,mancano marcatori
-ITA.A,1957/58,Vicenza,trv:team:04e73335faeab630,34,34,0,0,2,34,mancano marcatori
-ITA.A,1958/59,Alessandria,trv:team:e312c181053e3e78,34,34,0,0,1,34,mancano marcatori
-ITA.A,1958/59,Padova,trv:team:9869b69166987b88,34,34,0,0,4,34,mancano marcatori
-ITA.A,1958/59,Roma,trv:team:375315d9202d8a54,34,34,0,0,1,33,mancano marcatori
-ITA.A,1958/59,Sampdoria,trv:team:dfbe3bc2252a91dd,34,34,0,0,4,34,mancano marcatori
-ITA.A,1958/59,Triestina,trv:team:17d963a57bfea4b3,34,34,0,0,4,34,mancano marcatori
-ITA.A,1959/60,Bari,trv:team:289dac5575e6222b,34,34,0,0,6,34,mancano marcatori
-ITA.A,1959/60,Genoa,trv:team:e92bbd2c7c9a21cf,34,34,0,0,1,34,mancano marcatori
-ITA.A,1959/60,Napoli,trv:team:08ecc02423f6fe5c,34,34,0,0,1,34,mancano marcatori
-ITA.A,1959/60,Padova,trv:team:9869b69166987b88,34,34,0,0,8,34,mancano marcatori
-ITA.A,1959/60,Palermo,trv:team:35c1e5a3da16d2ff,34,34,0,0,6,34,mancano marcatori
-ITA.A,1959/60,SPAL,trv:team:d87d48494f78712f,34,34,0,0,1,34,mancano marcatori
-ITA.A,1959/60,Sampdoria,trv:team:dfbe3bc2252a91dd,34,34,0,0,7,34,mancano marcatori
-ITA.A,1959/60,Vicenza,trv:team:04e73335faeab630,34,34,0,0,6,34,mancano marcatori
-ITA.A,1961/62,Atalanta,trv:team:2a66c989eeb5c512,34,34,0,0,1,34,mancano marcatori
-ITA.A,1961/62,Milan,trv:team:6df2816980ece61e,34,34,0,0,1,34,mancano marcatori
-ITA.A,1962/63,Bologna,trv:team:884f83697e84c1db,34,34,0,0,1,34,mancano marcatori
-ITA.A,1962/63,Milan,trv:team:6df2816980ece61e,34,34,0,0,1,34,mancano marcatori
-ITA.A,1962/63,Napoli,trv:team:08ecc02423f6fe5c,34,34,0,0,1,34,mancano marcatori
-ITA.A,1962/63,Palermo,trv:team:35c1e5a3da16d2ff,34,34,0,0,8,34,mancano marcatori
-ITA.A,1962/63,Sampdoria,trv:team:dfbe3bc2252a91dd,34,34,0,0,6,34,mancano marcatori
-ITA.A,1962/63,Venezia,trv:team:68586f099a11b918,34,34,0,0,6,34,mancano marcatori
-ITA.A,1962/63,Vicenza,trv:team:04e73335faeab630,34,34,0,0,5,34,mancano marcatori
-ITA.A,1963/64,Bari,trv:team:289dac5575e6222b,34,34,0,0,1,34,mancano marcatori
-ITA.A,1963/64,Genoa,trv:team:e92bbd2c7c9a21cf,34,34,0,0,1,34,mancano marcatori
+ITA.A,1957/58,Napoli,trv:team:08ecc02423f6fe5c,34,34,0,0,1,32,mancano marcatori
+ITA.A,1957/58,Sampdoria,trv:team:dfbe3bc2252a91dd,34,34,0,0,3,32,mancano marcatori
+ITA.A,1957/58,Vicenza,trv:team:04e73335faeab630,34,34,0,0,2,33,mancano marcatori
+ITA.A,1958/59,Alessandria,trv:team:e312c181053e3e78,34,34,0,0,1,32,mancano marcatori
+ITA.A,1958/59,Padova,trv:team:9869b69166987b88,34,34,0,0,4,32,mancano marcatori
+ITA.A,1958/59,Roma,trv:team:375315d9202d8a54,34,34,0,0,1,3,mancano marcatori
+ITA.A,1958/59,Sampdoria,trv:team:dfbe3bc2252a91dd,34,34,0,0,4,32,mancano marcatori
+ITA.A,1958/59,Triestina,trv:team:17d963a57bfea4b3,34,34,0,0,4,32,mancano marcatori
+ITA.A,1959/60,Bari,trv:team:289dac5575e6222b,34,34,0,0,6,32,mancano marcatori
+ITA.A,1959/60,Genoa,trv:team:e92bbd2c7c9a21cf,34,34,0,0,1,32,mancano marcatori
+ITA.A,1959/60,Napoli,trv:team:08ecc02423f6fe5c,34,34,0,0,1,32,mancano marcatori
+ITA.A,1959/60,Padova,trv:team:9869b69166987b88,34,34,0,0,8,32,mancano marcatori
+ITA.A,1959/60,Palermo,trv:team:35c1e5a3da16d2ff,34,34,0,0,6,32,mancano marcatori
+ITA.A,1959/60,SPAL,trv:team:d87d48494f78712f,34,34,0,0,1,32,mancano marcatori
+ITA.A,1959/60,Sampdoria,trv:team:dfbe3bc2252a91dd,34,34,0,0,7,32,mancano marcatori
+ITA.A,1959/60,Vicenza,trv:team:04e73335faeab630,34,34,0,0,6,32,mancano marcatori
+ITA.A,1961/62,Atalanta,trv:team:2a66c989eeb5c512,34,34,0,0,1,33,mancano marcatori
+ITA.A,1961/62,Milan,trv:team:6df2816980ece61e,34,34,0,0,1,32,mancano marcatori
+ITA.A,1962/63,Bologna,trv:team:884f83697e84c1db,34,34,0,0,1,32,mancano marcatori
+ITA.A,1962/63,Milan,trv:team:6df2816980ece61e,34,34,0,0,1,33,mancano marcatori
+ITA.A,1962/63,Napoli,trv:team:08ecc02423f6fe5c,34,34,0,0,1,33,mancano marcatori
+ITA.A,1962/63,Palermo,trv:team:35c1e5a3da16d2ff,34,34,0,0,8,32,mancano marcatori
+ITA.A,1962/63,Sampdoria,trv:team:dfbe3bc2252a91dd,34,34,0,0,6,32,mancano marcatori
+ITA.A,1962/63,Venezia,trv:team:68586f099a11b918,34,34,0,0,6,32,mancano marcatori
+ITA.A,1962/63,Vicenza,trv:team:04e73335faeab630,34,34,0,0,5,32,mancano marcatori
+ITA.A,1963/64,Bari,trv:team:289dac5575e6222b,34,34,0,0,1,33,mancano marcatori
+ITA.A,1963/64,Genoa,trv:team:e92bbd2c7c9a21cf,34,34,0,0,1,33,mancano marcatori
 ITA.A,1963/64,Lazio,trv:team:002b5cd5a29a5ea5,34,34,0,0,1,34,mancano marcatori
-ITA.A,1963/64,Messina,trv:team:d55ae697d5fd5484,34,34,0,0,1,34,mancano marcatori
-ITA.A,1963/64,Sampdoria,trv:team:dfbe3bc2252a91dd,34,34,0,0,2,34,mancano marcatori
-ITA.A,1963/64,Vicenza,trv:team:04e73335faeab630,34,34,0,0,2,34,mancano marcatori
+ITA.A,1963/64,Messina,trv:team:d55ae697d5fd5484,34,34,0,0,1,33,mancano marcatori
+ITA.A,1963/64,Sampdoria,trv:team:dfbe3bc2252a91dd,34,34,0,0,2,32,mancano marcatori
+ITA.A,1963/64,Vicenza,trv:team:04e73335faeab630,34,34,0,0,2,33,mancano marcatori
 ITA.A,1964/65,Bologna,trv:team:884f83697e84c1db,34,34,0,1,0,34,risultato da chiarire
-ITA.A,1964/65,Cagliari,trv:team:225ae1c7f764dd0d,34,34,0,1,0,34,risultato da chiarire
+ITA.A,1964/65,Cagliari,trv:team:225ae1c7f764dd0d,34,34,0,1,0,33,risultato da chiarire
 ITA.A,1964/65,Foggia,trv:team:1f5da13a452a4e09,34,34,0,0,4,34,mancano marcatori
-ITA.A,1964/65,Sampdoria,trv:team:dfbe3bc2252a91dd,34,34,0,0,3,34,mancano marcatori
+ITA.A,1964/65,Sampdoria,trv:team:dfbe3bc2252a91dd,34,34,0,0,3,33,mancano marcatori
 ITA.A,1964/65,Vicenza,trv:team:04e73335faeab630,34,34,0,0,3,34,mancano marcatori
 ITA.A,1965/66,Atalanta,trv:team:2a66c989eeb5c512,34,34,0,0,1,34,mancano marcatori
 ITA.A,1965/66,Bologna,trv:team:884f83697e84c1db,34,34,0,1,0,34,risultato da chiarire
@@ -5747,6 +5731,6 @@ ITA.CH,1928/29,Padova,trv:team:9869b69166987b88,,30,,1,0,28,numero atteso non no
 ITA.CH,1928/29,Pro Patria,trv:team:e0e6fdc78848cc99,,30,,1,0,28,numero atteso non noto
 ITA.CH,1928/29,Venezia,trv:team:68586f099a11b918,,30,,0,1,30,numero atteso non noto
 ITA.CH,1945/46,Andrea Doria,trv:team:563ca8bd7eef6e56,,0,,0,0,0,nessuna partita
-ITA.CH,1945/46,Bari,trv:team:289dac5575e6222b,,34,,0,1,34,numero atteso non noto
-ITA.CH,1945/46,Milan,trv:team:6df2816980ece61e,,31,,0,1,31,numero atteso non noto
+ITA.CH,1945/46,Bari,trv:team:289dac5575e6222b,,34,,0,1,30,numero atteso non noto
+ITA.CH,1945/46,Milan,trv:team:6df2816980ece61e,,31,,0,1,30,numero atteso non noto
 ITA.CH,1945/46,Pisa,trv:team:6e8a78d2a31cc0a6,,0,,0,0,0,nessuna partita

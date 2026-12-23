@@ -122,12 +122,47 @@ Ordine completo del lavoro in `GLOBAL_HISTORY_MASTER_PLAN.md`.
 
 **Prossimo passo**: coppe inglesi; Roma in lettura; partite attese delle coppe.
 
+## 23 dicembre 2026 (direttiva «tutte le squadre»)
+
+**Fatto**
+- **Censimento**: 584 club negli elenchi delle massime divisioni (Italia 179, Inghilterra 65, Spagna 63, Germania 199, Francia 78), 10.302 partecipazioni, lette dove possibile due volte da voci diverse. Un club senza dati resta visibile con zero.
+- **Identità**: 41 società distinte dalla loro erede, 10 con due elementi, 2 errori di fonte. 15.608 righe di partita restituite alla società che giocava quell'anno.
+- **Matrici per club, equità, registro delle fonti, coda**: `HISTORICAL_CLUB_*.md/.csv`, `HISTORICAL_ACQUISITION_*`. La notorietà non entra nel calcolo; la coda tiene conto di quanto hanno reso le voci già lette.
+- **Coppe**: ogni stagione di un club in una coppa nazionale deve finire con una sfida persa o con la coppa vinta (`cup_run`): 9.854 percorsi chiusi su 10.620. Per le coppe UEFA con gironi le partite attese vengono dal regolamento, preliminari a parte: 54 edizioni; in tutto 601 edizioni su 1.281 hanno un numero atteso.
+- **Voci lette guidate dalla coda**: 1.969 nuove voci di stagione. I cinque Paesi e le coppe:
+
+| Dato (partite) | Prima | Ora |
+|---|---|---|
+| Con tutti i marcatori | 245.661 | 246.712 |
+| Con i due undici | 43.061 | 43.726 |
+| Con l'arbitro | 166.513 | 172.991 |
+| Con lo stadio | 189.338 | 197.610 |
+| Con gli spettatori | 212.765 | 214.488 |
+
+- **Roma**: 1.186 partite del sito integrate; la formazione arriva anche a 70 avversarie su 81.
+- **Parità automatica** (`parity`): ogni ricostruzione è confrontata, edizione per edizione e fonte per fonte, con l'ultima accettata (`data/history/warehouse_baseline.json.gz`). I cali di questo giro sono spiegati uno per uno in `parity_exceptions.csv`: doppioni riuniti e discordanze nuove tra fonti.
+
+**Errori trovati e corretti**
+- «Welsh League Cup» letta come Coppa di Lega inglese; il Sunderland escluso perché il nome contiene «under».
+- Il punteggio dei rigori scritto come risultato da una fonte.
+- Partite dei gironi segnate come preliminari (e viceversa): ora decide la data.
+- Voci con il nome storico del club («Olympique Gymnaste Club de Nice», «Atlético Aviación») scaricate ma non attribuite.
+- Club doppi senza identificatore («Real Madrid» di un elenco senza collegamenti): riuniti solo con nome intero e Paese uguali, mai con due partite nello stesso giorno.
+
+**Resta aperto**
+- 12 club senza nessuna partita (10 del campionato italiano prima del 1926, 2 tedeschi).
+- Marcatori di First Division, Division 1 francese e Liga prima degli anni Duemila: nessuna fonte libera che copra molti club insieme trovata finora.
+- 45 casi di partite prima della fondazione dichiarata e 8 dopo la cessazione, 13 club senza elemento, 102 abbinati per nome: `HISTORICAL_CLUB_IDENTITY_AUDIT.md`.
+- Coppa Italia, FA Cup, League Cup e Coupe de France: numero di partite attese non stabilito.
+
+**Prossimo passo**: la coda, dalle voci inglesi dei club spagnoli; Roma in lettura.
+
 ## Limiti e costi misurati
 
 | Voce | Misura |
 |---|---|
-| Magazzino `history.duckdb` | circa 290 MB, ricostruito in circa quattro minuti e mezzo |
+| Magazzino `history.duckdb` | circa 330 MB, ricostruito in circa sei minuti |
 | Cache scaricata (voci e file fissati) | non versionata; si rifà con `fetch` |
-| File versionati in `data/history` | circa 14 MB (revisioni, elementi, tabelle controllate) |
+| File versionati in `data/history` | circa 16 MB (revisioni, elementi, tabelle controllate) |
 | Memoria per una ricostruzione | circa 3 GB |
 | Riproducibilità | due ricostruzioni complete confrontate tabella per tabella: uguali partite, gol, formazioni, persone, club e matrice; la lettura dei marcatori discordi non aveva un ordine (2 righe di differenza), corretta e riprovata sulle due copie |

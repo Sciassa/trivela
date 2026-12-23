@@ -1,0 +1,21 @@
+kind,comp,season,source,up_to,reason
+known: matches,EUR.CWC,1977/78,,2,Cardiff-Austria Vienna andata e ritorno: «Austria Memphis» era un doppione dello stesso club
+known: scores,EUR.CWC,1977/78,,2,le stesse due partite riunite
+known: matches,FRA.CUP,2016/17,,2,"Stade Pontivyen-Stade Briochin e Belfort-Phare du Canal: due grafie dello stesso club riunite"
+known: scores,FRA.CUP,2016/17,,2,le stesse due partite riunite
+known: matches,FRA.CUP,2017/18,,1,Stade Pontivyen-Stade lavallois: due grafie dello stesso club riunite
+known: scores,FRA.CUP,2017/18,,1,la stessa partita riunita
+known: matches,FRA.CUP,2018/19,,1,Stade Pontivyen-Vignoc-Hédé-Guipel: due grafie dello stesso club riunite
+known: scores,FRA.CUP,2018/19,,1,la stessa partita riunita
+known: scorers,FRA.CUP,2018/19,,1,la stessa partita riunita
+known: matches,FRA.CUP,2022/23,,1,US Grégorienne-Stade Pontivyen: due grafie dello stesso club riunite
+known: scores,FRA.CUP,2022/23,,1,la stessa partita riunita
+known: scores,ENG.FAC,1967/68,,1,Leicester-Manchester City 4-3 e Reading-Manchester City 0-7: la voce italiana scrive un altro risultato e la discordanza resta aperta
+known: scores,ENG.FAC,1986/87,,2,Everton-Bradford City ed Everton-Wimbledon: la voce italiana scrive le squadre invertite e la discordanza resta aperta
+known: scores,ENG.LC,1995/96,,1,Crystal Palace-Southend 2-0: la voce italiana scrive 4-2 (la somma delle due gare) e la discordanza resta aperta
+known: matches,FRA.CUP,1960/61,,1,Monaco-Belfort 1-0: la voce francese e quella italiana raccontano la stessa partita
+known: scores,FRA.CUP,1960/61,,1,la stessa partita riunita
+known: matches,FRA.CUP,2014/15,,1,Noisy-le-Sec-Tefana 2-1: due grafie dello stesso club riunite
+known: scores,FRA.CUP,2014/15,,1,la stessa partita riunita
+told: goals,GER.CUP,1975/76,wikipedia_it_clubs_abroad,3,"Mainz-Röchling Völklingen 1-2: la stessa partita letta in due voci della stessa fonte, contata una volta"
+told: matches,GER.CUP,1975/76,wikipedia_it_clubs_abroad,1,"Mainz-Röchling Völklingen 1-2: la stessa partita letta in due voci della stessa fonte, contata una volta"

@@ -7,6 +7,10 @@ description: Aggiungere o correggere un lettore del magazzino storico di MANITA 
 
 Prima si fa l'audit della fonte (`manita-source-audit`). Il magazzino è sperimentale: niente pacchetti, baseline, release o PR verso `main` da qui.
 
+## 0. Che cosa leggere
+
+L'ordine lo dà la coda (`docs/history/HISTORICAL_ACQUISITION_QUEUE.csv`), mai la fama di una squadra. Una fonte per tutto un campionato viene prima di quella di un club. `python -m trivela_data.global_history queue-pin` legge le prime voci della coda. Dopo l'integrazione si misura quanti **altri** club ne hanno guadagnato.
+
 ## 1. Scrivere il lettore
 
 1. Una riga in `global_history/sources.csv`: licenza, verdetto (`publishable` o `verify_only`) e soprattutto **`origin`**. Due archivi copiati dallo stesso sito hanno la stessa origine: non sono due testimoni.
@@ -38,7 +42,15 @@ cd data && uv run python -m trivela_data.global_history report
 
 `men` va eseguito quando ci sono persone nuove: toglie gli elementi che non sono uomini; dopo si ricostruisce.
 
+```bash
+cd data && uv run python -m trivela_data.global_history parity
+```
+
+`parity` elenca ciò che è sparito rispetto all'ultima ricostruzione accettata. Una perdita si corregge o si spiega in `data/history/parity_exceptions.csv`; poi `parity --accept`.
+
 ## 3. Criteri di accettazione
+
+- **Il censimento non cambia da solo**: `HISTORICAL_CLUB_PARTICIPATIONS.csv` ha 20 club dove il campionato era a 20. Un club nuovo «solo dalle partite» è quasi sempre un'identità sbagliata.
 
 - **Nessuna edizione oltre le attese**: `select comp, season, acquired, expected from coverage where domain = 'result' and acquired > expected` è vuota. Un'eccedenza è quasi sempre un club con due identità, mai una partita in più.
 - **Benchmark** (`docs/history/HISTORICAL_BENCHMARKS.md`): chi tornava deve tornare ancora. Un totale più alto del riferimento segnala doppioni; più basso, partite senza marcatori (colonna delle partite aperte) o un giocatore con due identità.

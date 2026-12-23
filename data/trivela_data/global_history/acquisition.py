@@ -30,8 +30,8 @@ def read_pages() -> dict[tuple[str, str], set[int]]:
     out: dict[tuple[str, str], set[int]] = defaultdict(set)
     for lang in ("en", "it", "fr", "es", "ca"):
         items = Items(lang)
-        for _asked, _final, club, y in club_articles.articles(lang):
-            if q := items.get(club):
+        for asked, final, club, y in club_articles.articles(lang):
+            if q := club_articles.owner(lang, club, items, asked, final):
                 out[lang, q].add(y)
     return out
 
@@ -82,6 +82,24 @@ def registry(con, rs: list[dict]) -> list[dict]:
     return out
 
 
+def yields(con) -> dict[tuple[str, str], dict[str, int]]:
+    """(wiki, country of the club) -> {read, useful: with at least one match}: many articles of old seasons are a squad list and nothing else, so
+    what the pages already read gave says what the next ones are worth."""
+    useful = {d for (d,) in con.execute("select distinct doc from claim.match where source_id like 'wikipedia_%_clubs%'").fetchall()}
+    land = dict(con.execute("select item, any_value(comp[1:3]) from participation where level = 'top' and item is not null group by 1").fetchall())
+    out: dict[tuple[str, str], dict[str, int]] = defaultdict(lambda: {"read": 0, "useful": 0})
+    from .readers import club_articles
+
+    for w in ("en", "it", "fr", "es", "ca"):
+        items = Items(w)
+        for asked, final, club, _y in club_articles.articles(w):
+            q = club_articles.owner(w, club, items, asked, final)
+            if c := land.get(clubs.same().get(q, (q,))[0]):
+                out[w, c]["read"] += 1
+                out[w, c]["useful"] += bool({f"{w}:{asked}", f"{w}:{final}"} & useful)
+    return out
+
+
 def queue(con) -> list[dict]:
     """Unread season articles grouped by (wiki, country of the club): for each page the matches of that club and season that lack scorers, elevens or
     substitutions. `gain` counts the opponents: one match completed serves two clubs."""
@@ -111,9 +129,11 @@ def queue(con) -> list[dict]:
                 e["no_scorers"] += g
                 e["no_lineups"] += x
                 e["useful_pages"] += k == "senza marcatori"
-    rows = []
+    rows, gave = [], yields(con)
     for e in out.values():
-        rows.append({**e, "clubs": len(e["clubs"]), "opponents": len(e["opponents"] - e["clubs"]), "gain_per_page": round(2 * e["no_scorers"] / e["pages"], 2), "state": "SOURCES_IDENTIFIED"})
+        r = gave.get((e["wiki"], e["country"]), {"read": 0, "useful": 0})
+        share = r["useful"] / r["read"] if r["read"] >= 10 else 1.0
+        rows.append({**e, "clubs": len(e["clubs"]), "opponents": len(e["opponents"] - e["clubs"]), "share": round(share, 2), "gain_per_page": round(2 * e["no_scorers"] * share / e["pages"], 2), "state": "SOURCES_IDENTIFIED"})
     return sorted(rows, key=lambda r: (-r["gain_per_page"], r["wiki"], r["country"]))
 
 
@@ -157,11 +177,14 @@ def write(con, rs: list[dict]) -> dict[str, int]:
     head = ["country", "club", "team_id", "item", "source", "url", "access", "type", "from", "to", "pages", "read", "results", "scorers", "lineups", "substitutions", "licence", "origin", "publishable", "state", "why", "last_check"]
     _csv("HISTORICAL_CLUB_SOURCE_REGISTRY.csv", head, ([r.get(h) for h in head] for r in reg))
     qs, hs = queue(con), holes(con)
-    head = ["rank", "task", "wiki", "country", "state", "pages", "useful_pages", "clubs", "opponents", "matches", "no_scorers", "no_lineups", "gain_per_page"]
+    head = ["rank", "task", "wiki", "country", "state", "pages", "useful_pages", "clubs", "opponents", "matches", "no_scorers", "no_lineups", "share", "gain_per_page"]
     _csv("HISTORICAL_ACQUISITION_QUEUE.csv", head, ([i, *(r[h] for h in head[1:])] for i, r in enumerate(qs, 1)))
     out = [AUTO, "# Piano delle acquisizioni\n\n", ("L'ordine lo dà la matrice: quante partite senza marcatori può completare una pagina non ancora letta, contate per le due squadre. La notorietà del club non entra mai nel calcolo.\n\n"
            "## Pagine già individuate e non lette\n\n| # | Che cosa | Pagine | di cui su stagioni con marcatori mancanti | Club | Avversari toccati | Partite senza marcatori | senza i due undici | Guadagno per pagina |\n|---|---|---|---|---|---|---|---|---|\n")]
     out += [f"| {i} | {r['task']} | {r['pages']} | {r['useful_pages']} | {r['clubs']} | {r['opponents']} | {r['no_scorers']} | {r['no_lineups']} | {str(r['gain_per_page']).replace('.', ',')} |\n" for i, r in enumerate(qs, 1)]
+    out.append("\n## Quanto rendono le voci già lette\n\nMolte voci delle stagioni più vecchie sono solo una rosa, senza partite: la resa misurata corregge il guadagno atteso delle prossime.\n\n"
+               "| Wikipedia | Paese del club | Voci lette | con almeno una partita | Resa |\n|---|---|---|---|---|\n")
+    out += [f"| {WIKIS[w]} | {c} | {r['read']} | {r['useful']} | {100 * r['useful'] // r['read']}% |\n" for (w, c), r in sorted(yields(con).items(), key=lambda x: -x[1]["read"]) if r["read"]]
     out.append("\n## Dove manca di più\n\nPosizioni club-partita (ogni partita conta due volte, una per squadra), massime divisioni. Qui serve una fonte che copra molti club insieme.\n\n"
                "| Competizione | Decennio | Club | Attese | Partite mancanti | Senza marcatori | Senza i due undici | Senza arbitro |\n|---|---|---|---|---|---|---|---|\n")
     out += [f"| `{r['comp']}` | {r['decade']} | {r['clubs']} | {r['expected']} | {r['missing']} | {r['no_scorers']} | {r['no_lineups']} | {r['no_referee']} |\n" for r in hs if r["no_scorers"] or r["no_lineups"]]

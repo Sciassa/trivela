@@ -1059,3 +1059,92 @@ def test_a_club_plays_only_its_own_seasons(con, monkeypatch):
     assert reconcile.spells(con, store.Register(con)) == 1
     old = con.execute("select home_id from claim.match").fetchone()[0]
     assert old != "heir" and con.execute("select qid from team where team_id = ?", [old]).fetchone() == ("Q2",) and con.execute("select count(*) from claim.match").fetchone() == (1,)
+
+
+def test_a_loss_is_seen_edition_by_edition_and_an_exception_covers_only_what_it_says():
+    from trivela_data.global_history import parity
+
+    old = {"told: goals|ITA.A|1970/71|x": 10, "told: goals|ITA.A|1971/72|x": 5}
+    new = {"told: goals|ITA.A|1970/71|x": 8, "told: goals|ITA.A|1971/72|x": 50}
+    assert parity.losses(old, new, {}) == [("told: goals|ITA.A|1970/71|x", 10, 8)]                 # the total grew, the edition did not
+    assert parity.losses(old, new, {"told: goals|ITA.A|1970/71|x": (1, "why")}) and not parity.losses(old, new, {"told: goals|ITA.A|1970/71|x": (2, "why")})
+
+
+def test_the_view_of_a_club_never_calls_closed_what_nobody_counted(con):
+    from trivela_data.global_history import club_coverage, club_view
+
+    store.bulk(con, "team", [{"team_id": t, "kind": "club", "name": t, "anchor": "name"} for t in ("h", "a")])
+    con.execute("create table participation(comp varchar, season varchar, y integer, level varchar, team_id varchar, name varchar, status varchar)")
+    fill(con, ("transfermarkt", "1", "h", "a", 3, 1, "1970-10-01", "complete", [(0, "x", "")] * 3 + [(1, "z", "")]))
+    reconcile.run(con)
+    coverage.run(con)
+    club_coverage.run(con)
+    v = club_view.club(con, "h")
+    assert v["matches"]["held"] == 1 and v["record"]["state"] == "UNKNOWN" and v["appearances"]["state"] == "AT_LEAST"
+    con.execute("insert into participation values ('ITA.A', '1970/71', 1970, 'top', 'h', 'h', 'confirmed')")
+    club_coverage.run(con)
+    assert club_view.club(con, "h")["record"]["state"] == "AT_LEAST" and club_view.club(con, "h")["matches"]["missing"] == 29
+
+
+def test_a_page_that_never_answers_is_not_asked_for_ever(monkeypatch, tmp_path):
+    from trivela_data.global_history import asromaultras as site
+
+    asked = []
+    monkeypatch.setattr(site, "DIR", tmp_path)
+    monkeypatch.setattr(site, "TRIED", tmp_path / "tried.json")
+    monkeypatch.setattr(site, "FILE", tmp_path / "pins.json")
+    monkeypatch.setattr(site.time, "sleep", lambda _s: None)
+
+    def drop(req, timeout):
+        asked.append(req.full_url)
+        raise OSError("dropped")
+
+    monkeypatch.setattr(site.urllib.request, "urlopen", drop)
+    for _ in range(site.ENOUGH + 3):
+        site.Reader(log=lambda *_: None).get("7273RomaNapoli.html")
+    assert len(asked) == site.ENOUGH
+
+
+def test_every_reader_of_season_articles_has_both_its_sources_in_the_register():
+    import csv
+
+    from trivela_data.global_history.readers.club_articles import SOURCES
+
+    with (store.HERE / "sources.csv").open(encoding="utf-8") as f:
+        have = {r["source_id"] for r in csv.DictReader(f)}
+    assert {s + x for s in SOURCES.values() for x in ("", "_2")} <= have
+
+
+def test_a_shoot_out_written_as_the_score_is_not_a_disagreement(con):
+    fill(con, ("transfermarkt", "1", "h", "a", 0, 0, "2003-09-23", "complete", []), ("wikipedia_it_clubs_abroad", "1", "h", "a", 1, 4, "2003-09-23", "complete", [(0, "x", "")] + [(1, "y", "")] * 4))
+    con.execute("update claim.match set pen_h = 1, pen_a = 4")
+    reconcile.run(con)
+    assert con.execute("select hs, a_s, score_state from match").fetchone()[:2] == (0, 0) and con.execute("select count(*) from conflict where field = 'score'").fetchone() == (0,)
+    stats.install(con)
+    assert con.execute("select count(*) from v_goal").fetchone() == (0,)
+
+
+def test_the_article_of_a_season_belongs_to_the_club_that_wikidata_says():
+    from trivela_data.global_history.readers import club_articles
+
+    title = "Olympique Gymnaste Club de Nice 1991-1992"
+    assert club_articles.owner("it", "Olympique Gymnaste Club de Nice", {}, title) == "Q185163"
+    assert club_articles.owner("it", "Nessuno", {}, "Nessuno 1991-1992") is None
+
+
+def test_a_welsh_cup_is_not_the_english_league_cup():
+    from trivela_data.global_history.readers.club_articles import classify
+
+    assert classify(["Welsh League Cup"], None) is None and classify(["EFL Cup"], None) == "ENG.LC"
+
+
+def test_a_nameless_twin_joins_the_one_club_of_its_name_and_country(con):
+    store.bulk(con, "team", [{"team_id": "real", "kind": "club", "name": "Real Madrid", "country": "Spain", "qid": "Q8682", "anchor": "wikidata"}, {"team_id": "twin", "kind": "club", "name": "Real Madrid", "anchor": "name"},
+                             {"team_id": "o", "kind": "club", "name": "Other", "anchor": "name"}, {"team_id": "z", "kind": "club", "name": "Zeta", "anchor": "name"}])
+    fill(con, ("transfermarkt", "1", "real", "o", 1, 0, "1970-10-01", "none", []), ("transfermarkt", "2", "twin", "o", 2, 0, "1970-10-08", "none", []))
+    con.execute("update claim.match set comp = 'ESP.CUP'")
+    assert reconcile.by_name(con) == 1 and con.execute("select count(distinct home_id) from claim.match").fetchone() == (1,)
+    con.execute("update claim.match set home_id = 'twin', away_id = 'z', date = '1970-10-01' where key = '2'")      # two matches on one day: two clubs
+    assert reconcile.by_name(con) == 0
+    con.execute("update claim.match set comp = 'FRA.CUP', date = '1970-10-08' where key = '2'")                    # another country
+    assert reconcile.by_name(con) == 0

@@ -1,0 +1,767 @@
+comp,year,club,team_id,state
+ENG.FAC,1888,Everton,trv:team:22847b9cebe0847f,absent
+ENG.FAC,1898,Blackburn Rovers,trv:team:f6f4278f762dbb96,absent
+ENG.FAC,1899,Glossop,trv:team:f5e218d699f6a6a6,absent
+ENG.FAC,1899,Newcastle United,trv:team:9010d239122c1545,open
+ENG.FAC,1908,Chelsea,trv:team:ef8906e3d7754abf,groups
+ENG.FAC,1914,Manchester City,trv:team:8dffa86aaa3b33aa,open
+ENG.FAC,1921,Birmingham,trv:team:098460cd7641d3d5,absent
+ENG.FAC,1923,Nottingham Forest,trv:team:320c6d54c639c53b,absent
+ENG.FAC,1936,Birmingham,trv:team:098460cd7641d3d5,absent
+ENG.FAC,1967,Leicester City,trv:team:68ba864f4bd7b1e9,groups
+ENG.FAC,1967,Manchester City,trv:team:8dffa86aaa3b33aa,open
+ENG.FAC,1970,Everton,trv:team:22847b9cebe0847f,groups
+ENG.FAC,1972,Arsenal,trv:team:d4b43d3c6cb743aa,groups
+ENG.FAC,1973,Leicester City,trv:team:68ba864f4bd7b1e9,groups
+ENG.FAC,1986,Wimbledon,trv:team:a029d047fc7809c8,groups
+ENG.FAC,1987,Coventry City,trv:team:3f74599e079e335a,open
+ENG.FAC,1999,Manchester United,trv:team:cf085ee4cb66fa82,absent
+ENG.FAC,2017,Leicester City,trv:team:68ba864f4bd7b1e9,groups
+ENG.LC,1960,Arsenal,trv:team:d4b43d3c6cb743aa,absent
+ENG.LC,1960,Sheffield Wednesday,trv:team:cc3883dec1d5d202,absent
+ENG.LC,1960,Tottenham Hotspur,trv:team:b88d1486e3971408,absent
+ENG.LC,1960,West Bromwich Albion,trv:team:bc0c52d7546c43fc,absent
+ENG.LC,1960,Wolverhampton Wanderers,trv:team:d730847be44d8b12,absent
+ENG.LC,1961,Arsenal,trv:team:d4b43d3c6cb743aa,absent
+ENG.LC,1961,Burnley,trv:team:03e1f4a6eb5a6c6c,absent
+ENG.LC,1961,Chelsea,trv:team:ef8906e3d7754abf,absent
+ENG.LC,1961,Everton,trv:team:22847b9cebe0847f,absent
+ENG.LC,1961,Manchester United,trv:team:cf085ee4cb66fa82,absent
+ENG.LC,1961,Sheffield Wednesday,trv:team:cc3883dec1d5d202,absent
+ENG.LC,1961,Tottenham Hotspur,trv:team:b88d1486e3971408,absent
+ENG.LC,1961,West Bromwich Albion,trv:team:bc0c52d7546c43fc,absent
+ENG.LC,1961,Wolverhampton Wanderers,trv:team:d730847be44d8b12,absent
+ENG.LC,1962,Arsenal,trv:team:d4b43d3c6cb743aa,absent
+ENG.LC,1962,Burnley,trv:team:03e1f4a6eb5a6c6c,absent
+ENG.LC,1962,Everton,trv:team:22847b9cebe0847f,absent
+ENG.LC,1962,Ipswich Town,trv:team:6334db99af951d57,absent
+ENG.LC,1962,Liverpool,trv:team:6ecb90d2f614820e,absent
+ENG.LC,1962,Manchester United,trv:team:cf085ee4cb66fa82,absent
+ENG.LC,1962,Nottingham Forest,trv:team:320c6d54c639c53b,absent
+ENG.LC,1962,Sheffield Wednesday,trv:team:cc3883dec1d5d202,absent
+ENG.LC,1962,Tottenham Hotspur,trv:team:b88d1486e3971408,absent
+ENG.LC,1962,West Bromwich Albion,trv:team:bc0c52d7546c43fc,absent
+ENG.LC,1962,Wolverhampton Wanderers,trv:team:d730847be44d8b12,absent
+ENG.LC,1963,Arsenal,trv:team:d4b43d3c6cb743aa,absent
+ENG.LC,1963,Burnley,trv:team:03e1f4a6eb5a6c6c,absent
+ENG.LC,1963,Everton,trv:team:22847b9cebe0847f,absent
+ENG.LC,1963,Liverpool,trv:team:6ecb90d2f614820e,absent
+ENG.LC,1963,Manchester United,trv:team:cf085ee4cb66fa82,absent
+ENG.LC,1963,Nottingham Forest,trv:team:320c6d54c639c53b,absent
+ENG.LC,1963,Sheffield Wednesday,trv:team:cc3883dec1d5d202,absent
+ENG.LC,1963,Tottenham Hotspur,trv:team:b88d1486e3971408,absent
+ENG.LC,1963,West Bromwich Albion,trv:team:bc0c52d7546c43fc,absent
+ENG.LC,1963,Wolverhampton Wanderers,trv:team:d730847be44d8b12,absent
+ENG.LC,1964,Arsenal,trv:team:d4b43d3c6cb743aa,absent
+ENG.LC,1964,Burnley,trv:team:03e1f4a6eb5a6c6c,absent
+ENG.LC,1964,Everton,trv:team:22847b9cebe0847f,absent
+ENG.LC,1964,Liverpool,trv:team:6ecb90d2f614820e,absent
+ENG.LC,1964,Manchester United,trv:team:cf085ee4cb66fa82,absent
+ENG.LC,1964,Nottingham Forest,trv:team:320c6d54c639c53b,absent
+ENG.LC,1964,Sheffield Wednesday,trv:team:cc3883dec1d5d202,absent
+ENG.LC,1964,Tottenham Hotspur,trv:team:b88d1486e3971408,absent
+ENG.LC,1964,West Bromwich Albion,trv:team:bc0c52d7546c43fc,absent
+ENG.LC,1964,Wolverhampton Wanderers,trv:team:d730847be44d8b12,absent
+ENG.LC,1965,Arsenal,trv:team:d4b43d3c6cb743aa,absent
+ENG.LC,1965,Chelsea,trv:team:ef8906e3d7754abf,absent
+ENG.LC,1965,Everton,trv:team:22847b9cebe0847f,absent
+ENG.LC,1965,Liverpool,trv:team:6ecb90d2f614820e,absent
+ENG.LC,1965,Manchester United,trv:team:cf085ee4cb66fa82,absent
+ENG.LC,1965,Nottingham Forest,trv:team:320c6d54c639c53b,absent
+ENG.LC,1965,Sheffield Wednesday,trv:team:cc3883dec1d5d202,absent
+ENG.LC,1965,Tottenham Hotspur,trv:team:b88d1486e3971408,absent
+ENG.LC,1966,Burnley,trv:team:03e1f4a6eb5a6c6c,open
+ENG.LC,1966,Everton,trv:team:22847b9cebe0847f,absent
+ENG.LC,1966,Liverpool,trv:team:6ecb90d2f614820e,absent
+ENG.LC,1967,Leicester City,trv:team:68ba864f4bd7b1e9,absent
+ENG.LC,1967,Manchester United,trv:team:cf085ee4cb66fa82,absent
+ENG.LC,1967,Tottenham Hotspur,trv:team:b88d1486e3971408,absent
+ENG.LC,1968,Arsenal,trv:team:d4b43d3c6cb743aa,open
+ENG.LC,1968,Manchester United,trv:team:cf085ee4cb66fa82,absent
+ENG.LC,1970,Everton,trv:team:22847b9cebe0847f,absent
+ENG.LC,1974,Liverpool,trv:team:6ecb90d2f614820e,open
+ENG.LC,1986,Luton Town,trv:team:0e797db425f2eaf5,absent
+ENG.LC,1998,Tottenham Hotspur,trv:team:b88d1486e3971408,open
+ENG.LC,2001,Middlesbrough,trv:team:35022868ed19ba9d,open
+ENG.LC,2001,Sunderland,trv:team:eae9ad17370ab094,absent
+ENG.LC,2006,Chelsea,trv:team:ef8906e3d7754abf,open
+ENG.LC,2007,Derby County,trv:team:0e10afbf1b9ea28c,open
+ESP.CUP,1930,Español,trv:team:7dd77063a209cecc,absent
+ESP.CUP,1930,Europa,trv:team:06ffd2f037684dff,absent
+ESP.CUP,1932,Alavés,trv:team:5502e188134a3479,absent
+ESP.CUP,1941,Alicante,trv:team:cf28be844260c678,absent
+ESP.CUP,1942,Sevilla,trv:team:10d6240850a29d3a,groups
+ESP.CUP,1947,Real Sociedad,trv:team:c254f32dc583005e,groups
+ESP.CUP,1948,Español,trv:team:7dd77063a209cecc,groups
+ESP.CUP,1948,Valencia,trv:team:01f2e098f7f058f6,open
+ESP.CUP,1950,Alcoyano,trv:team:99cd3ee97f4325c0,absent
+ESP.CUP,1950,Lérida,trv:team:6c13b47266af15aa,absent
+ESP.CUP,1950,Murcia,trv:team:6a507d9c43b3d830,absent
+ESP.CUP,1950,Málaga,trv:team:5f61717477f533c2,absent
+ESP.CUP,1951,Atlético Tetuán,trv:team:3da99eaa66c38940,absent
+ESP.CUP,1951,Las Palmas,trv:team:1e499996218453ff,absent
+ESP.CUP,1951,Real Gijón,trv:team:c87d3068f83ce149,absent
+ESP.CUP,1951,Real Santander,trv:team:0359b6b858f5add0,absent
+ESP.CUP,1952,Celta,trv:team:5d86c5040d680616,absent
+ESP.CUP,1952,Deportivo La Coruña,trv:team:aa19f3cf3c80ae1c,absent
+ESP.CUP,1952,Málaga,trv:team:5f61717477f533c2,absent
+ESP.CUP,1952,Zaragoza,trv:team:e973eca0cfb53a48,absent
+ESP.CUP,1953,Jaén,trv:team:52110344d4f5b7ae,absent
+ESP.CUP,1953,Osasuna,trv:team:f8dc088bdfd44e9f,absent
+ESP.CUP,1953,Oviedo,trv:team:77d53a2aa212e28d,absent
+ESP.CUP,1953,Real Gijón,trv:team:c87d3068f83ce149,absent
+ESP.CUP,1954,Alavés,trv:team:5502e188134a3479,level
+ESP.CUP,1954,Español,trv:team:7dd77063a209cecc,absent
+ESP.CUP,1954,Málaga,trv:team:5f61717477f533c2,absent
+ESP.CUP,1954,Real Santander,trv:team:0359b6b858f5add0,absent
+ESP.CUP,1954,Real Sociedad,trv:team:c254f32dc583005e,absent
+ESP.CUP,1955,Alavés,trv:team:5502e188134a3479,absent
+ESP.CUP,1955,Murcia,trv:team:6a507d9c43b3d830,absent
+ESP.CUP,1959,Oviedo,trv:team:77d53a2aa212e28d,open
+ESP.CUP,1962,Deportivo La Coruña,trv:team:aa19f3cf3c80ae1c,open
+ESP.CUP,1970,CD Málaga,trv:team:5f61717477f533c2,groups
+ESP.CUP,1970,RCD Español,trv:team:7dd77063a209cecc,level
+ESP.CUP,1970,Real Madrid,trv:team:579f749922fcbdc3,level
+ESP.CUP,1971,CD Málaga,trv:team:5f61717477f533c2,groups
+ESP.CUP,1972,CD Málaga,trv:team:5f61717477f533c2,groups
+ESP.CUP,1972,RCD Español,trv:team:7dd77063a209cecc,level
+ESP.CUP,1973,CD Málaga,trv:team:5f61717477f533c2,level
+ESP.CUP,1973,Real Gijón,trv:team:c87d3068f83ce149,level
+ESP.CUP,1974,Celta Vigo,trv:team:5d86c5040d680616,level
+ESP.CUP,1974,Real Sociedad,trv:team:c254f32dc583005e,level
+ESP.CUP,1975,UD Las Palmas,trv:team:1e499996218453ff,level
+ESP.CUP,1976,Betis,trv:team:5fb424ab748c5824,level
+ESP.CUP,1976,Hércules CF,trv:team:cf28be844260c678,level
+ESP.CUP,1977,Burgos,trv:team:837f7f83ad242765,groups
+ESP.CUP,1979,Hércules CF,trv:team:cf28be844260c678,open
+ESP.CUP,1979,RCD Español,trv:team:7dd77063a209cecc,open
+ESP.CUP,1979,UD Salamanca,trv:team:eea71ea36814af63,open
+ESP.CUP,1979,Zaragoza,trv:team:e973eca0cfb53a48,open
+ESP.CUP,1980,AD Almería,trv:team:87884bd940b5f269,absent
+ESP.CUP,1980,Betis,trv:team:5fb424ab748c5824,absent
+ESP.CUP,1980,Hércules CF,trv:team:cf28be844260c678,absent
+ESP.CUP,1980,Murcia,trv:team:6a507d9c43b3d830,absent
+ESP.CUP,1980,Osasuna,trv:team:f8dc088bdfd44e9f,absent
+ESP.CUP,1980,RCD Español,trv:team:7dd77063a209cecc,absent
+ESP.CUP,1980,UD Las Palmas,trv:team:1e499996218453ff,absent
+ESP.CUP,1980,Valencia CF,trv:team:01f2e098f7f058f6,absent
+ESP.CUP,1980,Valladolid,trv:team:81123b60c7fa5a17,absent
+ESP.CUP,1980,Zaragoza,trv:team:e973eca0cfb53a48,absent
+ESP.CUP,1981,Betis,trv:team:5fb424ab748c5824,absent
+ESP.CUP,1981,CD Castellón,trv:team:885ed7e393a3a8f5,absent
+ESP.CUP,1981,Cádiz CF,trv:team:2e1ac2be13ccd0a9,absent
+ESP.CUP,1981,Hércules CF,trv:team:cf28be844260c678,absent
+ESP.CUP,1981,Osasuna,trv:team:f8dc088bdfd44e9f,absent
+ESP.CUP,1981,RCD Español,trv:team:7dd77063a209cecc,absent
+ESP.CUP,1981,Racing de Santander,trv:team:0359b6b858f5add0,absent
+ESP.CUP,1981,Sevilla FC,trv:team:10d6240850a29d3a,absent
+ESP.CUP,1984,Elche CF,trv:team:bee1fc95ad1c58a3,absent
+ESP.CUP,1984,Osasuna,trv:team:f8dc088bdfd44e9f,absent
+ESP.CUP,1984,Racing de Santander,trv:team:0359b6b858f5add0,absent
+ESP.CUP,1984,Sevilla FC,trv:team:10d6240850a29d3a,absent
+ESP.CUP,1984,Valladolid,trv:team:81123b60c7fa5a17,absent
+ESP.CUP,1985,Betis,trv:team:5fb424ab748c5824,absent
+ESP.CUP,1985,Cádiz CF,trv:team:2e1ac2be13ccd0a9,absent
+ESP.CUP,1985,Hércules CF,trv:team:cf28be844260c678,absent
+ESP.CUP,1985,Osasuna,trv:team:f8dc088bdfd44e9f,absent
+ESP.CUP,1985,RCD Español,trv:team:7dd77063a209cecc,absent
+ESP.CUP,1985,Real Sociedad,trv:team:c254f32dc583005e,absent
+ESP.CUP,1985,UD Las Palmas,trv:team:1e499996218453ff,absent
+ESP.CUP,1985,Valencia CF,trv:team:01f2e098f7f058f6,absent
+ESP.CUP,1985,Valladolid,trv:team:81123b60c7fa5a17,absent
+ESP.CUP,1986,CE Sabadell FC,trv:team:0543d1c2b073b04d,open
+ESP.CUP,1986,Racing de Santander,trv:team:0359b6b858f5add0,level
+ESP.CUP,1986,Sevilla FC,trv:team:10d6240850a29d3a,open
+ESP.CUP,1986,Sporting de Gijón,trv:team:c87d3068f83ce149,level
+ESP.CUP,1986,UD Las Palmas,trv:team:1e499996218453ff,open
+ESP.CUP,1986,Valladolid,trv:team:81123b60c7fa5a17,open
+ESP.CUP,1999,Alavés,trv:team:5502e188134a3479,level
+ESP.CUP,1999,Real Sociedad,trv:team:c254f32dc583005e,groups
+ESP.CUP,2000,Málaga,trv:team:d4ea724e5198ce67,absent
+ESP.CUP,2000,Numancia,trv:team:0865e10c24bfc998,absent
+ESP.CUP,2000,Oviedo,trv:team:77d53a2aa212e28d,absent
+ESP.CUP,2000,Real Sociedad,trv:team:c254f32dc583005e,absent
+ESP.CUP,2000,Valladolid,trv:team:81123b60c7fa5a17,absent
+ESP.CUP,2001,Valencia,trv:team:01f2e098f7f058f6,open
+ESP.CUP,2001,Zaragoza,trv:team:e973eca0cfb53a48,level
+ESP.CUP,2002,Mallorca,trv:team:55bbc080c5f309f5,level
+ESP.CUP,2003,Albacete,trv:team:3a6ff3dd4c0914a6,absent
+ESP.CUP,2003,Athletic Bilbao,trv:team:35dd7b03b00fbead,absent
+ESP.CUP,2003,Racing Santander,trv:team:0359b6b858f5add0,absent
+ESP.CUP,2004,Albacete,trv:team:3a6ff3dd4c0914a6,absent
+ESP.CUP,2004,Espanyol,trv:team:7dd77063a209cecc,absent
+ESP.CUP,2004,Levante,trv:team:2f6b466a10688cf0,absent
+ESP.CUP,2004,Mallorca,trv:team:55bbc080c5f309f5,absent
+ESP.CUP,2004,Málaga,trv:team:d4ea724e5198ce67,absent
+ESP.CUP,2004,Racing Santander,trv:team:0359b6b858f5add0,absent
+ESP.CUP,2004,Real Sociedad,trv:team:c254f32dc583005e,absent
+ESP.CUP,2004,Valencia,trv:team:01f2e098f7f058f6,absent
+ESP.CUP,2005,Alavés,trv:team:5502e188134a3479,absent
+ESP.CUP,2005,Mallorca,trv:team:55bbc080c5f309f5,absent
+ESP.CUP,2005,Málaga,trv:team:d4ea724e5198ce67,absent
+ESP.CUP,2005,Racing Santander,trv:team:0359b6b858f5add0,absent
+ESP.CUP,2005,Real Sociedad,trv:team:c254f32dc583005e,absent
+ESP.CUP,2006,Athletic Bilbao,trv:team:35dd7b03b00fbead,absent
+ESP.CUP,2006,Espanyol,trv:team:7dd77063a209cecc,absent
+ESP.CUP,2006,Racing Santander,trv:team:0359b6b858f5add0,absent
+ESP.CUP,2006,Real Sociedad,trv:team:c254f32dc583005e,absent
+ESP.CUP,2006,Recreativo,trv:team:cb0398f9555648c3,absent
+ESP.CUP,2007,Murcia,trv:team:6a507d9c43b3d830,absent
+ESP.CUP,2013,Granada,trv:team:0e7048cc4240d27d,open
+ESP.CUP,2015,Real Madrid,trv:team:579f749922fcbdc3,open
+FRA.CUP,1932,Alès,trv:team:95f3691a6c71245e,absent
+FRA.CUP,1932,CA Paris,trv:team:74b7876fe24f5714,absent
+FRA.CUP,1932,Fives,trv:team:ceb6f76e9cfd9698,absent
+FRA.CUP,1932,Metz,trv:team:5de0c94c2153d724,absent
+FRA.CUP,1932,Olympique Lillois,trv:team:2c13ccddcfd4a190,absent
+FRA.CUP,1933,Olympique Lillois,trv:team:2c13ccddcfd4a190,open
+FRA.CUP,1935,Olympique Lillois,trv:team:2c13ccddcfd4a190,absent
+FRA.CUP,1936,Cannes,trv:team:3bc33e393b92d6fc,level
+FRA.CUP,1936,Marseille,trv:team:8842c33d93d5b22d,level
+FRA.CUP,1936,Olympique Lillois,trv:team:2c13ccddcfd4a190,absent
+FRA.CUP,1936,Sochaux,trv:team:2b30db554369b956,level
+FRA.CUP,1936,Sète,trv:team:7e2e2962888ae48f,open
+FRA.CUP,1937,Antibes,trv:team:7e6dd65c9a5fc672,absent
+FRA.CUP,1937,Cannes,trv:team:3bc33e393b92d6fc,absent
+FRA.CUP,1937,Excelsior Roubaix,trv:team:bae8a3059ff7d4fc,absent
+FRA.CUP,1937,Fives,trv:team:ceb6f76e9cfd9698,absent
+FRA.CUP,1937,Lens,trv:team:1076b0bd86bda97b,open
+FRA.CUP,1937,Olympique Lillois,trv:team:2c13ccddcfd4a190,absent
+FRA.CUP,1937,Racing Paris,trv:team:b14b330f3a408f83,absent
+FRA.CUP,1937,Racing Roubaix,trv:team:9649c5fbd87b0bc6,absent
+FRA.CUP,1937,Red Star Olympique,trv:team:10cfc40e2bf34da9,absent
+FRA.CUP,1937,Rouen,trv:team:b193b4228571c1d3,absent
+FRA.CUP,1937,Strasbourg,trv:team:6b7b14a9ef5ee2b7,absent
+FRA.CUP,1937,Sète,trv:team:7e2e2962888ae48f,absent
+FRA.CUP,1937,Valenciennes,trv:team:ec0ec771cb2fe0a3,absent
+FRA.CUP,1938,Cannes,trv:team:3bc33e393b92d6fc,level
+FRA.CUP,1938,Lens,trv:team:1076b0bd86bda97b,groups
+FRA.CUP,1938,Sochaux,trv:team:2b30db554369b956,open
+FRA.CUP,1938,Strasbourg,trv:team:6b7b14a9ef5ee2b7,absent
+FRA.CUP,1946,Saint-Étienne,trv:team:4915e55477677f4c,groups
+FRA.CUP,1946,Sète,trv:team:7e2e2962888ae48f,absent
+FRA.CUP,1947,Metz,trv:team:5de0c94c2153d724,open
+FRA.CUP,1947,Reims,trv:team:64e868c786351351,open
+FRA.CUP,1947,Strasbourg,trv:team:6b7b14a9ef5ee2b7,absent
+FRA.CUP,1948,Roubaix-Tourcoing,trv:team:a59d5c181b0317c4,open
+FRA.CUP,1948,Stade Français,trv:team:b4a3211950c1275d,absent
+FRA.CUP,1949,Strasbourg,trv:team:6b7b14a9ef5ee2b7,groups
+FRA.CUP,1959,Bordeaux,trv:team:50eeddab5d4f0fb3,absent
+FRA.CUP,1959,Lens,trv:team:1076b0bd86bda97b,absent
+FRA.CUP,1959,Lyon,trv:team:d4c70c3065e6938d,absent
+FRA.CUP,1959,Racing Paris,trv:team:b14b330f3a408f83,absent
+FRA.CUP,1959,Sedan,trv:team:f678c8a5f13ff534,absent
+FRA.CUP,1959,Sochaux,trv:team:2b30db554369b956,absent
+FRA.CUP,1959,Strasbourg,trv:team:6b7b14a9ef5ee2b7,absent
+FRA.CUP,1959,Toulon,trv:team:94d87c8592691338,absent
+FRA.CUP,1959,Toulouse,trv:team:e862d51362f09927,absent
+FRA.CUP,1959,Valenciennes,trv:team:ec0ec771cb2fe0a3,absent
+FRA.CUP,1960,Angers,trv:team:bba4c66a3ff1e75c,open
+FRA.CUP,1960,Stade Français,trv:team:b4a3211950c1275d,open
+FRA.CUP,1960,Toulouse,trv:team:e862d51362f09927,open
+FRA.CUP,1960,Troyes,trv:team:01aa45e1e3dd7fab,open
+FRA.CUP,1967,Sochaux,trv:team:2b30db554369b956,groups
+FRA.CUP,1968,Lyon,trv:team:d4c70c3065e6938d,level
+FRA.CUP,1968,Red Star,trv:team:10cfc40e2bf34da9,level
+FRA.CUP,1968,Strasbourg,trv:team:6b7b14a9ef5ee2b7,level
+FRA.CUP,1969,Bastia,trv:team:fb47bcd0d2a2515d,level
+FRA.CUP,1970,Metz,trv:team:5de0c94c2153d724,level
+FRA.CUP,1971,Monaco,trv:team:03931ab2f55606a4,level
+FRA.CUP,1972,Sochaux,trv:team:2b30db554369b956,level
+FRA.CUP,1973,Lyon,trv:team:d4c70c3065e6938d,level
+FRA.CUP,1976,Bastia,trv:team:fb47bcd0d2a2515d,groups
+FRA.CUP,1976,Lens,trv:team:1076b0bd86bda97b,level
+FRA.CUP,1977,Nancy,trv:team:01494668c9ea08da,level
+FRA.CUP,1977,Nîmes,trv:team:cdd3fa07fa06e793,level
+FRA.CUP,1978,Marseille,trv:team:8842c33d93d5b22d,level
+FRA.CUP,1978,Nantes,trv:team:d92b8337504c0177,level
+FRA.CUP,1979,Monaco,trv:team:03931ab2f55606a4,level
+FRA.CUP,1979,Sochaux,trv:team:2b30db554369b956,level
+FRA.CUP,1980,Metz,trv:team:5de0c94c2153d724,level
+FRA.CUP,1980,Paris SG,trv:team:23cab068427ddc3a,level
+FRA.CUP,1980,Sochaux,trv:team:2b30db554369b956,level
+FRA.CUP,1982,Laval,trv:team:72d9a71e13bf3f40,level
+FRA.CUP,1982,Saint-Étienne,trv:team:4915e55477677f4c,level
+FRA.CUP,1983,Rouen,trv:team:b193b4228571c1d3,open
+FRA.CUP,1984,Marseille,trv:team:8842c33d93d5b22d,level
+FRA.CUP,1985,Bastia,trv:team:fb47bcd0d2a2515d,level
+FRA.CUP,1985,Nantes,trv:team:d92b8337504c0177,groups
+FRA.CUP,1986,Auxerre,trv:team:45b4b09af4c58918,open
+FRA.CUP,1986,Brest,trv:team:a703030a8fd6ba54,level
+FRA.CUP,1986,Laval,trv:team:72d9a71e13bf3f40,level
+FRA.CUP,1987,Auxerre,trv:team:45b4b09af4c58918,level
+FRA.CUP,1987,Toulon,trv:team:94d87c8592691338,open
+FRA.CUP,1987,Toulouse,trv:team:2e546acd68f7bcb7,level
+FRA.CUP,1990,Bordeaux,trv:team:50eeddab5d4f0fb3,groups
+FRA.CUP,1991,Le Havre,trv:team:84caab25c65a398e,groups
+FRA.CUP,1991,Marseille,trv:team:8842c33d93d5b22d,open
+FRA.CUP,1995,Bastia,trv:team:fb47bcd0d2a2515d,groups
+FRA.CUP,1995,Gueugnon,trv:team:b34d42760fb3d8e4,groups
+FRA.CUP,1996,Bastia,trv:team:fb47bcd0d2a2515d,level
+FRA.CUP,1996,Lens,trv:team:1076b0bd86bda97b,level
+FRA.CUP,1996,Metz,trv:team:5de0c94c2153d724,level
+FRA.CUP,1996,Nantes,trv:team:d92b8337504c0177,groups
+FRA.CUP,1996,Nice,trv:team:b912c6b56aab976b,level
+FRA.CUP,1998,Lens,trv:team:1076b0bd86bda97b,level
+FRA.CUP,1998,Monaco,trv:team:03931ab2f55606a4,level
+FRA.CUP,1998,Toulouse,trv:team:2e546acd68f7bcb7,level
+FRA.CUP,1999,Sedan,trv:team:f678c8a5f13ff534,level
+FRA.CUP,2000,Monaco,trv:team:03931ab2f55606a4,groups
+FRA.CUP,2002,Lyon,trv:team:d4c70c3065e6938d,groups
+FRA.CUP,2002,Sedan,trv:team:f678c8a5f13ff534,level
+FRA.CUP,2003,Guingamp,trv:team:4a45c32a94a05d80,level
+FRA.CUP,2003,Lille,trv:team:8fd9f9a621304bc3,level
+FRA.CUP,2004,Ajaccio,trv:team:ec8e73cabdad7286,level
+FRA.CUP,2005,Strasbourg,trv:team:6b7b14a9ef5ee2b7,level
+FRA.CUP,2006,Nice,trv:team:b912c6b56aab976b,level
+FRA.CUP,2008,Grenoble,trv:team:839bb18250adf253,groups
+FRA.CUP,2008,Nantes,trv:team:d92b8337504c0177,absent
+FRA.CUP,2010,Arles-Avignon,trv:team:5ae1c22bfb844ac6,level
+FRA.CUP,2010,Brest,trv:team:a703030a8fd6ba54,level
+FRA.CUP,2010,Toulouse,trv:team:2e546acd68f7bcb7,groups
+FRA.CUP,2011,Bordeaux,trv:team:50eeddab5d4f0fb3,level
+FRA.CUP,2011,Evian,trv:team:da456b23d541796d,groups
+FRA.CUP,2011,Lille,trv:team:8fd9f9a621304bc3,open
+FRA.CUP,2017,Caen,trv:team:a6d54c2b3f7d7d35,groups
+FRA.CUP,2017,Troyes,trv:team:1fbd1ed12fdf6ff5,groups
+FRA.CUP,2021,Bordeaux,trv:team:50eeddab5d4f0fb3,groups
+FRA.CUP,2021,Lyon,trv:team:d4c70c3065e6938d,absent
+FRA.CUP,2023,Nantes,trv:team:d92b8337504c0177,groups
+FRA.CUP,2024,Nantes,trv:team:d92b8337504c0177,groups
+FRA.LC,1972,Ajaccio,trv:team:ec8e73cabdad7286,absent
+FRA.LC,1972,Angers,trv:team:bba4c66a3ff1e75c,absent
+FRA.LC,1972,Bastia,trv:team:fb47bcd0d2a2515d,absent
+FRA.LC,1972,Bordeaux,trv:team:50eeddab5d4f0fb3,absent
+FRA.LC,1972,Lyon,trv:team:d4c70c3065e6938d,absent
+FRA.LC,1972,Marseille,trv:team:8842c33d93d5b22d,absent
+FRA.LC,1972,Metz,trv:team:5de0c94c2153d724,absent
+FRA.LC,1972,Nancy,trv:team:01494668c9ea08da,absent
+FRA.LC,1972,Nantes,trv:team:d92b8337504c0177,absent
+FRA.LC,1972,Nice,trv:team:b912c6b56aab976b,absent
+FRA.LC,1972,Nîmes,trv:team:cdd3fa07fa06e793,absent
+FRA.LC,1972,Paris FC,trv:team:724dada5e2af1707,absent
+FRA.LC,1972,Red Star,trv:team:10cfc40e2bf34da9,absent
+FRA.LC,1972,Reims,trv:team:64e868c786351351,absent
+FRA.LC,1972,Rennes,trv:team:3a361bc5752794f4,absent
+FRA.LC,1972,Saint-Étienne,trv:team:4915e55477677f4c,absent
+FRA.LC,1972,Sedan,trv:team:f678c8a5f13ff534,absent
+FRA.LC,1972,Sochaux,trv:team:2b30db554369b956,absent
+FRA.LC,1972,Strasbourg,trv:team:6b7b14a9ef5ee2b7,absent
+FRA.LC,1972,Valenciennes,trv:team:ec0ec771cb2fe0a3,absent
+FRA.LC,1994,Bordeaux,trv:team:50eeddab5d4f0fb3,absent
+FRA.LC,1994,Cannes,trv:team:3bc33e393b92d6fc,absent
+FRA.LC,1994,Lille,trv:team:8fd9f9a621304bc3,absent
+FRA.LC,1994,Martigues,trv:team:3fc6668b6489d738,absent
+FRA.LC,1994,Metz,trv:team:5de0c94c2153d724,absent
+FRA.LC,1994,Monaco,trv:team:03931ab2f55606a4,absent
+FRA.LC,1994,Nantes,trv:team:d92b8337504c0177,absent
+FRA.LC,1994,Nice,trv:team:b912c6b56aab976b,absent
+FRA.LC,1994,Sochaux,trv:team:2b30db554369b956,absent
+FRA.LC,1994,Strasbourg,trv:team:6b7b14a9ef5ee2b7,absent
+FRA.LC,1995,Auxerre,trv:team:45b4b09af4c58918,open
+FRA.LC,1995,Bastia,trv:team:fb47bcd0d2a2515d,absent
+FRA.LC,1995,Cannes,trv:team:3bc33e393b92d6fc,absent
+FRA.LC,1995,Gueugnon,trv:team:b34d42760fb3d8e4,absent
+FRA.LC,1995,Guingamp,trv:team:4a45c32a94a05d80,open
+FRA.LC,1995,Le Havre,trv:team:84caab25c65a398e,open
+FRA.LC,1995,Lille,trv:team:8fd9f9a621304bc3,absent
+FRA.LC,1995,Martigues,trv:team:3fc6668b6489d738,absent
+FRA.LC,1995,Monaco,trv:team:03931ab2f55606a4,absent
+FRA.LC,1995,Montpellier,trv:team:64f65d475109f4bd,absent
+FRA.LC,1995,Nantes,trv:team:d92b8337504c0177,absent
+FRA.LC,1995,Nice,trv:team:b912c6b56aab976b,absent
+FRA.LC,1995,Strasbourg,trv:team:6b7b14a9ef5ee2b7,absent
+FRA.LC,1996,Auxerre,trv:team:45b4b09af4c58918,absent
+FRA.LC,1996,Bastia,trv:team:fb47bcd0d2a2515d,absent
+FRA.LC,1996,Caen,trv:team:a6d54c2b3f7d7d35,absent
+FRA.LC,1996,Cannes,trv:team:3bc33e393b92d6fc,absent
+FRA.LC,1996,Guingamp,trv:team:4a45c32a94a05d80,absent
+FRA.LC,1996,Lille,trv:team:8fd9f9a621304bc3,absent
+FRA.LC,1996,Marseille,trv:team:8842c33d93d5b22d,absent
+FRA.LC,1996,Metz,trv:team:5de0c94c2153d724,absent
+FRA.LC,1996,Montpellier,trv:team:64f65d475109f4bd,open
+FRA.LC,1996,Nancy,trv:team:01494668c9ea08da,absent
+FRA.LC,1996,Nantes,trv:team:d92b8337504c0177,absent
+FRA.LC,1996,Nice,trv:team:b912c6b56aab976b,absent
+FRA.LC,1997,Auxerre,trv:team:45b4b09af4c58918,open
+FRA.LC,1997,Bastia,trv:team:fb47bcd0d2a2515d,absent
+FRA.LC,1997,Cannes,trv:team:3bc33e393b92d6fc,absent
+FRA.LC,1997,Guingamp,trv:team:4a45c32a94a05d80,absent
+FRA.LC,1997,Monaco,trv:team:03931ab2f55606a4,absent
+FRA.LC,1997,Nantes,trv:team:d92b8337504c0177,absent
+FRA.LC,1997,Strasbourg,trv:team:6b7b14a9ef5ee2b7,absent
+FRA.LC,1997,Toulouse,trv:team:2e546acd68f7bcb7,absent
+FRA.LC,1998,Auxerre,trv:team:45b4b09af4c58918,absent
+FRA.LC,1998,Bastia,trv:team:fb47bcd0d2a2515d,absent
+FRA.LC,1998,Bordeaux,trv:team:50eeddab5d4f0fb3,absent
+FRA.LC,1998,Lorient,trv:team:ab40530cc4a0660e,absent
+FRA.LC,1998,Lyon,trv:team:d4c70c3065e6938d,absent
+FRA.LC,1998,Strasbourg,trv:team:6b7b14a9ef5ee2b7,absent
+FRA.LC,1999,Le Havre,trv:team:84caab25c65a398e,absent
+FRA.LC,1999,Metz,trv:team:5de0c94c2153d724,absent
+FRA.LC,1999,Sedan,trv:team:f678c8a5f13ff534,open
+FRA.LC,1999,Strasbourg,trv:team:6b7b14a9ef5ee2b7,open
+FRA.LC,1999,Troyes,trv:team:1fbd1ed12fdf6ff5,absent
+FRA.LC,2000,Bastia,trv:team:fb47bcd0d2a2515d,open
+FRA.LC,2000,Bordeaux,trv:team:50eeddab5d4f0fb3,open
+FRA.LC,2000,Toulouse,trv:team:2e546acd68f7bcb7,absent
+FRA.LC,2001,Lille,trv:team:8fd9f9a621304bc3,absent
+FRA.LC,2001,Monaco,trv:team:03931ab2f55606a4,open
+FRA.LC,2002,Sedan,trv:team:f678c8a5f13ff534,open
+FRA.LC,2003,Le Mans,trv:team:8dd0647655077187,absent
+FRA.LC,2003,Toulouse,trv:team:2e546acd68f7bcb7,absent
+FRA.LC,2005,Ajaccio,trv:team:ec8e73cabdad7286,absent
+FRA.LC,2005,Auxerre,trv:team:45b4b09af4c58918,open
+FRA.LC,2005,Le Mans,trv:team:8dd0647655077187,open
+FRA.LC,2005,Metz,trv:team:5de0c94c2153d724,absent
+FRA.LC,2005,Sochaux,trv:team:2b30db554369b956,absent
+FRA.LC,2006,Sedan,trv:team:f678c8a5f13ff534,absent
+FRA.LC,2006,Sochaux,trv:team:2b30db554369b956,absent
+FRA.LC,2008,Lille,trv:team:8fd9f9a621304bc3,level
+FRA.LC,2010,Arles-Avignon,trv:team:5ae1c22bfb844ac6,absent
+FRA.LC,2010,Brest,trv:team:a703030a8fd6ba54,absent
+FRA.LC,2010,Rennes,trv:team:3a361bc5752794f4,absent
+FRA.LC,2019,Bordeaux,trv:team:50eeddab5d4f0fb3,groups
+FRA.LC,2019,Metz,trv:team:5de0c94c2153d724,groups
+GER.CUP,1935,Berliner SV 92,trv:team:f0f9fbba51986498,absent
+GER.CUP,1935,SV Hindenburg Allenstein,trv:team:0d1b9a30398136d1,absent
+GER.CUP,1935,Stuttgarter Kickers,trv:team:6b5eac6bdb8bd6c7,absent
+GER.CUP,1935,Viktoria Stolp,trv:team:9c0f1ea7dc8804dc,absent
+GER.CUP,1936,Beuthener SuSV 09,trv:team:97a6743b40e35aaf,open
+GER.CUP,1936,Hamburger SV,trv:team:f0318ed21286b5a9,absent
+GER.CUP,1936,Spielverein 06 Kassel,trv:team:90e8813c4709840e,absent
+GER.CUP,1936,VfR Köln 04 rrh.,trv:team:97ba94ac4c9c0b33,absent
+GER.CUP,1937,Alemannia Aachen,trv:team:350ae23869ae9576,absent
+GER.CUP,1937,FC Hanau 93,trv:team:1b141afdb6b6af1d,absent
+GER.CUP,1937,Stettiner SC,trv:team:00bff432581d8d27,absent
+GER.CUP,1937,Vorwärts-Rasensport Gleiwitz,trv:team:647b2f7d6b5a865e,absent
+GER.CUP,1937,Yorck Boyen Insterburg,trv:team:5ee1afc9522e4a05,absent
+GER.CUP,1938,1. FC Schweinfurt 05,trv:team:617c50bef9a83024,absent
+GER.CUP,1938,SV Hindenburg Allenstein,trv:team:0d1b9a30398136d1,open
+GER.CUP,1938,SpVgg Sülz 07,trv:team:fccaba1208ff20a8,absent
+GER.CUP,1938,VfL Osnabrück,trv:team:d10fc932f755b5c3,absent
+GER.CUP,1938,Viktoria Stolp,trv:team:9c0f1ea7dc8804dc,absent
+GER.CUP,1938,Warnsdorfer FK,trv:team:3b693f44fd40ba53,absent
+GER.CUP,1938,Wormatia Worms,trv:team:12bac05d42d701b0,absent
+GER.CUP,1939,Kickers Offenbach,trv:team:b95634e464755699,absent
+GER.CUP,1939,Nationalsozialistische TG Graslitz,trv:team:e9fdc0ee0ae1a464,absent
+GER.CUP,1939,SC Union Oberschöneweide,trv:team:88c0c91e5192b1ed,absent
+GER.CUP,1939,VfB Königsberg,trv:team:1339cda497d900bc,absent
+GER.CUP,1939,VfL Stettin,trv:team:871dcccf52220685,absent
+GER.CUP,1940,Borussia Fulda,trv:team:d017f3404d984e36,absent
+GER.CUP,1940,FC Mülhausen 93,trv:team:258891376c18216f,absent
+GER.CUP,1940,Hannover 96,trv:team:c75a0172cadc1983,absent
+GER.CUP,1940,LSV Posen,trv:team:3d30904899eba544,absent
+GER.CUP,1940,Nationalsozialistische TG Prag,trv:team:8c0c0b343cd0783d,absent
+GER.CUP,1940,TSV 1860 München,trv:team:d9cd1a29459bb03f,absent
+GER.CUP,1940,Tennis Borussia Berlin,trv:team:43de281a8b71bd9e,absent
+GER.CUP,1940,TuS Helene Altenessen,trv:team:32cf355bab0f67f4,absent
+GER.CUP,1940,VfL Köln 1899,trv:team:9f03b5d0fb5bf604,absent
+GER.CUP,1940,VfL Neckarau,trv:team:9b7fe4b5b82c390d,absent
+GER.CUP,1941,1. FC Kaiserslautern,trv:team:f7c34cb775122d68,absent
+GER.CUP,1941,1. FC Schweinfurt 05,trv:team:617c50bef9a83024,absent
+GER.CUP,1941,FV Stadt Düdelingen,trv:team:f354f3d28197f8d1,absent
+GER.CUP,1941,First Vienna FC 1894,trv:team:235fc1cee51722c3,absent
+GER.CUP,1941,HUS Marienwerder,trv:team:b8baabed14ae9594,absent
+GER.CUP,1941,Luftwaffen-SV Boelcke Krakau,trv:team:13a5aba6d15b1d5a,absent
+GER.CUP,1941,Luftwaffen-SV Olmütz,trv:team:19f97cc00c209a09,absent
+GER.CUP,1941,Luftwaffen-SV Pütnitz,trv:team:8c697461f4eeadee,absent
+GER.CUP,1941,Planitzer SC,trv:team:4262ba65c29bfbd6,absent
+GER.CUP,1941,SG Ordnungspolizei Litzmannstadt,trv:team:30d5144974dd8211,absent
+GER.CUP,1941,SG SS Straßburg,trv:team:89b6494320210a55,absent
+GER.CUP,1941,SV Dessau 05,trv:team:8c1e8f8caa3d3839,absent
+GER.CUP,1941,SV Hamborn 07,trv:team:522426b23c765429,absent
+GER.CUP,1942,1. FC Nürnberg,trv:team:257d94eb0eea11c0,absent
+GER.CUP,1942,BSG DWM Posen,trv:team:316c311c6ef86593,absent
+GER.CUP,1942,Berliner SV 92,trv:team:f0f9fbba51986498,absent
+GER.CUP,1942,Dresdner SC,trv:team:c71711e7d63957ba,absent
+GER.CUP,1942,FV Saarbrücken,trv:team:dddccae0c8dabe73,absent
+GER.CUP,1942,Holstein Kiel,trv:team:70974a6307f6a04d,absent
+GER.CUP,1942,Militär-SV Brünn,trv:team:6877a30de90b9e8f,absent
+GER.CUP,1942,Rostocker FC 1895,trv:team:e3a41b616096fda0,absent
+GER.CUP,1942,SG Ordnungspolizei Warschau,trv:team:9b6400bbc1b9e880,absent
+GER.CUP,1942,Spielverein 06 Kassel,trv:team:90e8813c4709840e,absent
+GER.CUP,1942,TuS Neuendorf,trv:team:9b09b39bf03ec887,absent
+GER.CUP,1942,Wilhelmshaven 05,trv:team:f3b103edf644bd08,absent
+GER.CUP,1943,1. Göppinger SV,trv:team:7ce2a2cd06e192ca,absent
+GER.CUP,1943,BSG SDW Posen,trv:team:316c311c6ef86593,absent
+GER.CUP,1943,Duisburger SpV,trv:team:40f90958329f665b,absent
+GER.CUP,1943,Germania Königshütte,trv:team:309766b9400eaa9a,absent
+GER.CUP,1943,Heeres-SV Groß Born,trv:team:814b957a9ad5c096,absent
+GER.CUP,1943,KSG FV/AK Saarbrücken,trv:team:a6c1f3a54c46505a,absent
+GER.CUP,1943,LSV Rerick,trv:team:2ef545a3a4d878a4,absent
+GER.CUP,1943,Luftwaffen-SV Danzig,trv:team:13e28ccd291c99ce,absent
+GER.CUP,1943,Luftwaffen-SV Mölders Krakau,trv:team:8931426c7617c596,absent
+GER.CUP,1943,Luftwaffen-SV Rerik,trv:team:719e74cf5b4e5d6d,absent
+GER.CUP,1943,MSV Brno,trv:team:ab3e58c02366c92c,absent
+GER.CUP,1943,Nationalsozialistische TG Brüx,trv:team:72dc46f6a20779e3,absent
+GER.CUP,1943,STC Hirschberg,trv:team:94a9793730223d12,absent
+GER.CUP,1943,SV Dessau 05,trv:team:8c1e8f8caa3d3839,absent
+GER.CUP,1943,SpV,trv:team:4f733a544ae058df,absent
+GER.CUP,1943,TuS Neuendorf,trv:team:9b09b39bf03ec887,absent
+GER.CUP,1943,VfL Köln,trv:team:9f03b5d0fb5bf604,absent
+GER.CUP,1943,Wehrmacht-SV Celle,trv:team:331017f58c7122d3,absent
+GER.CUP,1952,1. FC Kaiserslautern,trv:team:f7c34cb775122d68,absent
+GER.CUP,1952,1. FC Köln,trv:team:60eb551dc004b636,absent
+GER.CUP,1952,Holstein Kiel,trv:team:70974a6307f6a04d,absent
+GER.CUP,1952,SC Union 06 Berlin,trv:team:78f20362ea34df4a,absent
+GER.CUP,1953,Berliner SV 92,trv:team:f0f9fbba51986498,absent
+GER.CUP,1953,Eintracht Frankfurt,trv:team:856940c93be7a0dd,absent
+GER.CUP,1953,Hannover 96,trv:team:c75a0172cadc1983,absent
+GER.CUP,1954,BFC Viktoria 1889,trv:team:8eb6e9bc2a1cf96a,absent
+GER.CUP,1954,Rot-Weiss Essen,trv:team:f82fa81a2a8d9bd3,absent
+GER.CUP,1954,SSV Reutlingen 05,trv:team:b5f43365d413aaec,absent
+GER.CUP,1954,SV Sodingen,trv:team:984ad7c4e9512192,absent
+GER.CUP,1954,VfR Wormatia Worms,trv:team:12bac05d42d701b0,absent
+GER.CUP,1956,1. FC Kaiserslautern,trv:team:f7c34cb775122d68,absent
+GER.CUP,1956,1. FC Nürnberg,trv:team:257d94eb0eea11c0,absent
+GER.CUP,1956,Borussia Dortmund,trv:team:ec74432a68294cdd,absent
+GER.CUP,1956,Duisburger SpV,trv:team:4f733a544ae058df,absent
+GER.CUP,1956,Hertha BSC,trv:team:2ac3e49a2a3509af,absent
+GER.CUP,1956,Holstein Kiel,trv:team:70974a6307f6a04d,absent
+GER.CUP,1958,1. FC Köln,trv:team:60eb551dc004b636,absent
+GER.CUP,1958,Eintracht Frankfurt,trv:team:856940c93be7a0dd,open
+GER.CUP,1958,FK Pirmasens,trv:team:7aa578cf5708604c,absent
+GER.CUP,1958,Kickers Offenbach,trv:team:b95634e464755699,absent
+GER.CUP,1958,SC Tasmania 1900 Berlin,trv:team:df3b56347965f550,absent
+GER.CUP,1958,Werder Bremen,trv:team:fa9c3dffd1f261b3,absent
+GER.CUP,1958,Westfalia Herne,trv:team:6ad701e8657f8924,absent
+GER.CUP,1959,1. FC Köln,trv:team:60eb551dc004b636,absent
+GER.CUP,1959,Borussia Neunkirchen,trv:team:02eebbd860b3c4b9,absent
+GER.CUP,1959,SC Tasmania 1900 Berlin,trv:team:df3b56347965f550,absent
+GER.CUP,1959,Werder Bremen,trv:team:fa9c3dffd1f261b3,absent
+GER.CUP,1959,Westfalia Herne,trv:team:6ad701e8657f8924,absent
+GER.CUP,1960,1. FC Nürnberg,trv:team:257d94eb0eea11c0,absent
+GER.CUP,1960,Borussia Dortmund,trv:team:ec74432a68294cdd,absent
+GER.CUP,1960,Borussia Neunkirchen,trv:team:02eebbd860b3c4b9,absent
+GER.CUP,1960,Eintracht Frankfurt,trv:team:856940c93be7a0dd,groups
+GER.CUP,1960,Hamburger SV,trv:team:f0318ed21286b5a9,absent
+GER.CUP,1960,Hertha BSC,trv:team:2ac3e49a2a3509af,absent
+GER.CUP,1961,Borussia Neunkirchen,trv:team:02eebbd860b3c4b9,absent
+GER.CUP,1961,FK Pirmasens,trv:team:7aa578cf5708604c,absent
+GER.CUP,1961,Hamburger SV,trv:team:f0318ed21286b5a9,absent
+GER.CUP,1961,Werder Bremen,trv:team:fa9c3dffd1f261b3,absent
+GER.CUP,1962,1. FC Kaiserslautern,trv:team:f7c34cb775122d68,absent
+GER.CUP,1962,1. FC Köln,trv:team:60eb551dc004b636,absent
+GER.CUP,1962,Hertha BSC,trv:team:2ac3e49a2a3509af,absent
+GER.CUP,1969,Werder Bremen,trv:team:fa9c3dffd1f261b3,level
+GER.CUP,1976,Karlsruher SC,trv:team:f9eae750dfe19f97,open
+GER.CUP,2001,Energie Cottbus,trv:team:d130060a6f181dee,groups
+GER.CUP,2006,Alemannia Aachen,trv:team:350ae23869ae9576,groups
+GER.CUP,2009,VfL Wolfsburg,trv:team:d727bf937bc5b9d3,groups
+ITA.CUP,1957,Alessandria,trv:team:e312c181053e3e78,groups
+ITA.CUP,1957,Atalanta,trv:team:2a66c989eeb5c512,absent
+ITA.CUP,1957,Bologna,trv:team:884f83697e84c1db,groups
+ITA.CUP,1957,Genoa,trv:team:e92bbd2c7c9a21cf,level
+ITA.CUP,1957,Hellas Verona,trv:team:c9aa1f4b7e5f1607,absent
+ITA.CUP,1957,Internazionale,trv:team:b3fd9d1ce36adbdd,groups
+ITA.CUP,1957,Napoli,trv:team:08ecc02423f6fe5c,groups
+ITA.CUP,1957,Vicenza,trv:team:04e73335faeab630,groups
+ITA.CUP,1958,Alessandria,trv:team:e312c181053e3e78,groups
+ITA.CUP,1958,Bologna,trv:team:884f83697e84c1db,open
+ITA.CUP,1958,Milan,trv:team:6df2816980ece61e,groups
+ITA.CUP,1958,Padova,trv:team:9869b69166987b88,groups
+ITA.CUP,1958,Triestina,trv:team:17d963a57bfea4b3,absent
+ITA.CUP,1958,Udinese,trv:team:b62318f4d248fbd3,absent
+ITA.CUP,1960,Torino,trv:team:33cdf99bd1d24472,groups
+ITA.CUP,1961,Juventus,trv:team:102c309cc02ba5b1,groups
+ITA.CUP,1962,Mantova,trv:team:1d972fdbdad7fb76,level
+ITA.CUP,1962,Modena,trv:team:7bd7cb2537c8b60c,absent
+ITA.CUP,1962,Vicenza,trv:team:04e73335faeab630,absent
+ITA.CUP,1963,Modena,trv:team:7bd7cb2537c8b60c,absent
+ITA.CUP,1963,Sampdoria,trv:team:dfbe3bc2252a91dd,absent
+ITA.CUP,1963,Vicenza,trv:team:04e73335faeab630,absent
+ITA.CUP,1964,Sampdoria,trv:team:dfbe3bc2252a91dd,open
+ITA.CUP,1964,Vicenza,trv:team:04e73335faeab630,absent
+ITA.CUP,1965,Sampdoria,trv:team:dfbe3bc2252a91dd,absent
+ITA.CUP,1966,Roma,trv:team:375315d9202d8a54,level
+ITA.CUP,1967,Bologna,trv:team:884f83697e84c1db,groups
+ITA.CUP,1967,Internazionale,trv:team:b3fd9d1ce36adbdd,groups
+ITA.CUP,1967,Milan,trv:team:6df2816980ece61e,level
+ITA.CUP,1967,Torino,trv:team:33cdf99bd1d24472,level
+ITA.CUP,1968,Atalanta,trv:team:2a66c989eeb5c512,level
+ITA.CUP,1968,Cagliari,trv:team:225ae1c7f764dd0d,groups
+ITA.CUP,1968,Fiorentina,trv:team:97ff34e07763cf11,level
+ITA.CUP,1968,Internazionale,trv:team:b3fd9d1ce36adbdd,level
+ITA.CUP,1968,Napoli,trv:team:08ecc02423f6fe5c,groups
+ITA.CUP,1968,Pisa,trv:team:6e8a78d2a31cc0a6,groups
+ITA.CUP,1968,Roma,trv:team:375315d9202d8a54,level
+ITA.CUP,1968,Sampdoria,trv:team:dfbe3bc2252a91dd,groups
+ITA.CUP,1969,Bologna,trv:team:884f83697e84c1db,open
+ITA.CUP,1969,Brescia,trv:team:3f3e382b230fffeb,groups
+ITA.CUP,1969,Lazio,trv:team:002b5cd5a29a5ea5,groups
+ITA.CUP,1969,Milan,trv:team:6df2816980ece61e,level
+ITA.CUP,1969,Vicenza,trv:team:04e73335faeab630,groups
+ITA.CUP,1970,Foggia,trv:team:1f5da13a452a4e09,groups
+ITA.CUP,1970,Hellas Verona,trv:team:c9aa1f4b7e5f1607,groups
+ITA.CUP,1970,Internazionale,trv:team:b3fd9d1ce36adbdd,groups
+ITA.CUP,1970,Juventus,trv:team:102c309cc02ba5b1,level
+ITA.CUP,1970,Milan,trv:team:6df2816980ece61e,groups
+ITA.CUP,1970,Napoli,trv:team:08ecc02423f6fe5c,groups
+ITA.CUP,1970,Sampdoria,trv:team:dfbe3bc2252a91dd,level
+ITA.CUP,1970,Varese,trv:team:e3192b5dd310bd85,groups
+ITA.CUP,1970,Vicenza,trv:team:04e73335faeab630,groups
+ITA.CUP,1971,Bologna,trv:team:884f83697e84c1db,groups
+ITA.CUP,1971,Cagliari,trv:team:225ae1c7f764dd0d,level
+ITA.CUP,1971,Fiorentina,trv:team:97ff34e07763cf11,groups
+ITA.CUP,1971,Juventus,trv:team:102c309cc02ba5b1,groups
+ITA.CUP,1971,Mantova,trv:team:1d972fdbdad7fb76,groups
+ITA.CUP,1971,Milan,trv:team:6df2816980ece61e,level
+ITA.CUP,1971,Napoli,trv:team:08ecc02423f6fe5c,groups
+ITA.CUP,1971,Varese,trv:team:e3192b5dd310bd85,level
+ITA.CUP,1971,Vicenza,trv:team:04e73335faeab630,groups
+ITA.CUP,1972,Bologna,trv:team:884f83697e84c1db,groups
+ITA.CUP,1972,Cagliari,trv:team:225ae1c7f764dd0d,groups
+ITA.CUP,1972,Fiorentina,trv:team:97ff34e07763cf11,groups
+ITA.CUP,1972,Hellas Verona,trv:team:c9aa1f4b7e5f1607,level
+ITA.CUP,1972,Lazio,trv:team:002b5cd5a29a5ea5,groups
+ITA.CUP,1972,Milan,trv:team:6df2816980ece61e,level
+ITA.CUP,1972,Napoli,trv:team:08ecc02423f6fe5c,groups
+ITA.CUP,1972,Palermo,trv:team:35c1e5a3da16d2ff,level
+ITA.CUP,1972,Roma,trv:team:375315d9202d8a54,level
+ITA.CUP,1972,Ternana,trv:team:d8518b2815390c3d,groups
+ITA.CUP,1973,Cagliari,trv:team:225ae1c7f764dd0d,groups
+ITA.CUP,1973,Cesena,trv:team:8c6bd44fc395fa1d,groups
+ITA.CUP,1973,Foggia,trv:team:1f5da13a452a4e09,groups
+ITA.CUP,1973,Genoa,trv:team:e92bbd2c7c9a21cf,groups
+ITA.CUP,1973,Hellas Verona,trv:team:c9aa1f4b7e5f1607,groups
+ITA.CUP,1973,Lazio,trv:team:002b5cd5a29a5ea5,groups
+ITA.CUP,1973,Milan,trv:team:6df2816980ece61e,groups
+ITA.CUP,1973,Roma,trv:team:375315d9202d8a54,level
+ITA.CUP,1974,Ascoli,trv:team:30ac9cfbb09ba846,groups
+ITA.CUP,1974,Bologna,trv:team:884f83697e84c1db,groups
+ITA.CUP,1974,Cagliari,trv:team:225ae1c7f764dd0d,groups
+ITA.CUP,1974,Fiorentina,trv:team:97ff34e07763cf11,level
+ITA.CUP,1974,Internazionale,trv:team:b3fd9d1ce36adbdd,groups
+ITA.CUP,1974,Lazio,trv:team:002b5cd5a29a5ea5,groups
+ITA.CUP,1974,Napoli,trv:team:08ecc02423f6fe5c,groups
+ITA.CUP,1974,Roma,trv:team:375315d9202d8a54,groups
+ITA.CUP,1974,Sampdoria,trv:team:dfbe3bc2252a91dd,groups
+ITA.CUP,1974,Ternana,trv:team:d8518b2815390c3d,level
+ITA.CUP,1974,Vicenza,trv:team:04e73335faeab630,groups
+ITA.CUP,1975,Cagliari,trv:team:225ae1c7f764dd0d,groups
+ITA.CUP,1975,Cesena,trv:team:8c6bd44fc395fa1d,level
+ITA.CUP,1975,Fiorentina,trv:team:97ff34e07763cf11,level
+ITA.CUP,1975,Napoli,trv:team:08ecc02423f6fe5c,level
+ITA.CUP,1975,Sampdoria,trv:team:dfbe3bc2252a91dd,groups
+ITA.CUP,1976,Bologna,trv:team:884f83697e84c1db,groups
+ITA.CUP,1976,Catanzaro,trv:team:b08aa2f73228cfab,groups
+ITA.CUP,1976,Hellas Verona,trv:team:c9aa1f4b7e5f1607,groups
+ITA.CUP,1976,Lazio,trv:team:002b5cd5a29a5ea5,groups
+ITA.CUP,1976,Milan,trv:team:6df2816980ece61e,level
+ITA.CUP,1976,Sampdoria,trv:team:dfbe3bc2252a91dd,groups
+ITA.CUP,1977,Atalanta,trv:team:2a66c989eeb5c512,groups
+ITA.CUP,1977,Bologna,trv:team:884f83697e84c1db,groups
+ITA.CUP,1977,Fiorentina,trv:team:97ff34e07763cf11,level
+ITA.CUP,1977,Foggia,trv:team:1f5da13a452a4e09,groups
+ITA.CUP,1977,Hellas Verona,trv:team:c9aa1f4b7e5f1607,groups
+ITA.CUP,1977,Internazionale,trv:team:b3fd9d1ce36adbdd,level
+ITA.CUP,1977,Juventus,trv:team:102c309cc02ba5b1,groups
+ITA.CUP,1977,Lazio,trv:team:002b5cd5a29a5ea5,groups
+ITA.CUP,1977,Torino,trv:team:33cdf99bd1d24472,groups
+ITA.CUP,1977,Vicenza,trv:team:04e73335faeab630,groups
+ITA.CUP,1978,Ascoli,trv:team:30ac9cfbb09ba846,groups
+ITA.CUP,1978,Atalanta,trv:team:2a66c989eeb5c512,groups
+ITA.CUP,1978,Hellas Verona,trv:team:c9aa1f4b7e5f1607,groups
+ITA.CUP,1978,Juventus,trv:team:102c309cc02ba5b1,level
+ITA.CUP,1978,Milan,trv:team:6df2816980ece61e,groups
+ITA.CUP,1978,Roma,trv:team:375315d9202d8a54,groups
+ITA.CUP,1978,Torino,trv:team:33cdf99bd1d24472,groups
+ITA.CUP,1979,Bologna,trv:team:884f83697e84c1db,groups
+ITA.CUP,1979,Cagliari,trv:team:225ae1c7f764dd0d,groups
+ITA.CUP,1979,Pescara,trv:team:da86b212d2f2e9d2,groups
+ITA.CUP,1979,Roma,trv:team:375315d9202d8a54,level
+ITA.CUP,1980,Ascoli,trv:team:30ac9cfbb09ba846,groups
+ITA.CUP,1980,Brescia,trv:team:3f3e382b230fffeb,groups
+ITA.CUP,1980,Catanzaro,trv:team:b08aa2f73228cfab,groups
+ITA.CUP,1980,Como,trv:team:29596ce077657417,groups
+ITA.CUP,1980,Napoli,trv:team:08ecc02423f6fe5c,level
+ITA.CUP,1980,Perugia,trv:team:8f3ed02b55f28de6,groups
+ITA.CUP,1980,Pistoiese,trv:team:82e7fc36d9cd14e1,groups
+ITA.CUP,1981,Avellino,trv:team:0f979c121dd2a165,level
+ITA.CUP,1981,Bologna,trv:team:884f83697e84c1db,groups
+ITA.CUP,1981,Cagliari,trv:team:225ae1c7f764dd0d,level
+ITA.CUP,1981,Cesena,trv:team:8c6bd44fc395fa1d,groups
+ITA.CUP,1981,Fiorentina,trv:team:97ff34e07763cf11,groups
+ITA.CUP,1981,Internazionale,trv:team:b3fd9d1ce36adbdd,level
+ITA.CUP,1981,Milan,trv:team:6df2816980ece61e,groups
+ITA.CUP,1981,Torino,trv:team:33cdf99bd1d24472,groups
+ITA.CUP,1982,Ascoli,trv:team:30ac9cfbb09ba846,groups
+ITA.CUP,1982,Avellino,trv:team:0f979c121dd2a165,groups
+ITA.CUP,1982,Catanzaro,trv:team:b08aa2f73228cfab,groups
+ITA.CUP,1982,Fiorentina,trv:team:97ff34e07763cf11,groups
+ITA.CUP,1982,Genoa,trv:team:e92bbd2c7c9a21cf,groups
+ITA.CUP,1982,Hellas Verona,trv:team:c9aa1f4b7e5f1607,groups
+ITA.CUP,1982,Internazionale,trv:team:b3fd9d1ce36adbdd,groups
+ITA.CUP,1982,Juventus,trv:team:102c309cc02ba5b1,level
+ITA.CUP,1982,Pisa,trv:team:6e8a78d2a31cc0a6,groups
+ITA.CUP,1982,Sampdoria,trv:team:dfbe3bc2252a91dd,groups
+ITA.CUP,1982,Udinese,trv:team:b62318f4d248fbd3,groups
+ITA.CUP,1983,Avellino,trv:team:0f979c121dd2a165,groups
+ITA.CUP,1983,Catania,trv:team:063ce278ca5baf1a,groups
+ITA.CUP,1983,Fiorentina,trv:team:97ff34e07763cf11,groups
+ITA.CUP,1983,Genoa,trv:team:e92bbd2c7c9a21cf,groups
+ITA.CUP,1983,Internazionale,trv:team:b3fd9d1ce36adbdd,groups
+ITA.CUP,1983,Juventus,trv:team:102c309cc02ba5b1,groups
+ITA.CUP,1983,Lazio,trv:team:002b5cd5a29a5ea5,groups
+ITA.CUP,1983,Napoli,trv:team:08ecc02423f6fe5c,groups
+ITA.CUP,1983,Pisa,trv:team:6e8a78d2a31cc0a6,groups
+ITA.CUP,1983,Sampdoria,trv:team:dfbe3bc2252a91dd,groups
+ITA.CUP,1984,Ascoli,trv:team:30ac9cfbb09ba846,groups
+ITA.CUP,1984,Atalanta,trv:team:2a66c989eeb5c512,level
+ITA.CUP,1984,Como,trv:team:29596ce077657417,groups
+ITA.CUP,1984,Cremonese,trv:team:923c2e053a2f130f,groups
+ITA.CUP,1984,Sampdoria,trv:team:dfbe3bc2252a91dd,level
+ITA.CUP,1984,Udinese,trv:team:b62318f4d248fbd3,groups
+ITA.CUP,1985,Bari,trv:team:289dac5575e6222b,groups
+ITA.CUP,1985,Como,trv:team:29596ce077657417,groups
+ITA.CUP,1985,Hellas Verona,trv:team:c9aa1f4b7e5f1607,groups
+ITA.CUP,1985,Juventus,trv:team:102c309cc02ba5b1,groups
+ITA.CUP,1985,Milan,trv:team:6df2816980ece61e,groups
+ITA.CUP,1986,Ascoli,trv:team:30ac9cfbb09ba846,groups
+ITA.CUP,1986,Avellino,trv:team:0f979c121dd2a165,groups
+ITA.CUP,1986,Brescia,trv:team:3f3e382b230fffeb,groups
+ITA.CUP,1986,Como,trv:team:29596ce077657417,level
+ITA.CUP,1986,Empoli,trv:team:24532042a3457f1b,groups
+ITA.CUP,1986,Juventus,trv:team:102c309cc02ba5b1,groups
+ITA.CUP,1986,Roma,trv:team:375315d9202d8a54,groups
+ITA.CUP,1986,Udinese,trv:team:b62318f4d248fbd3,groups
+ITA.CUP,1987,Ascoli,trv:team:30ac9cfbb09ba846,groups
+ITA.CUP,1987,Avellino,trv:team:0f979c121dd2a165,groups
+ITA.CUP,1987,Cesena,trv:team:8c6bd44fc395fa1d,groups
+ITA.CUP,1987,Como,trv:team:29596ce077657417,groups
+ITA.CUP,1987,Empoli,trv:team:24532042a3457f1b,groups
+ITA.CUP,1987,Hellas Verona,trv:team:c9aa1f4b7e5f1607,groups
+ITA.CUP,1987,Internazionale,trv:team:b3fd9d1ce36adbdd,groups
+ITA.CUP,1987,Juventus,trv:team:102c309cc02ba5b1,groups
+ITA.CUP,1987,Milan,trv:team:6df2816980ece61e,groups
+ITA.CUP,1987,Pescara,trv:team:da86b212d2f2e9d2,groups
+ITA.CUP,1987,Pisa,trv:team:6e8a78d2a31cc0a6,groups
+ITA.CUP,1988,Atalanta,trv:team:2a66c989eeb5c512,groups
+ITA.CUP,1988,Bologna,trv:team:884f83697e84c1db,groups
+ITA.CUP,1988,Cesena,trv:team:8c6bd44fc395fa1d,groups
+ITA.CUP,1988,Como,trv:team:29596ce077657417,groups
+ITA.CUP,1988,Fiorentina,trv:team:97ff34e07763cf11,groups
+ITA.CUP,1988,Hellas Verona,trv:team:c9aa1f4b7e5f1607,groups
+ITA.CUP,1988,Internazionale,trv:team:b3fd9d1ce36adbdd,groups
+ITA.CUP,1988,Lazio,trv:team:002b5cd5a29a5ea5,groups
+ITA.CUP,1988,Lecce,trv:team:171741c9bda20c23,level
+ITA.CUP,1988,Napoli,trv:team:08ecc02423f6fe5c,groups
+ITA.CUP,1988,Pescara,trv:team:da86b212d2f2e9d2,groups
+ITA.CUP,1988,Roma,trv:team:375315d9202d8a54,groups
+ITA.CUP,1988,Sampdoria,trv:team:dfbe3bc2252a91dd,level
+ITA.CUP,1989,Fiorentina,trv:team:97ff34e07763cf11,groups
+ITA.CUP,1989,Roma,trv:team:375315d9202d8a54,groups
+ITA.CUP,1992,Atalanta,trv:team:2a66c989eeb5c512,open
+ITA.CUP,1992,Roma,trv:team:375315d9202d8a54,level
+ITA.CUP,1992,Torino,trv:team:33cdf99bd1d24472,level
+ITA.CUP,1998,Fiorentina,trv:team:97ff34e07763cf11,level
+ITA.CUP,1998,Inter Milan,trv:team:b3fd9d1ce36adbdd,groups
+ITA.CUP,1998,Parma,trv:team:f930a4250216138e,level
+ITA.CUP,2000,Brescia,trv:team:3f3e382b230fffeb,groups
+ITA.CUP,2001,Juventus,trv:team:102c309cc02ba5b1,level
+ITA.CUP,2001,Parma,trv:team:f930a4250216138e,level
+ITA.CUP,2002,Empoli,trv:team:24532042a3457f1b,groups
+ITA.CUP,2003,Ancona,trv:team:b3cdc6536dcd6c01,groups
+ITA.CUP,2003,Lecce,trv:team:171741c9bda20c23,absent
+ITA.CUP,2005,Messina,trv:team:d55ae697d5fd5484,absent

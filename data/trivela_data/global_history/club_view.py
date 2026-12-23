@@ -1,7 +1,8 @@
 """What the warehouse can tell of any club, the same questions for all: `python -m trivela_data.global_history club "Halifax Town"`.
 
 Every answer carries its perimeter, its window, how complete it is and what is missing: `state` is CLOSED when no match of the window can change
-it, AT_LEAST when some fact is still missing, UNKNOWN when the format does not say how many matches to expect. A ranking that is AT_LEAST is a
+it, AT_LEAST when some fact is still missing, UNKNOWN when all we hold is known but the format of some edition (a cup, a championship by groups)
+does not say how many matches to expect. A ranking that is AT_LEAST is a
 working view, never a record to publish. A company is never added to its heir: `family=True` adds the seasons of the clubs that
 data/history/club_spells.csv ties to it, and says so.
 """
@@ -33,7 +34,8 @@ def club(con, team: str, comp: list[str] | None = None, top: int = 10, with_fami
     q = lambda sql, *more: con.execute(sql, [*a, *more]).fetchall()
     own = "from club_match c join match m using (match_id) where c.team_id in (select unnest(?)) and c.comp in (select unnest(?)) and m.status = 'played'"
     played, res, sc, xi, y0, y1 = q(f"select count(*), count(*) filter (where result), count(*) filter (where scorers_own), count(*) filter (where xi_own), min(c.y), max(c.y) {own}")[0]
-    exp, nexp, missing = q(f"select sum(expected), count(*) filter (where expected is null), sum(missing) from club_season where team_id in (select unnest(?)) and comp in (select unnest(?)) and y <= {comps.LAST}")[0]
+    exp, missing = q(f"select sum(expected), sum(missing) from club_season where team_id in (select unnest(?)) and comp in (select unnest(?)) and y <= {comps.LAST}")[0]
+    nexp = q(f"""select count(*) from (select distinct c.team_id, c.comp, c.y {own}) p left join (select team_id, comp, y, max(expected) e from club_season group by all) s using (team_id, comp, y) where s.e is null""")[0][0]
     state = lambda have: "AT_LEAST" if have < played or missing else "UNKNOWN" if nexp or not played else "CLOSED"
     goals = "case when c.home then m.hs else m.a_s end f, case when c.home then m.a_s else m.hs end a"
     return {

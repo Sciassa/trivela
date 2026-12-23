@@ -7,7 +7,7 @@ from collections import defaultdict
 
 import pytest
 
-from trivela_data.global_history import census, clubs, comps, cup_format
+from trivela_data.global_history import census, club_coverage, clubs, comps, cup_format
 from trivela_data.global_history.report import DOCS
 
 
@@ -72,3 +72,17 @@ def test_the_expected_matches_of_a_cup_never_come_from_our_matches_alone():
     assert cup_format.decide("ENG.FAC", full, {"clubs": {}, "matches": {"en": 12, "de": 13}})[1] is None
     assert cup_format.decide("ENG.FAC", full, {"clubs": {}, "matches": {"en": 8}})[1] is None      # more matches than declared: something else is inside
     assert cup_format.decide("ENG.CS", {"clubs": 2, "ties": 1, "open": 0, "matches": 1, "early": 0}, none)[1] == 1
+
+
+def test_a_cup_run_is_closed_only_when_we_see_how_the_club_left():
+    ties = [("a", "b", 1, None, 1), ("c", "d", 0, -1, 1), ("a", "d", 2, None, 2), ("e", "f", 3, None, 1), ("g", "h", 0, None, 1)]
+    state = lambda club: club_coverage.path(ties, club, ("a",))
+    assert [state(x) for x in "abcdefgz"] == ["closed", "closed", "closed", "closed", "open", "closed", "level", "absent"]
+    assert club_coverage.path([*ties, ("b", "e", -1, None, 2)], "b", ("a",)) == "groups"           # beaten twice: this was no plain knock-out
+    assert club_coverage.path([*ties, ("g", "i", -1, None, 2)], "h", ("a",)) == "closed"            # level with g, who went on
+
+
+def test_the_regulation_gives_the_main_tournament_of_the_european_cups():
+    r = cup_format.regulation
+    assert [r("EUR.UCL", y) for y in (1993, 1995, 1998, 2001, 2010, 2019, 2024)] == [None, 61, 85, 157, 125, 119, 189]
+    assert [r("EUR.UEL", y) for y in (2015, 2019, 2022, 2025)] == [205, 197, 141, 189] and [r("EUR.UECL", y) for y in (2022, 2024)] == [141, 153]

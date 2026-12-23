@@ -15,13 +15,16 @@ Rules
 
 from __future__ import annotations
 
+import json
 import re
 from collections import Counter, defaultdict
 from concurrent.futures import ProcessPoolExecutor
+from functools import lru_cache
 
 from ...history import parse as itparse
 from ...wp_euro import _templates
 from .. import clubs, comps, people
+from ..store import OUT as DATA
 from ..store import Batch, Register
 from ..wiki import Items, Pages
 from . import cup_articles as cup
@@ -34,7 +37,7 @@ REJECT = 3
 GRIDS = {"ENG.D1", "ENG.PL", "ENX.2", "ENX.3", "ENX.4", "ESP.L", "FRA.D1", "FRA.L1", "GER.BL", "ITA.A"}
 LEAGUE_OF = {"Monaco": "France", "Andorra": "Spain"}      # clubs that play in the league of another country
 
-OUT = re.compile(r"friendl|pre-?season|preseason|amical|amichevol|préparation|preparation|précampionato|precampionato|tourn[ée]e|\btour\b|testimonial|reserve|réserve|youth|academy|under-|\bU-?\d\d"
+OUT = re.compile(r"welsh|friendl|pre-?season|preseason|amical|amichevol|préparation|preparation|précampionato|precampionato|tourn[ée]e|\btour\b|testimonial|reserve|réserve|youth|academy|under-|\bU-?\d\d"
                  r"|jeunes|gambardella|women|ladies|fémin|femminil|équipe de france|catalunya|catalu[nñ]a|catalogne|regional|régional|mancomunado|ligapokal|premier league cup|premier league asia|emirates cup|audi cup"
                  r"|amistos|pretemporada|filial|juvenil|femenin|\bgira\b|copa catalu|mancomunad|trofeo|trophy(?! final)|trophée (?!des champions)|copa de la liga|hat-trick|tripl|debut|first goal|appearances", re.IGNORECASE)
 CUP: tuple[tuple[str, str], ...] = (
@@ -272,6 +275,17 @@ def articles(lang: str) -> list[tuple[str, str, str, int]]:
     return out
 
 
+@lru_cache(maxsize=1)
+def _owners() -> dict[tuple[str, str], str]:
+    f = DATA / "census_season_pages.json"                             # item -> wiki -> first year -> title: Wikidata says whose season it is
+    return {(w, t): q for q, ws in json.loads(f.read_text(encoding="utf-8")).items() for w, ys in ws.items() for t in ys.values()} if f.exists() else {}
+
+
+def owner(lang: str, club: str, items: Items, *titles: str) -> str | None:
+    """The item of the club of a season article. The name in the title is often no article («Olympique Gymnaste Club de Nice», «Atlético Aviación»)."""
+    return items.get(club) or next((q for t in titles if (q := _owners().get((lang, t)))), None)
+
+
 def read_all(lang: str, workers: int = 4) -> list[tuple[tuple[str, str, str, int], list[dict]]]:
     pages, todo = Pages(f"club_seasons_{lang}", lang), articles(lang)
     with ProcessPoolExecutor(workers) as ex:
@@ -322,8 +336,8 @@ def load_lang(con, reg: Register, lang: str, grid: dict, known_cups: dict) -> di
         return ids[k]
 
     seen: dict[tuple, list[dict]] = defaultdict(list)
-    for (asked, _final, club, y), ms in data:
-        q = clubs.linked(items.get(club), club, None, None, src)
+    for (asked, final, club, y), ms in data:
+        q = clubs.linked(owner(lang, club, items, asked, final), club, None, None, src)
         country = clubs.known(q).get("country")
         country = LEAGUE_OF.get(country, country)
         season = f"{y}/{(y + 1) % 100:02d}"

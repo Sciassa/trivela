@@ -113,6 +113,50 @@ def by_opponent(con, share: float = 0.9) -> int:
     return con.execute("select count(*) from _join").fetchall()[0][0]
 
 
+LANDS = {"ITA": "Italy", "ITX": "Italy", "ENG": "United Kingdom", "ENX": "United Kingdom", "ESP": "Spain", "GER": "Germany", "FRA": "France"}
+
+
+def named(con) -> int:
+    """A club known only by a number («tm:7048», «Q1755918») takes the name its sources write most often."""
+    return con.execute("""update team t set name = x.n from (select id, mode(n) n from (select home_id id, home_name n from claim.match union all select away_id, away_name from claim.match)
+            where not regexp_full_match(coalesce(n, ''), '(tm:|Q)?\\d*') group by 1) x where x.id = t.team_id and regexp_full_match(t.name, '(tm:|Q)\\d+')""").fetchall()[0][0]
+
+
+def by_name(con) -> int:
+    """A club without any identifier whose whole name is that of exactly one identified club of the country whose competitions it plays («Real Madrid»
+    of a list without links). Never when the two have a match each on the same day or fifteen years between them (a refounded club), never by a part of a name, and not for the Italian
+    championship before 1929, where one name was three clubs (`italy_before.item` decides there). Returns the clubs joined."""
+    from .clubs import norm
+
+    teams = con.execute("select team_id, name, country, qid, tm from team where kind = 'club'").fetchall()
+    known: dict[tuple[str, str], set[str]] = defaultdict(set)
+    for t, n, land, q, tm in teams:
+        if (q or tm) and n and land:
+            known[norm(n), land].add(t)
+    plays: dict[str, set[str]] = defaultdict(set)
+    for t, c in con.execute("select distinct * from (select home_id, comp from claim.match union all select away_id, comp from claim.match)").fetchall():
+        plays[t].add(c)
+    days: dict[str, dict] = defaultdict(lambda: defaultdict(set))
+    for t, d, o in con.execute("select distinct * from (select home_id, date, away_id from claim.match union all select away_id, date, home_id from claim.match) where date is not null").fetchall():
+        days[t][d].add(o)
+    out = []
+    for t, n, land, q, tm in sorted(teams):
+        if q or tm or not n or not plays[t] or "ITA.CH" in plays[t]:
+            continue
+        lands = {LANDS[c[:3]] for c in plays[t] if c[:3] in LANDS} or ({land} if land else set(LANDS.values()))
+        who = {x for x_land in lands for x in known.get((norm(n), x_land), ())}
+        near = lambda a, b: min((d.year for d in days[a]), default=0) <= max((d.year for d in days[b]), default=0) + 15 and min((d.year for d in days[b]), default=0) <= max((d.year for d in days[a]), default=9999) + 15
+        if len(who) == 1 and (b := next(iter(who))) and near(t, b) and not any(d in days[b] and not o & days[b][d] for d, o in days[t].items()):
+            out.append({"a": t, "b": b, "n": 0})
+    if out:
+        con.execute("create or replace temp table _join(a varchar, b varchar, n integer)")
+        bulk(con, "_join", out)
+        for table, col in (("claim.match", "home_id"), ("claim.match", "away_id"), ("claim.season_player", "team_id")):
+            con.execute(f"update {table} x set {col} = j.b from _join j where x.{col} = j.a")
+        con.execute("update team_name x set team_id = j.b, evidence = 'same whole name, same country' from _join j where x.team_id = j.a")
+    return len(out)
+
+
 def spells(con, reg) -> int:
     """data/history/club_spells.csv: matches lead a club to its heir (Halifax Town AFC to FC Halifax Town) because sources that know one number
     for both agree on them. Here every season goes back to the club that was playing; when the row has a name, only the seasons in which some
@@ -154,6 +198,15 @@ def spells(con, reg) -> int:
         select source_id, away_name, away_id, cast(season[1:4] as integer) from claim.match) n left join _old o on o.source_id = n.source_id and o.name = n.nm
         where n.nm is not null and n.id in (select id from _t) group by 1, 2, 4""")
     return moved
+
+
+def phases(con) -> int:
+    """The cups of UEFA with a group or league phase have their qualifying rounds in summer: the date says which is which better than the heading of a
+    source («Gruppe F» under a page of qualifiers, the play-offs of February). In 2020 the qualifiers ended on the first of October."""
+    return con.execute("""update match set stage = case when date < case when y = 2020 then date '2020-10-05' else make_date(y, 9, 5) end then 'qualifying' end
+        where comp in ('EUR.UCL', 'EUR.UEL', 'EUR.UECL') and y >= 1992 and date is not null
+            and (date < case when y = 2020 then date '2020-10-05' else make_date(y, 9, 5) end) <> (coalesce(stage, '') = 'qualifying')
+            and not (month(date) = 9 and coalesce(round, '') ilike '%qualif%')""").fetchall()[0][0]
 
 
 def one_place(con) -> int:
@@ -323,6 +376,10 @@ def run(con) -> dict[str, int]:
         seq: Counter = Counter()
         for m in ms:
             vs = [_view(c, s) for c, s in m]
+            shoot = {(c["pen_h"], c["pen_a"]): (c["hs"], c["a_s"]) for c in vs if c["pen_h"] is not None and c["hs"] is not None and c["hs"] == c["a_s"]}
+            for c in vs:                                         # a source that writes the shoot-out as the score (Tranmere-Forest 1-4 for 0-0, 1-4 on penalties)
+                if c["hs"] is not None and c["hs"] != c["a_s"] and (c["hs"], c["a_s"]) in shoot:
+                    (c["hs"], c["a_s"]), c["goals_told"] = shoot[c["hs"], c["a_s"]], "none"
             lead = min(vs, key=lambda c: _rank(c["source_id"]))
             pair = (lead["home_id"], lead["away_id"])
             seq[pair] += 1
@@ -359,7 +416,7 @@ def run(con) -> dict[str, int]:
     con.execute("create temp table _link(source_id varchar, key varchar, match_id varchar)")
     bulk(con, "_link", link)
     con.execute("update claim.match m set match_id = l.match_id from _link l where l.source_id = m.source_id and l.key = m.key")
-    return {"claims": len(link), "in another edition": moved, "namesakes by age": apart, "matches": len(out), "conflicts": len(conflicts), "people joined by their goals": sum(by_goals(con) for _ in range(3)) + by_same_goal(con), "one man under two identifiers": by_bridge(con), "by their national team": by_nation(con), "disputed scorers": scorers(con), "names of two men": one_place(con)}
+    return {"claims": len(link), "in another edition": moved, "namesakes by age": apart, "matches": len(out), "conflicts": len(conflicts), "people joined by their goals": sum(by_goals(con) for _ in range(3)) + by_same_goal(con), "one man under two identifiers": by_bridge(con), "by their national team": by_nation(con), "disputed scorers": scorers(con), "names of two men": one_place(con), "phase by date": phases(con)}
 
 
 def _same_name(xs: set[str], ys: set[str]) -> str | None:

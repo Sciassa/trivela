@@ -13,32 +13,32 @@ Le righe vengono dal censimento, non dalle partite: un club senza dati resta vis
 | Francia | risultato | 78 | 100,0% | 100,0% | 100,0% | 100,0% | 99,8% | 0 | 0 | 70 |
 | Germania | risultato | 58 | 100,0% | 100,0% | 100,0% | 100,0% | 100,0% | 0 | 0 | 58 |
 | Italia | risultato | 68 | 100,0% | 99,9% | 100,0% | 99,9% | 99,1% | 0 | 0 | 53 |
-| Inghilterra | marcatori delle due squadre | 65 | 43,7% | 46,7% | 43,2% | 18,2% | 7,1% | 0 | 43 | 4 |
+| Inghilterra | marcatori delle due squadre | 65 | 43,9% | 46,9% | 43,4% | 18,2% | 7,1% | 0 | 42 | 4 |
 | Spagna | marcatori delle due squadre | 63 | 48,7% | 41,9% | 36,2% | 16,2% | 6,7% | 0 | 46 | 4 |
 | Francia | marcatori delle due squadre | 78 | 45,3% | 37,0% | 31,5% | 7,7% | 0,0% | 2 | 57 | 4 |
 | Germania | marcatori delle due squadre | 58 | 99,8% | 98,6% | 100,0% | 99,8% | 26,5% | 0 | 1 | 39 |
 | Italia | marcatori delle due squadre | 68 | 99,5% | 99,5% | 99,9% | 98,4% | 95,5% | 0 | 0 | 31 |
-| Inghilterra | minuti dei gol | 65 | 37,6% | 39,4% | 35,9% | 13,9% | 3,3% | 0 | 49 | 2 |
+| Inghilterra | minuti dei gol | 65 | 38,0% | 39,7% | 36,4% | 14,1% | 3,3% | 0 | 49 | 2 |
 | Spagna | minuti dei gol | 63 | 48,6% | 41,8% | 36,0% | 16,2% | 6,7% | 0 | 46 | 4 |
 | Francia | minuti dei gol | 78 | 45,0% | 36,7% | 31,4% | 7,1% | 0,0% | 2 | 57 | 4 |
 | Germania | minuti dei gol | 58 | 99,8% | 98,6% | 100,0% | 99,7% | 26,5% | 0 | 1 | 39 |
 | Italia | minuti dei gol | 68 | 99,4% | 99,4% | 99,8% | 98,1% | 95,4% | 0 | 0 | 26 |
 | Inghilterra | due undici | 65 | 9,6% | 10,9% | 4,1% | 0,0% | 0,0% | 30 | 61 | 1 |
 | Spagna | due undici | 63 | 17,6% | 17,1% | 3,1% | 0,0% | 0,0% | 31 | 56 | 0 |
-| Francia | due undici | 78 | 20,1% | 16,7% | 5,3% | 0,0% | 0,0% | 12 | 71 | 3 |
+| Francia | due undici | 78 | 20,2% | 16,8% | 5,3% | 0,0% | 0,0% | 11 | 71 | 3 |
 | Germania | due undici | 58 | 20,7% | 22,9% | 7,0% | 0,0% | 0,0% | 27 | 47 | 6 |
-| Italia | due undici | 68 | 18,3% | 20,5% | 10,3% | 0,0% | 0,0% | 17 | 60 | 7 |
+| Italia | due undici | 68 | 20,2% | 21,6% | 11,4% | 0,0% | 0,0% | 13 | 60 | 7 |
 | Inghilterra | sostituzioni | 65 | 12,0% | 12,8% | 5,3% | 0,0% | 0,0% | 10 | 61 | 1 |
 | Spagna | sostituzioni | 63 | 17,6% | 17,1% | 3,1% | 0,0% | 0,0% | 31 | 56 | 0 |
 | Francia | sostituzioni | 78 | 18,1% | 15,3% | 5,3% | 0,0% | 0,0% | 24 | 72 | 3 |
 | Germania | sostituzioni | 58 | 20,7% | 22,9% | 7,0% | 0,0% | 0,0% | 27 | 47 | 6 |
 | Italia | sostituzioni | 68 | 17,1% | 19,7% | 10,0% | 0,0% | 0,0% | 30 | 60 | 7 |
-| Inghilterra | arbitro | 65 | 21,7% | 22,7% | 15,7% | 0,2% | 0,0% | 7 | 55 | 1 |
+| Inghilterra | arbitro | 65 | 22,9% | 25,4% | 17,6% | 0,6% | 0,0% | 6 | 54 | 2 |
 | Spagna | arbitro | 63 | 43,9% | 38,3% | 28,8% | 12,7% | 4,9% | 0 | 47 | 6 |
 | Francia | arbitro | 78 | 36,9% | 30,6% | 21,1% | 2,1% | 0,0% | 3 | 63 | 4 |
 | Germania | arbitro | 58 | 99,8% | 98,6% | 100,0% | 99,8% | 23,5% | 0 | 1 | 42 |
 | Italia | arbitro | 68 | 99,6% | 99,6% | 100,0% | 98,4% | 95,0% | 0 | 0 | 57 |
-| Inghilterra | spettatori | 65 | 56,6% | 58,3% | 56,9% | 25,0% | 14,8% | 0 | 28 | 3 |
+| Inghilterra | spettatori | 65 | 57,1% | 58,8% | 57,8% | 25,2% | 14,8% | 0 | 28 | 4 |
 | Spagna | spettatori | 63 | 25,8% | 23,0% | 14,5% | 0,0% | 0,0% | 9 | 53 | 1 |
 | Francia | spettatori | 78 | 39,5% | 31,7% | 24,2% | 1,9% | 0,0% | 6 | 61 | 2 |
 | Germania | spettatori | 58 | 99,8% | 98,6% | 100,0% | 99,8% | 23,5% | 0 | 1 | 42 |
@@ -85,17 +85,17 @@ Ordinati per media delle quote di risultati, marcatori e formazioni sulle partit
 | Leyton Orient | 1 (1962–1962) | 42 | 42 | 42 | 7 | 0 | stagioni prima delle fonti con i tabellini |
 | Bristol City | 9 (1906–1979) | 358 | 358 | 358 | 65 | 0 | stagioni prima delle fonti con i tabellini |
 | Blackpool | 28 (1930–2010) | 1172 | 1172 | 1172 | 219 | 0 | stagioni prima delle fonti con i tabellini |
-| Notts County | 30 (1888–1991) | 1068 | 1068 | 1068 | 219 | 0 | stagioni prima delle fonti con i tabellini |
+| Notts County | 30 (1888–1991) | 1068 | 1068 | 1068 | 223 | 0 | stagioni prima delle fonti con i tabellini |
 | Accrington | 5 (1888–1892) | 122 | 122 | 122 | 26 | 0 | stagioni prima delle fonti con i tabellini |
 | Carlisle United | 1 (1974–1974) | 42 | 42 | 42 | 9 | 0 | stagioni prima delle fonti con i tabellini |
 | Huddersfield Town | 32 (1920–2018) | 1336 | 1336 | 1336 | 244 | 76 | tabellini solo per una parte delle stagioni |
-| Sheffield Wednesday | 66 (1892–1999) | 2582 | 2582 | 2582 | 652 | 0 | stagioni prima delle fonti con i tabellini |
+| Sheffield Wednesday | 66 (1892–1999) | 2582 | 2582 | 2582 | 655 | 0 | stagioni prima delle fonti con i tabellini |
 | Glossop | 1 (1899–1899) | 34 | 34 | 34 | 9 | 0 | stagioni prima delle fonti con i tabellini |
-| Birmingham City | 57 (1894–2010) | 2306 | 2306 | 2306 | 613 | 0 | stagioni prima delle fonti con i tabellini |
-| Sheffield United | 63 (1893–2023) | 2470 | 2470 | 2470 | 547 | 114 | tabellini solo per una parte delle stagioni |
-| Bolton Wanderers | 73 (1888–2011) | 2802 | 2802 | 2802 | 786 | 0 | stagioni prima delle fonti con i tabellini |
+| Birmingham City | 57 (1894–2010) | 2306 | 2306 | 2306 | 615 | 0 | stagioni prima delle fonti con i tabellini |
+| Sheffield United | 63 (1893–2023) | 2470 | 2470 | 2470 | 550 | 114 | tabellini solo per una parte delle stagioni |
+| Bolton Wanderers | 73 (1888–2011) | 2802 | 2802 | 2802 | 787 | 0 | stagioni prima delle fonti con i tabellini |
 | Bradford City | 12 (1908–2000) | 468 | 468 | 468 | 132 | 0 | stagioni prima delle fonti con i tabellini |
-| Portsmouth | 33 (1927–2009) | 1356 | 1356 | 1356 | 386 | 0 | stagioni prima delle fonti con i tabellini |
+| Portsmouth | 33 (1927–2009) | 1356 | 1356 | 1356 | 387 | 0 | stagioni prima delle fonti con i tabellini |
 | Oxford United | 3 (1985–1987) | 124 | 124 | 124 | 38 | 0 | stagioni prima delle fonti con i tabellini |
 
 ### Spagna
@@ -171,4 +171,18 @@ Ordinati per media delle quote di risultati, marcatori e formazioni sulle partit
 | Mulhouse | 6 (1932–1989) | 184 | 184 | 184 | 26 | 3 | tabellini solo per una parte delle stagioni |
 | Troyes | 5 (1973–1977) | 190 | 190 | 190 | 30 | 0 | stagioni prima delle fonti con i tabellini |
 | Roubaix-Tourcoing | 10 (1945–1954) | 344 | 344 | 344 | 41 | 14 | tabellini solo per una parte delle stagioni |
-| Red Star | 16 (1932–1974) | 540 | 540 | 540 | 80 | 10 | tabellini solo per una parte delle stagioni |
+| Tours | 4 (1980–1984) | 152 | 152 | 152 | 20 | 6 | tabellini solo per una parte delle stagioni |
+
+## Le coppe nazionali
+
+Qui il regolamento non dice quante partite tocca giocare a un club, ma dice come finisce la sua corsa: con una sfida persa o con la coppa vinta. Ogni stagione di massima divisione è controllata così. **Chiuso**: si vede come il club è uscito. **Aperto**: ha vinto tutte le sfide che abbiamo e non la coppa, quindi manca almeno una partita. **Senza vincitore**: manca una ripetizione o decise una monetina. **Gironi**: il percorso non prova nulla. **Assente**: nessuna partita; può non essersi iscritto (Coppa di Lega inglese degli anni Sessanta) o può mancare a noi. L'elenco è in `HISTORICAL_CLUB_CUP_GAPS.csv`.
+
+| Coppa | Stagioni dei club | Chiuso | Aperto | Senza vincitore | Gironi | Assente |
+|---|---|---|---|---|---|---|
+| FA Cup | 2.603 | 2.585 | 4 | 0 | 7 | 7 |
+| League Cup | 1.383 | 1.314 | 7 | 0 | 0 | 62 |
+| Copa del Rey | 1.642 | 1.519 | 14 | 16 | 8 | 85 |
+| Coupe de France | 1.686 | 1.567 | 16 | 47 | 21 | 35 |
+| Coupe de la Ligue | 530 | 435 | 13 | 1 | 2 | 79 |
+| DFB-Pokal | 1.404 | 1.278 | 4 | 1 | 4 | 117 |
+| Coppa Italia | 1.372 | 1.156 | 4 | 46 | 153 | 13 |

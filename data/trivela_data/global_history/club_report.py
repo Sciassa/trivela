@@ -200,6 +200,13 @@ def write_coverage(con) -> list[dict]:
                 order by (result + scorers_both + xi_both) / greatest(coalesce(expected, 0), acquired, 1), seasons desc, name limit 20""", [c, comps.LAST]).fetchall():
             why = "nessuna partita: la stagione non ha ancora una fonte letta" if not acq else ("stagioni prima delle fonti con i tabellini" if y1 < 2012 and not x else "tabellini solo per una parte delle stagioni") + (f"; {empty} stagioni vuote" if empty else "")
             out.append(f"| {name} | {s} ({y0}–{y1}) | {e if e is not None else 'ignote'} | {acq} | {r} | {g} | {x} | {why} |\n")
+    out.append("\n## Le coppe nazionali\n\nQui il regolamento non dice quante partite tocca giocare a un club, ma dice come finisce la sua corsa: con una sfida persa o con la coppa vinta. Ogni stagione di massima divisione è controllata così. "
+               "**Chiuso**: si vede come il club è uscito. **Aperto**: ha vinto tutte le sfide che abbiamo e non la coppa, quindi manca almeno una partita. **Senza vincitore**: manca una ripetizione o decise una monetina. **Gironi**: il percorso non prova nulla. "
+               "**Assente**: nessuna partita; può non essersi iscritto (Coppa di Lega inglese degli anni Sessanta) o può mancare a noi. L'elenco è in `HISTORICAL_CLUB_CUP_GAPS.csv`.\n\n"
+               "| Coppa | Stagioni dei club | Chiuso | Aperto | Senza vincitore | Gironi | Assente |\n|---|---|---|---|---|---|---|\n")
+    out += [f"| {comps.BY_CODE[c].name} | {it(n)} | {it(a)} | {b} | {d} | {e} | {f} |\n" for c, n, a, b, d, e, f in con.execute("""select comp, count(*), count(*) filter (where state = 'closed'), count(*) filter (where state = 'open'),
+        count(*) filter (where state = 'level'), count(*) filter (where state = 'groups'), count(*) filter (where state = 'absent') from cup_run group by 1 order by 1""").fetchall()]
+    _csv("HISTORICAL_CLUB_CUP_GAPS.csv", ["comp", "year", "club", "team_id", "state"], con.execute("select comp, y, name, team_id, state from cup_run where state <> 'closed' order by comp, y, name, team_id").fetchall())
     (DOCS / "HISTORICAL_CLUB_COVERAGE.md").write_text("".join(out), encoding="utf-8")
     return eq
 

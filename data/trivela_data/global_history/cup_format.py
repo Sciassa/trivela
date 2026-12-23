@@ -1,6 +1,7 @@
-"""How many matches the edition of a cup should have. A league says it with its number of clubs; a knock-out does not (replays, byes), so three
+"""How many matches the edition of a cup should have. A league says it with its number of clubs; a knock-out does not (replays, byes), so these
 things that do not come from our matches are used, in this order:
 
+0. the regulation, for the main tournament of the cups of UEFA with a group or league phase (`regulation`): the qualifying rounds are counted apart;
 1. a super cup is one tie of two clubs, in one match or two;
 2. the number of matches the article of the edition declares in its own box, when the languages that declare it agree;
 3. the number of clubs entered, declared in the box: N clubs are N-1 ties; when all of them are here and each has a winner, nothing is missing.
@@ -19,8 +20,20 @@ from .store import bulk
 from .wiki import Pages
 
 BOX = re.compile(r"^\s*\|\s*(num_teams|teams|participantes|participants|mannschaften|matches|num_matches|partidos|spiele)\s*=\s*([^\n]*)", re.MULTILINE | re.IGNORECASE)
+RULES = "regolamento"                                                # editions whose expected number leaves out the qualifying rounds
 CLUBS = {"num_teams", "teams", "participantes", "participants", "mannschaften"}
 CUPS = tuple(c.code for c in comps.COMPS if c.cls in ("cup", "supercup", "europe", "world"))
+
+
+def regulation(comp: str, y: int) -> int | None:
+    """Matches of the main tournament, final included: groups or league phase, then knock-out in two legs (single matches in the summer of 2020). In
+    2021/22 Leipzig and Spartak Moscow did not play their two matches: the Russian clubs were out."""
+    table = {
+        "EUR.UCL": ((1994, 1996, 4 * 12 + 13), (1997, 1998, 6 * 12 + 13), (1999, 2002, 8 * 12 + 4 * 12 + 13), (2003, 2018, 8 * 12 + 29), (2019, 2019, 8 * 12 + 16 + 4 + 2 + 1), (2020, 2023, 8 * 12 + 29), (2024, 2025, 144 + 16 + 29)),
+        "EUR.UEL": ((2009, 2018, 12 * 12 + 61), (2019, 2019, 12 * 12 + 32 + 6 * 2 + 2 + 4 + 2 + 1), (2020, 2020, 12 * 12 + 61), (2021, 2021, 8 * 12 + 16 + 29 - 2), (2022, 2023, 8 * 12 + 16 + 29), (2024, 2025, 144 + 16 + 29)),
+        "EUR.UECL": ((2021, 2023, 8 * 12 + 16 + 29), (2024, 2025, 108 + 16 + 29)),
+    }
+    return next((n for a, b, n in table.get(comp, ()) if a <= y <= b), None)
 
 
 def number(text: str) -> int | None:
@@ -85,6 +98,9 @@ def run(con) -> dict[str, int]:
     for c, y in con.execute("select comp, y from edition where comp in (select unnest(?)) and matches_expected is null order by 1, 2", [list(CUPS)]).fetchall():
         g, s = got.get((c, y)), said.get((c, y), {"clubs": {}, "matches": {}})
         n, m, why = decide(c, g, s)
+        if r := regulation(c, y):
+            main = g["matches"] - g["early"] if g else 0
+            m, why = (r, f"{RULES}: {r} partite del torneo principale, preliminari a parte") if main <= r else (None, f"il regolamento dà {r} partite al torneo principale, qui {main}: fase da chiarire")
         out.append({"comp": c, "y": y, "clubs_declared": n, "clubs": g and g["clubs"], "ties": g and g["ties"], "ties_missing": g and max(g["clubs"] - 1 - g["ties"], 0), "ties_open": g and g["open"], "matches": g and g["matches"],
                     "matches_expected": m, "basis": why})
         if m or n:

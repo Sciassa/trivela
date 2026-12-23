@@ -90,7 +90,7 @@ def run(con) -> int:
     pubs = ", ".join(f"coalesce(x.{p}, false) {p}" for p in ("p_result", "p_date", "p_ht", "p_referee", "p_venue", "p_attendance", "p_coach", "p_form", "p_stats"))
     con.execute(f"""create or replace table fact as select m.comp, m.season, m.match_id, m.home_id, m.away_id, split_part(m.goal_source, '|', 1) {open_} pub_g,
         split_part(m.lineup_source, '|', 1) {open_} pub_l, split_part(m.card_source, '|', 1) {open_} p_cards, {pubs}, x.srcs, coalesce(c.score, false) c_score, coalesce(c.date, false) c_date,
-        coalesce(g.unid, 0) u_g, coalesce(l.unid, 0) u_l, m.goal_state = 'incomplete' part_g, m.status, coalesce(l.ok0, false) xi0, coalesce(l.ok1, false) xi1, x2.same as src_same, {flags}
+        coalesce(g.unid, 0) u_g, coalesce(l.unid, 0) u_l, m.goal_state = 'incomplete' part_g, m.status, coalesce(l.ok0, false) xi0, coalesce(l.ok1, false) xi1, x2.same as src_same, m.stage is distinct from 'qualifying' as main, {flags}
         from match m left join _g g on g.k = m.goal_source left join lineup_check l on l.k = m.lineup_source left join _x x using (match_id) left join _c c using (match_id)
         left join (select source_id || '|' || c.key k, c.home_id = m.home_id same from claim.match c join match m using (match_id)) x2 on x2.k = m.lineup_source
         left join _as g2 on g2.s = split_part(m.goal_source, '|', 1)""")
@@ -101,7 +101,7 @@ def run(con) -> int:
         unid = {"scorers": "u_g", "goal_minutes": "u_g", "scorer_identity": "u_g", "lineups": "u_l", "lineup_one_side": "u_l", "lineup_identity": "u_l"}.get(d, "0")
         got = {(r[0], r[1]): r[2:] for r in con.execute(f"""select comp, season, count(*), count(*) filter (where {d}), count(*) filter (where {conf}), sum({unid}),
             count(*) filter (where {d} and coalesce({PUB[d]}, false)), list_sort(list_distinct(flatten(list(string_split(srcs, ' '))))), {'count(*) filter (where part_g)' if d == 'scorers' else '0'}
-            from fact where status is distinct from 'void' group by 1, 2""").fetchall()}
+            from fact where status is distinct from 'void' and (main or (comp, season) not in (select (comp, season) from edition where basis like 'regolamento:%')) group by 1, 2""").fetchall()}
         for c, s in sorted(set(ed) | set(got)):
             if c not in comps.BY_CODE:
                 continue

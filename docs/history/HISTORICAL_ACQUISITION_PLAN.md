@@ -9,29 +9,45 @@ L'ordine lo dà la matrice: quante partite senza marcatori può completare una p
 | # | Che cosa | Pagine | di cui su stagioni con marcatori mancanti | Club | Avversari toccati | Partite senza marcatori | senza i due undici | Guadagno per pagina |
 |---|---|---|---|---|---|---|---|---|
 | 1 | Voci di stagione della Wikipedia catalana sui club: ENG | 1 | 1 | 1 | 24 | 29 | 49 | 58,0 |
-| 2 | Voci di stagione della Wikipedia italiana sui club: FRA | 141 | 122 | 9 | 231 | 2434 | 3668 | 34,52 |
-| 3 | Voci di stagione della Wikipedia italiana sui club: ESP | 63 | 44 | 4 | 78 | 1030 | 1434 | 32,7 |
-| 4 | Voci di stagione della Wikipedia inglese sui club: ESP | 32 | 16 | 7 | 73 | 261 | 956 | 16,31 |
-| 5 | Voci di stagione della Wikipedia francese sui club: FRA | 80 | 39 | 11 | 173 | 384 | 676 | 9,6 |
-| 6 | Voci di stagione della Wikipedia italiana sui club: ENG | 886 | 324 | 58 | 416 | 4174 | 15659 | 9,42 |
-| 7 | Voci di stagione della Wikipedia spagnola sui club: ENG | 36 | 5 | 11 | 134 | 79 | 187 | 4,39 |
-| 8 | Voci di stagione della Wikipedia tedesca sui club: GER | 3 | 1 | 3 | 18 | 4 | 51 | 2,67 |
-| 9 | Voci di stagione della Wikipedia inglese sui club: ENG | 58 | 17 | 14 | 78 | 65 | 91 | 2,24 |
-| 10 | Voci di stagione della Wikipedia francese sui club: ESP | 55 | 3 | 3 | 181 | 41 | 1179 | 1,49 |
-| 11 | Voci di stagione della Wikipedia spagnola sui club: ITA | 9 | 2 | 4 | 68 | 4 | 168 | 0,89 |
-| 12 | Voci di stagione della Wikipedia francese sui club: ITA | 118 | 17 | 8 | 210 | 41 | 2693 | 0,69 |
-| 13 | Voci di stagione della Wikipedia inglese sui club: FRA | 3 | 1 | 3 | 7 | 1 | 7 | 0,67 |
-| 14 | Voci di stagione della Wikipedia francese sui club: ENG | 145 | 17 | 26 | 251 | 40 | 2856 | 0,55 |
-| 15 | Voci di stagione della Wikipedia inglese sui club: GER | 129 | 7 | 6 | 170 | 31 | 330 | 0,48 |
-| 16 | Voci di stagione della Wikipedia italiana sui club: GER | 94 | 5 | 37 | 92 | 8 | 299 | 0,17 |
-| 17 | Voci di stagione della Wikipedia inglese sui club: ITA | 976 | 60 | 60 | 481 | 78 | 20966 | 0,16 |
-| 18 | Voci di stagione della Wikipedia catalana sui club: ESP | 2 | 0 | 1 | 1 | 0 | 1 | 0,0 |
-| 19 | Voci di stagione della Wikipedia catalana sui club: FRA | 1 | 0 | 1 | 25 | 0 | 3 | 0,0 |
-| 20 | Voci di stagione della Wikipedia catalana sui club: GER | 2 | 0 | 1 | 33 | 0 | 0 | 0,0 |
-| 21 | Voci di stagione della Wikipedia spagnola sui club: ESP | 2 | 0 | 1 | 23 | 0 | 0 | 0,0 |
-| 22 | Voci di stagione della Wikipedia spagnola sui club: FRA | 3 | 0 | 2 | 26 | 0 | 10 | 0,0 |
-| 23 | Voci di stagione della Wikipedia spagnola sui club: GER | 29 | 0 | 3 | 131 | 0 | 568 | 0,0 |
-| 24 | Voci di stagione della Wikipedia francese sui club: GER | 1 | 0 | 1 | 18 | 0 | 0 | 0,0 |
+| 2 | Voci di stagione della Wikipedia inglese sui club: ESP | 32 | 16 | 7 | 73 | 261 | 956 | 12,96 |
+| 3 | Voci di stagione della Wikipedia inglese sui club: ENG | 5 | 3 | 3 | 24 | 49 | 52 | 7,84 |
+| 4 | Voci di stagione della Wikipedia tedesca sui club: GER | 3 | 1 | 3 | 18 | 4 | 51 | 2,67 |
+| 5 | Voci di stagione della Wikipedia francese sui club: FRA | 1 | 1 | 1 | 4 | 2 | 4 | 2,01 |
+| 6 | Voci di stagione della Wikipedia spagnola sui club: ITA | 9 | 2 | 4 | 68 | 4 | 168 | 0,89 |
+| 7 | Voci di stagione della Wikipedia francese sui club: ESP | 55 | 3 | 3 | 181 | 41 | 1179 | 0,69 |
+| 8 | Voci di stagione della Wikipedia francese sui club: ITA | 118 | 17 | 8 | 210 | 41 | 2661 | 0,69 |
+| 9 | Voci di stagione della Wikipedia inglese sui club: FRA | 3 | 1 | 3 | 7 | 1 | 7 | 0,6 |
+| 10 | Voci di stagione della Wikipedia inglese sui club: GER | 129 | 7 | 6 | 170 | 31 | 330 | 0,34 |
+| 11 | Voci di stagione della Wikipedia francese sui club: ENG | 145 | 15 | 26 | 252 | 24 | 2871 | 0,33 |
+| 12 | Voci di stagione della Wikipedia italiana sui club: GER | 64 | 4 | 32 | 58 | 7 | 69 | 0,17 |
+| 13 | Voci di stagione della Wikipedia inglese sui club: ITA | 976 | 60 | 60 | 481 | 78 | 20881 | 0,16 |
+| 14 | Voci di stagione della Wikipedia catalana sui club: ESP | 2 | 0 | 1 | 1 | 0 | 1 | 0,0 |
+| 15 | Voci di stagione della Wikipedia catalana sui club: FRA | 1 | 0 | 1 | 25 | 0 | 3 | 0,0 |
+| 16 | Voci di stagione della Wikipedia catalana sui club: GER | 2 | 0 | 1 | 33 | 0 | 0 | 0,0 |
+| 17 | Voci di stagione della Wikipedia spagnola sui club: FRA | 3 | 0 | 2 | 26 | 0 | 10 | 0,0 |
+| 18 | Voci di stagione della Wikipedia spagnola sui club: GER | 29 | 0 | 3 | 131 | 0 | 568 | 0,0 |
+
+## Quanto rendono le voci già lette
+
+Molte voci delle stagioni più vecchie sono solo una rosa, senza partite: la resa misurata corregge il guadagno atteso delle prossime.
+
+| Wikipedia | Paese del club | Voci lette | con almeno una partita | Resa |
+|---|---|---|---|---|
+| inglese | ENG | 3977 | 1590 | 39% |
+| italiana | GER | 2464 | 1907 | 77% |
+| francese | FRA | 1142 | 575 | 50% |
+| inglese | ESP | 1012 | 804 | 79% |
+| italiana | ENG | 1010 | 584 | 57% |
+| inglese | GER | 928 | 651 | 70% |
+| italiana | ESP | 753 | 320 | 42% |
+| italiana | FRA | 713 | 346 | 48% |
+| inglese | FRA | 620 | 554 | 89% |
+| catalana | ESP | 297 | 84 | 28% |
+| spagnola | ESP | 125 | 91 | 72% |
+| francese | GER | 73 | 57 | 78% |
+| spagnola | ENG | 36 | 24 | 66% |
+| francese | ESP | 28 | 13 | 46% |
+| catalana | ENG | 2 | 2 | 100% |
 
 ## Dove manca di più
 
@@ -41,21 +57,21 @@ Posizioni club-partita (ogni partita conta due volte, una per squadra), massime 
 |---|---|---|---|---|---|---|---|
 | `ENG.D1` | 1920 | 34 | 9240 | 0 | 7844 | 9240 | 9240 |
 | `ENG.D1` | 1950 | 33 | 9240 | 0 | 7620 | 9240 | 9074 |
-| `ENG.D1` | 1960 | 35 | 9240 | 0 | 6976 | 9240 | 9150 |
+| `ENG.D1` | 1960 | 35 | 9240 | 0 | 6908 | 9240 | 9066 |
 | `ENG.D1` | 1930 | 30 | 8316 | 0 | 7228 | 8316 | 8142 |
-| `ENG.D1` | 1970 | 35 | 9240 | 0 | 6362 | 9240 | 9136 |
+| `ENG.D1` | 1970 | 35 | 9240 | 0 | 6344 | 9240 | 9126 |
 | `ENG.D1` | 1900 | 28 | 6860 | 0 | 5748 | 6860 | 6678 |
-| `ENG.D1` | 1980 | 37 | 8828 | 0 | 4422 | 8828 | 7960 |
-| `FRA.D1` | 1980 | 33 | 7600 | 0 | 5244 | 7122 | 6376 |
-| `FRA.D1` | 1960 | 35 | 7008 | 0 | 5224 | 6460 | 6336 |
-| `FRA.D1` | 1970 | 30 | 7600 | 0 | 4860 | 7036 | 5624 |
+| `FRA.D1` | 1980 | 33 | 7600 | 0 | 5244 | 7114 | 6376 |
+| `ENG.D1` | 1980 | 37 | 8828 | 0 | 4336 | 8828 | 7862 |
+| `FRA.D1` | 1960 | 35 | 7008 | 0 | 5224 | 6454 | 6336 |
+| `FRA.D1` | 1970 | 30 | 7600 | 0 | 4860 | 7018 | 5624 |
 | `FRA.D1` | 1990 | 34 | 7156 | 2 | 4594 | 7092 | 5524 |
 | `FRA.D1` | 1950 | 30 | 6416 | 2 | 5146 | 5808 | 5798 |
 | `ESP.L` | 1980 | 30 | 6744 | 180 | 4312 | 6744 | 4806 |
 | `ESP.L` | 2000 | 34 | 7600 | 0 | 4244 | 7600 | 4908 |
 | `ESP.L` | 1990 | 35 | 7928 | 0 | 4020 | 7928 | 4928 |
 | `ESP.L` | 1970 | 30 | 5988 | 2 | 4448 | 5988 | 4668 |
-| `ENG.D1` | 1890 | 24 | 4732 | 0 | 3866 | 4732 | 4728 |
+| `ENG.D1` | 1890 | 24 | 4732 | 0 | 3862 | 4732 | 4728 |
 | `ENG.D1` | 1910 | 26 | 4724 | 0 | 3800 | 4724 | 4724 |
 | `ESP.L` | 1950 | 30 | 4800 | 0 | 3568 | 4800 | 3644 |
 | `ESP.L` | 1960 | 28 | 4800 | 0 | 3564 | 4800 | 3898 |
@@ -65,28 +81,28 @@ Posizioni club-partita (ogni partita conta due volte, una per squadra), massime 
 | `FRA.D1` | 1930 | 27 | 3124 | 0 | 2868 | 3092 | 3010 |
 | `ESP.L` | 1940 | 23 | 3540 | 0 | 2610 | 3540 | 2688 |
 | `FRA.D1` | 1940 | 25 | 3208 | 0 | 2716 | 3100 | 2952 |
-| `ENG.PL` | 2000 | 36 | 7600 | 0 | 62 | 7600 | 1824 |
-| `ENG.PL` | 1990 | 33 | 6572 | 0 | 398 | 6572 | 3922 |
+| `ENG.PL` | 2000 | 36 | 7600 | 0 | 50 | 7600 | 1300 |
+| `ENG.PL` | 1990 | 33 | 6572 | 0 | 366 | 6572 | 3520 |
 | `ITA.A` | 2000 | 36 | 7008 | 0 | 4 | 7008 | 0 |
-| `ITA.A` | 1950 | 27 | 6416 | 0 | 158 | 6412 | 164 |
 | `GER.BL` | 1990 | 31 | 6268 | 0 | 4 | 6268 | 4 |
+| `ITA.A` | 1950 | 27 | 6416 | 0 | 158 | 5932 | 164 |
 | `GER.BL` | 1980 | 30 | 6120 | 0 | 50 | 6120 | 52 |
 | `GER.BL` | 1970 | 31 | 6120 | 0 | 4 | 6120 | 2 |
 | `GER.BL` | 2000 | 28 | 6120 | 0 | 0 | 6120 | 0 |
 | `ITA.A` | 1990 | 35 | 6120 | 0 | 0 | 6116 | 0 |
-| `ITA.A` | 1960 | 30 | 5724 | 0 | 62 | 5722 | 52 |
+| `ITA.A` | 1960 | 30 | 5724 | 0 | 62 | 5500 | 52 |
 | `ITA.CH` | 1910 | 85 | 2962 | 0 | 1234 | 2962 | 1146 |
 | `ITA.A` | 1980 | 30 | 5064 | 0 | 10 | 5062 | 0 |
-| `ITA.A` | 1930 | 27 | 5328 | 0 | 16 | 4808 | 0 |
 | `ITA.A` | 1970 | 29 | 4800 | 0 | 20 | 4796 | 0 |
-| `ITA.A` | 1940 | 28 | 4560 | 0 | 16 | 4444 | 0 |
+| `ITA.A` | 1930 | 27 | 5328 | 0 | 16 | 4754 | 0 |
+| `ITA.A` | 1940 | 28 | 4560 | 0 | 16 | 4110 | 0 |
 | `GER.BL` | 1960 | 26 | 4020 | 0 | 0 | 4020 | 0 |
 | `ESP.L` | 1930 | 19 | 1512 | 0 | 1132 | 1512 | 1142 |
 | `ESP.L` | 2010 | 33 | 7600 | 0 | 240 | 2376 | 170 |
 | `FRA.L1` | 2010 | 34 | 7400 | 2 | 236 | 2002 | 208 |
 | `GER.CH` | 1930 | 67 | 830 | 0 | 776 | 804 | 804 |
 | `ITA.A` | 2010 | 34 | 7600 | 0 | 4 | 2280 | 0 |
-| `ENG.PL` | 2010 | 36 | 7600 | 0 | 0 | 2280 | 144 |
+| `ENG.PL` | 2010 | 36 | 7600 | 0 | 0 | 2280 | 20 |
 | `FRA.D1` | 2000 | 21 | 1224 | 0 | 530 | 1176 | 596 |
 | `ENG.D1` | 1990 | 24 | 1684 | 0 | 148 | 1684 | 1392 |
 | `GER.BL` | 2010 | 28 | 6120 | 0 | 0 | 1836 | 0 |
@@ -96,8 +112,8 @@ Posizioni club-partita (ogni partita conta due volte, una per squadra), massime 
 | `GER.CH` | 1940 | 86 | 378 | 0 | 270 | 364 | 276 |
 | `GER.CH` | 1920 | 52 | 248 | 0 | 206 | 224 | 212 |
 | `ITA.A` | 1920 | 18 | 612 | 0 | 2 | 552 | 0 |
-| `ITA.CH` | 1940 | 27 | 446 | 0 | 2 | 446 | 0 |
 | `ITA.CH` | 1900 | 17 | 340 | 0 | 44 | 340 | 48 |
+| `ITA.CH` | 1940 | 27 | 446 | 0 | 2 | 390 | 0 |
 | `GER.CH` | 1960 | 14 | 132 | 0 | 90 | 124 | 90 |
 | `GER.CH` | 1900 | 37 | 110 | 0 | 76 | 96 | 48 |
 | `GER.CH` | 1910 | 25 | 68 | 0 | 58 | 58 | 58 |

@@ -9,6 +9,9 @@ Tables of the warehouse: `club_match` (one row per club and match), `club_season
 
 from __future__ import annotations
 
+import re
+from collections import Counter, defaultdict
+
 from . import census, comps
 from .store import bulk
 
@@ -55,7 +58,67 @@ def run(con) -> int:
             sum(acquired) filter (where y <= {comps.LAST}) acquired, sum(acquired) filter (where y <= {comps.LAST} and expected is not null) acquired_of_expected,
             count(*) filter (where acquired = 0 and y <= {comps.LAST}) empty_seasons, sum(missing) filter (where y <= {comps.LAST}) missing, {tot}
         from club_season where level = 'top' group by 1, 2""")
+    cup_runs(con)
     return con.execute("select count(*) from club_season").fetchone()[0]
+
+
+CUPS = {"ITA": ("ITA.CUP",), "ENG": ("ENG.FAC", "ENG.LC"), "ESP": ("ESP.CUP",), "GER": ("GER.CUP",), "FRA": ("FRA.CUP", "FRA.LC")}
+
+
+def path(ties: list[tuple], club: str, final: tuple | None) -> str:
+    """How a club left a cup, from `ties` [(a, b, goals of a minus goals of b, match of extra kind: penalties of a minus of b or None, last day)] of the whole edition:
+
+    closed   it lost one tie, or won the final: no hole is visible in its path
+    open     it won all the ties we have and did not win the cup: at least one match is missing
+    level    its last tie has no winner here: a replay is missing, or a coin decided
+    groups   it lost more than one tie: groups or repechage, the path proves nothing
+    absent   no match at all"""
+    mine = [t for t in ties if club in t[:2]]
+    if not mine:
+        return "absent"
+    lost = level = 0
+    for a, b, agg, pens, last in mine:
+        d = (agg or pens or 0) * (1 if a == club else -1)
+        if not d:                                                    # away goals, a coin, a replay we do not have: who went on won it
+            on = [x for x in (a, b) if any(x in t[:2] and t[4] and last and t[4] > last for t in ties)]
+            d = 0 if len(on) != 1 else 1 if on[0] == club else -1
+            level += not d
+        lost += d < 0
+    if lost > 1:
+        return "groups"
+    if lost:
+        return "closed"
+    return "level" if level else "closed" if final and final[0] == club else "open"
+
+
+def cup_runs(con) -> dict[str, int]:
+    """`cup_run`: every season of a club in the top division against the cups of its country: did we see how it left them?"""
+    ties: dict[tuple, dict] = defaultdict(dict)
+    finals: dict[tuple, tuple] = {}
+    for c, y, h, a, hs, as_, ph, pa, day, rnd in con.execute("""select comp, y, home_id, away_id, hs, a_s, pen_h, pen_a, date, round from match where comp in (select unnest(?)) and hs is not null and status is distinct from 'void'
+            order by comp, y, date nulls first, match_id""", [[c for v in CUPS.values() for c in v]]).fetchall():
+        k = (min(h, a), max(h, a))
+        s = 1 if h == k[0] else -1
+        t = ties[c, y].setdefault(k, [*k, 0, None, None])
+        t[2] += s * (hs - as_)
+        t[3] = s * (ph - pa) if ph is not None and pa is not None else t[3]
+        t[4] = max(filter(None, (t[4], day)), default=None)
+        if re.fullmatch(r"(?i)(la )?finale?( di (andata|ritorno)|[ -]+(andata|ritorno|replay|aller|retour|ida|vuelta))?|final( replay)?", (rnd or "").strip()):
+            d = t[2] or t[3]
+            finals[c, y] = ((t[0] if d > 0 else t[1]),) if d else finals.get((c, y))
+    for e, ts in ties.items():                                       # no source calls it the final: it is the only tie of the last day
+        dated = [t for t in ts.values() if t[4]]
+        end = max((t[4] for t in dated), default=None)
+        if not finals.get(e) and dated and len(ix := [t for t in dated if t[4] == end]) == 1 and (d := ix[0][2] or ix[0][3]):
+            finals[e] = (ix[0][0] if d > 0 else ix[0][1],)
+    out = []
+    for team, name, comp, y in con.execute("select team_id, any_value(name), any_value(comp), y from participation where level = 'top' and y <= ? group by team_id, comp[1:3], y order by 4, 1", [comps.LAST]).fetchall():
+        for cup in CUPS[comp[:3]]:
+            if len(ties.get((cup, y), ())) >= 7:
+                out.append({"team_id": team, "name": name, "country": comp[:3], "comp": cup, "y": y, "state": path(list(ties[cup, y].values()), team, finals.get((cup, y)))})
+    con.execute("create or replace table cup_run(team_id varchar, name varchar, country varchar, comp varchar, y integer, state varchar)")
+    bulk(con, "cup_run", out)
+    return dict(Counter(r["state"] for r in out))
 
 
 def equity(con, by: str = "comp") -> list[dict]:

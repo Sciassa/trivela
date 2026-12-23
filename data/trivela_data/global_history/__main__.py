@@ -3,6 +3,7 @@
 fetch      download what is pinned and not yet here, checked by checksum: articles and files (network)
 build      rebuild data/warehouse/history.duckdb from the pinned sources
 report     rewrite the committed reports (matrix, conflicts, benchmarks) from the warehouse
+parity     what the warehouse lost since the last accepted build (`--accept` writes the new baseline when nothing is unexplained)
 club       what is known of a club, the same questions for all: `club "Halifax Town" [competition …]`, `--family` adds the companies before and after
 query      run one SQL statement on the warehouse, read only
 clubs      refresh the names of clubs from Wikidata            (network)
@@ -22,10 +23,11 @@ import argparse
 
 def main() -> None:
     ap = argparse.ArgumentParser(prog="trivela_data.global_history", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("command", choices=["fetch", "build", "report", "query", "club", "clubs", "men", "fetch-openligadb", "openligadb", "census-pin", "census", "queue-pin", "pin-grids"])
+    ap.add_argument("command", choices=["fetch", "build", "report", "query", "club", "parity", "clubs", "men", "fetch-openligadb", "openligadb", "census-pin", "census", "queue-pin", "pin-grids"])
     ap.add_argument("sql", nargs="?")
     ap.add_argument("more", nargs="*")
     ap.add_argument("--family", action="store_true")
+    ap.add_argument("--accept", action="store_true")
     a = ap.parse_args()
     if a.command == "fetch":
         from . import pins, wiki
@@ -51,6 +53,13 @@ def main() -> None:
         from .store import DB
 
         print(duckdb.connect(str(DB), read_only=True).sql(a.sql))
+    elif a.command == "parity":
+        import duckdb
+
+        from . import parity
+        from .store import DB
+
+        raise SystemExit(bool(parity.check(duckdb.connect(str(DB)), a.accept)))
     elif a.command == "club":
         import duckdb
 

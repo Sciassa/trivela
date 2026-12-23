@@ -10,6 +10,16 @@ Obiettivo del proprietario: il database più completo possibile della storia del
 - Il magazzino storico (`data/warehouse/history.duckdb`) non è versionato e non alimenta i giochi.
 - Decide il proprietario: domini nuovi, licenze dubbie, pubblicazioni, regole dei giochi, merge, e ogni lacuna da accettare come definitiva.
 
+## Direttiva: tutte le squadre, non le più famose
+
+- Perimetro: i sistemi maschili di Italia, Inghilterra, Spagna, Germania e Francia. Un club straniero entra quando gioca una coppa europea o mondiale con uno di questi; un club di categoria inferiore quando ne incontra uno in coppa. Nessun altro campionato nazionale è un obiettivo.
+- Si parte dal **censimento** (`HISTORICAL_CLUB_CENSUS.md`), che non dipende dalle partite acquisite: un club senza dati resta visibile con zero.
+- Roma, Manchester United, Barcellona e Saint-Étienne sono stati casi pilota e non hanno precedenza.
+- L'ordine del lavoro lo calcola `acquisition.py` dalla matrice (`HISTORICAL_ACQUISITION_PLAN.md`): partite senza marcatori o formazioni che una pagina può completare, contate per **le due** squadre. La fama non entra nel calcolo.
+- Una fonte che copre molti club viene prima di una che ne copre uno. Di ogni pagina si leggono anche i dati dell'avversario.
+- Priorità: **P0** massimi campionati e competizioni internazionali; **P1** coppe nazionali, supercoppe e coppe europee minori; **P2** stagioni di categoria inferiore dei club passati dalla massima divisione, senza bloccare P0.
+- Due società diverse non si sommano mai da sole (`HISTORICAL_CLUB_IDENTITY_AUDIT.md`).
+
 ## Tappe
 
 | Tappa | Contenuto | Stato |
