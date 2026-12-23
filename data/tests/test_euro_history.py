@@ -403,3 +403,20 @@ def test_nobody_ambiguous_is_an_answer(data):
         for it in items:
             assert top not in {m["id"] for m in it.get("members", [])} | {r["id"] for r in it.get("ranking", [])}
             assert it.get("options", [""])[it.get("correct", 0)] != "Michel Platini"
+
+
+def test_every_family_gives_way_to_those_that_came_before_it():
+    """The index of names: a man only the Euros bring never takes a key of anybody already there, whoever brought him."""
+    ents = json.loads((generate.PACKS_OUT / "entities.json").read_text(encoding="utf-8"))
+    came: dict[str, int] = {}
+    for f in sorted((generate.PACKS_OUT / "games").glob("*.json")):
+        items = json.loads(f.read_text(encoding="utf-8"))
+        for n in range(len(generate.LATER) + 1):
+            who: dict[str, str] = {}
+            generate.collect_ids([it for it in items if generate.later(it) == n], who)
+            for i in who:
+                came[i] = min(n, came.get(i, n))
+    last = len(generate.LATER)
+    new = [e for e in ents if came.get(e["id"], 0) == last]
+    taken = {k for e in ents if came.get(e["id"], 0) != last for k in generate.index_keys(e)}
+    assert new and not any(generate.index_keys(e) & taken for e in new if e["id"].startswith("x:p:"))

@@ -1,8 +1,8 @@
 {
- "app_data_sha256": "0711aa841ea2997558e959395bc2b8625af620bcf8f9b16d5a57dad812a9d4f1",
- "approved_at": "2026-12-20T23:08:05+00:00",
- "baseline_sha256": "47664045237d8f72f835d9684bc0d81b38d1c7db285cabeeca3c70573e0699ea",
- "candidate": "candidate-20261220-23079b",
+ "app_data_sha256": "5fd72609522f5af4b7311d4aeee58dc587e9428e25ec97e71ffff9c9a2af1cf0",
+ "approved_at": "2026-12-23T02:54:10+00:00",
+ "baseline_sha256": "086619bf3072021fc98da7f4e88589d27c45c75749d846219c94e22b3e45f6da",
+ "candidate": "candidate-20261223-eeb2e8",
  "data_as_of": "2026-07-06",
  "schema": 1,
  "sources": {
@@ -153,6 +153,21 @@
    "upstream_commit": null,
    "upstream_ref": "sha256:e43743b46452a1112b82fd7cb61ecef1d89279a334e6ad23dd9dd8ac8a0a4ac7",
    "version": "e43743b46452a111"
+  },
+  "wikipedia_it_clubs": {
+   "checksum": "club_history.json:e22721069928c3fe330bcc6fe5805f3948ea694d9ef7ec97e17a9515eb4cddb5",
+   "data_as_of": null,
+   "dataset_id": "data/static",
+   "pin": {
+    "files_sha256": {
+     "club_history.json": "e22721069928c3fe330bcc6fe5805f3948ea694d9ef7ec97e17a9515eb4cddb5"
+    },
+    "version": "a5a0cb1045077314"
+   },
+   "records": 146469,
+   "upstream_commit": null,
+   "upstream_ref": "sha256:a5a0cb1045077314ce59df94b2b132dd34b859c289d45752d22555a8daa759b8",
+   "version": "a5a0cb1045077314"
   }
  }
 }

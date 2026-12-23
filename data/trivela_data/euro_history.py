@@ -141,7 +141,7 @@ def sources() -> dict[str, dict]:
         if not path.exists():
             from .assets import polite_get
             path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_bytes(polite_get(f"https://en.wikipedia.org/w/index.php?oldid={revid}&action=raw", binary=True, agent=AGENT))
+            path.write_bytes(polite_get(f"https://en.wikipedia.org/w/index.php?oldid={revid}&action=raw", binary=True, ua=AGENT))
         wiki[y] = path.read_text(encoding="utf-8")
         if digest(wiki[y]) != sha:
             raise SourceError(f"Wikipedia revision {revid} is not the recorded one (sha256)")

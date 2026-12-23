@@ -51,6 +51,7 @@ Anche il repository è pubblico. Ogni file di `data/static` dichiara provenienza
 | File | Provenienza | Licenza | Base |
 |---|---|---|---|
 | `intl_lineups.json` | Fjelstul World Cup Database (Mondiali 2006–2022) e Wikipedia in inglese (Europei 2008–2024, 41 voci a revisioni fissate), adattati: ID Transfermarkt, nomi dei ruoli | CC BY-SA 4.0 | attribuzione, licenza e versione esatta di ogni input nel file (`licence`, `about`) |
+| `club_history.json` | Wikipedia in italiano (1.989 voci di stagione dei club a revisioni fissate) e Wikidata (identità), adattati: tabellini riconciliati fra le due voci | CC BY-SA 4.0 (Wikidata: CC0) | attribuzione, licenza, titolo, revid e sha256 di ogni voce nel file (`about`, `pages`) |
 | `managers.json` | Wikidata: QID, data di nascita, etichette en/it normalizzate | CC0 1.0 | nessun nome Transfermarkt: l'abbinamento si fa alla lettura |
 | `awards.json`, `wd_careers.json` | Wikidata | CC0 1.0 | premi solo per gli uomini; gli ID Transfermarkt sono identificativi di Wikidata |
 | `openfootball_wc2026.json` | openfootball/worldcup, file analizzati | CC0 1.0 | licenza aperta |
@@ -69,7 +70,7 @@ Anche il repository è pubblico. Ogni file di `data/static` dichiara provenienza
 **Come si rispettano gli obblighi di CC BY-SA 4.0 (Fjelstul e Wikipedia)** nei dati che l'app e il repository distribuiscono:
 - **attribuzione:** autore (Joshua C. Fjelstul; gli autori delle voci di Wikipedia), titolo e link della fonte, nome e URI della licenza (`https://creativecommons.org/licenses/by-sa/4.0/`), dichiarazione delle modifiche («dati modificati: abbinati a Transfermarkt»). Stanno nelle fonti del manifest dei pacchetti, mostrate nella pagina «Fonti e verifica» dell'app, e nelle fonti di ogni domanda che li usa;
 - **versione esatta:** commit di Fjelstul, titolo, revid e sha256 di ognuna delle 41 voci di Wikipedia in `intl_lineups.json` (`about`), pubblico nel repository;
-- **stessa licenza:** `intl_lineups.json` e le domande che ne derivano sono dichiarati CC BY-SA 4.0 (`licence` del file, manifest);
+- **stessa licenza:** `intl_lineups.json`, `club_history.json` e le domande che ne derivano sono dichiarati CC BY-SA 4.0 (`licence` del file, manifest);
 - **nessun vincolo aggiunto:** il file e i pacchetti sono pubblici, senza DRM e senza condizioni ulteriori.
 
 Le altre fonti delle stesse domande (gli ID e i tabellini di Transfermarkt) non diventano CC BY-SA: restano citate come fonti separate, e nessun loro contenuto viene ripubblicato in `intl_lineups.json`.

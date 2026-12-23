@@ -1,0 +1,957 @@
+club,season,comp,player,matches,table,doubtful
+roma,1927-1928,DN,Fernando Canestrelli,0,1,0
+roma,1927-1928,DN,Mario Cappa,3,4,0
+roma,1927-1928,DN,Arturo Chini Ludueña,6,7,0
+roma,1928-1929,DN,Rodolfo Volk,23,24,2
+roma,1928-1929,DN,Raffaele D'Aquino,1,2,1
+roma,1928-1929,DN,Arturo Chini Ludueña,14,15,1
+roma,1930-1931,IT1,Rodolfo Volk,28,,2
+roma,1930-1931,IT1,Ercole Bodini,0,,1
+roma,1930-1931,IT1,Renato Bodini,0,,1
+roma,1930-1931,IT1,Cesare Augusto Fasanelli,16,,2
+roma,1936-1937,CIT,Dante Di Benedetti,5,4,0
+roma,1937-1938,IT1,Mario Degrassi,0,1,1
+roma,1937-1938,IT1,De Grassi,0,,1
+roma,1953-1954,IT1,Lorenzo Bettini,8,9,1
+roma,1953-1954,IT1,Alcides Ghiggia,3,4,1
+roma,1957-1958,CIT,Giuseppe Secchi,1,2,1
+roma,1959-1960,MIN,Arne Selmosson,2,1,0
+roma,1960-1961,CIT,Alberto Orlando,2,1,0
+roma,1960-1961,CIT,Giampaolo Menichelli,2,1,0
+roma,1960-1961,CIT,Paolo Pestrin,2,1,0
+roma,1960-1961,CIT,Arne Selmosson,2,1,0
+roma,1963-1964,MIN,Alberto Orlando,1,0,0
+roma,1963-1964,MIN,Pedro Manfredini,6,0,0
+roma,1963-1964,MIN,Lamberto Leonardi,2,0,0
+roma,1965-1966,IT1,Paolo Barison,5,6,0
+roma,1965-1966,IT1,Lamberto Leonardi,1,2,0
+roma,1967-1968,MIN,Fabio Enzo,3,2,0
+roma,1967-1968,MIN,Giuliano Taccola,5,4,0
+roma,1969-1970,MIN,Joaquín Peiró,2,0,0
+roma,1970-1971,IT1,Pietro Ghedin,0,,1
+roma,1975-1976,IT1,Franco Peccenini,0,3,0
+roma,1980-1981,CIT,Maurizio Turone,0,4,0
+roma,1986-1987,CIT,Zbigniew Boniek,4,0,0
+roma,1988-1989,CIT,Renato Portaluppi,3,2,0
+roma,1988-1989,CIT,Bruno Conti,3,2,0
+roma,1988-1989,CIT,Ruggiero Rizzitelli,4,1,0
+roma,1994-1995,IT1,Francesco Statuto,0,3,0
+roma,2000-2001,EL,Marco Delvecchio,5,6,0
+roma,2002-2003,CL,Emerson Ferreira da Rosa,1,3,0
+roma,2003-2004,IT1,Jonathan Zebina,1,2,0
+roma,2006-2007,CIT,Vincenzo Montella,3,2,0
+roma,2007-2008,CIT,Daniele De Rossi,0,1,0
+roma,2007-2008,CIT,Matteo Ferrari,0,1,0
+roma,2007-2008,CIT,Taddei,0,1,0
+roma,2007-2008,CL,Mirko Vučinić,4,3,0
+roma,2007-2008,CL,Adrian Florin Pit,0,2,0
+roma,2007-2008,IT1,Cicinho,2,3,0
+roma,2010-2011,CL,Simone Perrotta,0,1,0
+roma,2013-2014,CIT,Leandro Castán,0,1,0
+roma,2013-2014,IT1,Alessandro Florenzi,6,7,0
+roma,2018-2019,CIT,Steven Nzonzi,0,1,0
+lazio,1927-1928,CONI,Pietro Cappa,1,2,0
+lazio,1927-1928,CONI,Luigi Bodrato,0,1,0
+lazio,1927-1928,CONI,Renato Sanero,1,2,0
+lazio,1927-1928,CONI,Corrado Gallani,0,1,1
+lazio,1929-1930,IT1,Francesco Rier,6,7,0
+lazio,1933-1934,IT1,Piero Pastore,3,4,1
+lazio,1935-1936,IT1,Luigi Uneddu,7,0,1
+lazio,1936-1937,IT1,Umberto Busani,14,15,2
+lazio,1936-1937,IT1,Bruno Camolese,5,4,0
+lazio,1936-1937,IT1,Giovanni Riccardi,3,5,2
+lazio,1940-1941,CIT,Salvador Gualtieri,2,0,0
+lazio,1942-1943,IT1,Engelbert Koenig,4,6,2
+lazio,1942-1943,IT1,Engelbert König,0,,2
+lazio,1945-1946,DN46,Engelbert Koenig,7,11,4
+lazio,1945-1946,DN46,Engelbert König,0,,4
+lazio,1946-1947,IT1,Engelbert Koenig,10,12,3
+lazio,1946-1947,IT1,Engelbert König,0,,2
+lazio,1950-1951,?,Filippo Nicoletti,0,4,0
+lazio,1950-1951,?,Mario Magrini,0,1,0
+lazio,1950-1951,?,A. Coletta,0,2,0
+lazio,1950-1951,?,A. Palestini,0,1,0
+lazio,1951-1952,IT1,Ragnar Larsen,0,,5
+lazio,1951-1952,IT1,Ragnar Nikolay Larsen,2,7,5
+lazio,1955-1956,IT1,Ermes Muccinelli,8,10,2
+lazio,1955-1956,IT1,Aldo Puccinelli,0,,1
+lazio,1957-1958,CIT,(gol senza marcatore),0,,18
+lazio,1958-1959,CIT,Claudio Bizzarri,0,2,0
+lazio,1958-1959,CIT,Renzo Burini,3,5,0
+lazio,1958-1959,CIT,Humberto Tozzi,5,12,0
+lazio,1958-1959,CIT,Alfredo Napoleoni,1,0,0
+lazio,1958-1959,CIT,Carlo Tagnin,0,1,0
+lazio,1958-1959,CIT,Egidio Fumagalli,0,2,0
+lazio,1958-1959,CIT,Maurilio Prini,0,1,0
+lazio,1958-1959,CIT,Ugo Pozzan,0,1,0
+lazio,1958-1959,IT1,Franco Carradori,2,3,1
+lazio,1958-1959,IT1,Mario Colautti,0,,2
+lazio,1958-1959,IT1,Bruno Franzini,1,2,1
+lazio,1960-1961,CIT,Franco Carradori,3,2,0
+lazio,1969-1970,MIN,Giorgio Chinaglia,8,2,0
+lazio,1969-1970,MIN,Giuseppe Massa,1,0,0
+lazio,1969-1970,MIN,Mario Facco,1,0,0
+lazio,1969-1970,MIN,Gian Piero Ghio,6,4,0
+lazio,1971-1972,CIT,Giuseppe Massa,1,0,0
+lazio,1975-1976,CIT,Renzo Garlaschelli,3,2,0
+lazio,1975-1976,CIT,Vincenzo D'Amico,4,2,0
+lazio,1977-1978,IT1,Renzo Garlaschelli,6,7,0
+lazio,1977-1978,IT1,Bruno Giordano,13,12,0
+lazio,1979-1980,IT1,Vincenzo Zucchini,2,,1
+lazio,1980-1981,IT2,Fernando Viola,8,7,0
+lazio,1980-1981,IT2,Alberto Bigon,8,9,0
+lazio,1981-1982,CIT,Michele De Nadai,0,1,0
+lazio,1986-1987,IT2,Fabio Poli,5,4,0
+lazio,2008-2009,CIT,Stefano Mauri,1,2,0
+lazio,2009-2010,SCI,Thomas Hitzlsperger,0,1,0
+lazio,2015-2016,EL,Ogenyi Onazi,1,0,0
+lazio,2015-2016,EL,Keita Baldé,0,1,0
+lazio,2015-2016,EL,Sergej Milinković-Savić,2,0,0
+lazio,2015-2016,EL,Antonio Candreva,2,0,0
+lazio,2015-2016,EL,Lucas Biglia,1,0,0
+lazio,2015-2016,EL,Felipe Anderson,2,0,0
+lazio,2015-2016,EL,Miroslav Klose,1,0,0
+lazio,2015-2016,EL,Marco Parolo,3,0,0
+lazio,2022-2023,IT1,Pedro Rodríguez Ledesma,4,5,0
+lazio,2023-2024,CL,Ivan Provedel,1,0,0
+juventus,1927-1928,DN,Federico Munerati,7,,1
+juventus,1928-1929,DN,Federico Munerati,14,,1
+juventus,1928-1929,DN,Luigi Cevenini,7,,1
+juventus,1928-1929,DN,Edmondo Della Valle,1,,2
+juventus,1928-1929,DN,Ezio Borgo,6,,2
+juventus,1928-1929,DN,Antonio Vojak,16,,3
+juventus,1928-1929,DN,Renato Sanero,10,,1
+juventus,1929-1930,IT1,Mario Varglien,2,4,2
+juventus,1929-1930,IT1,Luigi Cevenini,2,3,1
+juventus,1929-1930,IT1,Giovanni Zanni,5,6,1
+juventus,1930-1931,IT1,Mario Varglien,0,1,0
+juventus,1931-1932,IT1,Renato Cesarini,6,,1
+juventus,1931-1932,IT1,Giovanni Ferrari,17,,1
+juventus,1933-1934,IT1,Giovanni Varglien,7,,1
+juventus,1933-1934,IT1,Felice Borel,31,,2
+juventus,1934-1935,IT1,Giovanni Varglien,5,4,0
+juventus,1934-1935,IT1,Felice Borel,13,14,0
+juventus,1934-1935,MIT,Felice Borel,3,5,0
+juventus,1935-1936,IT1,Aldo Giuseppe Borel,1,3,2
+juventus,1935-1936,IT1,Giovanni Varglien,4,6,2
+juventus,1936-1937,IT1,Felice Borel,16,17,1
+juventus,1936-1937,IT1,Guglielmo Gabetto,17,18,1
+juventus,1942-1943,IT1,Pietro Magni,9,10,1
+juventus,1942-1943,IT1,Giuseppe Meazza,9,10,2
+juventus,1945-1946,DN46,Pietro Magni,7,9,0
+juventus,1945-1946,DN46,Aristide Coscia,5,9,0
+juventus,1945-1946,DN46,Alfredo Spadavecchia,6,8,0
+juventus,1945-1946,DN46,Silvio Piola,10,16,1
+juventus,1945-1946,DN46,Pietro Rava,5,7,0
+juventus,1945-1946,DN46,Felice Borel,5,10,0
+juventus,1948-1949,IT1,Emilio Caprile,6,9,3
+juventus,1950-1951,IT1,Karl Aage Hansen,20,23,4
+juventus,1954-1955,IT1,Sergio Manente,10,0,0
+juventus,1954-1955,IT1,Antonio Montico,5,6,1
+juventus,1955-1956,IT1,Juan Vairo,1,,2
+juventus,1955-1956,IT1,Federico Vairo,0,,2
+juventus,1957-1958,IT1,Gino Stacchini,6,,1
+juventus,1959-1960,CIT,Severino Lojodice,0,,1
+juventus,1959-1960,IT1,Gianfranco Leoncini,2,,1
+juventus,1959-1960,IT1,Omar Sívori,27,,1
+juventus,1963-1964,IT1,Silvino Bercellino,0,,1
+juventus,1963-1964,IT1,Giancarlo Bercellino,0,,1
+juventus,1965-1966,IT1,Gianfranco Leoncini,4,,1
+juventus,1965-1966,IT1,Lamberto Leonardi,0,,1
+juventus,1967-1968,CL,Erminio Favalli,0,1,0
+juventus,1968-1969,IT1,Luigi Pasetti,0,,1
+juventus,1968-1969,IT1,Pietro Anastasi,14,,1
+juventus,1970-1971,MIN,Pietro Anastasi,1,,1
+juventus,1975-1976,IT1,Sergio Gori,6,,1
+juventus,1976-1977,IT1,Roberto Boninsegna,11,,1
+juventus,1976-1977,IT1,Antonio Cabrini,0,,1
+juventus,1982-1983,CL,Paolo Rossi,5,6,0
+juventus,1982-1983,CL,Marco Tardelli,4,2,0
+juventus,1985-1986,MIN,(gol senza marcatore),0,,5
+juventus,1987-1988,IT1,Sergio Buso,0,,1
+juventus,1987-1988,IT1,Renato Buso,1,,1
+juventus,1987-1988,IT1,Antonio Cabrini,3,,1
+juventus,1989-1990,EL,Luigi De Agostini,3,2,0
+juventus,1989-1990,IT1,Roberto Galia,1,3,0
+juventus,1990-1991,CDC,Dario Bonetti,1,0,0
+juventus,1990-1991,CDC,Eugenio Corini,1,0,0
+juventus,1990-1991,CDC,Júlio César da Silva,2,1,0
+juventus,1994-1995,EL,Alessandro Del Piero,1,2,0
+juventus,1995-1996,CL,Fabrizio Ravanelli,5,4,0
+juventus,1996-1997,ICC,Christian Vieri,0,1,0
+juventus,1996-1997,ICC,Michele Padovano,0,2,0
+juventus,1996-1997,ICC,Ciro Ferrara,0,1,0
+juventus,1996-1997,ICC,Nicola Amoruso,0,1,0
+juventus,1996-1997,ICC,Alessandro Del Piero,1,2,0
+juventus,1996-1997,ICC,Attilio Lombardo,0,1,0
+juventus,1996-1997,ICC,Sergio Porrini,0,1,0
+juventus,1998-1999,CIT,Paolo Montero,0,1,0
+juventus,1998-1999,CIT,Alessio Tacchinardi,0,1,0
+juventus,1998-1999,CIT,Alessandro Birindelli,0,1,0
+juventus,1998-1999,CL,Alessandro Birindelli,1,0,0
+juventus,1998-1999,SCI,Alessio Tacchinardi,0,1,0
+juventus,2002-2003,CL,Edgar Davids,1,0,0
+juventus,2007-2008,CIT,Hasan Salihamidžić,1,0,0
+juventus,2007-2008,CIT,Alessandro Birindelli,0,1,0
+juventus,2008-2009,CL,Giorgio Chiellini,1,2,0
+juventus,2009-2010,EL,Hasan Salihamidžić,1,0,0
+juventus,2009-2010,EL,David Trezeguet,1,2,0
+juventus,2010-2011,IT1,Luca Toni,2,1,0
+juventus,2010-2011,IT1,Leonardo Bonucci,0,2,0
+juventus,2013-2014,EL,Paul Pogba,1,0,0
+juventus,2013-2014,EL,Fernando Llorente,0,2,0
+juventus,2013-2014,EL,Arturo Vidal,2,5,0
+juventus,2013-2014,EL,Leonardo Bonucci,1,0,0
+juventus,2013-2014,EL,Daniel Osvaldo,2,0,0
+juventus,2013-2014,EL,Andrea Pirlo,2,0,0
+juventus,2013-2014,EL,Fabio Quagliarella,0,2,0
+juventus,2013-2014,EL,Carlos Tévez,1,0,0
+inter,1927-1928,DN46,Leopoldo Conti,2,,1
+inter,1927-1928,DN46,Marco Zanotto,2,,1
+inter,1932-1933,IT1,Francesco Frione,4,5,1
+inter,1932-1933,IT1,Atilio Demaría,12,13,1
+inter,1939-1940,IT1,Giuseppe Ballerio,0,1,0
+inter,1942-1943,IT1,Severo Cominelli,3,2,0
+inter,1942-1943,IT1,Pietro Rebuzzi,3,4,0
+inter,1943-1944,WAR,Enrico Candiani,6,,1
+inter,1943-1944,WAR,Giovanni Gaddoni,11,,1
+inter,1943-1944,WAR,Pietro Rebuzzi,3,,1
+inter,1943-1944,WAR,Aldo Fumagalli,2,,0
+inter,1945-1946,DN46,Enrico Candiani,5,17,1
+inter,1945-1946,DN46,Edmondo Fabbri,1,6,1
+inter,1945-1946,DN46,Cosimo Muci,6,9,0
+inter,1945-1946,DN46,Romano Penzo,5,18,0
+inter,1945-1946,DN46,Savino Bellini,0,1,0
+inter,1945-1946,DN46,Aldo Campatelli,0,3,0
+inter,1945-1946,DN46,Giorgio Barsanti,1,3,0
+inter,1945-1946,DN46,Camillo Achilli,2,11,0
+inter,1950-1951,IT1,Renato Miglioli,3,4,1
+inter,1955-1956,IT1,Oscar Massei,9,,1
+inter,1984-1985,IT1,Karl-Heinz Rummenigge,7,,1
+inter,1984-1985,IT1,Rumenigge,0,,1
+inter,1989-1990,IT1,Sergio Battistini,0,1,0
+inter,1989-1990,IT1,Cristiano Scapolo,0,1,0
+inter,1994-1995,IT1,Giuseppe Bergomi,1,2,0
+inter,1996-1997,CIT,Iván Zamorano,4,5,0
+inter,1997-1998,EL,Zé Elias,2,1,0
+inter,1998-1999,CIT,Nicola Ventola,2,1,0
+inter,1999-2000,CIT,Christian Vieri,7,5,0
+inter,1999-2000,CIT,Grīgorīs Geōrgatos,2,1,0
+inter,1999-2000,CIT,Luigi Di Biagio,0,1,0
+inter,1999-2000,CIT,Javier Zanetti,2,1,0
+inter,1999-2000,CIT,Benoît Cauet,2,1,0
+inter,2000-2001,EL,Robbie Keane,1,0,0
+inter,2000-2001,EL,Corrado Colombo,1,0,0
+inter,2000-2001,EL,Christian Vieri,1,0,0
+inter,2000-2001,EL,Hakan Şükür,1,0,0
+inter,2000-2001,EL,Álvaro Recoba,5,0,0
+inter,2000-2001,EL,Dario Šimić,1,0,0
+inter,2000-2001,EL,Clarence Seedorf,3,0,0
+inter,2006-2007,CIT,Adriano Leite Ribeiro,0,1,1
+inter,2006-2007,CIT,Adriano,0,,1
+inter,2011-2012,IT1,Joel Obi,0,,1
+inter,2013-2014,CIT,Fredy Guarín,1,0,0
+inter,2015-2016,IT1,João Miranda de Souza Filho,0,1,0
+milan,1927-1928,DN,Giuseppe Santagostino,5,8,0
+milan,1927-1928,DN,Abdon Sgarbi,2,3,0
+milan,1927-1928,DN,Piero Pastore,9,13,0
+milan,1927-1928,DN,Giuseppe Torriani,10,12,0
+milan,1927-1928,DN,Rodolfo Ostromann,5,7,0
+milan,1927-1928,DN,Stefano Aigotti,6,10,0
+milan,1931-1932,IT1,Mario Magnozzi,11,10,3
+milan,1931-1932,IT1,Antonio Moretti,0,,1
+milan,1931-1932,IT1,Giovanni Moretti,7,11,4
+milan,1932-1933,IT1,Renzo Pedezzi,0,2,0
+milan,1935-1936,IT1,Ermanno Bertolotti,2,1,0
+milan,1935-1936,IT1,Antonio Bortoletti,0,1,0
+milan,1943-1944,WAR,Giuseppe Antonini,2,1,0
+milan,1944-1945,MIN,Mario Begni,3,2,0
+milan,1945-1946,DN46,Aredio Gimona,13,16,1
+milan,1945-1946,DN46,Luigi Rosellini,8,10,0
+milan,1945-1946,DN46,Héctor Puricelli,10,17,0
+milan,1945-1946,DN46,Carlo Annovazzi,5,6,0
+milan,1953-1954,IT1,Gunnar Nordahl,20,23,4
+milan,1953-1954,IT1,Nils Liedholm,9,10,1
+milan,1953-1954,IT1,Nordhal,0,,3
+milan,1954-1955,IT1,Gunnar Nordahl,25,27,2
+milan,1957-1958,CIT,Giancarlo Danova,5,4,0
+milan,1958-1959,CIT,Giancarlo Danova,2,3,0
+milan,1958-1959,CIT,José Altafini,3,4,0
+milan,1964-1965,IT1,Giuliano Fortunato,4,5,0
+milan,1971-1972,IT1,Roberto Rosato,0,1,0
+milan,1974-1975,IT1,Alberto Batistoni,0,,1
+milan,1977-1978,CIT,Giovanni Sartori,6,5,0
+milan,1978-1979,CIT,Gianni Rivera,1,0,0
+milan,1978-1979,EL,Gianni Rivera,0,1,0
+milan,1987-1988,CIT,Pietro Paolo Virdis,2,0,0
+milan,1987-1988,CIT,Giovanni Galli,0,3,0
+milan,1987-1988,EL,Pietro Paolo Virdis,2,0,0
+milan,1987-1988,EL,Giovanni Galli,0,1,0
+milan,1987-1988,IT1,Giovanni Galli,0,9,0
+milan,2004-2005,CL,Andrij Ševčenko,5,6,0
+milan,2011-2012,CL,Alberto Aquilani,0,3,0
+milan,2011-2012,IT1,Alberto Aquilani,1,5,0
+milan,2011-2012,SCI,Alberto Aquilani,0,1,0
+napoli,1927-1928,CONI,Ernesto Ghisi,5,6,1
+napoli,1927-1928,CONI,Gastone Innocenti,0,,3
+napoli,1927-1928,CONI,Gontrano Innocenti,8,9,1
+napoli,1927-1928,DN,Mario Costa,0,,1
+napoli,1927-1928,DN,Mario Costa,0,2,2
+napoli,1928-1929,DN,Piero Pampaloni,7,6,0
+napoli,1930-1931,IT1,Oreste Sallustro,2,3,2
+napoli,1930-1931,IT1,Attila Sallustro,9,10,2
+napoli,1931-1932,IT1,Oliviero Vojak,3,6,3
+napoli,1936-1937,IT1,Carlo Biagi,4,,1
+napoli,1936-1937,IT1,Carlo Buscaglia,1,,1
+napoli,1936-1937,IT1,Gino Rossetti,5,,1
+napoli,1936-1937,IT1,Benedetto Stella,0,,1
+napoli,1936-1937,IT1,Giovanni Venditto,4,,1
+napoli,1936-1937,IT1,Attila Sallustro,3,,1
+napoli,1942-1943,IT2,Umberto Busani,9,10,0
+napoli,1942-1943,IT2,Giuseppe Cadregari,12,11,0
+napoli,1942-1943,IT2,Aldo Fabbro,2,1,0
+napoli,1942-1943,IT2,Andrea Verrina,5,4,0
+napoli,1948-1949,IT2,Carlo Barbieri,1,2,0
+napoli,1948-1949,IT2,Renato Brighenti,9,7,0
+napoli,1948-1949,IT2,Enzo Rosignoli,4,5,0
+napoli,1953-1954,IT1,Giovanni Ciccarelli,4,5,0
+napoli,1953-1954,IT1,Hasse Jeppson,16,20,0
+napoli,1953-1954,IT1,Giancarlo Vitali,4,6,0
+napoli,1953-1954,IT1,Amedeo Amadei,9,10,0
+napoli,1954-1955,IT1,Rodolfo Beltrandi,4,5,0
+napoli,1954-1955,IT1,Hasse Jeppson,8,10,0
+napoli,1954-1955,IT1,Celso Posio,4,5,0
+napoli,1954-1955,IT1,Piero Golin,3,4,0
+napoli,1955-1956,IT1,Luciano Comaschi,0,1,0
+napoli,1955-1956,IT1,Hasse Jeppson,6,8,0
+napoli,1955-1956,IT1,Giorgio Granata,0,1,0
+napoli,1955-1956,IT1,Piero Golin,0,1,0
+napoli,1955-1956,IT1,Luís Vinício,15,16,0
+napoli,1958-1959,CIT,Gino Bertucco,1,2,0
+napoli,1958-1959,CIT,Giampiero Betello,2,1,0
+napoli,1961-1962,CIT,Gianni Corelli,3,2,0
+napoli,1962-1963,IT1,Amos Mariani,1,2,1
+napoli,1962-1963,IT1,Giovanni Fanello,5,6,1
+napoli,1962-1963,IT1,Mauro Gatti,1,2,1
+napoli,1964-1965,IT2,Antonio Girardo,0,3,0
+napoli,1971-1972,IT1,Andrea Esposito,0,,4
+napoli,1971-1972,IT1,andrea esposito,0,2,0
+napoli,1971-1972,IT1,Andrea Esposito,0,,2
+napoli,1976-1977,CDC,Walter Speggiorin,3,0,0
+napoli,1977-1978,CIT,Giuseppe Savoldi,17,12,0
+napoli,1977-1978,CIT,Enzo Mocellin,1,0,0
+napoli,1977-1978,CIT,Livio Pin,3,2,0
+napoli,1981-1982,EL,Massimo Palanca,0,1,0
+napoli,1988-1989,CIT,Diego Armando Maradona,9,7,0
+napoli,1988-1989,CIT,Antonio Carannante,3,2,0
+napoli,2002-2003,CIT,Mancini,0,3,0
+napoli,2004-2005,IT3,Roberto Sosa,10,8,0
+napoli,2004-2005,IT3,Marco Capparella,2,0,0
+napoli,2005-2006,IT3,Mariano Bogliacino,5,6,0
+napoli,2014-2015,EL,Dries Mertens,4,0,0
+napoli,2014-2015,EL,Manolo Gabbiadini,2,0,0
+napoli,2014-2015,EL,Marek Hamšík,4,1,0
+napoli,2014-2015,EL,Henrique Adriano Buss,1,0,0
+napoli,2014-2015,EL,David López Silva,1,0,0
+napoli,2014-2015,EL,Jonathan de Guzmán,4,0,0
+napoli,2014-2015,EL,Gonzalo Higuaín,7,1,0
+napoli,2014-2015,EL,José María Callejón,1,0,0
+napoli,2014-2015,EL,Duván Zapata,2,0,0
+fiorentina,1928-1929,DN,Mario Meucci,8,,1
+fiorentina,1928-1929,DN,Aldo Nichele,0,,1
+fiorentina,1929-1930,IT2,Mario Olenich,1,0,0
+fiorentina,1929-1930,IT2,Clotario Stafetta,11,13,0
+fiorentina,1929-1930,IT2,Pilade Luchetti,11,10,0
+fiorentina,1929-1930,IT2,Raffaele Rivolo,14,15,0
+fiorentina,1929-1930,IT2,Fortunato Baldinotti,12,11,0
+fiorentina,1929-1930,IT2,Olmi,0,1,0
+fiorentina,1929-1930,IT2,Segoni,5,4,0
+fiorentina,1930-1931,IT2,Antonio Moretti,1,7,0
+fiorentina,1930-1931,IT2,Oliviero Serdoz,10,9,0
+fiorentina,1930-1931,IT2,Raffaele Rivolo,5,6,0
+fiorentina,1934-1935,IT1,Vinicio Viani,11,12,0
+fiorentina,1935-1936,CIT,Italo Romagnoli,4,3,0
+fiorentina,1935-1936,IT1,Italo Romagnoli,4,5,0
+fiorentina,1935-1936,IT1,Cinzio Scagliotti,9,8,0
+fiorentina,1935-1936,IT1,Alfonso Negro,1,0,0
+fiorentina,1935-1936,IT1,Bruno Neri,0,1,0
+fiorentina,1936-1937,IT1,Carlo Buscaglia,0,,1
+fiorentina,1936-1937,IT1,Benedetto Stella,7,8,1
+fiorentina,1937-1938,IT1,Mario Mannelli,1,2,0
+fiorentina,1937-1938,IT1,Teresio Traversa,2,3,0
+fiorentina,1940-1941,IT1,Engelbert Koenig,0,1,1
+fiorentina,1940-1941,IT1,Romeo Menti,18,17,0
+fiorentina,1940-1941,IT1,Dante Di Benedetti,12,13,0
+fiorentina,1940-1941,IT1,Engelbert König,0,,1
+fiorentina,1941-1942,IT1,Giuseppe Castelli,0,,1
+fiorentina,1941-1942,IT1,Renato Gei,16,18,2
+fiorentina,1944-1945,WAR,Egisto Pandolfini,5,4,0
+fiorentina,1944-1945,WAR,Giovacchino Magherini,3,4,0
+fiorentina,1944-1945,WAR,Menotti Avanzolini,0,1,0
+fiorentina,1950-1951,IT1,André Roosenburg,6,7,1
+fiorentina,1950-1951,IT1,Giancarlo Vitali,8,9,0
+fiorentina,1950-1951,IT1,Giovanni Sperotto,4,5,0
+fiorentina,1950-1951,IT1,Riccardo Dalla Torre,4,5,1
+fiorentina,1951-1952,IT1,Egisto Pandolfini,10,9,0
+fiorentina,1951-1952,IT1,André Roosenburg,9,10,0
+fiorentina,1959-1960,MIN,Miguel Montuori,0,3,0
+fiorentina,1959-1960,MIN,Gianfranco Petris,0,1,0
+fiorentina,1959-1960,MIN,Kurt Hamrin,1,2,0
+fiorentina,1960-1961,CDC,Benedicto Antoninho,4,0,0
+fiorentina,1960-1961,CDC,Gianfranco Petris,2,0,0
+fiorentina,1960-1961,CDC,Luigi Milan,4,0,0
+fiorentina,1960-1961,CDC,Kurt Hamrin,6,0,0
+fiorentina,1960-1961,CDC,Dino da Costa,1,0,0
+fiorentina,1960-1961,CIT,Gianfranco Petris,8,5,0
+fiorentina,1960-1961,CIT,Luigi Milan,6,4,0
+fiorentina,1960-1961,CIT,Dino da Costa,3,2,0
+fiorentina,1964-1965,IT1,Kurt Hamrin,7,8,0
+fiorentina,1964-1965,IT1,Franco Bertini,0,,3
+fiorentina,1964-1965,IT1,Mario Bertini,0,3,3
+fiorentina,1968-1969,IT1,Bernardo Rogora,0,1,0
+fiorentina,1968-1969,IT1,Eraldo Mancin,0,2,0
+fiorentina,1969-1970,CL,Salvatore Esposito,1,0,0
+fiorentina,1969-1970,CL,Ugo Ferrante,0,1,0
+fiorentina,1969-1970,MIN,Giorgio Mariani,4,3,0
+fiorentina,1969-1970,MIN,Luciano Chiarugi,3,1,0
+fiorentina,1969-1970,MIN,Claudio Merlo,1,0,0
+fiorentina,1969-1970,MIN,Giancarlo Galdiolo,1,0,0
+fiorentina,1969-1970,MIN,Giuseppe Longoni,1,0,0
+fiorentina,1969-1970,MIN,Mario Maraschi,6,3,0
+fiorentina,1969-1970,MIN,Salvatore Esposito,2,0,0
+fiorentina,1979-1980,IT1,Ennio Pellegrini,0,,1
+fiorentina,1980-1981,CIT,Francesco Casagrande,1,0,0
+fiorentina,1980-1981,IT1,Giovanni Guerrini,0,2,2
+fiorentina,1980-1981,IT1,Vincenzo Guerini,0,,2
+fiorentina,1982-1983,CIT,Daniel Bertoni,2,1,0
+fiorentina,1984-1985,CIT,Claudio Pellegrini,1,2,1
+fiorentina,1984-1985,CIT,Pellegrin III,0,,1
+fiorentina,1985-1986,CIT,Pasquale Iachini,1,0,0
+fiorentina,1985-1986,IT1,Pasquale Iachini,0,1,0
+fiorentina,1989-1990,EL,Renato Buso,2,3,0
+fiorentina,1990-1991,IT1,Alberto Di Chiara,2,0,0
+fiorentina,1990-1991,IT1,Antonio Dell'Oglio,0,2,0
+fiorentina,1993-1994,IT2,Massimo Orlando,3,2,0
+fiorentina,1995-1996,IT1,Giacomo Banchelli,5,4,0
+fiorentina,1995-1996,IT1,Francesco Baiano,10,11,0
+fiorentina,1998-1999,CIT,Tomáš Řepka,1,2,0
+fiorentina,1998-1999,CIT,Sandro Cois,2,1,0
+fiorentina,2001-2002,IT1,Emiliano Moretti,0,1,0
+fiorentina,2002-2003,CIT,(gol senza marcatore),0,,2
+fiorentina,2002-2003,IT3,Bismark Ekye,0,1,0
+fiorentina,2002-2003,IT3,Bismark,1,,0
+fiorentina,2003-2004,IT2,Enrico Fantini,4,2,0
+fiorentina,2003-2004,IT2,Christian Manfredini,0,1,0
+fiorentina,2003-2004,IT2,Thomas Manfredini,1,0,0
+fiorentina,2009-2010,CL,Alberto Gilardino,4,3,0
+fiorentina,2013-2014,EL,Gonzalo Javier Rodríguez,2,3,0
+fiorentina,2013-2014,EL,Juan Cuadrado,3,2,0
+fiorentina,2024-2025,ECL,Christian Kouamé,1,0,0
+fiorentina,2025-2026,ECL,Cher Ndour,4,2,0
+fiorentina,2025-2026,ECL,Albert Guðmundsson,5,4,0
+torino,1927-1928,DN,Gino Rossetti,11,23,0
+torino,1927-1928,DN,Adolfo Baloncieri,20,31,0
+torino,1927-1928,DN,Feliciano Monti,1,2,0
+torino,1927-1928,DN,Francesco Franzoni,1,2,0
+torino,1927-1928,DN,Luciano Vezzani,11,13,1
+torino,1927-1928,DN,Julio Libonatti,18,35,1
+torino,1927-1928,DN46,Gino Rossetti,7,,1
+torino,1927-1928,IT3,Adolfo Baloncieri,8,,1
+torino,1927-1928,IT3,Feliciano Monti,1,,1
+torino,1939-1940,IT1,Ermes Borsetti,8,9,0
+torino,1941-1942,IT1,Aldo Giuseppe Borel,0,,1
+torino,1941-1942,IT1,Umberto Menti,0,,2
+torino,1941-1942,IT1,Romeo Menti,12,14,3
+torino,1941-1942,IT1,Felice Borel,5,6,2
+torino,1941-1942,IT1,Guglielmo Gabetto,15,16,1
+torino,1943-1944,WAR,Silvio Piola,26,27,0
+torino,1943-1944,WAR,Valentino Mazzola,22,21,0
+torino,1945-1946,DN46,Aldo Ballarin,1,2,0
+torino,1945-1946,DN46,Franco Ossola,6,11,0
+torino,1945-1946,DN46,Ezio Loik,11,16,0
+torino,1945-1946,DN46,Valentino Mazzola,7,16,1
+torino,1945-1946,DN46,Oreste Guaraldo,0,2,0
+torino,1945-1946,DN46,Eusebio Castigliano,15,20,1
+torino,1945-1946,DN46,Guglielmo Gabetto,14,22,0
+torino,1945-1946,DN46,Pietro Ferraris,7,12,0
+torino,1948-1949,IT1,Ezio Loik,8,9,0
+torino,1948-1949,IT1,Valentino Mazzola,15,16,0
+torino,1952-1953,IT1,Enrico Pratesi,1,2,0
+torino,1952-1953,IT1,Luigi Giuliano,0,1,0
+torino,1952-1953,IT1,Luigi Moltrasio,3,4,0
+torino,1976-1977,CIT,Paolo Pulici,3,2,0
+torino,1976-1977,CIT,Salvatore Garritano,5,3,0
+torino,1980-1981,EL,Paolo Pulici,0,1,0
+torino,1980-1981,EL,Eraldo Pecci,2,1,0
+torino,1985-1986,CIT,Antonio Comi,5,4,0
+torino,1985-1986,CIT,Júnior,3,2,0
+torino,1985-1986,EL,Giovanni Francini,1,0,0
+torino,1985-1986,EL,Walter Schachner,0,1,0
+torino,1988-1989,CIT,Edu Marangon,1,2,0
+torino,1996-1997,CIT,Massimo Lombardini,2,1,0
+torino,1997-1998,IT2,Marco Ferrante,19,18,0
+torino,2004-2005,IT2,Massimo Marazzina,16,14,0
+torino,2004-2005,IT2,Federico Balzaretti,2,1,0
+torino,2004-2005,IT2,Fabio Quagliarella,8,7,0
+torino,2004-2005,IT2,André Luciano da Silva,9,8,0
+torino,2005-2006,IT2,Roberto Muzzi,8,7,0
+torino,2005-2006,IT2,Davide Nicola,2,1,0
+torino,2005-2006,IT2,Raffaele Longo,4,2,0
+torino,2005-2006,IT2,Alessandro Rosina,12,11,0
+torino,2005-2006,IT2,Elvis Abbruscato,5,4,0
+torino,2005-2006,IT2,Jacopo Balestri,1,0,0
+torino,2008-2009,CIT,Paolo Zanetti,0,1,0
+torino,2008-2009,CIT,Simone Barone,0,1,0
+torino,2008-2009,CIT,Alessandro Rosina,0,1,0
+torino,2008-2009,CIT,Eugenio Corini,0,1,0
+torino,2008-2009,CIT,David Di Michele,0,1,0
+torino,2009-2010,IT2,Rolando Bianchi,26,24,0
+torino,2009-2010,IT2,Rachid Arma,1,0,0
+torino,2009-2010,IT2,Luigi Scaglia,2,1,0
+torino,2011-2012,IT2,Cristian Pasquato,1,0,0
+torino,2012-2013,IT1,Matteo Brighi,2,3,0
+torino,2017-2018,CIT,Cristian Molinaro,0,1,0
+torino,2018-2019,CIT,Simone Edera,1,0,0
+torino,2019-2020,IT1,Cristian Ansaldi,4,5,0
+torino,2022-2023,IT1,Ivan Ilić,0,2,1
+torino,2022-2023,IT1,Ivan Ilić,1,,1
+torino,2023-2024,IT1,Ivan Ilić,1,3,1
+torino,2023-2024,IT1,Ivan Ilić,1,,1
+torino,2024-2025,CIT,Saúl Coco,0,1,0
+torino,2024-2025,IT1,Saúl Coco,2,10,0
+atalanta,1927-1928,IT3,Eridio Bonardi,11,,1
+atalanta,1927-1928,IT3,Romano Buschi,10,,2
+atalanta,1927-1928,IT3,Francesco Simonetti,1,,1
+atalanta,1927-1928,IT3,Giorgio Delvai,0,,1
+atalanta,1927-1928,IT3,(gol senza marcatore),0,,6
+atalanta,1934-1935,IT2,Renato Sanero,4,3,0
+atalanta,1935-1936,CIT,Vittorio Casati,0,1,0
+atalanta,1937-1938,CIT,Edgardo Ciancamerla,0,1,0
+atalanta,1938-1939,IT2,Giuseppe Saccone,2,1,0
+atalanta,1938-1939,IT2,Giuseppe Scategni,7,6,0
+atalanta,1939-1940,IT2,Arnaldo Salvi,4,3,0
+atalanta,1939-1940,IT2,Giovanni Gaddoni,24,25,0
+atalanta,1948-1949,?,Galimberti,1,,0
+atalanta,1948-1949,?,Personeni,1,,0
+atalanta,1949-1950,IT1,Jørgen Sørensen,16,17,1
+atalanta,1949-1950,IT1,Jorgen,0,,1
+atalanta,1956-1957,IT1,Adriano Bassetto,14,15,1
+atalanta,1956-1957,IT1,Alfonso Dante Mion,0,6,3
+atalanta,1956-1957,IT1,Sergio Mion,3,,3
+atalanta,1958-1959,IT2,Giovanni Zavaglio,12,13,0
+atalanta,1958-1959,IT2,Pierluigi Ronzon,11,1,0
+atalanta,1958-1959,IT2,Rinaldo Olivieri,3,4,0
+atalanta,1959-1960,MIN,Humberto Maschio,1,0,0
+atalanta,1961-1962,MIN,Kurt Christensen,3,2,0
+atalanta,1961-1962,MIN,Enrico Nova,1,2,0
+atalanta,1961-1962,MIN,Dino da Costa,7,4,0
+atalanta,1966-1967,IT1,Giuseppe Savoldi,7,5,0
+atalanta,1966-1967,IT1,Elvio Salvori,2,3,0
+atalanta,1970-1971,IT2,Adelio Moro,11,10,0
+atalanta,1976-1977,IT2,Antonio Rocca,4,5,0
+atalanta,1976-1977,IT2,Augusto Scala,4,5,0
+atalanta,1978-1979,IT1,Domenico Marocchino,1,2,0
+atalanta,1981-1982,CIT,Zambetti,1,,0
+atalanta,1982-1983,CIT,Giovanni Monti,0,,1
+atalanta,1982-1983,IT2,Bortolo Mutti,4,5,1
+atalanta,1982-1983,IT2,Giuseppe Savoldi,0,1,0
+atalanta,1982-1983,IT2,Giancarlo Snidaro,0,2,0
+atalanta,1982-1983,IT2,Gianpaolo Rossi,0,1,0
+atalanta,1982-1983,IT2,Marino Magrin,5,6,0
+atalanta,1982-1983,IT2,giovanni monti,0,6,0
+atalanta,1982-1983,IT2,Giovanni Monti,3,,1
+atalanta,1982-1983,IT2,Giovanni Monti,2,,0
+atalanta,1985-1986,MIN,(gol senza marcatore),0,,2
+atalanta,1986-1987,IT1,Glenn Strömberg,3,4,0
+atalanta,1992-1993,CIT,Iván Valenciano,1,0,0
+atalanta,1995-1996,IT1,Christian Vieri,7,8,0
+atalanta,1998-1999,CIT,Fabio Gallo,0,1,1
+atalanta,1998-1999,IT2,Nicola Caccia,17,18,0
+atalanta,2002-2003,IT1,Sebastiano Siviglia,0,3,0
+atalanta,2002-2003,IT1,Cesare Natali,1,2,0
+atalanta,2003-2004,IT2,Riccardo Montolivo,3,4,1
+atalanta,2003-2004,IT2,Giampaolo Pazzini,8,9,1
+atalanta,2003-2004,IT2,Luca Saudati,3,6,0
+atalanta,2003-2004,IT2,Alex Pinardi,8,7,0
+atalanta,2003-2004,IT2,Carmine Gautieri,12,11,0
+atalanta,2005-2006,IT2,Luis Fernando Centi,0,1,0
+atalanta,2006-2007,CIT,Riccardo Zampagna,3,2,0
+atalanta,2006-2007,CIT,Moris Carrozzieri,0,1,0
+atalanta,2006-2007,CIT,Nicola Ventola,3,2,0
+atalanta,2008-2009,IT1,Gianvito Plasmati,3,5,0
+atalanta,2010-2011,IT2,Édgar Barreto,1,2,0
+atalanta,2010-2011,IT2,Gennaro Delvecchio,2,1,0
+bologna,1927-1928,DN,Federico Busini,6,8,0
+bologna,1927-1928,DN,Alfredo Pitto,0,1,0
+bologna,1927-1928,DN,Angelo Schiavio,13,26,1
+bologna,1927-1928,DN,Alberto Pozzi,0,2,0
+bologna,1927-1928,DN,Bernardo Perin,6,8,1
+bologna,1927-1928,DN,Giuseppe Muzzioli,7,9,0
+bologna,1927-1928,DN,Antonio Busini,12,16,0
+bologna,1928-1929,DN,Angelo Schiavio,30,31,0
+bologna,1929-1930,IT1,Giuseppe Della Valle,7,8,0
+bologna,1929-1930,IT1,Antonio Busini,7,9,0
+bologna,1931-1932,IT1,Bruno Maini,21,19,0
+bologna,1931-1932,IT1,Gerardo Ottani,6,8,0
+bologna,1940-1941,CIT,Giovanni Ferrari,1,0,0
+bologna,1941-1942,CIT,Raffaele Sansone,1,0,0
+bologna,1941-1942,CIT,Michele Andreolo,0,1,0
+bologna,1945-1946,DN46,Corrado Bernicchi,0,1,0
+bologna,1945-1946,DN46,Ferruccio Valcareggi,0,4,0
+bologna,1945-1946,DN46,Gino Cappello,0,5,0
+bologna,1945-1946,DN46,Giuseppe Totti,0,1,0
+bologna,1945-1946,DN46,Carlo Reguzzoni,1,2,0
+bologna,1945-1946,DN46,Paolo Todeschini,0,2,0
+bologna,1945-1946,DN46,Silvio Naldi,0,2,0
+bologna,1945-1946,DN46,Amedeo Biavati,1,2,0
+bologna,1945-1946,DN46,Bruno Arcari,1,9,0
+bologna,1958-1959,CIT,Ezio Pascutti,1,2,0
+bologna,1959-1960,MIN,Héctor Demarco,2,0,0
+bologna,1959-1960,MIN,Bonfada,2,0,0
+bologna,1959-1960,MIN,Veronesi,2,0,0
+bologna,1962-1963,IT1,Giacomo Bulgarelli,6,7,0
+bologna,1962-1963,IT1,Harald Nielsen,17,19,2
+bologna,1962-1963,IT1,Ezio Pascutti,13,14,1
+bologna,1963-1964,MIN,Pantani,2,,0
+bologna,1964-1965,CIT,Harald Nielsen,0,1,0
+bologna,1964-1965,CIT,Ezio Pascutti,0,1,0
+bologna,1983-1984,CIX,Fida,1,,0
+bologna,1983-1984,IT3,(gol senza marcatore),0,,41
+bologna,1985-1986,IT2,Walter De Vecchi,4,5,0
+bologna,1990-1991,IT1,Salvatore Antonio Nobile,0,,1
+bologna,1992-1993,IT2,Barbieri,1,,0
+bologna,1993-1994,IT3,Pazzaglia,1,,0
+bologna,1993-1994,IT3,(gol senza marcatore),0,,41
+bologna,1994-1995,IT3,Marsan,2,,0
+bologna,1994-1995,IT3,Savi,1,,0
+bologna,1995-1996,IT2,Savi,3,,0
+bologna,1996-1997,CIT,Kennet Andersson,4,3,0
+bologna,1999-2000,IT1,Davide Fontolan,0,,1
+bologna,2010-2011,IT1,Vaggelīs Moras,0,1,0
+bologna,2010-2011,IT1,Gastón Ramírez,4,3,0
+bologna,2011-2012,IT1,Andrea Raggi,0,1,0
+bologna,2016-2017,IT1,Godfred Donsah,0,2,0
+bologna,2018-2019,CIT,Federico Mattiello,0,1,0
+bologna,2018-2019,CIT,Erick Pulgar,0,6,0
+bologna,2018-2019,CIT,Arturo Calabresi,0,1,0
+bologna,2018-2019,CIT,Lyanco,0,1,0
+bologna,2018-2019,CIT,Andrea Poli,0,4,0
+bologna,2018-2019,CIT,Ibrahima Mbaye,0,2,0
+bologna,2018-2019,CIT,Federico Santander,0,8,0
+bologna,2018-2019,CIT,Danilo Larangeira,0,1,0
+bologna,2018-2019,CIT,Riccardo Orsolini,2,8,0
+bologna,2018-2019,CIT,Rodrigo Palacio,0,3,0
+bologna,2018-2019,CIT,Mattia Destro,0,4,0
+bologna,2018-2019,CIT,Nicola Sansone,0,2,0
+bologna,2018-2019,CIT,Roberto Soriano,0,2,0
+bologna,2018-2019,CIT,Diego Falcinelli,1,0,0
+parma,1927-1928,IT3,Gobbi,3,2,0
+parma,1927-1928,IT3,S. Chiaramello,2,3,0
+parma,1927-1928,IT3,Chiaramello I,1,,0
+parma,1931-1932,IT2,A. Giuberti,0,1,1
+parma,1932-1933,IT3,Simoni,2,1,0
+parma,1932-1933,IT3,Paini,2,1,0
+parma,1933-1934,IT3,Corti,3,,0
+parma,1933-1934,IT3,Croci,2,,0
+parma,1933-1934,IT3,Moreni,3,,0
+parma,1933-1934,IT3,Paini,12,,0
+parma,1933-1934,IT3,Ponticelli,2,,0
+parma,1933-1934,IT3,Stocchi,12,,0
+parma,1934-1935,IT3,Luigi Del Grosso,10,8,0
+parma,1935-1936,CIT,Stocchi,3,,0
+parma,1935-1936,IT3,Casalini,1,,0
+parma,1935-1936,IT3,Paini,3,,0
+parma,1935-1936,IT3,Pesenti,2,,0
+parma,1935-1936,IT3,Ponticelli,1,,0
+parma,1935-1936,IT3,Sina,2,,0
+parma,1935-1936,IT3,Stocchi,7,,0
+parma,1936-1937,CIT,Barantani,2,,0
+parma,1936-1937,CIT,Bergonzini,1,,0
+parma,1936-1937,CIT,Pesenti,1,,0
+parma,1936-1937,CIT,Sculli,1,,0
+parma,1936-1937,IT3,Alberti,2,,0
+parma,1936-1937,IT3,Avanzini,2,,0
+parma,1936-1937,IT3,Barantani,4,,0
+parma,1936-1937,IT3,Bergonzini,4,,0
+parma,1936-1937,IT3,Grassi,5,,0
+parma,1936-1937,IT3,Paini,1,,0
+parma,1936-1937,IT3,Pesenti,6,,0
+parma,1936-1937,IT3,Ponticelli,1,,0
+parma,1936-1937,IT3,Rizzi,1,,0
+parma,1936-1937,IT3,Schiavi,1,,0
+parma,1938-1939,CIT,Gardini,1,,0
+parma,1938-1939,CIT,P. Viganò,1,,0
+parma,1938-1939,CIT,Sacchi,2,,0
+parma,1938-1939,IT3,Bocchi,1,,0
+parma,1938-1939,IT3,Bonini,1,,0
+parma,1938-1939,IT3,Cappelli,1,,0
+parma,1938-1939,IT3,E. Mantovani,4,,0
+parma,1938-1939,IT3,E. Matovani,1,,0
+parma,1938-1939,IT3,Gardini,8,,0
+parma,1938-1939,IT3,Sacchi,4,,0
+parma,1938-1939,IT3,Viganò,2,,0
+parma,1939-1940,CIT,A. Gardini,4,,0
+parma,1939-1940,CIT,Vergani,1,,0
+parma,1939-1940,CIT,Zampa,1,,0
+parma,1939-1940,IT3,Gardini,1,,0
+parma,1939-1940,IT3,Pesenti,1,,0
+parma,1939-1940,IT3,Ponticelli,1,,0
+parma,1939-1940,IT3,Uggetti,1,,0
+parma,1939-1940,IT3,Vergani,2,,0
+parma,1939-1940,IT3,Zampa,4,,0
+parma,1940-1941,CIT,Gandolfi,1,,0
+parma,1940-1941,IT3,Benech,2,,0
+parma,1940-1941,IT3,Bocchi,1,,0
+parma,1940-1941,IT3,Gandolfi,2,,0
+parma,1940-1941,IT3,Mainardi,5,,0
+parma,1941-1942,IT3,Bertoli,2,,0
+parma,1941-1942,IT3,Bocchi,1,,0
+parma,1941-1942,IT3,G. Ponzi,1,,0
+parma,1942-1943,IT3,Bocchi,20,,0
+parma,1942-1943,IT3,Gardini,16,,0
+parma,1942-1943,IT3,Gazza,1,,0
+parma,1942-1943,IT3,Melandri,10,,0
+parma,1943-1944,WAR,Nicoli,2,,0
+parma,1947-1948,IT2,William Bronzoni,6,3,0
+parma,1947-1948,IT2,Nino Gaibazzi,0,1,0
+parma,1947-1948,IT2,Galbazzi,1,,0
+parma,1948-1949,?,Francesco Berruti,0,5,0
+parma,1948-1949,?,William Bronzoni,0,10,0
+parma,1948-1949,?,Elios Bonzagni,0,1,0
+parma,1948-1949,?,Algiso Toscani,0,8,0
+parma,1948-1949,?,Enzo Garavoglia,0,15,0
+parma,1948-1949,?,Luciano Marchi,1,2,0
+parma,1948-1949,?,Sergio Verderi,0,2,0
+parma,1948-1949,?,Laucello,0,1,0
+parma,1951-1952,IT3,William Bronzoni,16,17,0
+parma,1951-1952,IT3,Július Korostelev,12,11,0
+parma,1951-1952,IT3,Gianni Molinari,5,4,0
+parma,1951-1952,IT3,Giammartino Grisenti,0,4,0
+parma,1951-1952,IT3,Giorgio Baldinotti,0,1,0
+parma,1953-1954,IT3,Július Korostelev,15,14,0
+parma,1953-1954,IT3,Čestmír Vycpálek,9,10,0
+parma,1960-1961,MIN,Anghileri,1,,0
+parma,1962-1963,IT2,Giorgio Brigo,3,4,0
+parma,1965-1966,IT3,Capelli,3,,0
+parma,1965-1966,IT3,Mattei,1,,0
+parma,1966-1967,ITX,Aimi,1,,0
+parma,1966-1967,ITX,Capelli,5,,0
+parma,1966-1967,ITX,Coruzzi,4,,0
+parma,1966-1967,ITX,Ferrarini,6,,0
+parma,1966-1967,ITX,Grulla,1,,0
+parma,1966-1967,ITX,Ilariuzzi,1,,0
+parma,1966-1967,ITX,Mattei,7,,0
+parma,1966-1967,ITX,Tassi,2,,0
+parma,1967-1968,ITX,Capelli,1,,0
+parma,1967-1968,ITX,Gatti,4,,0
+parma,1967-1968,ITX,Govi,1,,0
+parma,1967-1968,ITX,Ilariuzzi,4,,0
+parma,1967-1968,ITX,Manghi,1,,0
+parma,1967-1968,ITX,Orzenini,1,,0
+parma,1967-1968,ITX,Rizzi,5,,0
+parma,1967-1968,ITX,Vitali,5,,0
+parma,1967-1968,ITX,(gol senza marcatore),0,,1
+parma,1968-1969,ITX,Bruschi,1,,0
+parma,1968-1969,ITX,Capelli,2,,0
+parma,1968-1969,ITX,Lombardi,2,,0
+parma,1968-1969,ITX,Masoni,3,,0
+parma,1968-1969,ITX,Rizzi,6,,0
+parma,1968-1969,ITX,Rubagotti,1,,0
+parma,1969-1970,ITX,Bertozzi,1,,0
+parma,1969-1970,ITX,Capelli,1,,0
+parma,1969-1970,ITX,Casini,4,,0
+parma,1969-1970,ITX,Morganelli,4,,0
+parma,1969-1970,ITX,Rubagotti,4,,0
+parma,1970-1971,IT3,Casini,3,,0
+parma,1970-1971,IT3,Chiossi,1,,0
+parma,1970-1971,IT3,Zanotti,2,,0
+parma,1971-1972,IT3,Fabio Bonci,19,20,0
+parma,1971-1972,IT3,Bruno Gioia,2,0,0
+parma,1971-1972,IT3,Bruno Piaser,1,0,0
+parma,1971-1972,IT3,Giulio Sega,8,7,0
+parma,1971-1972,IT3,Luciano Paganini,3,0,0
+parma,1971-1972,IT3,Vinicio Ciacci,2,1,0
+parma,1972-1973,CIX,(gol senza marcatore),0,,8
+parma,1973-1974,IT2,Alberto Rizzati,14,15,0
+parma,1974-1975,IT2,Franco Ferrari,0,1,0
+parma,1975-1976,CIT,Barone,2,,0
+parma,1975-1976,CIT,Bozza,3,,0
+parma,1975-1976,IT3,Barone,7,,0
+parma,1975-1976,IT3,Bozza,2,,0
+parma,1976-1977,IT3,Chiapponi,1,,0
+parma,1976-1977,IT3,Crotti,1,,0
+parma,1977-1978,IT3,Paolo Franceschelli,7,8,0
+parma,1977-1978,IT3,Romanini,1,0,0
+parma,1981-1982,CIX,D'Agostino,3,,0
+parma,1982-1983,CIX,Bianco,1,,0
+parma,1982-1983,IT3,Caruso,2,,0
+parma,1983-1984,CIT,Di Pietropaolo,2,,0
+parma,1983-1984,CIT,Panizza,1,,0
+parma,1983-1984,CIX,Di Pietropaolo,1,,0
+parma,1983-1984,CIX,Frara,1,,0
+parma,1983-1984,IT3,Di Pietropaolo,4,,0
+parma,1983-1984,IT3,Frara,1,,0
+parma,1983-1984,IT3,Panizza,3,,0
+parma,1985-1986,IT3,Casilli,1,,0
+parma,1992-1993,CDC,Faustino Asprilla,4,3,0
+parma,1993-1994,CIT,Faustino Asprilla,5,4,0
+parma,1993-1994,CIT,Tomas Brolin,5,4,0
+parma,1993-1994,CIT,Massimo Crippa,0,1,0
+parma,1993-1994,CIT,Gianfranco Zola,4,3,0
+parma,1994-1995,EL,Faustino Asprilla,3,4,0
+parma,1994-1995,EL,Gianfranco Zola,5,4,0
+parma,1998-1999,IT1,Roberto Mussi,0,2,0
+parma,1999-2000,IT1,Hernán Crespo,20,22,2
+parma,2000-2001,CIT,Alain Boghossian,0,1,0
+parma,2000-2001,EL,Alain Boghossian,0,1,0
+parma,2001-2002,EL,Sabri Lamouchi,2,1,0
+parma,2003-2004,IT1,Alberto Gilardino,21,23,0
+parma,2003-2004,IT1,Domenico Morfeo,6,4,0
+parma,2008-2009,IT2,Manzoni,1,,0
+parma,2009-2010,IT1,Hernán Crespo,1,3,0
+parma,2016-2017,IT3,Yves Baraye,11,9,0
+parma,2016-2017,IT3,Manuel Scavone,5,4,0
+parma,2016-2017,IT3,Simone Edera,1,0,0
+parma,2016-2017,IT3,Emanuele Calaiò,17,15,0
+parma,2016-2017,IT3,Nocciolini,13,11,0
+parma,2021-2022,IT2,Franco Vázquez,14,13,0
+parma,2022-2023,IT2,Simon Sohm,1,0,0
+parma,2022-2023,IT2,Adrian Benedyczak,9,6,0
+sampdoria,1947-1948,IT1,Adriano Bassetto,20,,1
+sampdoria,1947-1948,IT1,Giorgio Barsanti,2,,1
+sampdoria,1948-1949,IT1,Arnaldo Lucentini,3,4,0
+sampdoria,1950-1951,IT1,Mario Sabbatella,10,11,0
+sampdoria,1950-1951,IT1,Arnaldo Lucentini,2,3,0
+sampdoria,1953-1954,IT1,Pierluigi Ronzon,0,1,1
+sampdoria,1956-1957,IT1,Eddie Firmani,7,12,0
+sampdoria,1956-1957,IT1,Oliviero Conti,7,10,0
+sampdoria,1956-1957,IT1,Mario Tortul,3,8,0
+sampdoria,1956-1957,IT1,Pierluigi Ronzon,4,5,0
+sampdoria,1956-1957,IT1,Ernst Ocwirk,5,12,0
+sampdoria,1956-1957,IT1,Alfredo Arrigoni,2,3,0
+sampdoria,1956-1957,IT1,Emiliano Giordano,0,1,0
+sampdoria,1957-1958,CIT,(gol senza marcatore),0,,20
+sampdoria,1957-1958,IT1,Eddie Firmani,18,23,1
+sampdoria,1957-1958,IT1,Oliviero Conti,2,3,1
+sampdoria,1957-1958,IT1,Giuseppe Recagno,4,5,0
+sampdoria,1958-1959,CIT,Bruno Mora,1,0,0
+sampdoria,1958-1959,IT1,Ernesto Cucchiaroni,7,10,0
+sampdoria,1958-1959,IT1,Aurelio Milani,12,13,0
+sampdoria,1958-1959,IT1,Giuseppe Recagno,4,5,0
+sampdoria,1958-1959,IT1,Ernst Ocwirk,4,6,0
+sampdoria,1958-1959,IT1,Bruno Mora,7,8,0
+sampdoria,1959-1960,CIT,Aurelio Milani,1,2,0
+sampdoria,1959-1960,IT1,Ernesto Cucchiaroni,8,10,0
+sampdoria,1959-1960,IT1,Giovanni Bolzoni,0,1,0
+sampdoria,1959-1960,IT1,Luigi Toschi,4,5,0
+sampdoria,1959-1960,IT1,Lennart Skoglund,6,7,0
+sampdoria,1959-1960,IT1,Ernst Ocwirk,6,7,0
+sampdoria,1959-1960,IT1,Bruno Mora,6,7,0
+sampdoria,1961-1962,MIN,(gol senza marcatore),0,,5
+sampdoria,1962-1963,CIT,Jorge Toro,0,2,0
+sampdoria,1962-1963,IT1,Ernesto Cucchiaroni,4,5,0
+sampdoria,1962-1963,IT1,Jorge Toro,2,3,0
+sampdoria,1962-1963,IT1,José Ricardo da Silva,11,13,0
+sampdoria,1962-1963,IT1,Luigi Toschi,4,6,0
+sampdoria,1962-1963,IT1,Santino Maestri,0,1,0
+sampdoria,1963-1964,IT1,Paolo Barison,10,13,0
+sampdoria,1963-1964,IT1,Francesco Morini,0,1,0
+sampdoria,1964-1965,IT1,Paolo Barison,5,6,0
+sampdoria,1964-1965,IT1,Luis César Carniglia,0,1,0
+sampdoria,1977-1978,IT2,D'Agostino,1,,0
+sampdoria,1978-1979,CIT,Luciano Chiarugi,0,1,0
+sampdoria,1978-1979,CIT,Alviero Chiorri,1,0,0
+sampdoria,1981-1982,CIT,Giorgio Roselli,2,0,0
+sampdoria,1981-1982,CIT,Salvatore Garritano,2,1,0
+sampdoria,1984-1985,CIT,Beccalossi,3,,0
+sampdoria,1984-1985,CIT,Pari,2,,0
+sampdoria,1993-1994,CIT,Mauro Bertarelli,0,1,0
+sampdoria,1993-1994,CIT,Pietro Vierchowod,0,1,0
+sampdoria,1993-1994,CIT,Alberico Evani,0,1,0
+sampdoria,1993-1994,CIT,Attilio Lombardo,3,5,0
+sampdoria,1996-1997,CIT,Vincenzo Montella,0,2,2
+sampdoria,1996-1997,CIT,Marco Nappi,0,,2
+sampdoria,1997-1998,IT1,Dario Vergassola,0,,1
+sampdoria,1997-1998,IT1,Simone Vergassola,0,,1
+sampdoria,1998-1999,INT,Vincenzo Montella,2,3,0
+sampdoria,1998-1999,INT,Francesco Palmieri,5,4,0
+sampdoria,2000-2001,IT2,Matzuzzi,1,,0
+sampdoria,2006-2007,CIT,Gennaro Delvecchio,3,2,0
+sampdoria,2006-2007,CIT,Cristian Zenoni,1,2,0
+sampdoria,2007-2008,IT1,Antonio Cassano,9,,1
+sampdoria,2009-2010,CIT,Daniele Mannini,2,1,0
+sampdoria,2009-2010,IT1,Stefano Guberti,2,3,0
+sampdoria,2011-2012,IT2,Éder,5,4,0
+sampdoria,2011-2012,IT2,Daniele Gastaldello,3,1,0
+sampdoria,2011-2012,IT2,Nicola Pozzi,19,15,0
+sampdoria,2023-2024,IT2,Facundo González,2,,0
+sampdoria,2023-2024,IT2,Pedrola,3,,0
+sampdoria,2024-2025,IT2,Leonardi,1,,0
+sampdoria,2024-2025,IT2,Sekulov,1,,0
+genoa,1927-1928,DN46,Edoardo Catto,3,,1
+genoa,1927-1928,DN46,Giovanni Chiecchi,8,,1
+genoa,1932-1933,IT1,Giuseppe Ferrari,0,6,2
+genoa,1932-1933,IT1,Giuseppe Ferrari,4,0,2
+genoa,1933-1934,IT1,Giuseppe Carlo Ferrari,2,5,3
+genoa,1933-1934,IT1,Giuseppe Ferrari,0,,1
+genoa,1933-1934,IT1,Giuseppe Ferrari,0,,2
+genoa,1936-1937,IT1,Pietro Pastorino,0,9,0
+genoa,1938-1939,CIT,Mario Perazzolo,0,1,0
+genoa,1938-1939,CIT,Pietro Arcari,2,1,0
+genoa,1940-1941,IT1,Giacomo Neri,7,11,4
+genoa,1941-1942,IT1,Guglielmo Trevisan,5,6,1
+genoa,1945-1946,DN46,Mario Genta,1,2,0
+genoa,1945-1946,DN46,Bruno Ispiro,0,5,0
+genoa,1945-1946,DN46,Guglielmo Trevisan,0,3,0
+genoa,1945-1946,DN46,Pietro Sotgiu,1,6,0
+genoa,1945-1946,DN46,Giacomo Neri,1,3,0
+genoa,1945-1946,DN46,Federico Allasio,0,2,0
+genoa,1948-1949,IT1,Engelbert Koenig,0,6,5
+genoa,1948-1949,IT1,Engelbert König,1,,5
+genoa,1949-1950,IT1,Engelbert Koenig,0,4,3
+genoa,1949-1950,IT1,Engelbert König,1,,3
+genoa,1951-1952,IT2,Licio Rossetti,2,1,0
+genoa,1951-1952,IT2,Silvano Pravisano,5,6,1
+genoa,1951-1952,IT2,Attilio Frizzi,21,20,0
+genoa,1951-1952,IT2,Camillo Achilli,0,1,0
+genoa,1953-1954,IT1,Ragnar Larsen,2,,2
+genoa,1953-1954,IT1,Ragnar Nikolay Larsen,0,4,2
+genoa,1957-1958,CIT,(gol senza marcatore),0,,19
+genoa,1962-1963,MIN,Giorgio Dal Monte,0,,2
+genoa,1962-1963,MIN,Stefano Dal Monte,0,,2
+genoa,1963-1964,IT1,Gastone Bean,4,5,2
+genoa,1964-1965,IT1,Alberto Spelta,0,,1
+genoa,1964-1965,IT1,Franco Rivara,0,1,0
+genoa,1964-1965,IT1,Luigi Ossola,0,,1
+genoa,1964-1965,IT1,Renato Cappellini,5,6,1
+genoa,1967-1968,IT2,Eugenio Brambilla,3,2,0
+genoa,1967-1968,IT2,Bruno Petroni,5,2,0
+genoa,1967-1968,IT2,Enzo Ferrari,15,13,0
+genoa,1967-1968,IT2,Marcos Locatelli,4,3,0
+genoa,1971-1972,CIT,Sergio Cini,1,,1
+genoa,1971-1972,CIT,Cini,1,,0
+genoa,1972-1973,IT2,Pier Paolo Scarrone,1,0,0
+genoa,1991-1992,IT1,Georges Grün,0,,1
+genoa,1995-1996,IT2,Spinelli,1,,0
+genoa,1996-1997,CIT,Vincenzo Montella,0,,2
+genoa,1996-1997,CIT,Marco Nappi,0,,2
+genoa,1996-1997,IT2,Giovanni Pisano,7,,1
+genoa,1996-1997,IT2,Michaël Goossens,11,,1
+genoa,1996-1997,IT2,(gol senza marcatore),0,,3
+genoa,1997-1998,IT2,Louhenapessy,1,,0
+genoa,1998-1999,IT2,Pelliccia,1,,0
+genoa,1999-2000,CIT,Atzeni,1,,0
+genoa,1999-2000,IT2,Stefano Rossini,0,,1
+genoa,1999-2000,IT2,Davide Nicola,0,,1
+genoa,2000-2001,IT2,Atzeni,1,,0
+genoa,2001-2002,IT2,Marco Malagò,3,,1
+genoa,2002-2003,IT2,Basso,1,,0
+genoa,2002-2003,IT2,Chini,1,,0
+genoa,2002-2003,IT2,Rinaldi,1,,0
+genoa,2003-2004,CIT,(gol senza marcatore),0,,3
+genoa,2005-2006,CIT,F. Morga,1,,0
+genoa,2005-2006,CIT,Ferrara,1,,0
+genoa,2009-2010,IT1,Rodrigo Palacio,7,1,0
+genoa,2009-2010,IT1,Ivan Fatić,1,0,0
+genoa,2025-2026,IT1,Aarón Martín,0,,1
+genoa,2025-2026,IT1,Aaron Martin,0,,1

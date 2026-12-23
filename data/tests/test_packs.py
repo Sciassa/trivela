@@ -436,7 +436,9 @@ def test_national_teams_are_a_small_share_of_every_game():
     ts = load("tiro_secco")
     history = sum(1 for it in ts if it["generator"].startswith("wc_"))
     fam = Counter(it.get("tag") for it in ts)
-    assert 450 <= fam["nazionali"] - history <= 600, fam
+    euros = sum(1 for it in ts if it["generator"].startswith("eu_"))        # M04 (SPEC §0.18): Euros 1960–2004
+    assert 450 <= fam["nazionali"] - history - euros <= 600, fam
+    assert 0 < euros <= 150, euros
     assert 0 < history <= 180, history
 
 

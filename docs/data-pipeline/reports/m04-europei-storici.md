@@ -1,8 +1,8 @@
 # M04 — Europei maschili 1960–2004 e partite delle nazionali
 
-Stato al 23 dicembre 2026, branch `feat/m04-europei-storici`. I dati sono nel repository e nel silver. Le domande sono generate e provate, ma **non pubblicate**: `generate.py`, i pacchetti dell'app e la baseline sono invariati.
+Stato al 23 dicembre 2026, branch `feat/m04-europei-storici`, impilato su `feat/m03-storico-partite`. Decisione in `SPEC.md` §0.18.
 
-**Serve una decisione dell'utente.** `CLAUDE.md` (invariante 1) vieta una fonte nuova senza una decisione registrata nella SPEC. `SPEC.md` e `CLAUDE.md` non sono stati toccati: il testo proposto è in fondo.
+**179 domande nuove**: Tiro Secco 150, L'Asta 20, La Decina 5, Dal Dischetto 4. Nessuna domanda esistente persa o cambiata.
 
 ## Fonti e licenza
 
@@ -111,7 +111,7 @@ Generatore `gen_europei.py`, 27 tipi di domanda con prefisso `eu_`. Numeri con i
 | Formazione, Maglia, altri | 0 | — | — | — | 0 |
 
 - **Totale con i tetti proposti: 179.** Il tetto di 150 nel Tiro Secco evita che le domande storiche superino un terzo della famiglia «nazionali» (900 domande).
-- **Prova completa:** il cablaggio qui sotto è stato applicato a una copia separata e rigenerato. 179 domande nuove, tutte `eu_`; **0 perse e 0 modificate** tra quelle pubblicate; 64 entità nuove, 0 perse o modificate; `test_packs`, `test_wc_history` e `test_euro_history` passano (106 test).
+- **Prova completa:** 179 domande nuove, tutte `eu_`; **0 perse e 0 modificate** tra quelle pubblicate; 64 entità nuove, 0 perse o modificate; `test_packs`, `test_wc_history` e `test_euro_history` passano (106 test).
 - Nessuna domanda pubblicata riguarda gli Europei prima del 2008: nessun doppione.
 - **Testa a Testa:** l'ultimo passo di una catena chiede due valori vicini, e con 1–9 gol a testa esiste solo la coppia Shearer–Kluivert. Ogni catena finirebbe allo stesso modo.
 - **Marcatori 1960–2004:** la classifica completa manca perché al decimo posto ci sono 7 giocatori a 5 gol, oltre il limite di 6 pari merito. Restano 1960–1988, 1988–2004, 1996–2004 e la Francia.
@@ -163,98 +163,4 @@ La fonte ha 50.093 partite, ma i marcatori coprono solo una parte: 47.914 gol su
 - Per 49 partite (1984, 1992, 1996) il controllo è sul totale di ogni giocatore nell'edizione, non sulla singola partita.
 - **Giudizio delle risposte:** tra tutte le candidate, 30 dei 116 nomi nuovi per l'indice hanno una chiave già usata nell'indice (Kluivert, Trezeguet, Chiesa, Inzaghi, Müller…). Come per i Mondiali storici, vanno scritti con nome e cognome: «Trezeguet» da solo è giudicato sbagliato.
 - `euro_history.json` non si aggiorna da solo: i tornei sono conclusi e i commit fissati. Si rifà con `uv run python -m trivela_data.euro_history`; due costruzioni danno lo stesso sha256 (`15c1de7b60df…`).
-- La pipeline completa della piattaforma non è stata eseguita: il caricamento nel silver è provato su un magazzino vuoto nei test.
-- `assets.polite_get` accetta ora un User-Agent esplicito, perché quello predefinito nomina il progetto. Il comportamento predefinito è invariato.
-
-## Cablaggio proposto (da applicare nella sessione principale)
-
-1. Registrare la decisione nella SPEC e nell'invariante 1 di `CLAUDE.md`. Testo proposto: «**Europei maschili 1960–2004** da martj42/international_results (CC0), a un commit fissato, con turni e controllo da openfootball/euro (CC0): `euro_history.py`, elenco esplicito delle edizioni; niente formazioni; i collegamenti di identità solo con `link_basis`».
-2. Applicare il diff (verificato con `git apply --check`).
-3. `pnpm data:generate`, `node tools/flags.mjs`, lettura della parità, `uv run python -m trivela_data.platform baseline --accept`.
-
-```diff
-diff --git a/data/tests/test_packs.py b/data/tests/test_packs.py
-index a897f8c..4225a30 100644
---- a/data/tests/test_packs.py
-+++ b/data/tests/test_packs.py
-@@ -436,7 +436,9 @@ def test_national_teams_are_a_small_share_of_every_game():
-     ts = load("tiro_secco")
-     history = sum(1 for it in ts if it["generator"].startswith("wc_"))
-+    euros = sum(1 for it in ts if it["generator"].startswith("eu_"))        # M04: Euros 1960–2004, EURO_CAPS
-     fam = Counter(it.get("tag") for it in ts)
--    assert 450 <= fam["nazionali"] - history <= 600, fam
-+    assert 450 <= fam["nazionali"] - history - euros <= 600, fam
-     assert 0 < history <= 180, history
-+    assert 0 < euros <= 150, euros
- 
- 
-diff --git a/data/tests/test_wc_history.py b/data/tests/test_wc_history.py
-index 02c3a0c..9885e15 100644
---- a/data/tests/test_wc_history.py
-+++ b/data/tests/test_wc_history.py
-@@ -277,5 +277,6 @@ def test_the_history_has_its_own_allowance_and_takes_no_approved_place():
-     for g, items in packs.items():
-         hist = [it for it in items if generate.is_history(it)]
--        assert 0 < len(hist) <= generate.HIST_CAPS[g], g
-+        old = Counter(it["generator"][:3] for it in hist)
-+        assert 0 < old["wc_"] <= generate.HIST_CAPS[g] and old["eu_"] <= generate.EURO_CAPS.get(g, 0), g
-         assert len(items) - len(hist) <= generate.CAPS[g] + sum(v for k, v in generate.CAPS.items() if k.startswith(f"{g}_")), g
- 
-diff --git a/data/trivela_data/generate.py b/data/trivela_data/generate.py
-index a4bbe7a..7ec90de 100644
---- a/data/trivela_data/generate.py
-+++ b/data/trivela_data/generate.py
-@@ -17,4 +17,5 @@ from . import (
-     gen_anomalie,
-     gen_bandiere,
-+    gen_europei,
-     gen_figurina,
-     gen_incrocio,
-@@ -56,6 +57,10 @@ HIST_CAPS = {"tiro_secco": 180, "decina": 20, "asta": 80, "dischetto": 25, "form
- 
- 
-+# M04: the men's Euros 1960–2004 (generators `eu_…`, gen_europei) come after them, with an allowance of their own
-+EURO_CAPS = {"tiro_secco": 150, "decina": 5, "asta": 20, "dischetto": 5}
-+
-+
- def is_history(it: dict) -> bool:
--    return it["generator"].startswith("wc_")
-+    return it["generator"].startswith(("wc_", "eu_"))
- 
- 
-@@ -250,5 +255,5 @@ def main(only: list[str] | None = None) -> None:
-     packs: dict[str, list[dict]] = {g: [] for g in GAMES}
-     for mod in (gen_quiz, gen_anomalie, gen_valore, gen_matches, gen_lists, gen_players, gen_testa, gen_seasons, gen_bandiere, gen_stemma, gen_figurina,
--                gen_nazionali, gen_mondiali, gen_incrocio):
-+                gen_nazionali, gen_mondiali, gen_europei, gen_incrocio):
-         for game, items in mod.generate(t).items():
-             packs[game] += items
-@@ -307,9 +312,10 @@ def main(only: list[str] | None = None) -> None:
-         # World Cups are national-team questions: with them the nationals stay within NAT_SHARE of the pack (the
-         # Tiro Secco has its family caps instead)
--        room = HIST_CAPS.get(g, 0)
--        if g != "tiro_secco":
--            nat = sum(1 for it in packs[g] if is_national(it))
--            room = min(room, max(0, int((NAT_SHARE * len(packs[g]) - nat) / (1 - NAT_SHARE))))
--        packs[g] += cap(items, room)
-+        for prefix, caps in (("wc_", HIST_CAPS), ("eu_", EURO_CAPS)):
-+            room = caps.get(g, 0)
-+            if g != "tiro_secco":
-+                nat = sum(1 for it in packs[g] if is_national(it))
-+                room = min(room, max(0, int((NAT_SHARE * len(packs[g]) - nat) / (1 - NAT_SHARE))))
-+            packs[g] += cap([it for it in items if it["generator"].startswith(prefix)], room)
-     # L'Incrocio counts the grids its universe can give, not the items of its pack (one universe)
-     grids = gen_incrocio.estimate_grids(packs["incrocio"][0]) if packs["incrocio"] else 0
-@@ -348,8 +354,10 @@ def main(only: list[str] | None = None) -> None:
-             {"family": "wikimedia", "label": "Wikimedia Commons (stemmi e foto con licenza libera, vedi assets-manifest.json)", "url": "https://commons.wikimedia.org",
-              "licence": "per file: CC0, pubblico dominio, CC BY, CC BY-SA"},
--            {"family": "openfootball", "label": "openfootball (fase a eliminazione diretta dei Mondiali 2026, verificata su Transfermarkt; controllo dei risultati dei campionati)",
-+            {"family": "openfootball", "label": "openfootball (fase a eliminazione diretta dei Mondiali 2026, verificata su Transfermarkt; controllo dei risultati dei campionati; turni e serie di rigori degli Europei 1960–2004)",
-              "url": "https://github.com/openfootball", "licence": "CC0 1.0 (pubblico dominio)"},
-             {"family": "fjelstul", "label": "Fjelstul World Cup Database (formazioni dei Mondiali 2006–2022; Mondiali 1930–2002: partite, gol, rose, presenze)", "url": "https://github.com/jfjelstul/worldcup",
-              "licence": f"CC BY-SA 4.0 ({CC_BY_SA}), © 2023 Joshua C. Fjelstul, Ph.D. (dati modificati: abbinati a Transfermarkt); le domande che li usano sono CC BY-SA 4.0"},
-+            {"family": "international_results", "label": "International football results (martj42; Europei maschili 1960–2004: partite, gol, rigori)",
-+             "url": "https://github.com/martj42/international_results", "licence": "CC0 1.0"},
-             {"family": "wikipedia", "label": "Wikipedia in inglese (formazioni degli Europei 2008–2024, revisioni fissate)",
-              "url": "https://en.wikipedia.org/wiki/UEFA_European_Championship",
-```
+- `assets.polite_get` accetta un User-Agent esplicito, perché quello predefinito nomina il progetto.

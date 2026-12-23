@@ -33,8 +33,8 @@ class StaticFiles(Adapter):
         self.source_id = source_id
         self.dataset_id = "data/static"
         self.files = files
-        # Wikidata, the historical World Cups and Euros go to silver; the others are registered for provenance only
-        self.loads_silver = source_id in ("wikidata_static", "international_results") or "wc_history.json" in files
+        # Wikidata, the historical World Cups, Euros and club matches go to silver; the others are registered for provenance only
+        self.loads_silver = source_id in ("wikidata_static", "international_results") or bool({"wc_history.json", "club_history.json"} & set(files))
 
     def discover(self, pin: dict | None = None) -> Discovery:   # pinned by the repository commit itself
         self.check_allowed()
@@ -67,6 +67,10 @@ class StaticFiles(Adapter):
             return self._load_wc_history(con, bronze, version, ts)
         if self.source_id == "international_results":
             return self._load_euro_history(con, bronze, version, ts)
+        if "club_history.json" in self.files:
+            from ... import wc_history
+            from ...history import silver
+            return silver.load(con, silver.read(bronze / "club_history.json"), version, ts, wc_history.load())
         if self.source_id != "wikidata_static":
             return {}
         return self._load_wikidata(con, bronze, version, ts)
@@ -283,6 +287,8 @@ def static_adapters() -> list[StaticFiles]:
         # the men's European Championships 1960–2004 (M04): one file, two sources
         StaticFiles("international_results", ("euro_history.json",)),
         StaticFiles("openfootball_euro", ("euro_history.json",)),
+        # the matches and scorers of the Italian clubs since 1927 (M03); after Fjelstul, whose players it may meet
+        StaticFiles("wikipedia_it_clubs", ("club_history.json",)),
         StaticFiles("openfootball_worldcup", ("openfootball_wc2026.json",)),
         StaticFiles("wikimedia_assets", ("crests.json", "photos.json", "assets_sources.json")),
         StaticFiles("football_logos", ("logos_map.json",)),

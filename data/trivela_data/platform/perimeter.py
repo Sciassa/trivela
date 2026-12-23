@@ -8,6 +8,7 @@ canonical model (silver) and any public asset only when something structured say
 | transfermarkt | the dataset is the men's Transfermarkt (competitions checked by name below) | — |
 | wikidata_static (awards) | the winner has exactly one P21, male (Q6581097); the award is not P2094 = women's football | female, unknown, women's award |
 | openfootball_* | the competition is in the reviewed list `openfootball_men.json` (and its name has no women's marker) | any other competition, new ones included, until reviewed |
+| wikipedia_it_clubs | the club is in the reviewed list `history/clubs.py` (men's first teams, by Wikidata item) and every linked scorer has P21 = male | articles of women's or youth teams, people of another or two sexes |
 | statsbomb_open | `competition_gender == "male"` | female and missing gender |
 | reep | the entity is anchored to the men's Transfermarkt dataset and Reep does not say `women` | entities Reep marks `women`; the raw register is never mirrored |
 

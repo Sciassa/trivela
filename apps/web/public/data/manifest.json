@@ -1,32 +1,32 @@
 {
-  "version": "988f0886b2c7",
-  "generatedAt": "2026-12-20T23:08:00+00:00",
+  "version": "a968cc3f6544",
+  "generatedAt": "2026-12-23T02:54:04+00:00",
   "snapshot": "2026-07-06",
   "counts": {
-    "tiro_secco": 6702,
+    "tiro_secco": 6962,
     "mercato": 1857,
-    "decina": 1100,
-    "dischetto": 1371,
+    "decina": 1114,
+    "dischetto": 1451,
     "formazione": 1195,
     "giramondo": 1800,
-    "asta": 1576,
+    "asta": 1666,
     "maglia": 1504,
-    "testa_a_testa": 1638,
+    "testa_a_testa": 1678,
     "bandiere": 1500,
     "stemma": 539,
     "figurina": 435,
     "incrocio": 167742163
   },
   "generators": {
-    "tiro_secco": 125,
+    "tiro_secco": 127,
     "mercato": 2,
-    "decina": 32,
-    "dischetto": 77,
+    "decina": 35,
+    "dischetto": 80,
     "formazione": 7,
     "giramondo": 1,
-    "asta": 43,
+    "asta": 46,
     "maglia": 12,
-    "testa_a_testa": 16,
+    "testa_a_testa": 17,
     "bandiere": 2,
     "stemma": 2,
     "figurina": 1,
@@ -70,6 +70,12 @@
       "licence": "CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/), autori delle voci di Wikipedia (dati modificati: abbinati a Transfermarkt); le domande che li usano sono CC BY-SA 4.0. Voci e revisioni usate: data/static/intl_lineups.json (about.euro.pages) nel repository del progetto"
     },
     {
+      "family": "wikipedia",
+      "label": "Wikipedia in italiano (gol della Serie A dal 1929/30, voci di stagione dei club a revisioni fissate)",
+      "url": "https://it.wikipedia.org/wiki/Serie_A",
+      "licence": "CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/), autori delle voci di Wikipedia (dati modificati: tabellini riconciliati fra le voci delle due squadre e contati); le domande che li usano sono CC BY-SA 4.0. Voci e revisioni usate: data/static/club_history.json (pages) nel repository del progetto"
+    },
+    {
       "family": "football-logos",
       "label": "luukhopman/football-logos (loghi delle squadre, vedi assets-manifest.json)",
       "url": "https://github.com/luukhopman/football-logos",
@@ -78,7 +84,7 @@
   ],
   "filters": {
     "tiro_secco": {
-      "kept": 11528,
+      "kept": 11963,
       "excluded_show": 224,
       "excluded_not_notable": 0,
       "excluded_blacklist": 0
@@ -90,14 +96,14 @@
       "excluded_blacklist": 0
     },
     "decina": {
-      "kept": 1503,
+      "kept": 1517,
       "excluded_show": 1,
       "excluded_not_notable": 0,
       "excluded_blacklist": 0
     },
     "dischetto": {
-      "kept": 1398,
-      "excluded_show": 5,
+      "kept": 1518,
+      "excluded_show": 11,
       "excluded_not_notable": 0,
       "excluded_blacklist": 0
     },
@@ -114,7 +120,7 @@
       "excluded_blacklist": 0
     },
     "asta": {
-      "kept": 3529,
+      "kept": 3647,
       "excluded_show": 7,
       "excluded_not_notable": 0,
       "excluded_blacklist": 0
@@ -126,7 +132,7 @@
       "excluded_blacklist": 0
     },
     "testa_a_testa": {
-      "kept": 1638,
+      "kept": 1678,
       "excluded_show": 0,
       "excluded_not_notable": 0,
       "excluded_blacklist": 0
@@ -212,6 +218,68 @@
       "16:2024": 76,
       "16:2025": 28,
       "16:2026": 6,
+      "1:1946": 1,
+      "1:1947": 1,
+      "1:1948": 1,
+      "1:1949": 1,
+      "1:1950": 1,
+      "1:1951": 1,
+      "1:1952": 1,
+      "1:1955": 1,
+      "1:1957": 1,
+      "1:1958": 1,
+      "1:1960": 6,
+      "1:1961": 3,
+      "1:1962": 4,
+      "1:1963": 3,
+      "1:1964": 1,
+      "1:1965": 3,
+      "1:1966": 6,
+      "1:1967": 3,
+      "1:1968": 2,
+      "1:1969": 4,
+      "1:1970": 4,
+      "1:1971": 6,
+      "1:1972": 6,
+      "1:1973": 5,
+      "1:1974": 5,
+      "1:1975": 5,
+      "1:1976": 6,
+      "1:1977": 6,
+      "1:1978": 5,
+      "1:1979": 7,
+      "1:1980": 4,
+      "1:1981": 3,
+      "1:1982": 3,
+      "1:1983": 4,
+      "1:1984": 3,
+      "1:1985": 2,
+      "1:1986": 3,
+      "1:1987": 3,
+      "1:1988": 3,
+      "1:1989": 3,
+      "1:1990": 3,
+      "1:1991": 4,
+      "1:1992": 5,
+      "1:1993": 4,
+      "1:1994": 5,
+      "1:1995": 4,
+      "1:1996": 7,
+      "1:1997": 7,
+      "1:1998": 6,
+      "1:1999": 7,
+      "1:2000": 10,
+      "1:2001": 6,
+      "1:2002": 7,
+      "1:2003": 5,
+      "1:2004": 6,
+      "1:2005": 5,
+      "1:2006": 6,
+      "1:2007": 7,
+      "1:2008": 9,
+      "1:2009": 6,
+      "1:2010": 6,
+      "1:2011": 4,
       "1:2012": 50,
       "1:2013": 88,
       "1:2014": 100,
@@ -526,7 +594,7 @@
     "decina": {
       "0:0": 49,
       "16:0": 158,
-      "1:0": 290,
+      "1:0": 304,
       "2:0": 215,
       "4:0": 191,
       "8:0": 197
@@ -534,7 +602,7 @@
     "dischetto": {
       "0:0": 201,
       "16:0": 195,
-      "1:0": 354,
+      "1:0": 434,
       "2:0": 219,
       "4:0": 205,
       "8:0": 197
@@ -880,7 +948,7 @@
     "asta": {
       "0:0": 391,
       "16:0": 173,
-      "1:0": 471,
+      "1:0": 561,
       "2:0": 187,
       "4:0": 182,
       "8:0": 172
@@ -967,7 +1035,7 @@
     "testa_a_testa": {
       "0:0": 167,
       "16:0": 240,
-      "1:0": 511,
+      "1:0": 551,
       "2:0": 240,
       "4:0": 240,
       "8:0": 240
