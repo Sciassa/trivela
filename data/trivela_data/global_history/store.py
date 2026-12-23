@@ -98,6 +98,11 @@ class Register:
         return pid
 
     def team(self, *, name: str, kind: str = "club", tm: str | None = None, qid: str | None = None, key: str | None = None, country: str | None = None) -> str:
+        from .clubs import same
+
+        if qid in same():
+            qid, known = same()[qid]
+            tm = tm or known
         if not tm and qid in self.tq2tm:
             tm = self.tq2tm[qid]
         if kind == "national":

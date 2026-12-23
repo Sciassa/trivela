@@ -1,0 +1,51 @@
+<!-- generato da `python -m trivela_data.global_history report`: non modificare a mano -->
+
+# Totali noti e totali contati
+
+Il riferimento è un numero pubblicato altrove, scritto in `data/history/benchmarks.csv` solo per il confronto: non entra mai nei dati e nessun gol viene aggiunto per raggiungerlo. «Partite aperte» conta le partite di quelle squadre e stagioni in cui almeno un gol non ha un marcatore certo; «gol senza nome» quanti sono.
+
+## Gol
+
+| Giocatore | Perimetro | Riferimento | Contati | di cui senza disaccordi | Differenza | Partite aperte | Gol senza nome | Finestra |
+|---|---|---|---|---|---|---|---|---|
+| Francesco Totti | tutte le competizioni con la Roma | 307 | 307 | 305 | 0 | 6 | 9 | 1994/95…2016/17 |
+| Roberto Pruzzo | tutte le competizioni con la Roma | 138 | 138 | 137 | 0 | 8 | 18 | 1978/79…1987/88 |
+| Edin Džeko | tutte le competizioni con la Roma | 119 | 119 | 119 | 0 | 0 | 0 | 2015/16…2020/21 |
+| Amedeo Amadei | elenco del club | 111 | 110 | 110 | -1 | 0 | 0 | 1936/37…1947/48 |
+| Rodolfo Volk | elenco del club | 105 | 104 | 97 | -1 | 0 | 0 | 1928/29…1932/33 |
+| Pedro Manfredini | elenco del club | 104 | 106 | 96 | 2 | 7 | 14 | 1959/60…1964/65 |
+| Vincenzo Montella | elenco del club | 102 | 101 | 101 | -1 | 0 | 0 | 1999/00…2006/07 |
+| Abel Balbo | elenco del club | 87 | 87 | 86 | 0 | 4 | 4 | 1993/94…1997/98 |
+| Marco Delvecchio | elenco del club | 83 | 83 | 83 | 0 | 3 | 4 | 1995/96…2003/04 |
+| Dino da Costa | elenco del club | 79 | 79 | 78 | 0 | 5 | 8 | 1955/56…1961/62 |
+| Giuseppe Giannini | elenco del club | 75 | 74 | 74 | -1 | 17 | 29 | 1984/85…1995/96 |
+| Alessandro Del Piero | tutte le competizioni con la Juventus | 290 | 271 | 268 | -19 | 7 | 9 | 1993/94…2011/12 |
+| Silvio Piola | Serie A a girone unico | 274 | 272 | 266 | -2 | 6 | 9 | 1930/31…1953/54 |
+| Gunnar Nordahl | Serie A | 225 | 224 | 213 | -1 | 0 | 0 | 1948/49…1957/58 |
+| Lionel Messi | Liga | 474 | 305 | 305 | -169 | 0 | 0 | 2012/13…2020/21 |
+| Cristiano Ronaldo | Liga | 311 | 199 | 199 | -112 | 0 | 0 | 2012/13…2017/18 |
+| Raúl | Liga | 228 | 0 | 0 | -228 | 0 | 0 | –…– |
+| Thierry Henry | Premier League | 175 | 0 | 0 | -175 | 0 | 0 | –…– |
+| Wayne Rooney | Premier League | 208 | 64 | 61 | -144 | 0 | 0 | 2012/13…2017/18 |
+| Gerd Müller | Bundesliga | 365 | 0 | 0 | -365 | 0 | 0 | –…– |
+| Miroslav Klose | Mondiali | 16 | 16 | 16 | 0 | 0 | 0 | 2002…2014 |
+| Francesco Totti | nazionale: il riferimento comprende le amichevoli che il perimetro non ha | 9 | 3 | 3 | -6 | 0 | 0 | 2000…2006 |
+
+## Presenze
+
+Due misure diverse, mai sommate: le formazioni partita per partita e le tabelle stagionali delle voci dei club.
+
+| Giocatore | Perimetro | Riferimento | Dalle formazioni | Dalle tabelle | Nota |
+|---|---|---|---|---|---|
+| Francesco Totti | tutte le competizioni con la Roma | 786 | 108 | 671 | 22 stagioni nelle tabelle |
+| Paolo Maldini | Serie A | 647 | 0 | 647 | 25 stagioni nelle tabelle |
+| Javier Zanetti | Serie A | 615 | 12 | 616 | 19 stagioni nelle tabelle |
+
+## Controllo sulle tabelle stagionali
+
+Giocatore × stagione × squadra con almeno un gol nella tabella della voce del club, confrontati con i gol contati partita per partita.
+
+| Competizione | Righe | Uguali | Diverse con partite aperte | Diverse senza partite aperte (da studiare) |
+|---|---|---|---|---|
+| Serie A | 15837 | 15328 (96.8%) | 158 | 351 |
+| Coppa Italia | 4464 | 4275 (95.8%) | 10 | 179 |

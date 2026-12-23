@@ -1,6 +1,7 @@
 source_id,name,url,version,licence,verdict,origin,attribution
 transfermarkt,Transfermarkt datasets (dcaribou),https://github.com/dcaribou/transfermarkt-datasets,see docs/data-sources/source-registry.md,CC0 1.0 (declared by the dataset),publishable,transfermarkt,Transfermarkt
 wikipedia_it_clubs,Wikipedia in italiano: stagioni dei club italiani,https://it.wikipedia.org,data/static/club_history.json,CC BY-SA 4.0,publishable,wikipedia_it,Wikipedia in italiano (CC BY-SA 4.0)
+wikipedia_it_clubs_2,Wikipedia in italiano: stagioni dei club italiani,https://it.wikipedia.org,data/static/club_history.json,CC BY-SA 4.0,publishable,wikipedia_it,Wikipedia in italiano (CC BY-SA 4.0)
 fjelstul_worldcup,Fjelstul World Cup Database,https://github.com/jfjelstul/worldcup,data/static/wc_history.json,CC BY-SA 4.0,publishable,fjelstul,Joshua C. Fjelstul Ph.D. (CC BY-SA 4.0)
 international_results,International football results (martj42),https://github.com/martj42/international_results,data/static/euro_history.json,CC0 1.0,publishable,international_results,Mart Jürisoo (CC0)
 elvidge_england,"English Football League Data (Sean Elvidge)",https://github.com/seanelvidge/England-football-results,7e2aee96b847b19f698bec3b26a5a3860d327eed,CC BY 4.0 (compilation; third-party notices in LICENCE.md),publishable,elvidge_england,"English Football League Data, compiled and maintained by Sean Elvidge (CC BY 4.0)"
@@ -9,3 +10,4 @@ wikipedia_en_grids,Wikipedia in inglese: tabelloni dei campionati,https://en.wik
 international_results_q,International football results (martj42): qualificazioni e Nations League,https://github.com/martj42/international_results,ca84241bb3eed854a1956a2fab442fe4daad40dd,CC0 1.0,publishable,international_results,Mart Jürisoo (CC0)
 openfootball,openfootball: campionati coppe e competizioni UEFA,https://github.com/openfootball,data/history/pins.json,CC0 1.0,publishable,openfootball,openfootball (CC0)
 wikipedia_it_seasons,Wikipedia in italiano: statistiche stagionali dei giocatori,https://it.wikipedia.org,data/static/club_history.json,CC BY-SA 4.0,publishable,wikipedia_it,Wikipedia in italiano (CC BY-SA 4.0)
+wikipedia_en_cups,Wikipedia in inglese: coppe partita per partita,https://en.wikipedia.org,data/history/wiki_cups_en.json,CC BY-SA 4.0,publishable,wikipedia_en,Wikipedia in inglese (CC BY-SA 4.0)

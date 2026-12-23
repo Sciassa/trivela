@@ -1,0 +1,26 @@
+player,qid,measure,team_tm,comps,reference,note
+Francesco Totti,Q20110,goals,12,,307,tutte le competizioni con la Roma
+Roberto Pruzzo,Q515901,goals,12,,138,tutte le competizioni con la Roma
+Edin Džeko,Q153786,goals,12,,119,tutte le competizioni con la Roma
+Amedeo Amadei,Q460577,goals,12,,111,elenco del club
+Rodolfo Volk,Q1338428,goals,12,,105,elenco del club
+Pedro Manfredini,Q1386002,goals,12,,104,elenco del club
+Vincenzo Montella,Q297768,goals,12,,102,elenco del club
+Abel Balbo,Q318387,goals,12,,87,elenco del club
+Marco Delvecchio,Q250093,goals,12,,83,elenco del club
+Dino da Costa,Q585082,goals,12,,79,elenco del club
+Giuseppe Giannini,Q445694,goals,12,,75,elenco del club
+Francesco Totti,Q20110,apps,12,,786,tutte le competizioni con la Roma
+Paolo Maldini,Q483027,apps,5,ITA.A,647,Serie A
+Javier Zanetti,Q52876,apps,46,ITA.A,615,Serie A
+Alessandro Del Piero,Q624,goals,506,,290,tutte le competizioni con la Juventus, Serie B compresa
+Silvio Piola,Q296276,goals,,ITA.A,274,Serie A a girone unico
+Gunnar Nordahl,Q110111,goals,,ITA.A,225,Serie A
+Lionel Messi,Q615,goals,,ESP.L,474,Liga
+Cristiano Ronaldo,Q11571,goals,,ESP.L,311,Liga
+Raúl,Q11576,goals,,ESP.L,228,Liga
+Thierry Henry,Q45901,goals,,ENG.PL,175,Premier League
+Wayne Rooney,Q266613,goals,,ENG.PL,208,Premier League
+Gerd Müller,Q43744,goals,,GER.BL,365,Bundesliga
+Miroslav Klose,Q80471,goals,,NAT.WC,16,Mondiali
+Francesco Totti,Q20110,goals,,NAT.WC|NAT.EC|NAT.WCQ|NAT.ECQ,9,nazionale: il riferimento comprende le amichevoli che il perimetro non ha

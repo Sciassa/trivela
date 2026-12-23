@@ -57,6 +57,13 @@ def params(text: str, size: int | None = None, nth: int = 0) -> dict[str, str]:
     return out
 
 
+def first_division(text: str) -> str:
+    """The section of the first division, when the article covers the whole Football League. In some seasons its grid is kept in another
+    article: the section then has none, and nothing is read rather than the grid of the division below."""
+    m = re.search(r"^==\s*(?:Football League )?(?:First Division|Division One)\s*==\s*$(.*?)(?=^==[^=]|\Z)", text, re.MULTILINE | re.DOTALL)
+    return m.group(1) if m else text
+
+
 def grid(text: str, size: int | None = None, nth: int = 0) -> tuple[dict[str, tuple[str | None, str]], dict[tuple[str, str], tuple[int, int] | None]]:
     """({code: (article, shown name)}, {(home, away): score, None when the cell is no score})."""
     p = params(text, size, nth)
@@ -95,7 +102,8 @@ def load(con, reg: Register) -> dict:
         if t not in p.refs:
             continue
         size = comps.SIZE[comp][y]
-        names, cells = grid(p.text(t), size if (comp, y) != ("FRA.D1", 1932) else 10)
+        text = first_division(p.text(t)) if comp == "ENG.D1" else p.text(t)
+        names, cells = grid(text, size if (comp, y) != ("FRA.D1", 1932) else 10)
         if (comp, y) == ("FRA.D1", 1932):              # the one season in two groups: one grid each
             for part in grid(p.text(t), 10, 1):
                 (names if len(part) == 10 else cells).update(part)
@@ -104,7 +112,7 @@ def load(con, reg: Register) -> dict:
             continue
         ids = {}
         for code, (article, shown) in names.items():
-            q = items.get(article) if article else None
+            q = clubs.linked(items.get(article) if article else None, shown, country[comp[:3]], y, SOURCE)
             ids[code] = reg.team(name=shown, qid=q, tm=clubs.load().get(q or "", {}).get("tm"), key=f"{SOURCE}:{article or shown}", country=country[comp[:3]])
         for (h, a), sc in sorted(cells.items()):
             if sc is not None:

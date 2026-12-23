@@ -21,11 +21,12 @@ import re
 import unicodedata
 from functools import lru_cache
 
-from .store import OUT
+from .store import CACHE, OUT
 
 LANGS = ("it", "en", "es", "fr", "de", "pt", "nl")
 FILE = OUT / "clubs.json"
 TABLE = OUT / "club_names.csv"
+SAME = OUT / "club_same.csv"                          # two items of Wikidata for one club, checked by hand: item, the item kept, its Transfermarkt id, why
 CLASSES = ("Q476028", "Q94579592", "Q15944511", "Q103229495", "Q103231176", "Q847017", "Q13580678")
 # never a men's senior club: women's, reserve and youth sides, national teams, other sports (labels read on Wikidata, not remembered)
 EXCLUDED = ("Q28140340", "Q51481377", "Q606060", "Q2412834", "Q131453774", "Q1711289", "Q44417630", "Q135408445", "Q14645593", "Q2887217", "Q20892731", "Q20900739",
@@ -73,6 +74,15 @@ def table() -> dict[tuple[str, str, str], str]:
 
 
 @lru_cache(maxsize=1)
+def same() -> dict[str, tuple[str, str | None]]:
+    """item -> (the item kept, its Transfermarkt id)."""
+    if not SAME.exists():
+        return {}
+    with SAME.open(encoding="utf-8") as f:
+        return {r["qid"]: (r["keep"], r["tm"] or None) for r in csv.DictReader(f)}
+
+
+@lru_cache(maxsize=1)
 def index() -> dict[str, dict[tuple[str, str], list[str]]]:
     """full / core -> {(country, name) -> items}."""
     out: dict[str, dict[tuple[str, str], list[str]]] = {"full": {}, "core": {}}
@@ -104,6 +114,17 @@ def resolve(name: str, country: str | None, y: int | None = None, source: str = 
     return None, f"ambiguous:{len(seen)}" if seen else "unknown"
 
 
+def linked(article_item: str | None, name: str, country: str | None, y: int | None, source: str) -> str | None:
+    """The item of a club that a source links to an article: the table first (a link may lead to the successor club), then the item when it is
+    a club (a link to a season or to a city is not), then the name."""
+    for src in (source, "*"):
+        if q := table().get((src, country or "", norm(name))):
+            return None if q == "-" else q
+    if article_item and (article_item in load() or article_item in same()):
+        return article_item
+    return resolve(name, country, y, source)[0]
+
+
 def fetch() -> int:
     """Rebuild clubs.json from the Wikidata query service, one country at a time, with a pause between requests."""
     import time
@@ -129,9 +150,18 @@ def fetch() -> int:
     qid = lambda r: r["c"].rsplit("/", 1)[1]
     classes = " ".join("wd:" + t for t in CLASSES)
     items: dict[str, str] = {}
+    done = CACHE / "clubs"                             # one file per answer: an interrupted run resumes where it stopped
+    done.mkdir(parents=True, exist_ok=True)
+
+    def kept(name: str, make):
+        f = done / f"{name}.json"
+        if not f.exists():
+            f.write_text(json.dumps(make()), encoding="utf-8")
+        return json.loads(f.read_text(encoding="utf-8"))
+
     for cq, country in COUNTRIES.items():
-        found = {qid(r) for r in ask(f"select distinct ?c where {{ values ?t {{ {classes} }} ?c wdt:P17 wd:{cq}; wdt:P31 ?t. {{ ?c wdt:P7223 [] }} union {{ ?c wdt:P641 wd:Q2736 }} }}")}
-        for q in sorted(found):
+        found = kept(cq, lambda cq=cq: sorted({qid(r) for r in ask(f"select distinct ?c where {{ values ?t {{ {classes} }} ?c wdt:P17 wd:{cq}; wdt:P31 ?t. {{ ?c wdt:P7223 [] }} union {{ ?c wdt:P641 wd:Q2736 }} }}")}))
+        for q in found:
             items.setdefault(q, country)
         print(country, len(found), flush=True)
     blocks = [sorted(items)[i:i + 400] for i in range(0, len(items), 400)]
@@ -146,13 +176,13 @@ def fetch() -> int:
             got[qid(r)].update({k: int(r[x]) for k, x in (("from", "a"), ("to", "b"), ("links", "l")) if x in r})
         for r in ask(f"select distinct ?c ?l where {{ {v} ?c rdfs:label|skos:altLabel ?l. filter(lang(?l) in ({langs})) }}"):
             got[qid(r)]["names"].add(r["l"])
-        return got
+        return {q: {k: sorted(v) if isinstance(v, set) else v for k, v in c.items()} for q, c in got.items()}
 
     out: dict[str, dict] = {}
     with ThreadPoolExecutor(3) as ex:                    # the service allows five requests at a time
-        for got in ex.map(block, blocks):
+        for got in ex.map(lambda b: kept(f"{b[0]}-{b[-1]}-{len(b)}", lambda: block(b)), blocks):
             for q, c in got.items():
-                if c["links"] and not c.pop("types") & set(EXCLUDED):
+                if c["links"] and not set(c.pop("types")) & set(EXCLUDED):
                     c["tm"] = min(c["tm"]) if len(c["tm"]) == 1 else None
                     out[q] = c
     for c in out.values():

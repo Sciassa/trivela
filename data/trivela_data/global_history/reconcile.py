@@ -19,11 +19,12 @@ from collections import Counter, defaultdict
 from datetime import date
 
 from ..platform.ids import canonical_id
+from .clubs import norm
 from .store import Register, bulk
 
 NEAR = 40                                     # days between two dates of one match (a postponement kept under the old date)
 # who is asked first when sources differ one against one on something other than the score
-PRIORITY = ("transfermarkt", "fjelstul_worldcup", "international_results", "wikipedia_it_clubs")
+PRIORITY = ("transfermarkt", "fjelstul_worldcup", "international_results", "wikipedia_it_clubs", "wikipedia_it_clubs_2")
 
 
 def _rank(s: str) -> tuple[int, str]:
@@ -57,6 +58,45 @@ def by_fixtures(con, reg: Register, minimum: int = 12, share: float = 0.9) -> in
         con.execute("update team_name set team_id = ?, evidence = ? where source_id = ? and team_id = ?", [b, f"fixtures:{seasons} seasons, worst {worst:.2f}", s, i])
         done += 1
     return done
+
+
+ANCHORS = {"name": 0, "wikidata": 1, "transfermarkt": 2}
+HITS = {"name": 1, "wikidata": 3}             # matches needed to say that a club known by that anchor is another one
+
+
+def by_opponent(con, share: float = 0.9) -> int:
+    """Clubs that are the same because they play the same matches: same competition, edition, day, side and score against the same known
+    opponent. A club plays one match a day, so one match is enough for a mere name; two clubs that both have an identifier need three.
+    The weaker identifier becomes the stronger one, in every source; a club with two candidates is left alone. Returns the clubs joined."""
+    rows = con.execute("""with s as (
+        select source_id s, comp, season, date d, 0 side, home_id id, away_id opp, hs f, a_s a from claim.match where hs is not null and date is not null
+        union all select source_id, comp, season, date, 1, away_id, home_id, a_s, hs from claim.match where hs is not null and date is not null),
+        c as (select s.*, t.anchor from s join team t on t.team_id = s.id where t.kind = 'club')
+        select a.id, a.anchor, b.id, b.anchor, count(distinct (a.d, a.opp)) from c a join c b on a.comp = b.comp and a.season = b.season and a.d = b.d and a.side = b.side and a.opp = b.opp and a.s <> b.s
+            and a.f = b.f and a.a = b.a and a.id <> b.id group by 1, 2, 3, 4""").fetchall()
+    found: dict[str, list] = defaultdict(list)
+    for i, ia, b, ba, n in rows:
+        if ANCHORS[ia] < ANCHORS[ba] or (ia == ba == "name" and i > b):
+            found[i].append((n, b, ia))
+    join: dict[str, tuple[str, int]] = {}
+    for i, xs in sorted(found.items()):
+        xs.sort(key=lambda x: (-x[0], x[1]))
+        if xs[0][0] >= HITS[xs[0][2]] and xs[0][0] >= share * sum(x[0] for x in xs):
+            join[i] = (xs[0][1], xs[0][0])
+    if not join:
+        return 0
+    last = {}
+    for i in join:
+        b, hops = join[i][0], 0
+        while b in join and hops < 9:
+            b, hops = join[b][0], hops + 1
+        last[i] = b
+    con.execute("create or replace temp table _join(a varchar, b varchar, n integer)")
+    bulk(con, "_join", [{"a": i, "b": b, "n": join[i][1]} for i, b in sorted(last.items()) if i != b])
+    for table, col in (("claim.match", "home_id"), ("claim.match", "away_id"), ("claim.season_player", "team_id")):
+        con.execute(f"update {table} x set {col} = j.b from _join j where x.{col} = j.a")
+    con.execute("update team_name x set team_id = j.b, evidence = 'same matches:' || j.n from _join j where x.team_id = j.a")
+    return con.execute("select count(*) from _join").fetchall()[0][0]
 
 
 def groups(claims: list[dict]) -> list[list[tuple[dict, bool]]]:
@@ -172,7 +212,40 @@ def run(con) -> dict[str, int]:
     con.execute("create temp table _link(source_id varchar, key varchar, match_id varchar)")
     bulk(con, "_link", link)
     con.execute("update claim.match m set match_id = l.match_id from _link l where l.source_id = m.source_id and l.key = m.key")
-    return {"claims": len(link), "matches": len(out), "conflicts": len(conflicts)}
+    return {"claims": len(link), "matches": len(out), "conflicts": len(conflicts), "disputed scorers": scorers(con)}
+
+
+def scorers(con) -> int:
+    """Matches whose scorers two sources tell in full and differently: a row of `conflict` for each source that names somebody else. A name
+    is «somebody else» only when neither the identity nor any word of the name agrees (two spellings of one player are no conflict)."""
+    rows = con.execute("""with c as (select match_id, source_id, key from claim.match where goals_told = 'complete' and hs + a_s > 0),
+        k as (select match_id from c group by 1 having count(*) > 1)
+        select m.match_id, m.goal_source, c.source_id || '|' || c.key, case when x.home_id = m.home_id then g.side else 1 - g.side end, g.person_id, coalesce(p.name, ''), coalesce(g.name, ''), coalesce(g.kind, '')
+        from match m join k using (match_id) join c using (match_id) join claim.match x on x.source_id = c.source_id and x.key = c.key
+        join claim.goal g on g.source_id = c.source_id and g.key = c.key left join person p on p.person_id = g.person_id where m.score_state <> 'conflict'""").fetchall()
+    told: dict[str, dict[str, list]] = defaultdict(lambda: defaultdict(list))
+    lead = {}
+    for mid, gs, src, side, pid, a, b, kind in rows:
+        lead[mid] = gs
+        words = {w for w in norm(f"{a} {b}").split() if len(w) > 2}
+        told[mid][src].append((side, pid, words, kind == "o", b or a))
+    out = []
+    for mid, by in sorted(told.items()):
+        ref = by.get(lead[mid])
+        if not ref:
+            continue
+        for src, gs in sorted(by.items()):
+            if src == lead[mid] or len(gs) != len(ref):
+                continue
+            left, extra = list(ref), []
+            for g in sorted(gs, key=lambda g: g[1] or ""):
+                hit = next((r for r in left if r[0] == g[0] and r[1] == g[1]), None) or next((r for r in left if r[0] == g[0] and r[2] & g[2]), None)
+                left.remove(hit) if hit else extra.append(g)
+            if extra:
+                out.append({"match_id": mid, "field": "scorers", "source_a": lead[mid].split("|")[0], "value_a": ", ".join(sorted(x[4] for x in left)), "source_b": src.split("|")[0],
+                            "value_b": ", ".join(sorted(x[4] for x in extra)), "decision": "open", "reason": "two full lists of scorers differ"})
+    bulk(con, "conflict", out)
+    return len(out)
 
 
 def groups_split(claims: list[dict]) -> list[list[tuple[dict, bool]]]:

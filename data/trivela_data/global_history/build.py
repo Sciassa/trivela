@@ -9,7 +9,7 @@ import time
 from . import coverage, reconcile
 from .store import DB, HERE, PLATFORM, Register, bulk, create
 
-READERS = ("existing", "england", "league_grids", "openfootball", "internationals")                       # modules of readers/, in order: the anchors of identity first
+READERS = ("existing", "england", "league_grids", "openfootball", "internationals", "cup_articles", "itwiki_seasons")  # modules of readers/, in order: the anchors of identity first
 
 
 def catalogue() -> list[dict]:
@@ -33,6 +33,7 @@ def build(path=None, readers=READERS, log=print):
         select source_id, home_name nm, home_id id, cast(season[1:4] as integer) y from claim.match union all
         select source_id, away_name, away_id, cast(season[1:4] as integer) from claim.match) where nm is not null group by 1, 2, 4""")
     log(f"names resolved by fixtures: {reconcile.by_fixtures(con, reg)}")
+    log(f"clubs joined by their matches: {[reconcile.by_opponent(con) for _ in range(3)]}")
     log(f"reconciled: {reconcile.run(con)} ({time.time() - t0:.0f} s)")
     log(f"coverage rows: {coverage.run(con)} ({time.time() - t0:.0f} s)")
     con.execute("checkpoint")

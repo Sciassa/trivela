@@ -31,7 +31,8 @@ def transfermarkt(con, reg: Register) -> dict:
     con.executemany("insert into tm_comp values (?, ?)", sorted(TM.items()))
     con.execute("""create temp table tmm as
         select m.*, tc.comp, tc.code as tmcode, s.start_year y, x.external_id as gid,
-               case when tc.comp in ('NAT.WC', 'NAT.EC') then cast(year(m.date) as varchar)
+               case when tc.comp = 'NAT.EC' and year(m.date) = 2021 then '2020'      -- played a year late, still Euro 2020
+                    when tc.comp in ('NAT.WC', 'NAT.EC') then cast(year(m.date) as varchar)
                     when tc.comp in ('WOR.CWC', 'EUR.SC') then cast(year(m.date) as varchar)
                     else s.start_year || '/' || lpad(cast((s.start_year + 1) % 100 as varchar), 2, '0') end season
         from pf.silver.matches m
@@ -137,7 +138,8 @@ def italian_clubs(con, reg: Register) -> dict:
     from ...history.clubs import BY_KEY
 
     d = facts.load()
-    b = Batch("wikipedia_it_clubs")
+    # where the articles of the two clubs differ, the second account is a source of its own with the same origin: never a second witness
+    b, second = Batch("wikipedia_it_clubs"), Batch("wikipedia_it_clubs_2")
     for club, seasons in d["pages"].items():
         for s, p in seasons.items():
             b.doc(f"{club}:{s}", p["title"], p["revid"], p["sha256"])
@@ -164,16 +166,16 @@ def italian_clubs(con, reg: Register) -> dict:
         if m.get("sc2") or m.get("g2") is not None:
             accounts.append(("#2", m.get("sc2") or m["sc"], m["g2"] if m.get("g2") is not None else m["g"]))
         for tag, sc, gs in accounts:
-            key = m["id"] + tag
+            key, out = m["id"], second if tag else b
             pens = m.get("pens") or [None, None]
-            b.add("match", key=key, doc=m["src"][-1 if tag else 0][0], comp=comp, season=season, round=m["r"], date=m["d"], home_id=team(m["hk"], m["h"]),
+            out.add("match", key=key, doc=m["src"][-1 if tag else 0][0], comp=comp, season=season, round=m["r"], date=m["d"], home_id=team(m["hk"], m["h"]),
                   away_id=team(m["ak"], m["a"]), home_name=m["h"], away_name=m["a"], hs=sc[0], a_s=sc[1], aet=True if m.get("aet") else None, pen_h=pens[0], pen_a=pens[1],
                   status="awarded" if m["gs"] == "a" else "void" if m["c"] == "VOID" else "played", venue=m.get("ground"), referee=m.get("referee"),
                   attendance=m.get("att"), goals_told=_goals_told([g[0] for g in gs], sc), lineup_told="none")
             for n, g in enumerate(gs, 1):
-                b.add("goal", key=key, n=n, side=g[0], person_id=person(g[1]), name=d["people"].get(g[1], {}).get("n") or g[1].partition(":")[2] or None,
+                out.add("goal", key=key, n=n, side=g[0], person_id=person(g[1]), name=d["people"].get(g[1], {}).get("n") or g[1].partition(":")[2] or None,
                       minute=g[2], added=g[3] or None, kind=g[4])
-    return b.write(con)
+    return {**b.write(con), "second accounts": second.write(con)["match"]}
 
 
 def world_cups(con, reg: Register) -> dict:
