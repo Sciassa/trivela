@@ -15,6 +15,7 @@ Il criterio è prudente. Un record entra solo se un **dato strutturato** dice ch
 | StatsBomb (solo valutazione) | `competition_gender == "male"` | `female` e genere mancante | sandbox, elenco delle partite |
 | Reep | entità ancorata al dataset maschile di Transfermarkt e non marcata `women` da Reep | entità marcate `women`, anche se hanno un ID Transfermarkt; il registro grezzo non si ripubblica mai | crosswalk, alias |
 | Formazioni internazionali (`intl_lineups.json`: Mondiali di Fjelstul, Europei di Wikipedia) | solo i tornei `WC-2006…2022` (anni dei Mondiali maschili; i femminili sono negli anni dispari) e le voci *UEFA Euro AAAA* degli Europei maschili (le femminili sono *UEFA Women's Euro*), con titoli fissati nell'elenco `wp_euro.titles` | — | generatori (invariati) |
+| Europei 1960–2004 (`euro_history.json`: martj42/international_results) | il README della fonte dichiara «strictly men's full internationals» e la partita è in una delle 12 edizioni elencate in `euro_history.EDITIONS` (date, numero di partite, squadre e Paese ospitante) | ogni altra partita; un'edizione con partite o squadre diverse ferma la costruzione | costruzione del file, di nuovo nel caricamento del silver |
 
 Un ID Transfermarkt **non è mai una prova**: anche le calciatrici hanno un ID Transfermarkt. Per i nomi di persona non si usa mai il controllo per parole, perché esistono calciatori di nome «Damen» o «Dames». Il controllo per parole (`WOMEN_MARKERS`) riguarda solo i nomi di competizioni e squadre, come seconda difesa.
 

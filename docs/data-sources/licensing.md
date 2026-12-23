@@ -27,6 +27,7 @@ Questo documento non è un parere legale: riporta cosa dichiarano le fonti, cosa
 | Wikidata | CC0 1.0 | nessuno | righe del silver: premi (solo uomini), date di nascita, carriere; **mai** il nome Transfermarkt degli allenatori, a cui la data è abbinata nel silver (colonna svuotata) |
 | Fjelstul World Cup Database | CC BY-SA 4.0 | attribuzione, stessa licenza per i derivati | nessun bronze: vedi sotto |
 | Wikipedia in inglese (voci degli Europei) | CC BY-SA 4.0 | attribuzione, stessa licenza per i derivati | nessun bronze: il file adattato è nel repository |
+| martj42/international_results, openfootball/euro (Europei 1960–2004) | CC0 1.0 | nessuno (si citano) | righe del silver; nessun bronze: il file è nel repository |
 | Wikimedia Commons | per file | attribuzione nel manifest degli asset (SPEC §0.8) | già nel repository |
 
 ## Cosa va in una release pubblica (B2, `trivela_data/platform/licensing.py`)
@@ -53,6 +54,7 @@ Anche il repository è pubblico. Ogni file di `data/static` dichiara provenienza
 | `managers.json` | Wikidata: QID, data di nascita, etichette en/it normalizzate | CC0 1.0 | nessun nome Transfermarkt: l'abbinamento si fa alla lettura |
 | `awards.json`, `wd_careers.json` | Wikidata | CC0 1.0 | premi solo per gli uomini; gli ID Transfermarkt sono identificativi di Wikidata |
 | `openfootball_wc2026.json` | openfootball/worldcup, file analizzati | CC0 1.0 | licenza aperta |
+| `euro_history.json` | martj42/international_results e openfootball/euro, a commit fissati, adattati | CC0 1.0 | licenza aperta; solo le 12 edizioni maschili elencate. Le date di nascita usate per collegare le persone vengono da file CC BY-SA e **non** sono copiate qui |
 | `photos.json`, `assets_sources.json`, parte di `crests.json` | Wikimedia Commons e Wikidata (metadati) | per file | attribuzione per file |
 | `logos_map.json`, loghi in `crests.json` | luukhopman/football-logos | non dichiarata | **decisione dell'utente** (SPEC §0.8, CLAUDE.md inv. 16), invariata |
 | `club_short.json`, `blacklist.json` | Trivela | progetto | contenuto proprio |

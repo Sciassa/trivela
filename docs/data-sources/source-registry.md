@@ -15,6 +15,8 @@ Il registro sta nel codice, in `data/trivela_data/platform/registry.py`, e a ogn
 | `wikidata_static`: premi, date di nascita degli allenatori, carriere (`data/static`) | file versionato | CC0 1.0 | aperta | sì | produzione | premi, allenatori, carriere | tramite i generatori, come prima |
 | `fjelstul_worldcup`: formazioni dei Mondiali (`data/static/intl_lineups.json`) | file versionato | CC BY-SA 4.0 | con attribuzione | sì | produzione | formazioni | tramite i generatori, come prima |
 | `wikipedia_euro`: formazioni degli Europei 2008–2024 (`data/static/intl_lineups.json`, 41 voci della Wikipedia in inglese a revisioni fissate) | file versionato | CC BY-SA 4.0 | con attribuzione | sì (dal repository) | produzione, **essenziale** | formazioni, partite | tramite i generatori, come prima |
+| `international_results`: martj42/international_results, fasi finali degli Europei maschili 1960–2004 (`data/static/euro_history.json`, commit fissato) | file versionato | CC0 1.0 | aperta | sì (dal repository) | produzione nel silver; **nessuna domanda pubblicata** finché l'utente non decide (M04) | partite, gol, trofei | no |
+| `openfootball_euro`: openfootball/euro, turni, supplementari, serie di rigori e controllo degli stessi Europei (stesso file) | file versionato | CC0 1.0 | aperta | sì (dal repository) | produzione, solo provenienza | partite | no |
 | `wikimedia_assets`: stemmi e foto (`data/static`) | file versionato | per file (CC0, PD, CC BY, CC BY-SA) | con attribuzione | sì | produzione | asset | — |
 | `football_logos`: luukhopman/football-logos (`data/static/logos_map.json`) | file versionato | non dichiarata (decisione dell'utente, SPEC §0.8) | non verificata | no | produzione | asset | — |
 | `statsbomb_open`: StatsBomb Open Data | repository | StatsBomb Public Data User Agreement | riservata | no | **valutazione** (sandbox) | competizioni, stagioni (partite su richiesta) | no |
@@ -47,6 +49,7 @@ Il contratto comune è in `adapters/base.py`: `discover`, poi `fetch` nel bronze
 | openfootball/worldcup | primo lunedì del mese | evento | git | nessuna | CC0 | sì | sì |
 | Fjelstul (Mondiali) | primo lunedì del mese | raro | CSV a un commit fissato, aggiornato quando cambia | nessuna | CC BY-SA 4.0 | sì | sì, con attribuzione |
 | Wikipedia (Europei) | primo lunedì del mese, con Fjelstul | raro | `index.php?action=info` per la revisione corrente, `action=raw&oldid=…` per il testo (41 voci, sha256 registrato); una voce incoerente ferma il rinnovo e resta il file approvato | nessuna | CC BY-SA 4.0 | sì (`data/static/intl_lineups.json`) | sì, con attribuzione |
+| martj42/international_results e openfootball/euro (Europei 1960–2004) | mai da solo: `python -m trivela_data.euro_history` | i tornei sono conclusi | file grezzi da GitHub a due commit fissati, sha256 nel file | nessuna | CC0 1.0 | sì (`data/static/euro_history.json`) | sì |
 | GitHub (release, PR, workflow) | — | — | `gh` con il `GITHUB_TOKEN` del workflow | automatica: **nessun segreto da creare o rinnovare** | — | — | — |
 | API-Football, Sportmonks | mai | — | — | API key, più un accordo scritto | commerciale | — | — |
 

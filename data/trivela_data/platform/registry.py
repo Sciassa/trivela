@@ -103,6 +103,16 @@ SOURCES: dict[str, Source] = {s.id: s for s in (
            "static", ("lineups", "international_matches", "match_events", "squads", "trophies"),
            datasets=("data/static/intl_lineups.json", "data/static/wc_history.json"), essential=True,
            attribution="Fjelstul World Cup Database (CC BY-SA 4.0), © 2023 Joshua C. Fjelstul, Ph.D."),
+    Source("international_results", "International football results (martj42/international_results)", "repo_static",
+           "https://github.com/martj42/international_results", "CC0 1.0",
+           "https://github.com/martj42/international_results/blob/master/LICENSE", "open", True, "production", "static",
+           ("international_matches", "match_events", "trophies"), datasets=("data/static/euro_history.json",), essential=True,
+           licence_notes=("Men's full internationals only (README of the source), pinned commit; only the final tournaments of the "
+                          "European Championship 1960-2004 are taken (euro_history.EDITIONS). Compiled by its author from "
+                          "several sites, Wikipedia and RSSSF among them: not independent of them.")),
+    Source("openfootball_euro", "openfootball/euro (rounds, extra time and shoot-outs of the Euros 1960-2004, control)", "repo_static",
+           "https://github.com/openfootball/euro", "CC0 1.0", "https://github.com/openfootball/euro/blob/master/LICENSE.md", "open", True,
+           "production", "static", ("international_matches",), datasets=("data/static/euro_history.json",), essential=True),
     Source("wikipedia_euro", "Wikipedia in inglese: voci degli Europei 2008-2024 (gironi, eliminazione diretta, finale, rose)",
            "repo_static", "https://en.wikipedia.org", "CC BY-SA 4.0",
            "https://en.wikipedia.org/wiki/Wikipedia:Text_of_the_Creative_Commons_Attribution-ShareAlike_4.0_International_License",

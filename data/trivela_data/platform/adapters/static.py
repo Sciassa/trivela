@@ -9,7 +9,8 @@ has a place for them, loads them into silver:
   Wikidata labels, matched to the Transfermarkt coach names of the crosswalk as the generators do), club spells (silver.player_team_spells: soft evidence, SPEC §0.13); the Transfermarkt id ↔ Wikidata
   QID pairs of the awards corroborate Reep's overlay after ingestion (crosswalk.corroborate);
 - the other files (World Cup and Euro line-ups, World Cup 2026 knockouts, asset manifests) are registered only;
-  intl_lineups.json is registered twice, once per source (fjelstul_worldcup, wikipedia_euro), both CC BY-SA 4.0.
+  intl_lineups.json is registered twice, once per source (fjelstul_worldcup, wikipedia_euro), both CC BY-SA 4.0;
+  euro_history.json too (international_results, openfootball_euro), both CC0 1.0: the first one loads it into silver.
 """
 
 from __future__ import annotations
@@ -32,8 +33,8 @@ class StaticFiles(Adapter):
         self.source_id = source_id
         self.dataset_id = "data/static"
         self.files = files
-        # Wikidata and the historical World Cups go to silver; the others are registered for provenance only
-        self.loads_silver = source_id == "wikidata_static" or "wc_history.json" in files
+        # Wikidata, the historical World Cups and Euros go to silver; the others are registered for provenance only
+        self.loads_silver = source_id in ("wikidata_static", "international_results") or "wc_history.json" in files
 
     def discover(self, pin: dict | None = None) -> Discovery:   # pinned by the repository commit itself
         self.check_allowed()
@@ -64,6 +65,8 @@ class StaticFiles(Adapter):
         self.delete_source_rows(con, self.source_id)
         if "wc_history.json" in self.files:
             return self._load_wc_history(con, bronze, version, ts)
+        if self.source_id == "international_results":
+            return self._load_euro_history(con, bronze, version, ts)
         if self.source_id != "wikidata_static":
             return {}
         return self._load_wikidata(con, bronze, version, ts)
@@ -147,6 +150,90 @@ class StaticFiles(Adapter):
         return {"matches": len(ms), "match_events": len(ev), "lineups": len(lu), "players": len(new_people), "teams": len(teams),
                 "seasons": len(season), "trophies": len(tr), "_excluded_not_men": 0}
 
+    def _load_euro_history(self, con, bronze: Path, version: str, ts: str) -> dict[str, int]:
+        """The final tournaments of the men's Euros 1960–2004 of euro_history.json (M04) in the canonical tables. The
+        competition is the one of the Transfermarkt rows. A national team with the same name of its day as in the World
+        Cup file is that canonical team; the Federal Republic of Yugoslavia stays a team of its own. A scorer tied to a
+        person of the World Cups (`link_basis`) is that canonical player, recorded as `candidate`: evidence, never an
+        anchor. Everybody else is a new canonical player of provider `international_results`. No line-ups: the source has
+        none. The file holds the listed men's editions only: checked again here."""
+        from ... import euro_history, wc_history
+        sid = prov = self.source_id
+        d = json.loads((bronze / "euro_history.json").read_text(encoding="utf-8"))
+        if {e["year"] for e in d["editions"]} != set(euro_history.EDITIONS) or any(
+                m["year"] not in euro_history.EDITIONS or not euro_history.EDITIONS[m["year"]]["days"][0] <= m["date"]
+                <= euro_history.EDITIONS[m["year"]]["days"][1] for m in d["matches"]):
+            raise ValueError("euro_history.json: matches outside the men's editions listed")
+        con.execute(f"delete from meta.entity_external_ids where evidence_source = '{sid}'")
+        wc = wc_history.load()
+        wc_teams = {m[k] for m in wc["matches"] for k in ("home", "away")} | {n for t in wc["squads"].values() for n in t}
+        comp = ids.canonical_id("competition", "transfermarkt", "EURO")
+        season = {e["year"]: ids.canonical_id("season", prov, f"EURO-{e['year']}") for e in d["editions"]}
+        teams = sorted({n for e in d["editions"] for n in e["teams"]})
+        team = {n: ids.canonical_id("team", "fjelstul" if n in wc_teams else prov, n) for n in teams}
+        scorers = sorted({g["p"] for g in d["goals"]})      # `people` also holds scorers of the qualifiers: no fact here
+
+        def canonical(pid: str) -> tuple[str, str]:
+            if pid.startswith("tm:p:"):
+                return ids.canonical_id("player", "transfermarkt", pid.split(":")[2]), "candidate"
+            if pid in wc["people"]:
+                return ids.canonical_id("player", "fjelstul", wc["people"][pid]["fid"]), "candidate"
+            return ids.canonical_id("player", prov, pid), "anchor"
+
+        player = {pid: canonical(pid) for pid in scorers}
+        match = {m["id"]: ids.canonical_id("match", prov, m["id"]) for m in d["matches"]}
+        xw = [(season[y], "season", f"EURO-{y}", 1.0, "anchor") for y in season]
+        xw += [(team[n], "team", n, *((0.9, "candidate") if n in wc_teams else (1.0, "anchor"))) for n in teams]
+        xw += [(match[m], "match", m, 1.0, "anchor") for m in match]
+        xw += [(cid, "player", pid, 0.8 if st == "candidate" else 1.0, st) for pid, (cid, st) in player.items()]
+        temp_table(con, "_xw", "cid varchar, et varchar, ext varchar, conf double, st varchar", xw, STAGING)
+        con.execute(f"""insert into meta.entity_external_ids select cid, et, '{prov}', ext, null, null, conf, st, '{sid}',
+                        '{ts}', '{ts}' from _xw order by et, ext""")
+        con.execute(f"""insert into silver.competitions (competition_id, code, name, type, _source, _version, _src_row)
+                        values ('{comp}', 'EURO', 'UEFA European Championship', 'national_team_competition', '{sid}', '{version}', 0)""")
+        temp_table(con, "_se", "sid varchar, label varchar, y integer, n bigint",
+                   [(season[y], f"Euro {y}", y, i) for i, y in enumerate(sorted(season))], STAGING)
+        con.execute(f"insert into silver.seasons select sid, label, y, y, '{sid}', '{version}', n from _se order by n")
+        temp_table(con, "_te", "tid varchar, name varchar, n bigint", [(team[n], n, i) for i, n in enumerate(teams)], STAGING)
+        con.execute(f"insert into silver.teams select tid, 'national_team', name, name, '{sid}', '{version}', n from _te order by n")
+        new_people = [(cid, d["people"][pid]["name"], i) for i, (pid, (cid, st)) in enumerate(player.items()) if st == "anchor"]
+        temp_table(con, "_pl", "pid varchar, name varchar, n bigint", new_people, STAGING)
+        con.execute(f"""insert into silver.players (player_id, name, _source, _version, _src_row)
+                        select pid, name, '{sid}', '{version}', n from _pl order by n""")
+
+        def note(m: dict) -> str | None:
+            if m["pens"]:
+                return "pens " + "-".join(map(str, m["pens"]))
+            return "aet, drawing of lots" if m["toss"] else "aet" if m["et"] else None
+
+        # the scorers of the two controls disagree: the match is there, but it may not feed a question
+        ms = [(match[m["id"]], season[m["year"]], m["stage"], m["date"], team[m["home"]], team[m["away"]], m["hs"], m["as"], m["home"],
+               m["away"], note(m), "incomplete" if m["check"]["goals"] == "conflict" else "complete", i) for i, m in enumerate(d["matches"])]
+        temp_table(con, "_ma", """mid varchar, sid varchar, round varchar, date date, h varchar, a varchar, hs integer, as_ integer,
+                   hn varchar, an varchar, note varchar, st varchar, n bigint""", ms, STAGING)
+        con.execute(f"""insert into silver.matches (match_id, competition_id, season_id, round, date, home_team_id, away_team_id,
+                        home_score, away_score, home_team_name, away_team_name, competition_type, result_note, record_status,
+                        _source, _version, _src_row)
+                        select mid, '{comp}', sid, round, date, h, a, hs, as_, hn, an, 'national_team_competition', note, st,
+                        '{sid}', '{version}', n from _ma order by n""")
+        con.execute(f"""insert into silver.competition_seasons select '{comp}', sid, count(*), min(date), max(date), '{sid}',
+                        '{version}' from _ma group by sid order by sid""")
+        date_of = {m["id"]: m["date"] for m in d["matches"]}
+        ev = [(f"{g['m']}:g{i}", date_of[g["m"]], match[g["m"]], g["min"], team[g["team"]], g["team"], player[g["p"]][0],
+               "own goal" if g["own"] else ("penalty" if g["pen"] else None), f"goal:{g['m']}:{i}", i) for i, g in enumerate(d["goals"])]
+        temp_table(con, "_ev", """eid varchar, date date, mid varchar, minute integer, tid varchar, tname varchar, pid varchar,
+                   descr varchar, k varchar, n bigint""", ev, STAGING)
+        con.execute(f"""insert into silver.match_events select '{prov}:' || eid, date, mid, minute, 'Goals', tid, tname, pid, descr,
+                        null, null, '{sid}', '{version}', n, k from _ev order by n""")
+        tr = [(f"{prov}:EURO-{e['year']}:{st}", season[e["year"]], team[e[st]], st, i * 2 + k)
+              for i, e in enumerate(d["editions"]) for k, st in ((0, "winner"), (1, "runner_up"))]
+        temp_table(con, "_tr", "tid varchar, sid varchar, team varchar, stage varchar, n bigint", tr, STAGING)
+        con.execute(f"insert into silver.trophies select tid, '{comp}', sid, team, stage, '{sid}', '{version}', n from _tr order by n")
+        for t in ("_xw", "_se", "_te", "_pl", "_ma", "_ev", "_tr"):
+            con.execute(f"drop table {t}")
+        return {"matches": len(ms), "match_events": len(ev), "players": len(new_people), "teams": len(teams),
+                "seasons": len(season), "trophies": len(tr), "_excluded_not_men": 0}
+
     def _load_wikidata(self, con, bronze: Path, version: str, ts: str) -> dict[str, int]:
         sid = self.source_id
         con.execute(f"delete from meta.entity_external_ids where evidence_source = '{sid}'")   # rows of older versions
@@ -193,6 +280,9 @@ def static_adapters() -> list[StaticFiles]:
         # the World Cups of intl_lineups.json (2006–2022) and the men's World Cups 1930–2002 (M02)
         StaticFiles("fjelstul_worldcup", ("intl_lineups.json", "wc_history.json")),
         StaticFiles("wikipedia_euro", ("intl_lineups.json",)),         # the Euros of intl_lineups.json
+        # the men's European Championships 1960–2004 (M04): one file, two sources
+        StaticFiles("international_results", ("euro_history.json",)),
+        StaticFiles("openfootball_euro", ("euro_history.json",)),
         StaticFiles("openfootball_worldcup", ("openfootball_wc2026.json",)),
         StaticFiles("wikimedia_assets", ("crests.json", "photos.json", "assets_sources.json")),
         StaticFiles("football_logos", ("logos_map.json",)),

@@ -31,6 +31,8 @@ CAN = {
     "openfootball_world": {"matches", "results", "teams"},
     "fjelstul_worldcup": {"matches", "results", "teams", "squads", "players", "lineups", "starters", "shirt_numbers", "goals",
                           "shootout", "trophies"},
+    # results and scorers only: no line-ups, squads or players beyond the scorers; of a shoot-out only the final count
+    "international_results": {"matches", "results", "teams", "goals", "trophies"},
 }
 SQL = """
 with m as (select _source src, competition_id, season_id, match_id, date, home_score, away_score, home_team_id, away_team_id,
