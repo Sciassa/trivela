@@ -266,14 +266,14 @@ class Squads:
         q, how = self.find(club, name, (year, year))
         if q or how.startswith("ambiguous"):
             return q, how
-        key = (club or "", "~" + norm(name), year, year)
-        if self.decided:
-            return self.decided.get(key, (None, "unknown"))
         words = re.findall(r"[^\W\d_](?:[^\W\d_]|['’])*\.?", name)
         first = [w.rstrip(".") for w in words if w.endswith(".") or len(w) == 1]
         last = norm(" ".join(w for w in words if not (w.endswith(".") or len(w) == 1))).split()
         if not last or len(" ".join(last)) < 3 or len(first) > 2:
             return None, "unknown"
+        key = (club or "", f"~{' '.join(norm(x) for x in first)}~{' '.join(last)}", year, year)      # what was read: «P-E Aubameyang» has initials, «PE Aubameyang» has not
+        if self.decided:
+            return self.decided.get(key, (None, "unknown"))
         men, unsure = set(), set()
         for n, xs in self.of.get(club or "", {}).items():
             w = n.split()

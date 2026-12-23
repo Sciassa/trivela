@@ -822,9 +822,13 @@ def test_a_spell_without_years_needs_an_age_and_no_namesake(monkeypatch, tmp_pat
 def test_the_decisions_are_the_same_without_the_squads(monkeypatch, tmp_path):
     monkeypatch.setattr(people, "FILE", tmp_path / "squads.json"), monkeypatch.setattr(people, "DECIDED", tmp_path / "names.csv"), monkeypatch.setattr(people, "ASKED", {})
     _squads(monkeypatch, tmp_path, [["A", 1920, 1930]], {"A": ["Joe Spence"]})
-    assert people.Squads().find("C", "Joe  Spence", (1920, 1922)) == ("A", "name + club + season") and people.record() == 1
+    ask = ("P.E. Spence", "J-L Spence", "JL Spence", "J. Spence", "JSpence", "J.Spence")
+    s = people.Squads()
+    before = [s.short("C", n, 1921) for n in ask]
+    assert s.find("C", "Joe  Spence", (1920, 1922)) == ("A", "name + club + season") and [q for q, _ in before] == [None, "A", None, "A", None, "A"] and people.record() == 3
     people.FILE.unlink()
     s = people.Squads()
+    assert [s.short("C", n, 1921)[0] for n in ask] == [q for q, _ in before]
     assert s.find("C", "Joe Spence", (1920, 1922)) == ("A", "name + club + season") and s.find("C", "Joe Spence", (1920, 1923))[0] is None
 
 
