@@ -792,3 +792,50 @@ def test_two_names_without_an_identifier_are_one_man_when_they_scored_the_same_g
     con.execute("update claim.goal set name = null, minute = 18")
     assert reconcile.run(con)["people joined by their goals"] == 1                              # a surname alone, or another match, joins nobody
     assert con.execute("select count(distinct person_id) from claim.goal").fetchall() == [(4,)]
+
+
+def _squads(monkeypatch, tmp_path, spells, names, born=None):
+    import json
+
+    f = tmp_path / "squads.json"
+    f.write_text(json.dumps({"spells": {"C": spells}, "names": names, "born": born or {}}))
+    return people.Squads(f)
+
+
+def test_a_scorer_is_a_man_of_that_club_under_a_longer_or_a_shorter_name(monkeypatch, tmp_path):
+    s = _squads(monkeypatch, tmp_path, [["R", 2015, 2023], ["M", 1986, 2002], ["W", 1980, 1984], ["B", 1981, 1987]], {"R": ["Roberto Firmino"], "M": ["Matt Le Tissier"], "W": ["Colin Walsh"], "B": ["Ian Bowyer"]})
+    assert s.find("C", "Roberto Firmino Barbosa de Oliveira", (2015, 2022))[0] == "R" and s.find("C", "Matthew Le Tissier", (1992, 1999))[0] == "M"
+    assert s.find("C", "Colin Walsh Ian Bowyer", (1982, 1982))[0] is None                       # two scorers stuck together
+    assert s.find("C", "Mark Le Tissier", (1992, 1999))[0] is None and s.find("C", "Matthew Le Tissier", (1950, 1951))[0] is None
+
+
+def test_a_spell_without_years_needs_an_age_and_no_namesake(monkeypatch, tmp_path):
+    names = {"A": ["Harry Rowley"], "X": ["Tom Smith"], "Y": ["Tom Smith"], "Z": ["Joe Unborn"]}
+    s = _squads(monkeypatch, tmp_path, [[p, None, None] for p in names], names, {"A": 1904, "X": 1900, "Y": 1905, "Z": None})
+    assert s.find("C", "Harry Rowley", (1928, 1936)) == ("A", "name + club + age")
+    assert s.find("C", "Harry Rowley", (1960, 1961))[0] is None and s.find("C", "Tom Smith", (1925, 1926))[0] is None and s.find("C", "Joe Unborn", (1925, 1926))[0] is None
+
+
+def test_the_decisions_are_the_same_without_the_squads(monkeypatch, tmp_path):
+    monkeypatch.setattr(people, "FILE", tmp_path / "squads.json"), monkeypatch.setattr(people, "DECIDED", tmp_path / "names.csv"), monkeypatch.setattr(people, "ASKED", {})
+    _squads(monkeypatch, tmp_path, [["A", 1920, 1930]], {"A": ["Joe Spence"]})
+    assert people.Squads().find("C", "Joe  Spence", (1920, 1922)) == ("A", "name + club + season") and people.record() == 1
+    people.FILE.unlink()
+    s = people.Squads()
+    assert s.find("C", "Joe Spence", (1920, 1922)) == ("A", "name + club + season") and s.find("C", "Joe Spence", (1920, 1923))[0] is None
+
+
+def test_a_goal_scored_before_the_man_was_born_is_of_a_namesake(con, monkeypatch):
+    monkeypatch.setattr(people, "long_careers", lambda: [{"qid": "Q1", "born": "1996"}])
+    fill(con, ("wikipedia_en_clubs", "1", "h", "a", 1, 0, "1991-10-01", "complete", [(0, "Q1", "")]), ("wikipedia_en_clubs", "2", "h", "a", 1, 0, "2017-10-01", "complete", [(0, "Q1", "")]))
+    persons(con, ("Q1", "Mikel Merino", "Q1"))
+    con.execute("update claim.goal set name = 'Merino'")
+    con.execute("update claim.match set season = case when key = '1' then '1991/92' else '2017/18' end")
+    assert reconcile.by_age(con) == 1
+    got = dict(con.execute("select key, person_id from claim.goal").fetchall())
+    assert got["2"] == "Q1" and got["1"] != "Q1" and con.execute("select name, qid from person where person_id = ?", [got["1"]]).fetchone() == ("Merino", None)
+
+
+def test_the_english_table_has_one_club_for_a_name_that_changed():
+    for name, qid in (("Ardwick", "Q50602"), ("Clapton Orient", "Q19595"), ("Swansea Town", "Q18659"), ("Chesterfield Town", "Q48935"), ("South Shields", "Q22098386")):
+        assert clubs.resolve(name, "United Kingdom", None, "fjelstul_england")[0] == qid

@@ -39,11 +39,14 @@ def cup(name: str, y: int) -> str:
 
 
 def team(reg: Register, names: dict, source: str, name: str, y: int, english: bool = True) -> str:
-    if (name, english) not in names:
-        q, _why = clubs.resolve(name, "United Kingdom" if english else None, None, source)
+    if (name, english, y) not in names:
+        land = "United Kingdom" if english else None
+        q, _why = clubs.resolve(name, land, None, source)
+        if not q and english:                                       # Chester until 2010 and the club founded that year share the name
+            q, _why = clubs.resolve(name, land, y, source)
         c = clubs.load().get(q or "", {})
-        names[name, english] = reg.team(name=name, qid=q, tm=c.get("tm"), key=f"{source}:{name}", country=c.get("country"))
-    return names[name, english]
+        names[name, english, y] = reg.team(name=name, qid=q, tm=c.get("tm"), key=f"{source}:{name}", country=c.get("country"))
+    return names[name, english, y]
 
 
 def mark(raw: str) -> tuple[str, str | None]:
@@ -54,9 +57,9 @@ def mark(raw: str) -> tuple[str, str | None]:
     return raw[: m.start()].strip(), "o" if m.group(1).lower().startswith("o") else "p"
 
 
-def identify(b: Batch, reg: Register, src: str, said: dict, item: dict[str, str | None]) -> None:
+def identify(b: Batch, reg: Register, src: str, said: dict, item) -> None:
     """Give a person to every goal: name, club and seasons together (people.py). The same name at the same club after more than
-    `GAP` seasons without a goal is somebody else until proved otherwise."""
+    `GAP` seasons without a goal is somebody else until proved otherwise. `item(club, year)` is the Wikidata item of a club."""
     squads = people.Squads()
     for (nm, club), xs in sorted(said.items()):
         xs.sort()
@@ -67,7 +70,7 @@ def identify(b: Batch, reg: Register, src: str, said: dict, item: dict[str, str 
             runs[-1].append(x)
         for run in runs:
             years = (run[0][0], run[-1][0])
-            q, why = squads.find(item.get(club), nm, years)
+            q, why = squads.find(item(club, years[1]), nm, years)
             pid = reg.person(name=nm, qid=q, key=(src, f"{nm}|{club}|{years[0]}"), evidence=f"corroborated: {why}" if q else why)
             for _y, i in run:
                 b.rows["goal"][i]["person_id"] = pid
@@ -121,7 +124,7 @@ def elvidge(con, reg: Register) -> dict:
                   away_id=team(reg, names, src, r["AwayTeam"], y), home_name=r["HomeTeam"], away_name=r["AwayTeam"], neutral=False, hs=sc[0], a_s=sc[1],
                   status="void" if r["Expunged"] == "1" else "played", attendance=int(r["Attendance"]) if r["Attendance"].isdigit() and int(r["Attendance"]) else None,
                   goals_told="complete" if told else "incomplete" if any_ else "none", lineup_told="none")
-    identify(b, reg, src, said, {n: reg.teams[t]["qid"] for (n, _e), t in names.items()})
+    identify(b, reg, src, said, lambda club, y: reg.teams[names[club, True, y]]["qid"])
     with pins.path(src, "Cup_Results.csv").open(encoding="utf-8-sig") as f:
         for r in csv.DictReader(f):
             y = int(r["Season"][:4])
@@ -149,6 +152,9 @@ def fjelstul(con, reg: Register) -> dict:
         for r in csv.DictReader(f):
             y, t = int(r["season"]), int(r["tier"])
             comp = division(t, y)
+            for side in ("home_team_name", "away_team_name"):
+                if r[side] == "Wimbledon" and y >= 2004:            # one name for the club of 1889-2004 and for the one founded in 2002
+                    r[side] = "AFC Wimbledon"
             b.add("match", key=r["match_id"], doc="data-csv/matches.csv", comp=comp, season=comps.label(comp, y), home_id=team(reg, names, src, r["home_team_name"], y),
                   away_id=team(reg, names, src, r["away_team_name"], y), home_name=r["home_team_name"], away_name=r["away_team_name"], neutral=False,
                   hs=int(r["home_team_score"]), a_s=int(r["away_team_score"]), status="played",

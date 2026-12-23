@@ -39,6 +39,7 @@ Un valore ignoto è `NULL`, mai zero. In particolare:
 - **lo stesso gol** (`by_goals`): due fonti, stessa partita, stesso lato. Con il nome intero basta un gol; con il solo cognome ne servono due allo stesso minuto, e almeno il 90% dei gol deve indicare la stessa persona;
 - **la stessa nazionale** (`by_nation`): nome intero uguale, un solo omonimo in quella nazionale entro sei anni;
 - **l'elemento Wikidata** a cui rimanda la voce, controllato: persona e uomo. Gli altri sono in `not_men.json` e non entrano.
+- **il nome nella rosa del club** (Wikidata, `squad_names.csv`): un solo uomo con quel nome, in quel club, in quegli anni. Un gol fuori dall'età dell'uomo passa a un omonimo senza identità (`born.csv`).
 
 ## La stessa partita
 

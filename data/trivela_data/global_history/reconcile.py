@@ -21,7 +21,7 @@ from datetime import date
 from difflib import SequenceMatcher
 
 from ..platform.ids import canonical_id
-from . import comps
+from . import comps, people
 from .clubs import norm
 from .store import Register, bulk
 
@@ -224,7 +224,7 @@ def one_day(con) -> int:
 
 
 def run(con) -> dict[str, int]:
-    moved = one_day(con)
+    moved, apart = one_day(con), by_age(con)
     origin = dict(con.execute("select source_id, coalesce(origin, source_id) from source").fetchall())
     verdict = dict(con.execute("select source_id, verdict from source").fetchall())
     cards = {tuple(r) for r in con.execute("select distinct source_id, key from claim.card").fetchall()}
@@ -277,7 +277,7 @@ def run(con) -> dict[str, int]:
     con.execute("create temp table _link(source_id varchar, key varchar, match_id varchar)")
     bulk(con, "_link", link)
     con.execute("update claim.match m set match_id = l.match_id from _link l where l.source_id = m.source_id and l.key = m.key")
-    return {"claims": len(link), "in another edition": moved, "matches": len(out), "conflicts": len(conflicts), "people joined by their goals": sum(by_goals(con) for _ in range(3)) + by_same_goal(con), "by their national team": by_nation(con), "disputed scorers": scorers(con)}
+    return {"claims": len(link), "in another edition": moved, "namesakes by age": apart, "matches": len(out), "conflicts": len(conflicts), "people joined by their goals": sum(by_goals(con) for _ in range(3)) + by_same_goal(con), "by their national team": by_nation(con), "disputed scorers": scorers(con)}
 
 
 def _same_name(xs: set[str], ys: set[str]) -> str | None:
@@ -296,6 +296,34 @@ def _same_name(xs: set[str], ys: set[str]) -> str | None:
             elif min(len(a[0]), len(b[0])) == 1 and a[0][0] == b[0][0]:
                 got = "initial"
     return got
+
+
+def by_age(con, young: int = 14, old: int = 52) -> int:
+    """A goal, a sheet or a card of a man who was a child, or not born, that year is of a namesake: the article links the wrong one. The claim
+    stays, with the name the source gives, under a person of that source alone. Returns the people set apart."""
+    con.execute("create or replace temp table born (qid varchar, born integer)")
+    rows = [(r["qid"], int(r["born"])) for r in people.long_careers()]
+    if rows:
+        con.executemany("insert into born values (?, ?)", rows)
+    con.execute("create or replace temp table birth as select p.person_id, p.name, coalesce(year(p.dob), b.born) y from person p left join born b on b.qid = p.qid where coalesce(year(p.dob), b.born) is not null")
+    origin = dict(con.execute("select source_id, coalesce(origin, source_id) from source").fetchall())     # the articles and the season tables of one Wikipedia share their links
+    off = lambda y: f"(cast({y}[1:4] as integer) + 1 - b.y < {young} or cast({y}[1:4] as integer) - b.y > {old})"
+    seen: dict[tuple[str, str], str] = {}
+
+    def namesake(source: str, p: str, name: str) -> str:
+        k = (origin.get(source, source), p)
+        if k not in seen:
+            seen[k] = canonical_id("person", "history", f"{k[0]}|{p}|namesake")
+            con.execute("insert into person (person_id, name, anchor, basis) values (?, ?, ?, 'namesake: not of that age')", [seen[k], name, source])
+        return seen[k]
+
+    for table in ("goal", "lineup", "card", "kick"):
+        for s, key, p, name in con.execute(f"""select distinct x.source_id, x.key, x.person_id, coalesce(x.name, b.name) from claim.{table} x join claim.match m using (source_id, key) join birth b on b.person_id = x.person_id
+                where {off("m.season")} order by all""").fetchall():
+            con.execute(f"update claim.{table} set person_id = ? where source_id = ? and key = ? and person_id = ?", [namesake(s, p, name), s, key, p])
+    for s, season, p, name in con.execute(f"select distinct x.source_id, x.season, x.person_id, coalesce(x.name, b.name) from claim.season_player x join birth b on b.person_id = x.person_id where {off('x.season')} order by all").fetchall():
+        con.execute("update claim.season_player set person_id = ? where source_id = ? and season = ? and person_id = ?", [namesake(s, p, name), s, season, p])
+    return len(seen)
 
 
 def by_goals(con, share: float = 0.9) -> int:

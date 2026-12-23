@@ -55,6 +55,7 @@ Tornano esatti: Totti 307, Pruzzo 138, Džeko 119, Manfredini 104, Balbo 87, Del
 - Date di un'altra stagione («10/3/1942» in una voce del 1945/46): una data fuori stagione vale «ignota».
 - Campionato di seconda divisione intitolato «Bundesliga» o «Matches»: decide la griglia.
 - Elementi Wikidata sbagliati o doppi per lo stesso club: `club_same.csv`, `club_names.csv`.
+- Marcatori inglesi ancora senza identità: circa 23.500 gol di Elvidge. Wikidata non ha quell'uomo nella rosa del club, o ne ha due con lo stesso nome (Steve Davis al Burnley, Frank Lampard padre e figlio al West Ham): restano nomi.
 - Collegamenti che portano a una donna o a un omonimo: `not_men.json`, controllo su `P21`.
 - Transfermarkt etichetta la League Cup 2023/24 come 2022/23 (e l'inizio del 2024/25 come 2023/24): 153 partite. Le altre fonti decidono l'edizione. Nessuna domanda pubblicata cita questa coppa.
 - La stessa partita sotto due edizioni o due coppe (Supercoppa UEFA 1996 giocata nel 1997, Supercoppa tedesca sotto «Coppa di Germania»): stessa coppia, stesso giorno e stesso risultato sono una partita sola, e la voce dell'edizione ne decide il nome (`reconcile.one_day`).

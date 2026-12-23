@@ -116,7 +116,7 @@ def load(con, reg: Register) -> dict:
             on_day[x["match_id"], player[p]["display_name"]].add(pid[p])
             b.add("lineup", key=x["match_id"], side=side_of[x["match_id"]], person_id=pid[p], name=player[p]["display_name"], role="start" if start else "bench", number=int(x["shirt_number"]) if x["shirt_number"].isdigit() else None,
                   on_min=int(x["sub_on_minute"]) if x["sub_on_minute"].isdigit() else None, used=True)
-    identify(b, reg, SOURCE, said, items)
+    identify(b, reg, SOURCE, said, lambda club, _y: items.get(club))
     for g in b.rows["goal"]:
         who = on_day.get((g["key"], g["name"]), set())
         if len(who) == 1 and (g["side"] == side_of[g["key"]]) != (g["kind"] == "o"):

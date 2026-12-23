@@ -6,10 +6,8 @@ ENG.D1,1888/89,1888-12-01,West Bromwich Albion,Everton FC,score,wikipedia_en_gri
 ENG.D1,1888/89,1889-01-26,Wolverhampton Wanderers,Everton FC,score,wikipedia_en_clubs,5–0,fjelstul_england,4–0,wikipedia_en_clubs,more independent origins
 ENG.D1,1888/89,1889-01-26,Wolverhampton Wanderers,Everton FC,score,wikipedia_en_clubs,5–0,wikipedia_en_grids,4–0,wikipedia_en_clubs,more independent origins
 ENG.D1,1888/89,1889-02-23,Everton FC,West Bromwich Albion,score,wikipedia_en_grids,1–4,elvidge_england,0–1,open,one origin against one
-ENG.D1,1892/93,1893-03-04,Manchester United,Sunderland AFC,scorers,elvidge_england,"John Harvey, John Harvey, John Scott",mufc_dataset,"James Gillespie, Johnny Campbell, Johnny Campbell",open,two full lists of scorers differ
+ENG.D1,1892/93,1893-03-04,Manchester United,Sunderland AFC,scorers,elvidge_england,John Scott,mufc_dataset,James Gillespie,open,two full lists of scorers differ
 ENG.D1,1894/95,1894-10-13,Everton FC,Liverpool FC,date,wikipedia_en_clubs,1894-10-13,wikipedia_en_clubs,1895-04-29,wikipedia_en_clubs,more independent origins
-ENG.D1,1896/97,1896-12-19,Derby County,Liverpool FC,scorers,wikipedia_en_clubs,Neill,elvidge_england,Robert Neil,open,two full lists of scorers differ
-ENG.D1,1896/97,1897-03-27,Liverpool FC,Burnley FC,scorers,wikipedia_en_clubs,Neill,elvidge_england,Robert Neil,open,two full lists of scorers differ
 ENG.D1,1898/99,1899-01-28,Liverpool FC,Blackburn Rovers,date,wikipedia_en_clubs,1899-01-28,elvidge_england,1899-04-22,wikipedia_en_clubs,one origin against one
 ENG.D1,1898/99,1899-01-28,Liverpool FC,Blackburn Rovers,date,wikipedia_en_clubs,1899-01-28,wikipedia_en_clubs,1899-04-22,wikipedia_en_clubs,one origin against one
 ENG.D1,1898/99,1899-01-28,Liverpool FC,Blackburn Rovers,scorers,wikipedia_en_clubs,Cox,wikipedia_en_clubs,Robertson,open,two full lists of scorers differ
@@ -17,13 +15,9 @@ ENG.D1,1901/02,1901-09-14,Liverpool FC,Everton FC,date,wikipedia_en_clubs,1901-0
 ENG.D1,1901/02,1901-09-14,Liverpool FC,Everton FC,date,wikipedia_en_clubs,1901-09-14,wikipedia_en_clubs,1902-01-25,wikipedia_en_clubs,one origin against one
 ENG.D1,1901/02,1901-09-14,Liverpool FC,Everton FC,scorers,wikipedia_en_clubs,"Raybould, Settle, White",wikipedia_en_clubs,"Hunter, Robertson, Young",open,two full lists of scorers differ
 ENG.D1,1909/10,1909-10-23,Sheffield United,Manchester United,scorers,elvidge_england,Sandy Turnbull,mufc_dataset,George Wall,open,two full lists of scorers differ
-ENG.D1,1913/14,1914-03-14,Manchester United,Aston Villa,scorers,wikipedia_en_clubs,Harry Hampton,mufc_dataset,Harold Edgley,open,two full lists of scorers differ
 ENG.D1,1925/26,1925-11-28,Manchester United,Blackburn Rovers,scorers,elvidge_england,Harry Thomas,mufc_dataset,Francis McPherson,open,two full lists of scorers differ
 ENG.D1,1926/27,1926-10-16,Arsenal FC,West Ham United,score,fjelstul_england,2–2,wikipedia_en_grids,8–2,fjelstul_england,more independent origins
-ENG.D1,1926/27,1927-01-01,Manchester United,Sheffield United,scorers,elvidge_england,Frank Barson,mufc_dataset,Francis McPherson,open,two full lists of scorers differ
 ENG.D1,1927/28,1927-12-31,Leicester City,Aston Villa,date,wikipedia_en_clubs,1927-12-31,wikipedia_en_clubs,1927-08-27,wikipedia_en_clubs,more independent origins
-ENG.D1,1929/30,1930-02-22,Manchester United,Portsmouth FC,scorers,elvidge_england,Tommy Boyle,mufc_dataset,Thomas Reid,open,two full lists of scorers differ
-ENG.D1,1929/30,1930-03-12,Arsenal FC,Manchester United,scorers,elvidge_england,Joey Williams,mufc_dataset,Joe Hulme,open,two full lists of scorers differ
 ENG.D1,1936/37,1936-09-10,Bolton Wanderers,Everton FC,date,wikipedia_en_clubs,1936-09-10,elvidge_england,1936-09-12,wikipedia_en_clubs,one origin against one
 ENG.D1,1936/37,1936-10-17,Everton FC,Birmingham City,date,wikipedia_en_clubs,1936-10-17,elvidge_england,1936-10-24,wikipedia_en_clubs,one origin against one
 ENG.D1,1936/37,1936-10-17,Middlesbrough FC,Everton FC,date,wikipedia_en_clubs,1936-10-17,elvidge_england,1936-10-31,wikipedia_en_clubs,one origin against one
@@ -58,9 +52,6 @@ ENG.D1,1986/87,1986-12-09,Southampton FC,Norwich City,date,wikipedia_en_clubs,19
 ENG.D1,1986/87,1986-12-09,Southampton FC,Norwich City,scorers,wikipedia_en_clubs,"Case, Rosario",elvidge_england,"Glenn Cockerill, Mike Phelan",open,two full lists of scorers differ
 ENG.D1,1986/87,1986-12-09,Southampton FC,Norwich City,scorers,wikipedia_en_clubs,"Case, Rosario",wikipedia_en_clubs,"Cockerill, Phelan",open,two full lists of scorers differ
 ENG.D1,1986/87,1986-12-09,Southampton FC,Norwich City,scorers,wikipedia_en_clubs,Drinkell,wikipedia_en_clubs_2,Biggins,open,two full lists of scorers differ
-ENG.D1,1987/88,1987-09-26,Newcastle United,Southampton FC,scorers,wikipedia_en_clubs,Mirandinha,elvidge_england,Francisco Ernandi Lima da Silva,open,two full lists of scorers differ
-ENG.D1,1988/89,1989-02-11,Coventry City,Newcastle United,scorers,wikipedia_en_clubs,Mirandinha,elvidge_england,Francisco Ernandi Lima da Silva,open,two full lists of scorers differ
-ENG.D1,1988/89,1989-03-25,Norwich City,Newcastle United,scorers,wikipedia_en_clubs,Mirandinha,elvidge_england,Francisco Ernandi Lima da Silva,open,two full lists of scorers differ
 ENG.D1,1988/89,1989-03-27,Coventry City,Southampton FC,scorers,wikipedia_en_clubs,Houchen,wikipedia_en_clubs_2,Borrows,open,two full lists of scorers differ
 ENG.D1,1988/89,1989-04-18,Queens Park Rangers,Middlesbrough FC,date,wikipedia_en_clubs,1989-04-18,elvidge_england,1989-04-15,wikipedia_en_clubs,one origin against one
 ENG.D1,1989/90,1989-08-23,Derby County,Wimbledon,scorers,wikipedia_en_clubs,"Cork, Hebberd",wikipedia_en_clubs_2,"Cork, Hebberd",open,two full lists of scorers differ
@@ -149,10 +140,10 @@ ENG.FAC,2012/13,2012-11-13,Slough Town,Mansfield Town,score,transfermarkt,2–5,
 ENG.FAC,2012/13,2012-12-01,Luton Town,Dorchester Town,scorers,transfermarkt,", ",wikipedia_en_clubs,"Lawless, Pugh",open,two full lists of scorers differ
 ENG.FAC,2012/13,2012-12-01,Oldham Athletic,Doncaster Rovers,scorers,transfermarkt,,wikipedia_en_clubs,Blake,open,two full lists of scorers differ
 ENG.FAC,2012/13,2012-12-11,Southend United,Bury FC,score,wikipedia_en_clubs,1–1,transfermarkt,4–3,wikipedia_en_clubs,more independent origins
-ENG.FAC,2012/13,2012-12-13,Hastings United,Harrogate Town,score,transfermarkt,5–4,elvidge_england,1–1,open,one origin against one
 ENG.FAC,2012/13,2012-12-18,Oxford United,Accrington Stanley,scorers,transfermarkt,,wikipedia_en_clubs,Leven,open,two full lists of scorers differ
 ENG.FAC,2012/13,2013-01-05,Brighton & Hove Albion,Newcastle United,scorers,transfermarkt,,wikipedia_en_clubs,Hoskins,open,two full lists of scorers differ
 ENG.FAC,2012/13,2013-01-05,Luton Town,Wolverhampton Wanderers,scorers,transfermarkt,,wikipedia_en_clubs,Lawless,open,two full lists of scorers differ
+ENG.FAC,2012/13,2013-01-05,Middlesbrough FC,Hastings United,date,transfermarkt,2013-01-05,wikipedia_en_clubs,2013-01-06,transfermarkt,more independent origins
 ENG.FAC,2012/13,2013-01-05,Nottingham Forest,Oldham Athletic,scorers,transfermarkt,", ",wikipedia_en_clubs,"Simpson, Simpson",open,two full lists of scorers differ
 ENG.FAC,2012/13,2013-01-05,Oxford United,Sheffield United,scorers,transfermarkt,,wikipedia_en_clubs,Kitson,open,two full lists of scorers differ
 ENG.FAC,2012/13,2013-01-06,Mansfield Town,Liverpool FC,scorers,transfermarkt,,wikipedia_it_clubs_abroad,Green,open,two full lists of scorers differ
@@ -186,7 +177,6 @@ ENG.FAC,2014/15,2015-01-03,Cambridge United,Luton Town,scorers,transfermarkt,,wi
 ENG.FAC,2014/15,2015-01-24,Chelsea FC,Bradford City,scorers,transfermarkt,,wikipedia_en_clubs,Stead,open,two full lists of scorers differ
 ENG.FAC,2014/15,2015-01-25,Brighton & Hove Albion,Arsenal FC,scorers,transfermarkt,,wikipedia_en_clubs,O'Grady,open,two full lists of scorers differ
 ENG.FAC,2014/15,2015-01-25,Brighton & Hove Albion,Arsenal FC,scorers,transfermarkt,,wikipedia_it_clubs_abroad,O'Grady,open,two full lists of scorers differ
-ENG.FAC,2014/15,2015-02-16,Preston North End,Manchester United,scorers,transfermarkt,,mufc_dataset,Scott Laird,open,two full lists of scorers differ
 ENG.FAC,2015/16,2015-11-07,Coventry City,Northampton Town,scorers,transfermarkt,,wikipedia_en_clubs,Richards,open,two full lists of scorers differ
 ENG.FAC,2015/16,2015-11-07,Crawley Town,Luton Town,scorers,transfermarkt,,wikipedia_en_clubs,Harrold,open,two full lists of scorers differ
 ENG.FAC,2015/16,2015-11-08,Braintree Town,Oxford United,scorers,transfermarkt,,wikipedia_en_clubs,Davis,open,two full lists of scorers differ
@@ -352,13 +342,11 @@ ENG.LC,2025/26,2025-09-23,Wrexham AFC,Reading FC,scorers,transfermarkt,Nathan Br
 ENG.LC,2026/27,2026-12-15,Manchester City,Bradford City,scorers,wikipedia_en_clubs,Semenyo,wikipedia_en_clubs_2,Gillesphey,open,two full lists of scorers differ
 ENG.PL,1992/93,1993-03-06,Queens Park Rangers,Norwich City,scorers,wikipedia_en_clubs,Brevett,elvidge_england,Mark Robins,open,two full lists of scorers differ
 ENG.PL,1992/93,1993-05-08,Liverpool FC,Tottenham Hotspur,scorers,wikipedia_en_clubs,Harkness,wikipedia_en_clubs_2,Nethercott,open,two full lists of scorers differ
-ENG.PL,1993/94,1993-10-03,Tottenham Hotspur,Everton FC,scorers,wikipedia_en_clubs,Caskey,elvidge_england,Darren Anderton,open,two full lists of scorers differ
 ENG.PL,1993/94,1993-11-24,Newcastle United,Sheffield United,scorers,wikipedia_en_clubs,Sellars,wikipedia_en_clubs_2,Ward,open,two full lists of scorers differ
 ENG.PL,1993/94,1994-03-13,Sheffield United,Leeds United,date,openfootball,1994-03-13,wikipedia_en_clubs,1994-03-12,openfootball,more independent origins
 ENG.PL,1995/96,1995-08-26,Tottenham Hotspur,Liverpool FC,scorers,wikipedia_en_clubs,Barnes,wikipedia_it_clubs_abroad,Calderwood,open,two full lists of scorers differ
 ENG.PL,1995/96,1995-09-09,Wimbledon,Liverpool FC,scorers,wikipedia_en_clubs,Babb,elvidge_england,Mick Harford,open,two full lists of scorers differ
 ENG.PL,1995/96,1995-09-09,Wimbledon,Liverpool FC,scorers,wikipedia_en_clubs,Babb,wikipedia_it_clubs_abroad,Harford,open,two full lists of scorers differ
-ENG.PL,1996/97,1996-09-28,Southampton FC,Middlesbrough FC,scorers,wikipedia_en_clubs,Le Tissier,elvidge_england,Matthew Oakley,open,two full lists of scorers differ
 ENG.PL,1998/99,1999-05-16,Southampton FC,Everton FC,date,openfootball,1999-05-16,wikipedia_en_clubs,1999-05-15,openfootball,more independent origins
 ENG.PL,1999/00,2000-01-16,Newcastle United,Southampton FC,scorers,wikipedia_en_clubs,Monk,wikipedia_en_clubs_2,Dabizas,open,two full lists of scorers differ
 ENG.PL,1999/00,2000-03-12,Bradford City,Leeds United,date,openfootball,2000-03-12,wikipedia_en_clubs,2000-03-16,openfootball,more independent origins
@@ -390,7 +378,6 @@ ENG.PL,2007/08,2007-08-25,Aston Villa,Fulham FC,scorers,wikipedia_en_clubs,Demps
 ENG.PL,2007/08,2007-11-28,Blackburn Rovers,Aston Villa,scorers,wikipedia_en_clubs,Agbonlahor,wikipedia_en_clubs_2,Barry,open,two full lists of scorers differ
 ENG.PL,2007/08,2008-02-23,Portsmouth FC,Sunderland AFC,date,openfootball,2008-02-23,wikipedia_en_clubs,2008-02-02,openfootball,more independent origins
 ENG.PL,2007/08,2008-03-19,Tottenham Hotspur,Chelsea FC,date,openfootball,2008-03-19,wikipedia_en_clubs,2008-03-18,openfootball,more independent origins
-ENG.PL,2008/09,2008-09-21,Manchester City,Portsmouth FC,scorers,wikipedia_en_clubs,Jô,elvidge_england,Jo,open,two full lists of scorers differ
 ENG.PL,2008/09,2008-10-26,Chelsea FC,Liverpool FC,scorers,wikipedia_en_clubs,Alonso,wikipedia_it_clubs_abroad,Bosingwa,open,two full lists of scorers differ
 ENG.PL,2008/09,2008-11-30,Tottenham Hotspur,Everton FC,scorers,wikipedia_en_clubs,Ćorluka,wikipedia_en_clubs_2,Pienaar,open,two full lists of scorers differ
 ENG.PL,2009/10,2009-10-04,Arsenal FC,Blackburn Rovers,date,wikipedia_it_clubs_abroad,2009-10-04,wikipedia_en_clubs,2009-10-05,wikipedia_it_clubs_abroad,more independent origins
@@ -462,13 +449,6 @@ ENG.PL,2015/16,2016-03-01,Leicester City,West Bromwich Albion,scorers,transferma
 ENG.PL,2015/16,2016-04-09,Watford FC,Everton FC,scorers,transfermarkt,Jose Cholevas,wikipedia_en_clubs,Coleman,open,two full lists of scorers differ
 ENG.PL,2016/17,2016-12-11,Southampton FC,Middlesbrough FC,date,transfermarkt,2016-12-11,wikipedia_en_clubs,2016-12-10,transfermarkt,more independent origins
 ENG.PL,2016/17,2017-04-22,AFC Bournemouth,Middlesbrough FC,date,transfermarkt,2017-04-22,wikipedia_en_clubs,2017-04-23,transfermarkt,more independent origins
-ENG.PL,2017/18,2017-08-19,Southampton FC,West Ham United,scorers,transfermarkt,"Chicharito, Chicharito",elvidge_england,"Javier Hernández Balcázar, Javier Hernández Balcázar",open,two full lists of scorers differ
-ENG.PL,2017/18,2017-09-23,West Ham United,Tottenham Hotspur,scorers,transfermarkt,Chicharito,elvidge_england,Javier Hernández Balcázar,open,two full lists of scorers differ
-ENG.PL,2017/18,2017-10-28,Crystal Palace,West Ham United,scorers,transfermarkt,Chicharito,elvidge_england,Javier Hernández Balcázar,open,two full lists of scorers differ
-ENG.PL,2017/18,2018-01-13,Newcastle United,Swansea City,scorers,transfermarkt,Joselu,elvidge_england,José Luis Sanmartín Mato,open,two full lists of scorers differ
-ENG.PL,2017/18,2018-01-20,West Ham United,AFC Bournemouth,scorers,transfermarkt,Chicharito,elvidge_england,Javier Hernández Balcázar,open,two full lists of scorers differ
-ENG.PL,2017/18,2018-02-03,Brighton & Hove Albion,West Ham United,scorers,transfermarkt,Chicharito,elvidge_england,Javier Hernández Balcázar,open,two full lists of scorers differ
-ENG.PL,2017/18,2018-02-10,West Ham United,Watford FC,scorers,transfermarkt,Chicharito,elvidge_england,Javier Hernández Balcázar,open,two full lists of scorers differ
 ENG.PL,2018/19,2018-08-26,Watford FC,Crystal Palace,date,transfermarkt,2018-08-26,wikipedia_en_clubs,2018-08-25,transfermarkt,more independent origins
 ENG.PL,2018/19,2019-01-12,Burnley FC,Fulham FC,scorers,transfermarkt,Jeff Hendrick,elvidge_england,Joe Bryan,open,two full lists of scorers differ
 ENG.PL,2018/19,2019-01-12,Burnley FC,Fulham FC,scorers,transfermarkt,Jeff Hendrick,wikipedia_en_clubs,Bryan,open,two full lists of scorers differ
@@ -548,35 +528,17 @@ ENG.PL,2022/23,2023-04-16,West Ham United,Arsenal FC,date,transfermarkt,2023-04-
 ENG.PL,2022/23,2023-05-07,Newcastle United,Arsenal FC,date,transfermarkt,2023-05-07,wikipedia_it_clubs_abroad,2023-05-06,transfermarkt,more independent origins
 ENG.PL,2022/23,2023-05-14,Arsenal FC,Brighton & Hove Albion,date,transfermarkt,2023-05-14,wikipedia_it_clubs_abroad,2023-05-13,transfermarkt,more independent origins
 ENG.PL,2023/24,2023-09-17,Everton FC,Arsenal FC,date,transfermarkt,2023-09-17,wikipedia_it_clubs_abroad,2023-09-16,transfermarkt,more independent origins
-ENG.PL,2023/24,2023-12-07,Everton FC,Newcastle United,scorers,transfermarkt,Beto,elvidge_england,Norberto Bercique Gomes Betuncal,open,two full lists of scorers differ
 ENG.PL,2023/24,2024-01-20,Arsenal FC,Crystal Palace,scorers,transfermarkt,Gabriel,wikipedia_it_clubs_abroad,D. Henderson,open,two full lists of scorers differ
-ENG.PL,2023/24,2024-03-02,Everton FC,West Ham United,scorers,transfermarkt,Beto,elvidge_england,Norberto Bercique Gomes Betuncal,open,two full lists of scorers differ
-ENG.PL,2023/24,2024-03-30,AFC Bournemouth,Everton FC,scorers,transfermarkt,Beto,elvidge_england,Norberto Bercique Gomes Betuncal,open,two full lists of scorers differ
-ENG.PL,2023/24,2024-04-06,Aston Villa,Brentford FC,scorers,transfermarkt,Zanka,elvidge_england,Mathias Jørgensen,open,two full lists of scorers differ
 ENG.PL,2023/24,2024-04-21,Crystal Palace,West Ham United,scorers,transfermarkt,Tyrick Mitchell,elvidge_england,Dean Henderson,open,two full lists of scorers differ
 ENG.PL,2023/24,2024-04-21,Crystal Palace,West Ham United,scorers,transfermarkt,Tyrick Mitchell,wikipedia_en_clubs,Henderson,open,two full lists of scorers differ
 ENG.PL,2023/24,2024-05-12,Manchester United,Arsenal FC,date,transfermarkt,2024-05-12,wikipedia_it_clubs_abroad,2024-05-11,transfermarkt,more independent origins
 ENG.PL,2024/25,2024-09-28,Arsenal FC,Leicester City,scorers,transfermarkt,Wilfred Ndidi,wikipedia_it_clubs_abroad,Trossard,open,two full lists of scorers differ
-ENG.PL,2024/25,2024-10-26,Everton FC,Fulham FC,scorers,transfermarkt,Beto,elvidge_england,Norberto Bercique Gomes Betuncal,open,two full lists of scorers differ
-ENG.PL,2024/25,2025-02-01,Everton FC,Leicester City,scorers,transfermarkt,"Beto, Beto",elvidge_england,"Norberto Bercique Gomes Betuncal, Norberto Bercique Gomes Betuncal",open,two full lists of scorers differ
-ENG.PL,2024/25,2025-02-12,Everton FC,Liverpool FC,scorers,transfermarkt,Beto,elvidge_england,Norberto Bercique Gomes Betuncal,open,two full lists of scorers differ
-ENG.PL,2024/25,2025-02-15,Crystal Palace,Everton FC,scorers,transfermarkt,Beto,elvidge_england,Norberto Bercique Gomes Betuncal,open,two full lists of scorers differ
 ENG.PL,2024/25,2025-02-16,Liverpool FC,Wolverhampton Wanderers,date,transfermarkt,2025-02-16,wikipedia_it_clubs_abroad,2025-02-15,transfermarkt,more independent origins
-ENG.PL,2024/25,2025-02-22,Everton FC,Manchester United,scorers,transfermarkt,Beto,elvidge_england,Norberto Bercique Gomes Betuncal,open,two full lists of scorers differ
-ENG.PL,2024/25,2025-05-03,Everton FC,Ipswich Town,scorers,transfermarkt,Beto,elvidge_england,Norberto Bercique Gomes Betuncal,open,two full lists of scorers differ
-ENG.PL,2024/25,2025-05-10,Fulham FC,Everton FC,scorers,transfermarkt,Beto,elvidge_england,Norberto Bercique Gomes Betuncal,open,two full lists of scorers differ
 ENG.PL,2025/26,2025-08-16,Tottenham Hotspur,Burnley FC,date,transfermarkt,2025-08-16,wikipedia_en_clubs,2025-08-12,transfermarkt,more independent origins
 ENG.PL,2025/26,2026-01-01,Liverpool FC,Leeds United,date,transfermarkt,2026-01-01,wikipedia_it_clubs_abroad,2025-12-30,transfermarkt,more independent origins
-ENG.PL,2025/26,2026-01-04,Everton FC,Brentford FC,scorers,transfermarkt,Beto,elvidge_england,Norberto Bercique Gomes Betuncal,open,two full lists of scorers differ
-ENG.PL,2025/26,2026-01-31,Brighton & Hove Albion,Everton FC,scorers,transfermarkt,Beto,elvidge_england,Norberto Bercique Gomes Betuncal,open,two full lists of scorers differ
 ENG.PL,2025/26,2026-01-31,Leeds United,Arsenal FC,scorers,transfermarkt,Noni Madueke,wikipedia_it_clubs_abroad,Darlow,open,two full lists of scorers differ
-ENG.PL,2025/26,2026-02-28,Newcastle United,Everton FC,scorers,transfermarkt,Beto,elvidge_england,Norberto Bercique Gomes Betuncal,open,two full lists of scorers differ
-ENG.PL,2025/26,2026-03-21,Everton FC,Chelsea FC,scorers,transfermarkt,"Beto, Beto",elvidge_england,"Norberto Bercique Gomes Betuncal, Norberto Bercique Gomes Betuncal",open,two full lists of scorers differ
-ENG.PL,2025/26,2026-04-11,Brentford FC,Everton FC,scorers,transfermarkt,Beto,elvidge_england,Norberto Bercique Gomes Betuncal,open,two full lists of scorers differ
-ENG.PL,2025/26,2026-04-19,Everton FC,Liverpool FC,scorers,transfermarkt,Beto,elvidge_england,Norberto Bercique Gomes Betuncal,open,two full lists of scorers differ
 ENG.PL,2025/26,2026-05-04,Chelsea FC,Nottingham Forest,date,transfermarkt,2026-05-04,wikipedia_en_clubs,2026-04-23,transfermarkt,more independent origins
 ENG.PL,2025/26,2026-05-09,Liverpool FC,Chelsea FC,date,transfermarkt,2026-05-09,wikipedia_en_clubs,2026-04-28,transfermarkt,more independent origins
-ENG.PL,2025/26,2026-05-10,Crystal Palace,Everton FC,scorers,transfermarkt,Beto,elvidge_england,Norberto Bercique Gomes Betuncal,open,two full lists of scorers differ
 ENG.PL,2025/26,2026-05-19,Chelsea FC,Tottenham Hotspur,date,transfermarkt,2026-05-19,wikipedia_en_clubs,2026-05-08,transfermarkt,more independent origins
 ENG.PL,2025/26,2026-05-24,Sunderland AFC,Chelsea FC,date,transfermarkt,2026-05-24,wikipedia_en_clubs,2026-05-13,transfermarkt,more independent origins
 ENG.PL,2026/27,2026-12-19,Sunderland AFC,Crystal Palace,date,wikipedia_en_clubs,2026-12-19,elvidge_england,2026-12-20,wikipedia_en_clubs,one origin against one
@@ -589,7 +551,6 @@ ENX.2,1899/00,1900-04-21,Port Vale FC,Lincoln City,score,fjelstul_england,2–0,
 ENX.2,1900/01,1900-09-22,Manchester United,Port Vale FC,scorers,elvidge_england,Alf Schofield,mufc_dataset,Richard Smith,open,two full lists of scorers differ
 ENX.2,1901/02,1902-01-01,Middlesbrough FC,Burton United,score,fjelstul_england,5–0,elvidge_england,5–1,open,one origin against one
 ENX.2,1902/03,1902-12-25,Manchester United,Manchester City,scorers,elvidge_england,Jimmy Bannister,mufc_dataset,Billy Meredith,open,two full lists of scorers differ
-ENX.2,1903/04,1904-01-23,Bradford City,Manchester United,scorers,elvidge_england,Jack Forrest,mufc_dataset,John Beckram,open,two full lists of scorers differ
 ENX.2,1957/58,1957-09-18,Middlesbrough FC,Doncaster Rovers,date,wikipedia_en_clubs,1957-09-18,elvidge_england,1957-09-11,wikipedia_en_clubs,one origin against one
 ENX.2,1967/68,1967-10-28,Bolton Wanderers,Derby County,scorers,wikipedia_en_clubs,O Hare,elvidge_england,O'Hare,open,two full lists of scorers differ
 ENX.2,1975/76,1975-08-16,Nottingham Forest,Plymouth Argyle,scorers,wikipedia_en_clubs,O Hare,elvidge_england,O'Hare,open,two full lists of scorers differ
@@ -604,8 +565,6 @@ ENX.2,1991/92,1991-11-23,Barnsley FC,Newcastle United,date,wikipedia_en_clubs,19
 ENX.2,1997/98,1997-08-29,Charlton Athletic,Manchester City,date,wikipedia_en_clubs,1997-08-29,elvidge_england,1997-08-30,wikipedia_en_clubs,one origin against one
 ENX.2,1997/98,1997-11-21,Stockport County,Manchester City,date,wikipedia_en_clubs,1997-11-21,elvidge_england,1997-11-29,wikipedia_en_clubs,one origin against one
 ENX.2,1997/98,1997-11-28,West Bromwich Albion,Manchester City,date,wikipedia_en_clubs,1997-11-28,elvidge_england,1997-12-02,wikipedia_en_clubs,one origin against one
-ENX.2,1997/98,1998-01-27,Bradford City,Reading FC,scorers,wikipedia_en_clubs,"Edinho, Edinho",elvidge_england,"Edon Amaral Neto, Edon Amaral Neto",open,two full lists of scorers differ
-ENX.2,1997/98,1998-03-28,Bradford City,Manchester City,scorers,wikipedia_en_clubs,Edinho,elvidge_england,Edon Amaral Neto,open,two full lists of scorers differ
 ENX.2,2000/01,2000-09-12,Fulham FC,Burnley FC,scorers,wikipedia_en_clubs,Cook,wikipedia_en_clubs_2,Payton,open,two full lists of scorers differ
 ENX.2,2002/03,2002-10-09,Gillingham FC,Reading FC,date,wikipedia_en_clubs,2002-10-09,elvidge_england,2002-11-09,wikipedia_en_clubs,one origin against one
 ENX.2,2002/03,2002-11-29,Brighton & Hove Albion,Reading FC,date,wikipedia_en_clubs,2002-11-29,elvidge_england,2002-11-30,wikipedia_en_clubs,one origin against one
@@ -653,19 +612,13 @@ ENX.2,2012/13,2012-10-21,Brighton & Hove Albion,Middlesbrough FC,date,wikipedia_
 ENX.2,2012/13,2012-10-24,Leicester City,Brighton & Hove Albion,date,wikipedia_en_clubs,2012-10-24,elvidge_england,2012-10-23,wikipedia_en_clubs,one origin against one
 ENX.2,2012/13,2012-11-28,Leeds United,Leicester City,date,wikipedia_en_clubs,2012-11-28,elvidge_england,2012-11-27,wikipedia_en_clubs,one origin against one
 ENX.2,2012/13,2013-02-09,Blackburn Rovers,Ipswich Town,scorers,wikipedia_en_clubs,Henderson,wikipedia_en_clubs_2,Rhodes,open,two full lists of scorers differ
-ENX.2,2012/13,2013-02-12,Hull City,Derby County,scorers,wikipedia_en_clubs,Nagy,elvidge_england,Gedo,open,two full lists of scorers differ
-ENX.2,2012/13,2013-02-16,Hull City,Charlton Athletic,scorers,wikipedia_en_clubs,Nagy,elvidge_england,Gedo,open,two full lists of scorers differ
-ENX.2,2012/13,2013-02-19,Hull City,Blackburn Rovers,scorers,wikipedia_en_clubs,Nagy,elvidge_england,Gedo,open,two full lists of scorers differ
-ENX.2,2012/13,2013-03-02,Hull City,Birmingham City,scorers,wikipedia_en_clubs,"Nagy, Nagy",elvidge_england,"Gedo, Gedo",open,two full lists of scorers differ
 ENX.2,2012/13,2013-03-04,Millwall FC,Wolverhampton Wanderers,date,wikipedia_en_clubs,2013-03-04,elvidge_england,2013-03-05,wikipedia_en_clubs,one origin against one
-ENX.2,2012/13,2013-03-30,Charlton Athletic,Bolton Wanderers,scorers,wikipedia_en_clubs,Medo,elvidge_england,Mohamed Kamara,open,two full lists of scorers differ
 ENX.2,2012/13,2013-04-02,Millwall FC,Ipswich Town,date,wikipedia_en_clubs,2013-04-02,elvidge_england,2013-04-01,wikipedia_en_clubs,one origin against one
 ENX.2,2012/13,2013-05-05,Charlton Athletic,Bristol City,date,wikipedia_en_clubs,2013-05-05,elvidge_england,2013-05-04,wikipedia_en_clubs,one origin against one
 ENX.2,2013/14,2013-08-17,Derby County,Leicester City,date,elvidge_england,2013-08-17,wikipedia_en_clubs,2013-08-18,elvidge_england,more independent origins
 ENX.2,2013/14,2013-09-14,Reading FC,Brighton & Hove Albion,date,wikipedia_en_clubs,2013-09-14,elvidge_england,2013-09-15,wikipedia_en_clubs,one origin against one
 ENX.2,2013/14,2013-10-06,Birmingham City,Bolton Wanderers,date,wikipedia_en_clubs,2013-10-06,elvidge_england,2013-10-05,wikipedia_en_clubs,one origin against one
 ENX.2,2013/14,2013-10-19,Leicester City,Huddersfield Town,scorers,wikipedia_en_clubs,Scannell,wikipedia_en_clubs_2,Konchesky,open,two full lists of scorers differ
-ENX.2,2013/14,2014-03-01,Bolton Wanderers,Blackburn Rovers,scorers,wikipedia_en_clubs,Medo,elvidge_england,Mohamed Kamara,open,two full lists of scorers differ
 ENX.2,2013/14,2014-03-02,Nottingham Forest,Wigan Athletic,date,wikipedia_en_clubs,2014-03-02,elvidge_england,2014-03-01,wikipedia_en_clubs,one origin against one
 ENX.2,2014/15,2014-09-13,Nottingham Forest,Derby County,date,wikipedia_en_clubs,2014-09-13,elvidge_england,2014-09-14,wikipedia_en_clubs,one origin against one
 ENX.2,2014/15,2014-09-20,Wigan Athletic,Ipswich Town,date,wikipedia_en_clubs,2014-09-20,elvidge_england,2014-09-22,wikipedia_en_clubs,one origin against one
@@ -681,29 +634,13 @@ ENX.2,2015/16,2015-11-29,Blackburn Rovers,Sheffield Wednesday,date,wikipedia_en_
 ENX.2,2015/16,2016-01-02,Sheffield Wednesday,Bolton Wanderers,date,wikipedia_en_clubs,2016-01-02,elvidge_england,2016-01-12,wikipedia_en_clubs,one origin against one
 ENX.2,2015/16,2016-01-23,Preston North End,Brentford FC,scorers,wikipedia_en_clubs,Cunningham,wikipedia_en_clubs_2,Bidwell,open,two full lists of scorers differ
 ENX.2,2015/16,2016-03-12,Bristol City,Bolton Wanderers,date,wikipedia_en_clubs,2016-03-12,elvidge_england,2016-03-19,wikipedia_en_clubs,one origin against one
-ENX.2,2015/16,2016-04-02,Nottingham Forest,Brentford FC,scorers,wikipedia_en_clubs,Yennaris,elvidge_england,Li Ke,open,two full lists of scorers differ
-ENX.2,2015/16,2016-04-05,Brentford FC,Bolton Wanderers,scorers,wikipedia_en_clubs,Yennaris,elvidge_england,Li Ke,open,two full lists of scorers differ
 ENX.2,2015/16,2016-04-15,Hull City,Wolverhampton Wanderers,scorers,wikipedia_en_clubs,Ikeme,wikipedia_en_clubs_2,Snodgrass,open,two full lists of scorers differ
 ENX.2,2015/16,2016-05-01,Burnley FC,Queens Park Rangers,date,wikipedia_en_clubs,2016-05-01,elvidge_england,2016-05-02,wikipedia_en_clubs,one origin against one
-ENX.2,2016/17,2016-08-06,Huddersfield Town,Brentford FC,scorers,wikipedia_en_clubs,Yennaris,elvidge_england,Li Ke,open,two full lists of scorers differ
 ENX.2,2016/17,2016-08-18,Barnsley FC,Queens Park Rangers,date,wikipedia_en_clubs,2016-08-18,elvidge_england,2016-08-17,wikipedia_en_clubs,one origin against one
-ENX.2,2016/17,2017-01-02,Birmingham City,Brentford FC,scorers,wikipedia_en_clubs,Yennaris,elvidge_england,Li Ke,open,two full lists of scorers differ
-ENX.2,2016/17,2017-01-31,Brentford FC,Aston Villa,scorers,wikipedia_en_clubs,Yennaris,elvidge_england,Li Ke,open,two full lists of scorers differ
 ENX.2,2016/17,2017-02-14,Sheffield Wednesday,Blackburn Rovers,scorers,wikipedia_en_clubs,Graham,wikipedia_en_clubs_2,Hutchinson,open,two full lists of scorers differ
-ENX.2,2016/17,2017-02-25,Brentford FC,Rotherham United,scorers,wikipedia_en_clubs,Yennaris,elvidge_england,Li Ke,open,two full lists of scorers differ
-ENX.2,2016/17,2017-03-04,Ipswich Town,Brentford FC,scorers,wikipedia_en_clubs,Yennaris,elvidge_england,Li Ke,open,two full lists of scorers differ
-ENX.2,2016/17,2017-04-29,Fulham FC,Brentford FC,scorers,wikipedia_en_clubs,Yennaris,elvidge_england,Li Ke,open,two full lists of scorers differ
-ENX.2,2017/18,2017-08-15,Millwall FC,Ipswich Town,scorers,wikipedia_en_clubs,Spence,elvidge_england,Sebastián romero,open,two full lists of scorers differ
-ENX.2,2017/18,2017-09-12,Sheffield Wednesday,Brentford FC,scorers,wikipedia_en_clubs,Yennaris,elvidge_england,Li Ke,open,two full lists of scorers differ
-ENX.2,2017/18,2017-09-23,Bolton Wanderers,Brentford FC,scorers,wikipedia_en_clubs,Yennaris,elvidge_england,Li Ke,open,two full lists of scorers differ
-ENX.2,2017/18,2017-09-26,Ipswich Town,Sunderland AFC,scorers,wikipedia_en_clubs,Spence,elvidge_england,Sebastián romero,open,two full lists of scorers differ
-ENX.2,2017/18,2017-10-21,Brentford FC,Sunderland AFC,scorers,wikipedia_en_clubs,Yennaris,elvidge_england,Li Ke,open,two full lists of scorers differ
-ENX.2,2017/18,2017-10-28,Preston North End,Brentford FC,scorers,wikipedia_en_clubs,Yennaris,elvidge_england,Li Ke,open,two full lists of scorers differ
-ENX.2,2017/18,2017-11-18,Hull City,Ipswich Town,scorers,wikipedia_en_clubs,Spence,elvidge_england,Sebastián romero,open,two full lists of scorers differ
 ENX.2,2017/18,2017-11-22,Aston Villa,Sunderland AFC,date,wikipedia_en_clubs,2017-11-22,elvidge_england,2017-11-21,wikipedia_en_clubs,one origin against one
 ENX.2,2017/18,2018-03-11,Preston North End,Fulham FC,date,wikipedia_en_clubs,2018-03-11,elvidge_england,2018-03-10,wikipedia_en_clubs,one origin against one
 ENX.2,2017/18,2018-03-30,Derby County,Sunderland AFC,scorers,wikipedia_en_clubs,O Shea,elvidge_england,John O'Shea,open,two full lists of scorers differ
-ENX.2,2017/18,2018-04-28,Reading FC,Ipswich Town,scorers,wikipedia_en_clubs,Spence,elvidge_england,Sebastián romero,open,two full lists of scorers differ
 ENX.2,2017/18,2018-04-29,Nottingham Forest,Bristol City,date,wikipedia_en_clubs,2018-04-29,elvidge_england,2018-04-28,wikipedia_en_clubs,one origin against one
 ENX.2,2018/19,2018-08-26,Aston Villa,Reading FC,date,wikipedia_en_clubs,2018-08-26,elvidge_england,2018-08-25,wikipedia_en_clubs,one origin against one
 ENX.2,2018/19,2019-03-30,Reading FC,Preston North End,scorers,wikipedia_en_clubs,Moult,wikipedia_en_clubs_2,Stockley,open,two full lists of scorers differ
@@ -729,8 +666,6 @@ ENX.2,2022/23,2023-03-05,Rotherham United,Queens Park Rangers,date,wikipedia_en_
 ENX.2,2022/23,2023-03-05,Watford FC,Preston North End,date,wikipedia_en_clubs,2023-03-05,elvidge_england,2023-03-04,wikipedia_en_clubs,one origin against one
 ENX.2,2022/23,2023-04-22,West Bromwich Albion,Sunderland AFC,date,wikipedia_en_clubs,2023-04-22,elvidge_england,2023-04-23,wikipedia_en_clubs,one origin against one
 ENX.2,2022/23,2023-05-06,Preston North End,Sunderland AFC,date,wikipedia_en_clubs,2023-05-06,elvidge_england,2023-05-08,wikipedia_en_clubs,one origin against one
-ENX.2,2023/24,2024-01-20,Middlesbrough FC,Rotherham United,scorers,wikipedia_en_clubs,Cafú,elvidge_england,Carlos Miguel Dias,open,two full lists of scorers differ
-ENX.2,2023/24,2024-02-20,Ipswich Town,Rotherham United,scorers,wikipedia_en_clubs,Cafú,elvidge_england,Carlos Miguel Dias,open,two full lists of scorers differ
 ENX.2,2024/25,2024-08-17,Norwich City,Blackburn Rovers,scorers,wikipedia_en_clubs,Carter,wikipedia_en_clubs_2,Ohashi,open,two full lists of scorers differ
 ENX.2,2024/25,2024-11-27,Stoke City,Preston North End,date,wikipedia_en_clubs,2024-11-27,elvidge_england,2024-11-26,wikipedia_en_clubs,one origin against one
 ENX.2,2024/25,2025-01-01,Queens Park Rangers,Watford FC,scorers,wikipedia_en_clubs,Baah,wikipedia_en_clubs_2,Paal,open,two full lists of scorers differ
@@ -749,21 +684,9 @@ ENX.3,1998/99,1998-08-29,Fulham FC,Wycombe Wanderers,date,wikipedia_en_clubs,199
 ENX.3,1999/00,1999-08-21,Burnley FC,Stoke City,date,wikipedia_en_clubs,1999-08-21,elvidge_england,1999-08-28,wikipedia_en_clubs,one origin against one
 ENX.3,2005/06,2006-04-17,Scunthorpe United,Blackpool FC,date,wikipedia_en_clubs,2006-04-17,elvidge_england,2006-04-29,wikipedia_en_clubs,one origin against one
 ENX.3,2006/07,2007-02-03,Oldham Athletic,Tranmere Rovers,scorers,wikipedia_en_clubs,Hall,elvidge_england,Chord Melodic,open,two full lists of scorers differ
-ENX.3,2006/07,2007-02-13,Leyton Orient,Brighton & Hove Albion,scorers,wikipedia_en_clubs,"Cox, Dimitriou",elvidge_england,"Dean Hammond, Jason Demetriou",open,two full lists of scorers differ
 ENX.3,2007/08,2007-10-17,Leyton Orient,Brighton & Hove Albion,date,wikipedia_en_clubs,2007-10-17,elvidge_england,2007-11-17,wikipedia_en_clubs,one origin against one
 ENX.3,2007/08,2007-10-27,Hartlepool United,Brighton & Hove Albion,scorers,wikipedia_en_clubs,Nelson,elvidge_england,Ben Clark,open,two full lists of scorers differ
-ENX.3,2009/10,2009-08-15,Leyton Orient,Oldham Athletic,scorers,wikipedia_en_clubs,"Abbott, Abbott",elvidge_england,"PawelAbbott, PawelAbbott",open,two full lists of scorers differ
 ENX.3,2009/10,2009-08-23,Oldham Athletic,Swindon Town,date,wikipedia_en_clubs,2009-08-23,elvidge_england,2009-08-22,wikipedia_en_clubs,one origin against one
-ENX.3,2009/10,2009-09-19,Oldham Athletic,Carlisle United,scorers,wikipedia_en_clubs,Abbott,elvidge_england,PawelAbbott,open,two full lists of scorers differ
-ENX.3,2009/10,2009-09-26,Southend United,Oldham Athletic,scorers,wikipedia_en_clubs,Abbott,elvidge_england,PawelAbbott,open,two full lists of scorers differ
-ENX.3,2009/10,2009-10-17,Oldham Athletic,Southampton FC,scorers,wikipedia_en_clubs,Abbott,elvidge_england,PawelAbbott,open,two full lists of scorers differ
-ENX.3,2009/10,2009-10-24,Brighton & Hove Albion,Oldham Athletic,scorers,wikipedia_en_clubs,Abbott,elvidge_england,PawelAbbott,open,two full lists of scorers differ
-ENX.3,2009/10,2010-01-02,Hartlepool United,Oldham Athletic,scorers,wikipedia_en_clubs,Abbott,elvidge_england,PawelAbbott,open,two full lists of scorers differ
-ENX.3,2009/10,2010-02-06,Tranmere Rovers,Oldham Athletic,scorers,wikipedia_en_clubs,Abbott,elvidge_england,PawelAbbott,open,two full lists of scorers differ
-ENX.3,2009/10,2010-02-13,Oldham Athletic,Walsall FC,scorers,wikipedia_en_clubs,Abbott,elvidge_england,PawelAbbott,open,two full lists of scorers differ
-ENX.3,2009/10,2010-03-13,Oldham Athletic,Wycombe Wanderers,scorers,wikipedia_en_clubs,Abbott,elvidge_england,PawelAbbott,open,two full lists of scorers differ
-ENX.3,2009/10,2010-03-16,Stockport County,Oldham Athletic,scorers,wikipedia_en_clubs,Abbott,elvidge_england,PawelAbbott,open,two full lists of scorers differ
-ENX.3,2009/10,2010-03-30,Oldham Athletic,Brentford FC,scorers,wikipedia_en_clubs,"Abbott, Abbott",elvidge_england,"PawelAbbott, PawelAbbott",open,two full lists of scorers differ
 ENX.3,2010/11,2011-02-12,Notts County,Exeter City,scorers,wikipedia_en_clubs,"Taylor, Tully",elvidge_england,"Talyor, Tull",open,two full lists of scorers differ
 ENX.3,2010/11,2011-02-21,Brighton & Hove Albion,Plymouth Argyle,date,wikipedia_en_clubs,2011-02-21,elvidge_england,2011-02-22,wikipedia_en_clubs,one origin against one
 ENX.3,2010/11,2011-05-14,AFC Bournemouth,Huddersfield Town,date,wikipedia_en_clubs,2011-05-14,elvidge_england,2011-02-19,wikipedia_en_clubs,one origin against one
@@ -791,7 +714,6 @@ ENX.3,2017/18,2018-04-14,Oxford United,Southend United,scorers,wikipedia_en_club
 ENX.3,2018/19,2018-08-11,Blackpool FC,Portsmouth FC,scorers,wikipedia_en_clubs,Clarke,wikipedia_en_clubs_2,Cullen,open,two full lists of scorers differ
 ENX.3,2018/19,2019-04-29,Oxford United,Doncaster Rovers,date,wikipedia_en_clubs,2019-04-29,elvidge_england,2019-04-27,wikipedia_en_clubs,one origin against one
 ENX.3,2019/20,2019-08-31,Oxford United,Coventry City,scorers,wikipedia_en_clubs,Dabo,wikipedia_en_clubs_2,Moore,open,two full lists of scorers differ
-ENX.3,2020/21,2020-12-01,Crewe Alexandra,Swindon Town,scorers,wikipedia_en_clubs,Ng,elvidge_england,Perry Ng,open,two full lists of scorers differ
 ENX.3,2021/22,2022-04-15,Wigan Athletic,Cambridge United,date,wikipedia_en_clubs,2022-04-15,elvidge_england,2022-04-16,wikipedia_en_clubs,one origin against one
 ENX.3,2021/22,2022-04-18,Ipswich Town,Wigan Athletic,date,wikipedia_en_clubs,2022-04-18,elvidge_england,2022-04-19,wikipedia_en_clubs,one origin against one
 ENX.3,2022/23,2023-03-05,Derby County,Shrewsbury Town,date,wikipedia_en_clubs,2023-03-05,elvidge_england,2023-03-04,wikipedia_en_clubs,one origin against one
@@ -800,13 +722,11 @@ ENX.3,2023/24,2023-11-28,Wigan Athletic,Fleetwood Town,scorers,wikipedia_en_club
 ENX.3,2024/25,2024-09-21,Charlton Athletic,Blackpool FC,scorers,wikipedia_en_clubs,Joseph,wikipedia_en_clubs_2,Ahadme,open,two full lists of scorers differ
 ENX.3,2024/25,2024-11-16,Bristol Rovers,Blackpool FC,date,wikipedia_en_clubs,2024-11-16,elvidge_england,2024-11-26,wikipedia_en_clubs,one origin against one
 ENX.3,2024/25,2024-12-21,Wigan Athletic,Shrewsbury Town,scorers,wikipedia_en_clubs,Taylor,elvidge_england,Thelo Aasgaard,open,two full lists of scorers differ
-ENX.4,2008/09,2009-04-13,Darlington,Bury FC,scorers,wikipedia_en_clubs,Abbott,elvidge_england,PawelAbbott,open,two full lists of scorers differ
 ENX.4,2009/10,2010-01-02,AFC Bournemouth,Bury FC,date,wikipedia_en_clubs,2010-01-02,elvidge_england,2010-01-16,wikipedia_en_clubs,one origin against one
 ENX.4,2009/10,2010-01-23,Torquay United,Bradford City,date,wikipedia_en_clubs,2010-01-23,elvidge_england,2010-01-30,wikipedia_en_clubs,one origin against one
 ENX.4,2011/12,2011-10-26,Swindon Town,Gillingham FC,date,wikipedia_en_clubs,2011-10-26,elvidge_england,2011-10-25,wikipedia_en_clubs,one origin against one
 ENX.4,2011/12,2012-03-02,Oxford United,Swindon Town,date,wikipedia_en_clubs,2012-03-02,elvidge_england,2012-03-03,wikipedia_en_clubs,one origin against one
 ENX.4,2011/12,2012-04-16,Oxford United,Gillingham FC,date,wikipedia_en_clubs,2012-04-16,elvidge_england,2012-04-14,wikipedia_en_clubs,one origin against one
-ENX.4,2012/13,2012-11-06,Oxford United,Dagenham & Redbridge FC,scorers,wikipedia_en_clubs,Wilkinson,elvidge_england,Luke Howell,open,two full lists of scorers differ
 ENX.4,2013/14,2013-10-06,Oxford United,Southend United,date,wikipedia_en_clubs,2013-10-06,elvidge_england,2013-10-05,wikipedia_en_clubs,one origin against one
 ENX.4,2014/15,2014-09-04,Stevenage FC,Luton Town,date,wikipedia_en_clubs,2014-09-04,elvidge_england,2014-10-04,wikipedia_en_clubs,one origin against one
 ENX.4,2014/15,2014-11-17,Plymouth Argyle,Portsmouth FC,date,wikipedia_en_clubs,2014-11-17,elvidge_england,2014-11-15,wikipedia_en_clubs,one origin against one
@@ -4824,19 +4744,25 @@ ITA.A,1932/33,1933-03-26,Associazione Sportiva Roma,Società Sportiva Lazio S.p.
 ITA.A,1932/33,1933-05-28,AC Milan,Bologna Football Club 1909,scorers,wikipedia_it_clubs,Amedeo Biavati,wikipedia_it_clubs_2,Angelo Schiavio,open,two full lists of scorers differ
 ITA.A,1932/33,1933-05-28,Associazione Sportiva Roma,Torino FC,scorers,wikipedia_it_clubs,Filippo Prato,asromaultras,Silano,open,two full lists of scorers differ
 ITA.A,1932/33,1933-05-28,US Alessandria Calcio 1912,Calcio Padova,scorers,wikipedia_it_clubs,Alfredo Foni,wikipedia_it_clubs_2,Giovanni Battistoni,open,two full lists of scorers differ
+ITA.A,1933/34,1933-09-10,Brescia Calcio,Associazione Sportiva Roma,scorers,wikipedia_it_clubs,Erminio Reggiani,asromaultras,Locatelli,open,two full lists of scorers differ
 ITA.A,1933/34,1933-09-24,US Alessandria Calcio 1912,Calcio Padova,scorers,wikipedia_it_clubs,Alfredo Notti,wikipedia_it_clubs_2,Renato Cattaneo,open,two full lists of scorers differ
 ITA.A,1933/34,1933-10-08,Società Sportiva Lazio S.p.A.,Calcio Padova,scorers,wikipedia_it_clubs,Piero Pastore,wikipedia_it_clubs_2,Anfilogino Guarisi,open,two full lists of scorers differ
 ITA.A,1933/34,1933-10-28,AC Milan,Calcio Padova,scorers,wikipedia_it_clubs,Aldo Spivach,wikipedia_it_clubs_2,Renzo Bettini,open,two full lists of scorers differ
 ITA.A,1933/34,1933-10-29,Società Sportiva Lazio S.p.A.,Genoa CFC,score,wikipedia_it_clubs,3–2,wikipedia_it_clubs_2,3–1,wikipedia_it_clubs,more independent origins
 ITA.A,1933/34,1933-11-05,Juventus FC,ACF Fiorentina,scorers,wikipedia_it_clubs,Felice Borel,wikipedia_it_clubs_2,Mario Pizziolo,open,two full lists of scorers differ
 ITA.A,1933/34,1933-11-26,Calcio Padova,Palermo FC,scorers,wikipedia_it_clubs,"Aldo Spivach, Antonio Bonesini",wikipedia_it_clubs_2,"Aldo Giuseppe Borel, Walter D'Odorico",open,two full lists of scorers differ
+ITA.A,1933/34,1933-12-10,Associazione Sportiva Roma,Inter Milan,scorers,wikipedia_it_clubs,Atilio Demaría,asromaultras,De Maria,open,two full lists of scorers differ
 ITA.A,1933/34,1934-01-14,Torino FC,Calcio Padova,scorers,wikipedia_it_clubs,Mario Bo,wikipedia_it_clubs_2,Alfredo Foni,open,two full lists of scorers differ
 ITA.A,1933/34,1934-03-11,FC Pro Vercelli 1892,Calcio Padova,scorers,wikipedia_it_clubs,Luigi Casalino,wikipedia_it_clubs_2,Enrico Cerutti,open,two full lists of scorers differ
+ITA.A,1933/34,1934-03-11,Società Sportiva Lazio S.p.A.,Associazione Sportiva Roma,scorers,wikipedia_it_clubs,"Alejandro Demaría, Alejandro Demaría",asromaultras,"De Maria, De Maria",open,two full lists of scorers differ
 ITA.A,1933/34,1934-03-29,Juventus FC,Bologna Football Club 1909,scorers,wikipedia_it_clubs,Giovanni Varglien,wikipedia_it_clubs_2,Felice Borel,open,two full lists of scorers differ
 ITA.A,1933/34,1934-04-08,Torino FC,AC Milan,scorers,wikipedia_it_clubs,Arrigo Fibbi,wikipedia_it_clubs_2,Pietro Arcari,open,two full lists of scorers differ
 ITA.A,1933/34,1934-04-12,Juventus FC,Calcio Padova,scorers,wikipedia_it_clubs,Aldo Spivach,wikipedia_it_clubs_2,Alfredo Foni,open,two full lists of scorers differ
 ITA.A,1933/34,1934-04-26,Inter Milan,Palermo FC,scorers,wikipedia_it_clubs,Alfredo Pitto,wikipedia_it_clubs_2,Mirko Gruden,open,two full lists of scorers differ
 ITA.A,1934/35,1934-11-25,Società Sportiva Lazio S.p.A.,AC Milan,scorers,wikipedia_it_clubs,Pietro Arcari,wikipedia_it_clubs_2,Armando Bertagni,open,two full lists of scorers differ
+ITA.A,1934/35,1935-02-03,Associazione Sportiva Roma,FC Pro Vercelli 1892,scorers,wikipedia_it_clubs,Luciano Degara,asromaultras,Romagnoli,open,two full lists of scorers differ
+ITA.A,1934/35,1935-04-07,Associazione Sportiva Roma,Inter Milan,scorers,wikipedia_it_clubs,Atilio Demaría,asromaultras,De Maria,open,two full lists of scorers differ
+ITA.A,1934/35,1935-06-02,FC Pro Vercelli 1892,Associazione Sportiva Roma,scorers,wikipedia_it_clubs,Giovanni Barberis,asromaultras,Degara,open,two full lists of scorers differ
 ITA.A,1935/36,1935-11-10,Brescia Calcio,Società Sportiva Lazio S.p.A.,scorers,wikipedia_it_clubs,Giovanni Chiecchi,wikipedia_it_clubs_2,Ugo Locatelli,open,two full lists of scorers differ
 ITA.A,1935/36,1936-02-09,Torino FC,Brescia Calcio,scorers,wikipedia_it_clubs,Mario Bo,wikipedia_it_clubs_2,Remo Galli,open,two full lists of scorers differ
 ITA.A,1935/36,1936-03-15,Sampierdarenese,Torino FC,scorers,wikipedia_it_clubs,Osvaldo Ferrini,wikipedia_it_clubs_2,Luciano Peretti,open,two full lists of scorers differ
@@ -4852,7 +4778,9 @@ ITA.A,1936/37,1937-02-07,Inter Milan,AC Milan,scorers,wikipedia_it_clubs,"Antoni
 ITA.A,1936/37,1937-02-28,Bologna Football Club 1909,Genoa CFC,scorers,wikipedia_it_clubs,Pietro Arcari,wikipedia_it_clubs_2,Cesare Augusto Fasanelli,open,two full lists of scorers differ
 ITA.A,1936/37,1937-03-07,SSC Napoli,tm:1253,scorers,wikipedia_it_clubs,Gino Rossetti,wikipedia_it_clubs_2,Giovanni Venditto,open,two full lists of scorers differ
 ITA.A,1936/37,1937-03-07,Torino FC,Bologna Football Club 1909,scorers,wikipedia_it_clubs,Pietro Buscaglia,wikipedia_it_clubs_2,Filippo Prato,open,two full lists of scorers differ
+ITA.A,1936/37,1937-03-14,Associazione Sportiva Roma,Juventus FC,scorers,wikipedia_it_clubs,Pietro Serantoni,asromaultras,D'Alberto,open,two full lists of scorers differ
 ITA.A,1936/37,1937-04-18,SSC Napoli,Torino FC,scorers,wikipedia_it_clubs,Attilio Sudati,wikipedia_it_clubs_2,Remo Galli,open,two full lists of scorers differ
+ITA.A,1936/37,1937-05-03,tm:1253,Associazione Sportiva Roma,date,wikipedia_it_clubs,1937-05-03,asromaultras,1937-05-09,wikipedia_it_clubs,one origin against one
 ITA.A,1936/37,1937-05-03,tm:1253,Associazione Sportiva Roma,score,wikipedia_it_clubs,5–1,wikipedia_it_clubs_2,5–0,wikipedia_it_clubs,more independent origins
 ITA.A,1937/38,1937-11-14,AS Bari,Associazione Sportiva Roma,scorers,wikipedia_it_clubs,Alessandro Duè,wikipedia_it_clubs_2,Cesare Grossi,open,two full lists of scorers differ
 ITA.A,1937/38,1938-01-02,Associazione Sportiva Roma,Inter Milan,scorers,wikipedia_it_clubs,Ermes Borsetti,wikipedia_it_clubs_2,Pietro Serantoni,open,two full lists of scorers differ
@@ -5009,6 +4937,7 @@ ITA.A,1970/71,1971-05-16,UC Sampdoria,Varese 1910,scorers,wikipedia_it_clubs,Mar
 ITA.A,1971/72,1971-11-14,Bologna Football Club 1909,Juventus FC,scorers,wikipedia_it_clubs,Giuseppe Savoldi,wikipedia_it_clubs_2,Francesco Rizzo,open,two full lists of scorers differ
 ITA.A,1971/72,1971-11-28,Associazione Sportiva Roma,tm:2581,scorers,wikipedia_it_clubs,Franco Panizza,wikipedia_it_clubs_2,Sergio Petrelli,open,two full lists of scorers differ
 ITA.A,1971/72,1972-01-02,tm:2581,ACF Fiorentina,scorers,wikipedia_it_clubs,Nevio Scala,wikipedia_it_clubs_2,Ivan Bertuolo,open,two full lists of scorers differ
+ITA.A,1972/73,1972-10-20,Associazione Sportiva Roma,SSC Napoli,date,wikipedia_it_clubs,1972-10-20,asromaultras,1972-10-29,wikipedia_it_clubs,one origin against one
 ITA.A,1972/73,1972-11-26,Inter Milan,Torino FC,scorers,wikipedia_it_clubs,Giuseppe Massa,wikipedia_it_clubs_2,Sandro Mazzola,open,two full lists of scorers differ
 ITA.A,1972/73,1972-12-03,AC Milan,UC Sampdoria,scorers,wikipedia_it_clubs,Silvano Villa,wikipedia_it_clubs_2,Giancarlo Salvi,open,two full lists of scorers differ
 ITA.A,1973/74,1974-03-31,UC Sampdoria,Hellas Verona,scorers,wikipedia_it_clubs,Nello Santin,wikipedia_it_clubs_2,Ermanno Cristin,open,two full lists of scorers differ

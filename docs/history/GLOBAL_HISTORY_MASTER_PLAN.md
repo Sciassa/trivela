@@ -39,7 +39,7 @@ Obiettivo del proprietario: il database più completo possibile della storia del
 4. **Partite attese delle coppe**, edizione per edizione, dal regolamento e dal tabellone: senza, una coppa resta «non verificata».
 5. **Coppa delle Fiere 1964–71, Coppa delle Coppe 1972–81, Intertoto 1961–94**, con voci in altre lingue.
 6. **Germania prima del 1963**: fasi finali, poi Oberligen.
-7. **Rose dei club da Wikidata** per dare un'identità ai marcatori inglesi: il codice c'è (`people.fetch`), la lettura non è fissata né scaricata, e senza di essa i lettori inglesi vanno avanti con meno persone riconosciute.
+7. **Marcatori inglesi**: identità dalle rose di Wikidata fatta (`people.fetch`, decisioni in `data/history/squad_names.csv`). Restano senza identità i nomi che Wikidata non ha nella rosa di quel club.
 8. Discordanze aperte: elenco in `HISTORICAL_GAPS.md`.
 
 ## Stagione corrente senza una PR al giorno

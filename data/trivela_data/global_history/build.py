@@ -6,7 +6,7 @@ import csv
 import importlib
 import time
 
-from . import coverage, reconcile
+from . import coverage, people, reconcile
 from .store import DB, HERE, PLATFORM, Register, bulk, create
 
 READERS = ("existing", "early_world_cups", "england", "united", "league_grids", "openfootball", "internationals", "cup_articles", "finals", "german_articles", "club_world_cup", "italy_before", "club_articles", "itwiki_seasons", "asroma")  # modules of readers/, in order: the anchors of identity first
@@ -44,6 +44,7 @@ def build(path=None, readers=READERS, log=print):
     unknown = con.execute("select distinct source_id from claim.match where source_id not in (select source_id from source)").fetchall()
     if unknown:
         raise ValueError(f"claims of sources without a line in sources.csv: {unknown}")
+    log(f"names decided with the squads of Wikidata: {people.record()}")
     reg.write()
     con.execute("""insert into team_name select source_id, nm, null, id, min(y), max(y), null from (
         select source_id, home_name nm, home_id id, cast(season[1:4] as integer) y from claim.match union all

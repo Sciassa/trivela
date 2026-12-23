@@ -57,7 +57,7 @@ Giocatore × stagione × squadra con almeno un gol nella tabella della voce del 
 | Competizione | Righe | Uguali | Diverse con partite aperte | Diverse senza partite aperte (da studiare) |
 |---|---|---|---|---|
 | Community Shield | 10 | 10 (100.0%) | 0 | 0 |
-| Football League First Division | 82 | 28 (34.1%) | 47 | 7 |
+| Football League First Division | 82 | 29 (35.4%) | 46 | 7 |
 | FA Cup | 147 | 115 (78.2%) | 14 | 18 |
 | League Cup | 117 | 104 (88.9%) | 9 | 4 |
 | Premier League | 455 | 434 (95.4%) | 0 | 21 |
@@ -69,8 +69,8 @@ Giocatore × stagione × squadra con almeno un gol nella tabella della voce del 
 | Coppa delle Fiere | 274 | 246 (89.8%) | 3 | 25 |
 | Coppa Intertoto | 231 | 226 (97.8%) | 0 | 5 |
 | Supercoppa UEFA | 6 | 0 (0.0%) | 0 | 6 |
-| Coppa UEFA | 1608 | 1534 (95.4%) | 1 | 73 |
-| Champions League | 2256 | 2187 (96.9%) | 4 | 65 |
+| Coppa UEFA | 1608 | 1537 (95.6%) | 1 | 70 |
+| Champions League | 2256 | 2188 (97.0%) | 4 | 64 |
 | Conference League | 144 | 138 (95.8%) | 0 | 6 |
 | Europa League | 1205 | 1126 (93.4%) | 0 | 79 |
 | Coupe de France | 517 | 407 (78.7%) | 38 | 72 |
@@ -78,8 +78,8 @@ Giocatore × stagione × squadra con almeno un gol nella tabella della voce del 
 | Ligue 1 | 1443 | 1279 (88.6%) | 1 | 163 |
 | Coupe de la Ligue | 590 | 336 (56.9%) | 12 | 242 |
 | Trophée des champions | 26 | 26 (100.0%) | 0 | 0 |
-| Bundesliga | 13603 | 13186 (96.9%) | 3 | 414 |
-| DFB-Pokal | 8283 | 7795 (94.1%) | 25 | 463 |
+| Bundesliga | 13603 | 13196 (97.0%) | 3 | 404 |
+| DFB-Pokal | 8283 | 7800 (94.2%) | 25 | 458 |
 | Serie A | 15837 | 15328 (96.8%) | 158 | 351 |
 | Campionato italiano (prima del girone unico) | 410 | 275 (67.1%) | 3 | 132 |
 | Coppa Italia | 4464 | 4294 (96.2%) | 5 | 165 |

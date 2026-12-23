@@ -73,6 +73,25 @@ Ordine completo del lavoro in `GLOBAL_HISTORY_MASTER_PLAN.md`.
 
 **Prossimo passo**: finire la lettura di asromaultras.org; rose da Wikidata per i marcatori inglesi; marcatori di Spagna e Francia e coppe inglesi.
 
+## 23 dicembre 2026 (seguito): marcatori inglesi e Roma
+
+**Fatto**
+- **Identità dei marcatori inglesi** dalle rose di Wikidata (255 club, 74.198 uomini). Un nome diventa una persona solo se in quel club, in quegli anni, corrisponde un uomo solo. Gol di Elvidge con un'identità da 132.261 a 200.788 su 224.265 (dal 59% al 90%); archivio del Manchester United da 9.847 a 16.936 su 17.927.
+- Le rose scaricate non sono nel repository; le decisioni sì (`data/history/squad_names.csv`, 31.152 righe): chi ricostruisce senza le rose arriva allo stesso risultato.
+- Periodi senza anni su Wikidata: valgono solo se nessun altro con quel nome è mai stato in quel club e se l'uomo aveva tra 15 e 45 anni.
+- **Circa 8.350 partite inglesi doppie tolte** (seconda, terza e quarta divisione): dieci club avevano due nomi nelle due fonti (Swansea Town, Clapton Orient, Chesterfield Town, South Shields, Burton Swifts, Ardwick, Walsall Town Swifts, Burton Wanderers, Chester, Wimbledon dopo il 2004). Li ha trovati il confronto delle griglie dei risultati, stagione per stagione. Ora 265 stagioni di divisione su 295 hanno esattamente le partite di Fjelstul, contro 113 prima; le altre sono stagioni che Fjelstul non ha o spareggi.
+- **Omonimi per età** (`reconcile.by_age`): un gol segnato prima di nascere è di un altro. Separati i casi in cui una voce collega l'uomo sbagliato (il Merino dell'Osasuna del 1991 non è Mikel Merino, nato nel 1996; Fritz Walter del 1986 non è quello del 1920). Gli anni di nascita delle carriere molto lunghe sono in `data/history/born.csv`.
+- **Roma**: 408 partite ufficiali e amichevoli lette da asromaultras.org, 322 collegate a una nostra partita, 305 con le due formazioni. Partite della Roma prima del 2012 con entrambe le formazioni: da 195 a 333 (**solo verifica**, non pubblicabili).
+
+**Regole imparate**
+- «Colin Walsh Ian Bowyer» sono due marcatori attaccati: il nome lungo non vale se il resto è un altro uomo dello stesso club.
+- Un nome di club può indicare due club in anni diversi (Chester fino al 2010 e dopo, Wimbledon e AFC Wimbledon): si risolve con la stagione.
+
+**Provato e non riuscito**
+- Mettere insieme i marcatori di una squadra da una fonte e dell'altra squadra da un'altra: circa 130 partite in tutto. Non vale il rischio.
+
+**Prossimo passo**: continuare la lettura di asromaultras.org (499 pagine su circa 4.000; un comando che riprende da dove era); marcatori di Spagna e Francia e coppe inglesi.
+
 ## Limiti e costi misurati
 
 | Voce | Misura |
