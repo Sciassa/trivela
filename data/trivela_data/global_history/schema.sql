@@ -52,4 +52,6 @@ create table match(match_id varchar primary key, comp varchar, season varchar, y
     n_sources integer, n_origins integer,
     score_state varchar,                           -- agreed (two origins) | single | conflict
     score_source varchar, goal_source varchar, goal_state varchar, lineup_source varchar, card_source varchar, publishable boolean);
+-- a goal that two full lists of scorers give to different people: `counted` for the one in the list chosen for the match
+create table contested(match_id varchar, person_id varchar, source_id varchar, counted boolean, goals integer);
 create table conflict(match_id varchar, field varchar, source_a varchar, value_a varchar, source_b varchar, value_b varchar, decision varchar, reason varchar);

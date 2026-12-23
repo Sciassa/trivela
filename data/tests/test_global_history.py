@@ -298,3 +298,68 @@ def test_in_a_round_robin_a_wrong_date_is_not_another_match(con):
 
 def test_a_date_outside_the_season_is_no_date():
     assert comps.in_season(date(1946, 3, 10), 1945) and not comps.in_season(date(1942, 3, 10), 1945) and comps.in_season(None, 1945) and comps.in_season(date(2020, 8, 2), 2019)
+
+
+def persons(con, *rows):
+    store.bulk(con, "person", [{"person_id": i, "name": n, "qid": q, "anchor": "wikidata" if q else "x", "basis": "x"} for i, n, q in rows])
+
+
+def test_a_name_becomes_the_person_who_scored_that_goal(con):
+    goal = [(0, "x", ""), (0, "y", "")]
+    fill(con, ("elvidge_england", "1", "h", "a", 2, 0, "1970-10-01", "complete", goal), ("wikipedia_en_clubs", "1", "h", "a", 2, 0, "1970-10-01", "complete", [(0, "Q1", ""), (0, "Q2", "")]))
+    persons(con, ("x", "Wayne Rooney", None), ("y", "John Smith", None), ("Q1", "Wayne Rooney", "Q1"), ("Q2", "Alan Smith (footballer, born 1980)", "Q2"))
+    con.execute("update claim.goal set name = null")
+    assert reconcile.run(con)["people joined by their goals"] == 1
+    assert {r[0] for r in con.execute("select person_id from claim.goal where source_id = 'elvidge_england'").fetchall()} == {"Q1", "y"}
+
+
+def test_a_surname_alone_needs_two_goals_at_the_same_minute():
+    same = reconcile._same_name
+    assert same({"wayne rooney"}, {"rooney", "wayne rooney"}) == "full" and same({"rooney"}, {"wayne rooney"}) == "surname" and same({"w rooney"}, {"wayne rooney"}) == "surname"
+    assert same({"john smith"}, {"alan smith"}) is None and same({"smith"}, {"smithson"}) is None
+
+
+def test_the_return_leg_is_written_from_the_side_of_the_first_club():
+    row = "{{TwoLegResult|[[A.S. Roma|Roma]]|ITA|4–1|[[Union SG]]|BEL|0–0|4–1}}\n{{TwoLegResult|[[A]]||3–3|[[B]]||2–1|1–2}}\n{{TwoLegResult|[[C]]||9–9|[[D]]||2–1|1–2}}"
+    got = [(m["home"], m["away"], m["score"], m["leg"]) for m in cup_articles.parse(row)[1]]
+    assert got == [("A.S. Roma", "Union SG", (0, 0), 1), ("Union SG", "A.S. Roma", (1, 4), 2), ("A", "B", (2, 1), 1), ("B", "A", (2, 1), 2)]
+
+
+def test_a_source_that_tells_a_match_twice_has_one_match(con):
+    fill(con, ("wikipedia_en_cups", "1", "h", "a", 2, 2, "1970-10-01", "none", []), ("wikipedia_en_cups", "2", "h", "a", 2, 2, "1970-10-01", "complete", [(0, "x", ""), (0, "x", ""), (1, "y", ""), (1, "y", "")]))
+    con.execute("update claim.match set comp = 'EUR.FC'")
+    assert reconcile.run(con)["matches"] == 1
+    assert con.execute("select goal_state from match").fetchall() == [("complete",)]
+
+
+def test_a_scorer_of_the_qualifiers_is_the_only_namesake_of_that_national_team(con):
+    fill(con, ("wikipedia_en_euro", "1", "ita", "x", 1, 0, "1970-10-01", "complete", [(0, "Q1", "")]), ("international_results_q", "2", "ita", "y", 1, 1, "1970-11-01", "complete", [(0, "t", ""), (1, "u", "")]))
+    store.bulk(con, "team", [{"team_id": i, "kind": "national", "name": i, "anchor": "national"} for i in ("ita", "x", "y")])
+    persons(con, ("Q1", "Francesco Totti", "Q1"), ("t", "Francesco Totti", None), ("u", "Francesco Totti", None))
+    assert reconcile.run(con)["by their national team"] == 1
+    assert con.execute("select person_id from claim.goal where source_id = 'international_results_q' order by side").fetchall() == [("Q1",), ("u",)]
+
+
+def test_only_the_contested_goal_is_uncertain_and_the_other_version_is_counted_apart(con):
+    fill(con, ("wikipedia_it_clubs", "1", "h", "a", 2, 0, "1970-10-01", "complete", [(0, "nordahl", ""), (0, "liedholm", "")]), ("wikipedia_it_clubs_2", "1", "h", "a", 2, 0, "1970-10-01", "complete", [(0, "nordahl", ""), (0, "schiaffino", "")]))
+    reconcile.run(con)
+    stats.install(con)
+    assert [(stats.total(con, p)["goals"], stats.total(con, p)["sure"], stats.total(con, p)["elsewhere"]) for p in ("nordahl", "liedholm", "schiaffino")] == [(1, 1, 0), (1, 0, 0), (0, 0, 1)]
+
+
+def test_a_misspelt_name_is_no_disagreement():
+    assert reconcile._alike({"nordhal"}, {"nordahl"}) and not reconcile._alike({"volk"}, {"fasanelli"}) and not reconcile._alike({"rossi"}, {"bossi"})
+
+
+def test_the_same_two_clubs_on_the_same_day_are_one_match_and_the_article_of_the_edition_names_it(con):
+    fill(con, ("wikipedia_en_cups", "1", "h", "a", 1, 6, "1997-01-15", "none", []), ("wikipedia_it_clubs", "1", "h", "a", 1, 6, "1997-01-15", "none", []), ("transfermarkt", "9", "h", "a", 0, 0, "1997-01-15", "none", []))
+    con.execute("update claim.match set comp = 'EUR.SC', season = case source_id when 'wikipedia_en_cups' then '1996' else '1997' end")
+    out = reconcile.run(con)
+    assert (out["in another edition"], out["matches"]) == (1, 2)          # another score is not silently moved
+    assert con.execute("select season from claim.match where source_id = 'wikipedia_it_clubs'").fetchall() == [("1996",)]
+
+
+def test_a_line_without_a_day_is_the_dated_match_told_again_but_another_day_is_a_replay(con):
+    fill(con, ("elvidge_england", "1", "h", "a", 1, 1, "1997-01-25", "none", []), ("elvidge_england", "2", "h", "a", 1, 1, None, "none", []), ("elvidge_england", "3", "h", "a", 1, 1, "1997-02-04", "none", []))
+    con.execute("update claim.match set comp = 'ENG.FAC', season = '1996/97'")
+    assert reconcile.run(con)["matches"] == 2

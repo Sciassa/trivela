@@ -1,4 +1,4 @@
-"""National teams outside the final tournaments: qualifiers and Nations League, from `martj42/international_results` (CC0, men's full
+"""National teams: qualifiers, Nations League and the final tournaments from 2010, from `martj42/international_results` (CC0, men's full
 internationals only by its own statement), with the scorers it knows. The scorers have a name and a team, no identifier: they stay people
 of this source until a rule with evidence links them."""
 
@@ -12,6 +12,7 @@ from ..store import Batch, Register
 
 SOURCE = "international_results_q"
 COMP = {"FIFA World Cup qualification": "NAT.WCQ", "UEFA Euro qualification": "NAT.ECQ", "UEFA Nations League": "NAT.NL"}
+FINALS = {"FIFA World Cup": "NAT.WC", "UEFA Euro": "NAT.EC"}      # from 2010: a second witness, and the only one of the last rounds of 2026
 
 
 def _season(comp: str, day: str) -> str:
@@ -19,9 +20,9 @@ def _season(comp: str, day: str) -> str:
     if comp == "NAT.NL":                              # from June or September of an even year to the next year; its play-offs until March after
         y0 = y if y % 2 == 0 and int(day[5:7]) >= 6 else y - 1 if y % 2 else y - 2
         return comps.label(comp, y0)
-    if comp == "NAT.ECQ" and y == 2021:               # Euro 2020 was played in 2021
+    if comp in ("NAT.EC", "NAT.ECQ") and y == 2021:               # Euro 2020 was played in 2021
         return "2020"
-    return str(comps.edition_of(comp, y))
+    return str(y if comp in FINALS.values() else comps.edition_of(comp, y))
 
 
 def load(con, reg: Register) -> dict:
@@ -34,7 +35,7 @@ def load(con, reg: Register) -> dict:
     for s in read("shootouts.csv"):
         pens[s["date"], s["home_team"], s["away_team"]] = s["winner"]
     for r in read("results.csv"):
-        comp = COMP.get(r["tournament"])
+        comp = COMP.get(r["tournament"]) or (FINALS.get(r["tournament"]) if r["date"] >= "2010" else None)
         if not comp or not r["home_score"].isdigit():
             continue
         k = (r["date"], r["home_team"], r["away_team"])

@@ -3,7 +3,7 @@
 Every view reads the claim chosen for its match (`goal_source`, `lineup_source`), so a goal is counted once however many sources tell it.
 
 - v_goal       goals of played matches whose score is not disputed. `sure` is true when the scorers of the match add up to its score and no
-               other source tells them differently; the goals of an incomplete match are real goals, but the match may hide others.
+               other source gives that player's goal to somebody else; the goals of an incomplete match are real goals, but the match may hide others.
 - v_scored     goals of a player for a team in an edition: own goals and shoot-outs excluded, awarded matches excluded.
 - v_gap        matches of a team in an edition whose scorers are not all known, with the goals that have no name: a total of that
                team and edition is «at least», until the gap is 0.
@@ -21,7 +21,7 @@ LOWER = ("ITX.IT2", "ITX.IT3")                             # lower divisions pla
 
 VIEWS = """
 create or replace view v_goal as
-    select m.match_id, m.comp, m.season, m.y, m.date, g.n, case when g.side = 0 then c.home_id else c.away_id end team_id, g.person_id, g.name, g.minute, g.kind, m.goal_state = 'complete' and not exists (select 1 from conflict x where x.match_id = m.match_id and x.field = 'scorers') sure
+    select m.match_id, m.comp, m.season, m.y, m.date, g.n, case when g.side = 0 then c.home_id else c.away_id end team_id, g.person_id, g.name, g.minute, g.kind, m.goal_state = 'complete' and not exists (select 1 from contested x where x.match_id = m.match_id and x.person_id = g.person_id and x.counted) sure
     from match m join claim.goal g on g.source_id || '|' || g.key = m.goal_source join claim.match c on c.source_id = g.source_id and c.key = g.key
     where m.status = 'played' and m.score_state <> 'conflict';
 create or replace view v_scored as
@@ -48,7 +48,7 @@ def install(con) -> None:
 
 
 def total(con, person: str, comps: list[str] | None = None, team: str | None = None) -> dict:
-    """{goals, open_matches, nameless, from, to, editions}: the goals counted and what could still be missing: the open matches of the
+    """{goals, sure, elsewhere (goals that another full list gives him and ours does not), open_matches, nameless, from, to, editions}: the goals counted and what could still be missing: the open matches of the
     clubs and editions where the player scored or is known to have been (season table or line-up)."""
     where, args = "", []
     comps = comps or [*sorted(BY_CODE), *LOWER]                   # the competitions of the programme: no friendlies, war or minor tournaments
@@ -62,7 +62,9 @@ def total(con, person: str, comps: list[str] | None = None, team: str | None = N
     gap = con.execute(f"""with e as (select distinct team_id, comp, season from (select team_id, comp, season, person_id from v_scored union all select team_id, comp, season, person_id from claim.season_player
         where apps > 0 union all select team_id, comp, season, person_id from v_app) where person_id = ? {where})
         select coalesce(sum(open_matches), 0), coalesce(sum(nameless), 0), count(*) from v_gap join e using (team_id, comp, season)""", [person, *args]).fetchall()[0]
-    return {"goals": int(goals), "sure": int(sure), "open_matches": int(gap[0]), "nameless": int(gap[1]), "from": a, "to": b, "editions": gap[2]}
+    more = con.execute(f"""select coalesce(sum(n), 0) from (select match_id, max(goals) n from contested where person_id = ? and not counted group by 1) join match m using (match_id)
+        where m.status = 'played'{where.replace(' and team_id = ?', ' and ? in (m.home_id, m.away_id)')}""", [person, *args]).fetchall()[0][0]
+    return {"elsewhere": int(more), "goals": int(goals), "sure": int(sure), "open_matches": int(gap[0]), "nameless": int(gap[1]), "from": a, "to": b, "editions": gap[2]}
 
 
 def appearances(con, person: str, comps: list[str] | None = None, team: str | None = None) -> dict:

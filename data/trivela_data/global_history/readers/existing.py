@@ -23,7 +23,7 @@ TM = {"IT1": "ITA.A", "CIT": "ITA.CUP", "SCI": "ITA.SC", "GB1": "ENG.PL", "FAC":
 # a competition of club_history.json -> ours; the others keep their code behind `ITX.` and count for no edition of the programme
 IT = {"DN": "ITA.CH", "DN46": "ITA.CH", "IT1": "ITA.A", "CIT": "ITA.CUP", "SCI": "ITA.SC", "ECL": "EUR.UECL", "CDC": "EUR.CWC", "FIE": "EUR.FC", "USC": "EUR.SC",
       "INT": "EUR.IT", "ICC": "WOR.IC", "CWC": "WOR.CWC"}
-NATION = {"IR Iran": "Iran"}
+NATION = {"IR Iran": "Iran", "Czechia": "Czech Republic", "Türkiye": "Turkey"}
 
 
 def transfermarkt(con, reg: Register) -> dict:
@@ -122,8 +122,8 @@ def transfermarkt(con, reg: Register) -> dict:
 
 
 # Transfermarkt's names of national teams that other sources write differently
-TM_NATION = {"Türkiye": "Turkey", "Korea, South": "South Korea", "Korea, North": "North Korea", "Cote d'Ivoire": "Ivory Coast", "Bosnia-Herzegovina": "Bosnia and Herzegovina",
-             "Czechia": "Czech Republic", "Curacao": "Curaçao", "DR Congo": "Congo DR", "Cabo Verde": "Cape Verde", "Ireland": "Republic of Ireland",
+TM_NATION = {"Türkiye": "Turkey", "Turkiye": "Turkey", "Democratic Republic of the Congo": "DR Congo", "Korea, South": "South Korea", "Korea, North": "North Korea", "Cote d'Ivoire": "Ivory Coast", "Bosnia-Herzegovina": "Bosnia and Herzegovina",
+             "Czechia": "Czech Republic", "Curacao": "Curaçao", "Cabo Verde": "Cape Verde", "Ireland": "Republic of Ireland",
              "China": "China PR"}
 
 
@@ -237,5 +237,26 @@ def euros(con, reg: Register) -> dict:
     return b.write(con)
 
 
+def lineups(con, reg: Register) -> dict:
+    """World Cups 2006-2022 and Euros 2008-2024: who started and who came on (data/static/intl_lineups.json, SPEC §0.10). The file has no scores."""
+    d, out = json.loads((STATIC / "intl_lineups.json").read_text(encoding="utf-8")), {}
+    nation = lambda n: reg.team(name=NATION.get(n, n), kind="national")
+    for src, source, comp in (("wc", "fjelstul_lineups", "NAT.WC"), ("euro", "wikipedia_en_euro", "NAT.EC")):
+        b = Batch(source)
+        for m in d["matches"]:
+            if m["src"] != src:
+                continue
+            key = f"{comp}|{m['date']}|{m['home']}|{m['away']}"
+            starts = [sum(1 for x in m["lineups"][t] if x["start"]) for t in ("home", "away")]
+            b.add("match", key=key, comp=comp, season=str(m["year"]), date=m["date"], home_id=nation(m["home"]), away_id=nation(m["away"]), home_name=m["home"], away_name=m["away"],
+                  status="played", goals_told="none", lineup_told="complete" if starts == [11, 11] else "partial")
+            for n, t in enumerate(("home", "away")):
+                for x in m["lineups"][t]:
+                    who = reg.person(name=x["name"], dob=x.get("dob"), tm=x["id"][5:] if x["id"].startswith("tm:p:") else None, key=("manita", x["id"]), evidence="SPEC §0.10")
+                    b.add("lineup", key=key, side=n, person_id=who, name=x["name"], role="start" if x["start"] else "bench", number=x.get("num"), position=x.get("pos"), used=True)
+        out[source] = b.write(con)
+    return out
+
+
 def load(con, reg: Register) -> dict:
-    return {"transfermarkt": transfermarkt(con, reg), "wikipedia_it_clubs": italian_clubs(con, reg), "fjelstul_worldcup": world_cups(con, reg), "international_results": euros(con, reg)}
+    return {"transfermarkt": transfermarkt(con, reg), "wikipedia_it_clubs": italian_clubs(con, reg), "fjelstul_worldcup": world_cups(con, reg), "international_results": euros(con, reg), **lineups(con, reg)}

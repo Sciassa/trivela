@@ -1,5 +1,6 @@
 """`python -m trivela_data.global_history <command>`: see docs/history/GLOBAL_HISTORY_MASTER_PLAN.md.
 
+fetch      download what is pinned and not yet here, checked by checksum: articles and files (network)
 build      rebuild data/warehouse/history.duckdb from the pinned sources
 report     rewrite the committed reports (matrix, conflicts, benchmarks) from the warehouse
 query      run one SQL statement on the warehouse, read only
@@ -15,10 +16,20 @@ import argparse
 
 def main() -> None:
     ap = argparse.ArgumentParser(prog="trivela_data.global_history", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("command", choices=["build", "report", "query", "clubs", "men", "pin-grids"])
+    ap.add_argument("command", choices=["fetch", "build", "report", "query", "clubs", "men", "pin-grids"])
     ap.add_argument("sql", nargs="?")
     a = ap.parse_args()
-    if a.command == "build":
+    if a.command == "fetch":
+        from . import pins, wiki
+
+        for source, s in sorted(pins.load().items()):
+            for f in s["files"]:
+                pins.path(source, f)
+            print(source, len(s["files"]), "files", flush=True)
+        for name, lang in wiki.COLLECTIONS.items():
+            p = wiki.Pages(name, lang)
+            print(name, len(p.refs), "articles,", p.restore(), "downloaded", flush=True)
+    elif a.command == "build":
         from .build import build
 
         build().close()

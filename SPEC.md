@@ -338,6 +338,16 @@ Decisione del committente (novembre 2026). Questa sezione prevale su tutte le pr
 - I moduli (nuova sfida, sala d'attesa, torneo) sono pagine a scorrimento normale, a due colonne sugli schermi larghi; le schermate dei telefoni seguono §12.5.
 - Identità visiva «tramonto pixel» (§0.7) e menu principale rifatto.
 
+## 0.19 Programma «storia mondiale del calcio» (dicembre 2026, sperimentale)
+
+Decisione dell'utente: le release incrementali dello storico sono **sospese** finché non è consolidato un programma più ampio, che ricostruisce la storia del calcio maschile da partite, giocatori ed eventi. Il lavoro sta sul branch `integration/global-football-history`; le PR #44 e #45 restano aperte e intatte, `main` non cambia. Le quote `CLUB_HIST_CAPS` ed `EURO_CAPS` sono approvate come configurazione provvisoria di sviluppo.
+
+- Il magazzino storico (`data/trivela_data/global_history/`, file `data/warehouse/history.duckdb`) è separato dalla piattaforma §0.14: la legge e non le scrive nulla. **Nessun gioco lo usa.**
+- Ogni fatto conserva la dichiarazione di ogni fonte; la partita canonica dice da quale fonte viene ogni scelta e quali disaccordi restano aperti. Ignoto è `NULL`, mai zero.
+- La completezza si misura per competizione, edizione e dominio (`docs/history/HISTORICAL_COVERAGE_MATRIX.csv`): avere tutte le partite non rende completa una competizione.
+- I totali pubblicati altrove servono solo da confronto (`data/history/benchmarks.csv`): nessun gol si aggiunge per raggiungerli.
+- Fonti, licenze, lacune e ordine del lavoro: `docs/history/`. Una fonte nuova nei giochi richiede sempre una decisione dell'utente registrata qui; una lacuna definitiva la accetta solo l'utente.
+
 ## 0.18 Decisione v33 (M04): gli Europei maschili 1960–2004
 
 - **Fonte** (decisione dell'utente, 23 dicembre 2026): `martj42/international_results` (CC0 1.0) a un commit fissato, con turni, supplementari e serie di rigori da `openfootball/euro` (CC0 1.0), che fa anche da controllo. Tre voci della Wikipedia in inglese controllano i marcatori del 1984, 1992 e 1996: nessun contenuto copiato.

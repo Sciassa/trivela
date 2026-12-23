@@ -223,9 +223,16 @@ def parse(text: str) -> tuple[list[dict], list[dict]]:
                     continue
                 two = tn == "twolegresult"
                 x, y = str(f.get(1, "")), str(f.get(4, ""))
+                both = [score(str(f.get(i, ""))) for i in (3, 6, 7)]
+                mirror = True                          # every score of the row is written «first club–second club», the return leg too
+                if two and all(both) and (both[1][0] + both[2][0], both[1][1] + both[2][1]) != both[0]:
+                    if (both[1][0] + both[2][1], both[1][1] + both[2][0]) != both[0]:
+                        continue                       # the aggregate says that one of the numbers is wrong: which one is unknown
+                    mirror = False
                 for n, v in enumerate((f.get(6, ""), f.get(7, "")) if two else (f.get(3, ""),)):
                     if (sc := score(str(v))) and x and y:
                         h, w = (x, y) if n == 0 else (y, x)
+                        sc = sc[::-1] if n and mirror else sc
                         only.append({"pos": a, "home": link(h), "away": link(w), "home_name": plain(h), "away_name": plain(w), "score": sc, "leg": n + 1 if two else None})
     return box, only
 
@@ -251,25 +258,28 @@ def load(con, reg: Register) -> dict:
     rest: dict[tuple, tuple] = {}
     stats = {"boxes": 0, "told twice": 0, "no score": 0}
     read: set[int] = set()
+    articles = []
     for asked, (final, revid, _sha) in sorted(pages.refs.items()):
         e = edition(final)
         if not e or revid in read:
             continue
         read.add(revid)
-        comp, y = e
-        stage = "qualifying" if re.search(r"qualifying|preliminary|play-off round", final) else None
         box, only = parse(pages.text(asked))
         for m in [*box, *only]:
             for a, n in ((m["home"], m["home_name"]), (m["away"], m["away_name"])):
                 if a and items.get(a):
                     labels.setdefault(n, set()).add(items.get(a))
+        articles.append((asked, final, *e, box, only))
+    # the clubs are named after every article is read: «AS Roma» and «A.S. Roma» are one club when the same match is told twice
+    for asked, final, comp, y, box, only in articles:
+        stage = "qualifying" if re.search(r"qualifying|preliminary|play-off round", final) else None
         for m in box:
             stats["boxes"] += 1
             if not m["score"] or not m["date"]:
                 stats["no score"] += 1
                 continue
             ok = m["clean"] and [len(g) for g in m["goals"]] == list(m["score"])
-            k = (comp, y, m["date"], *sorted((m["home"] or m["home_name"], m["away"] or m["away_name"])))
+            k = (comp, y, m["date"], *sorted((team(m["home"], m["home_name"]), team(m["away"], m["away_name"]))))
             rank = (ok, sum(map(len, m["goals"])), m["referee"] is not None, m["attendance"] is not None)
             if k in seen:
                 stats["told twice"] += 1
@@ -277,13 +287,13 @@ def load(con, reg: Register) -> dict:
                     continue
             seen[k] = {**m, "ok": ok, "rank": rank, "doc": f"en:{asked}", "stage": stage}
         for m in only:
-            rest.setdefault((comp, y, m["home"] or m["home_name"], m["away"] or m["away_name"], m["score"]), (m, f"en:{asked}", stage))
+            rest.setdefault((comp, y, team(m["home"], m["home_name"]), team(m["away"], m["away_name"]), m["score"]), (m, f"en:{asked}", stage))
     boxed = set()
     for (comp, y, d, *_), m in sorted(seen.items(), key=lambda x: tuple(map(str, x[0]))):
         season = comps.label(comp, y)
         h, a = team(m["home"], m["home_name"]), team(m["away"], m["away_name"])
         key = f"{comp}|{d}|{m['home'] or m['home_name']}|{m['away'] or m['away_name']}"
-        boxed.add((comp, y, m["home"] or m["home_name"], m["away"] or m["away_name"], m["score"]))
+        boxed.add((comp, y, h, a, m["score"]))
         void = bool(re.search(r"void|annul", m["note"], re.IGNORECASE))
         n = sum(map(len, m["goals"]))
         b.add("match", key=key, doc=m["doc"], comp=comp, season=season, stage=m["stage"], round=m["round"], date=d, home_id=h, away_id=a, home_name=m["home"] or m["home_name"], away_name=m["away"] or m["away_name"],
@@ -298,10 +308,11 @@ def load(con, reg: Register) -> dict:
                 who = reg.person(name=re.sub(r"\s*\([^)]*\)$", "", g["link"]) if g["link"] else g["name"], qid=q,
                                  key=("enwiki", g["link"] or f"{comp}|{season}|{m['away'] if (s == 0) == (g['kind'] == 'o') else m['home']}|{g['name']}"), evidence="en.wikipedia link")
                 b.add("goal", key=key, n=i, side=s, person_id=who, name=g["name"], minute=g["minute"], added=g["added"], kind=g["kind"])
-    for (comp, y, hn, an, sc), (m, doc, stage) in sorted(rest.items(), key=lambda x: tuple(map(str, x[0]))):
-        if (comp, y, hn, an, sc) in boxed:
+    for (comp, y, h, a, sc), (m, doc, stage) in sorted(rest.items(), key=lambda x: tuple(map(str, x[0]))):
+        if (comp, y, h, a, sc) in boxed:
             continue
-        b.add("match", key=f"{comp}|{y}|{hn}|{an}|{sc[0]}-{sc[1]}", doc=doc, comp=comp, season=comps.label(comp, y), stage=stage, leg=m["leg"], home_id=team(m["home"], hn), away_id=team(m["away"], an), home_name=hn, away_name=an,
+        hn, an = m["home"] or m["home_name"], m["away"] or m["away_name"]
+        b.add("match", key=f"{comp}|{y}|{hn}|{an}|{sc[0]}-{sc[1]}", doc=doc, comp=comp, season=comps.label(comp, y), stage=stage, leg=m["leg"], home_id=h, away_id=a, home_name=hn, away_name=an,
               hs=sc[0], a_s=sc[1], status="played", goals_told="complete" if sum(sc) == 0 else "none", lineup_told="none")
     out = b.write(con)
     return {**out, **stats}

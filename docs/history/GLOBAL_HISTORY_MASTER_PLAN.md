@@ -1,0 +1,65 @@
+# Programma: storia mondiale del calcio
+
+Obiettivo del proprietario: il database più completo possibile della storia del calcio **maschile**, ricostruito da partite, giocatori ed eventi. Le release incrementali sono **sospese** finché il programma non è consolidato.
+
+## Regole di direzione
+
+- Tutto il lavoro sta sul branch `integration/global-football-history`, nato da `feat/m04-europei-storici` (PR #45), che contiene `feat/m03-storico-partite` (PR #44) e `main`. Le due PR restano aperte e intatte.
+- `main` non si tocca. Il branch si spinge **senza aprire una PR**: `data-verify.yml` parte solo sulle PR e pubblicherebbe una candidate; `data-platform.yml` e `pages.yml` partono solo da `main`. Sul branch gira solo `ci.yml`, in sola lettura.
+- Niente force push, niente riscrittura della storia, niente baseline o stato approvato modificati.
+- Il magazzino storico (`data/warehouse/history.duckdb`) non è versionato e non alimenta i giochi.
+- Decide il proprietario: domini nuovi, licenze dubbie, pubblicazioni, regole dei giochi, merge, e ogni lacuna da accettare come definitiva.
+
+## Tappe
+
+| Tappa | Contenuto | Stato |
+|---|---|---|
+| H00 | Branch, continuità, workflow verificati | fatto |
+| H01 | Inventario delle fonti, con dati scaricati e misurati | primo giro fatto (`HISTORICAL_SOURCE_CATALOG.md`); aperti i siti che la rete blocca |
+| H02 | Modello canonico, riconciliazione, matrice | fatto e in uso (`HISTORICAL_DATA_MODEL.md`) |
+| H03 | Italia | risultati Serie A completi, marcatori quasi; da fare: prima del 1929, formazioni |
+| H04 | Inghilterra | risultati completi; marcatori da completare dopo il 1992 e nelle coppe |
+| H05 | Spagna | risultati quasi completi; marcatori circa a metà |
+| H06 | Germania | Bundesliga quasi completa; da fare: campionato prima del 1963 |
+| H07 | Francia | risultati quasi completi; marcatori circa a metà |
+| H08 | Coppe europee | in gran parte presenti; buchi in Coppa delle Fiere, Coppa delle Coppe, Intertoto |
+| H09 | Mondiali, Europei, qualificazioni | fasi finali complete; qualificazioni con risultati e marcatori parziali |
+| H10 | Coppe nazionali | parziali: numero di partite attese ancora da stabilire per molte edizioni |
+| H11 | Stagione 2026/27 | disegno pronto (sotto), non attivato |
+| H12 | Identità e carriere | collegamento per gol e partite fatto; restano le persone note solo per nome |
+| H13 | Statistiche | viste pronte, benchmark in `HISTORICAL_BENCHMARKS.md` |
+| H14 | Che cosa può servire ai 13 giochi | prima valutazione in `HISTORICAL_GAMES.md` |
+| H15 | Verifica finale | alla fine |
+
+## Ordine del lavoro che segue
+
+1. **Formazioni.** È il buco più grande. Subito: le finali con le due formazioni (Wikipedia in tedesco e in inglese, circa 900 partite). Poi serve una fonte per i campionati: nessuna fonte libera raggiunta finora le dà prima del 2012.
+2. **Marcatori di Spagna e Francia** prima del 2008 e **coppe inglesi**.
+3. **Italia prima del 1929** (7.142 partite già lette dall'esame della fonte, da integrare).
+4. **Partite attese delle coppe**, edizione per edizione, dal regolamento e dal tabellone: senza, una coppa resta «non verificata».
+5. **Coppa delle Fiere 1964–71, Coppa delle Coppe 1972–81, Intertoto 1961–94**, con voci in altre lingue.
+6. **Germania prima del 1963**: fasi finali, poi Oberligen.
+7. Discordanze aperte: elenco in `HISTORICAL_GAPS.md`.
+
+## Stagione corrente senza una PR al giorno
+
+- Le fonti (openfootball, voci della stagione in corso) si leggono con lo stesso lettore e la stessa struttura; ogni lettura fissa revisione e checksum.
+- Ogni dominio ha la **propria** freschezza: ultima partita giocata presente nella fonte, non data di modifica del file.
+- Le letture vanno in un magazzino sperimentale. Al proprietario arriva **una sola proposta**, a cadenza scelta da lui (per esempio mensile o a fine girone), con il riepilogo delle differenze; mai una PR al giorno.
+- Partite aggiunte, corrette o tolte dalla fonte restano distinte: una correzione è una riga nuova con la revisione, non una sovrascrittura.
+
+## Riprendere da una sessione nuova
+
+```bash
+git fetch origin integration/global-football-history && git checkout integration/global-football-history
+```
+
+```bash
+cd data && uv sync && uv run python -m trivela_data.global_history fetch
+```
+
+```bash
+cd data && uv run python -m trivela_data.global_history build && uv run python -m trivela_data.global_history report
+```
+
+Leggere poi `HISTORICAL_PROGRESS.md` (che cosa è stato fatto e provato) e la skill `manita-historical-reader`.

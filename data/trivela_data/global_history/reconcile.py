@@ -15,8 +15,10 @@ two or more independent origins agree against one, they win; two origins that di
 
 from __future__ import annotations
 
+import re
 from collections import Counter, defaultdict
 from datetime import date
+from difflib import SequenceMatcher
 
 from ..platform.ids import canonical_id
 from . import comps
@@ -110,7 +112,12 @@ def groups(claims: list[dict]) -> list[list[tuple[dict, bool]]]:
         by_source[c["source_id"]].append(c)
     order = sorted(by_source, key=lambda s: (-len(by_source[s]), _rank(s)))
     for s in order:
-        mine = sorted(by_source[s], key=lambda c: (c["date"] or date.max, c["key"]))
+        mine, again = [], []
+        for c in sorted(by_source[s], key=lambda c: (c["date"] or date.max, -FULL[c.get("goals_told")], c["key"])):
+            # two clubs meet once a day: the same source tells the match again (the article of the edition and the one of the final)
+            # or tells it once more without a day: the dated line comes first in the order
+            twin = next((o for o in mine if o["date"] == (c["date"] or o["date"]) and c["hs"] is not None and o["home_id"] == c["home_id"] and (o["hs"], o["a_s"]) == (c["hs"], c["a_s"])), None)
+            again.append((c, twin)) if twin else mine.append(c)
         free = list(range(len(matches)))
         pairs = []
         for n, c in enumerate(mine):
@@ -130,6 +137,9 @@ def groups(claims: list[dict]) -> list[list[tuple[dict, bool]]]:
                 matches[k].append((mine[n], swap))
                 used_k.add(k), used_n.add(n)
         matches += [[(c, False)] for n, c in enumerate(mine) if n not in used_n]
+        for c, twin in again:
+            m = next(m for m in matches if any(x is twin for x, _ in m))
+            m.append((c, next(sw for x, sw in m if x is twin)))
     return matches
 
 
@@ -162,7 +172,36 @@ def decide(vals: list[tuple[str, str, object]]) -> tuple[object, str, str]:
 FULL = {"complete": 2, "incomplete": 1, "partial": 1, "none": 0, None: 0}
 
 
+OWN_ARTICLE = {"wikipedia_en_cups", "wikipedia_en_grids"}      # these read the article of the edition itself
+
+
+def one_day(con) -> int:
+    """A club plays one match a day: claims of the same two clubs on the same day with the same score are one match, whatever competition
+    or edition each source writes (a Super Cup of 1996 played in 1997, a League Cup labelled with the season before, a Super Cup under
+    the heading of the cup). The article of the edition decides, then the number of independent origins, then the order of `PRIORITY`.
+    Returns the claims moved to another competition or edition."""
+    origin = dict(con.execute("select source_id, coalesce(origin, source_id) from source").fetchall())
+    rows = con.execute("""with x as (select source_id, key, comp, season, date, least(home_id, away_id) a, greatest(home_id, away_id) b,
+            case when home_id < away_id then hs else a_s end f, case when home_id < away_id then a_s else hs end g from claim.match where date is not null and hs is not null)
+        select * from x where (date, a, b, f, g) in (select (date, a, b, f, g) from x group by all having count(distinct comp || '|' || season) > 1) order by all""").fetchall()
+    same: dict[tuple, list] = defaultdict(list)
+    for s, k, comp, season, *match in rows:
+        same[tuple(match)].append((s, k, (comp, season)))
+    moved = []
+    for claims in same.values():
+        by: dict[tuple, set] = defaultdict(set)
+        for s, _k, e in claims:
+            by[e].add(s)
+        best = min(by, key=lambda e: (not by[e] & OWN_ARTICLE, -len({origin.get(s, s) for s in by[e]}), min(_rank(s) for s in by[e]), e))
+        moved += [{"source_id": s, "key": k, "comp": best[0], "season": best[1]} for s, k, e in claims if e != best]
+    con.execute("create or replace temp table _day(source_id varchar, key varchar, comp varchar, season varchar)")
+    bulk(con, "_day", moved)
+    con.execute("update claim.match m set comp = d.comp, season = d.season from _day d where d.source_id = m.source_id and d.key = m.key")
+    return len(moved)
+
+
 def run(con) -> dict[str, int]:
+    moved = one_day(con)
     origin = dict(con.execute("select source_id, coalesce(origin, source_id) from source").fetchall())
     verdict = dict(con.execute("select source_id, verdict from source").fetchall())
     cards = {tuple(r) for r in con.execute("select distinct source_id, key from claim.card").fetchall()}
@@ -215,7 +254,83 @@ def run(con) -> dict[str, int]:
     con.execute("create temp table _link(source_id varchar, key varchar, match_id varchar)")
     bulk(con, "_link", link)
     con.execute("update claim.match m set match_id = l.match_id from _link l where l.source_id = m.source_id and l.key = m.key")
-    return {"claims": len(link), "matches": len(out), "conflicts": len(conflicts), "disputed scorers": scorers(con)}
+    return {"claims": len(link), "in another edition": moved, "matches": len(out), "conflicts": len(conflicts), "people joined by their goals": by_goals(con), "by their national team": by_nation(con), "disputed scorers": scorers(con)}
+
+
+def _same_name(xs: set[str], ys: set[str]) -> str | None:
+    """`full` when a whole name agrees (two words or more; first and last word are enough), `surname` when the last word agrees and nothing
+    speaks against it (a bare surname, or the same initial)."""
+    got = None
+    for x in xs:
+        for y in ys:
+            a, b = x.split(), y.split()
+            if not a or not b or a[-1] != b[-1]:
+                continue
+            if len(a) > 1 and len(b) > 1 and a[0] == b[0]:
+                return "full"
+            if len(a) == 1 or len(b) == 1 or (min(len(a[0]), len(b[0])) == 1 and a[0][0] == b[0][0]):
+                got = "surname"
+    return got
+
+
+def by_goals(con, share: float = 0.9) -> int:
+    """People that a source knows only by name, joined to an identified person by what they did: a goal for the same side of the same match.
+    One goal with the whole name is enough, a bare surname needs two goals at the same minute; whoever has two candidates stays apart.
+    Returns the people joined."""
+    rows = con.execute("""with g as (select m.match_id, case when c.home_id = m.home_id then g.side else 1 - g.side end side, g.source_id, g.person_id, g.name, g.minute,
+            p.name full_name, p.qid is null and p.tm is null weak from claim.goal g join claim.match c on c.source_id = g.source_id and c.key = g.key join match m on m.match_id = c.match_id
+            join person p on p.person_id = g.person_id where g.kind is distinct from 'o')
+        select a.person_id, a.name, a.full_name, b.person_id, b.name, b.full_name, a.match_id, bool_or(a.minute = b.minute) from g a join g b on a.match_id = b.match_id and a.side = b.side and a.source_id <> b.source_id
+        where a.weak and not b.weak group by all""").fetchall()
+    forms: dict[tuple, set[str]] = {}
+
+    def names(shown, full):
+        if (shown, full) not in forms:
+            forms[shown, full] = {norm(re.sub(r"\s*\([^)]*\)$", "", x)) for x in (shown, full) if x}
+        return forms[shown, full]
+
+    votes: dict[str, dict[str, dict[str, set]]] = defaultdict(lambda: defaultdict(lambda: {"full": set(), "surname": set()}))
+    for a, an, af, b, bn, bf, mid, same_minute in rows:
+        how = _same_name(names(an, af), names(bn, bf))
+        if how == "full" or (how == "surname" and same_minute):
+            votes[a][b][how].add(mid)
+    join = []
+    for a, by in sorted(votes.items()):
+        n = {b: len(v["full"] | v["surname"]) for b, v in by.items()}
+        b = max(sorted(n), key=n.get)
+        if n[b] >= share * sum(n.values()) and (by[b]["full"] or len(by[b]["surname"]) >= 2):
+            join.append({"a": a, "b": b, "n": n[b]})
+    return _join_people(con, join, "same goals")
+
+
+def by_nation(con, years: int = 6) -> int:
+    """People that a source knows only by name, joined to the only identified person with the same whole name who played or scored for the
+    same national team within `years` years (qualifiers name the scorers of a team whose finals we know). Returns the people joined."""
+    rows = con.execute("""with x as (select g.person_id, case when g.side = 0 then c.home_id else c.away_id end team, cast(c.season[1:4] as integer) y
+            from claim.goal g join claim.match c using (source_id, key) where g.kind is distinct from 'o'
+            union select l.person_id, case when l.side = 0 then c.home_id else c.away_id end, cast(c.season[1:4] as integer) from claim.lineup l join claim.match c using (source_id, key)),
+        n as (select x.person_id, x.team, min(y) a, max(y) b, any_value(p.name) nm, any_value(p.qid is null and p.tm is null) weak from x join team t on t.team_id = x.team and t.kind = 'national'
+              join person p on p.person_id = x.person_id group by 1, 2)
+        select * from n""").fetchall()
+    strong: dict[tuple, list] = defaultdict(list)
+    for pid, team, a, b, nm, weak in rows:
+        if not weak:
+            strong[team, norm(nm or "")].append((pid, a, b))
+    found: dict[str, set] = defaultdict(set)
+    for pid, team, a, b, nm, weak in rows:
+        if weak and len(norm(nm or "").split()) > 1:
+            found[pid] |= {s for s, x, y in strong[team, norm(nm)] if x - years <= b and a <= y + years}
+    return _join_people(con, [{"a": a, "b": next(iter(bs)), "n": 1} for a, bs in sorted(found.items()) if len(bs) == 1], "same name and national team")
+
+
+def _join_people(con, join: list[dict], why: str) -> int:
+    con.execute("create or replace temp table _who(a varchar, b varchar, n integer)")
+    bulk(con, "_who", join)
+    for table, col in (("claim.goal", "person_id"), ("claim.goal", "assist_id"), ("claim.lineup", "person_id"), ("claim.card", "person_id"), ("claim.kick", "person_id"), ("claim.season_player", "person_id")):
+        con.execute(f"update {table} x set {col} = j.b from _who j where x.{col} = j.a")
+    con.execute("update person_link x set person_id = j.b, status = 'corroborated', evidence = ? || ':' || j.n from _who j where x.person_id = j.a", [why])
+    con.execute("delete from person where person_id in (select a from _who)")
+    return len(join)
 
 
 def scorers(con) -> int:
@@ -232,7 +347,7 @@ def scorers(con) -> int:
         lead[mid] = gs
         words = {w for w in norm(f"{a} {b}").split() if len(w) > 2}
         told[mid][src].append((side, pid, words, kind == "o", b or a))
-    out = []
+    out, doubt = [], []
     for mid, by in sorted(told.items()):
         ref = by.get(lead[mid])
         if not ref:
@@ -242,13 +357,22 @@ def scorers(con) -> int:
                 continue
             left, extra = list(ref), []
             for g in sorted(gs, key=lambda g: g[1] or ""):
-                hit = next((r for r in left if r[0] == g[0] and r[1] == g[1]), None) or next((r for r in left if r[0] == g[0] and r[2] & g[2]), None)
+                hit = next((r for r in left if r[0] == g[0] and r[1] == g[1]), None) or next((r for r in left if r[0] == g[0] and _alike(r[2], g[2])), None)
                 left.remove(hit) if hit else extra.append(g)
             if extra:
+                for counted, xs in ((True, left), (False, extra)):
+                    doubt += [{"match_id": mid, "person_id": p, "source_id": src.split("|")[0], "counted": counted, "goals": n} for p, n in sorted(Counter(x[1] for x in xs if x[1] and not x[3]).items())]
                 out.append({"match_id": mid, "field": "scorers", "source_a": lead[mid].split("|")[0], "value_a": ", ".join(sorted(x[4] for x in left)), "source_b": src.split("|")[0],
                             "value_b": ", ".join(sorted(x[4] for x in extra)), "decision": "open", "reason": "two full lists of scorers differ"})
     bulk(con, "conflict", out)
+    bulk(con, "contested", doubt)
     return len(out)
+
+
+def _alike(xs: set[str], ys: set[str]) -> bool:
+    """Two shown names of one goal: a word in common, or one letter or two away («Nordhal», «Nordahl»). Only to say that two lists agree:
+    never used to join people."""
+    return bool(xs & ys) or any(len(x) > 4 and len(y) > 4 and SequenceMatcher(None, x, y).ratio() >= 0.84 for x in xs for y in ys)
 
 
 def groups_split(claims: list[dict]) -> list[list[tuple[dict, bool]]]:

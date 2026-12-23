@@ -42,6 +42,9 @@ def api(lang: str, **params) -> dict:
     raise RuntimeError(f"{lang}.wikipedia keeps asking to wait")
 
 
+COLLECTIONS = {"league_seasons": "en", "cups_en": "en", "club_seasons_en": "en", "club_seasons_it": "it", "club_seasons_fr": "fr"}      # data/history/wiki_<name>.json
+
+
 class Pages:
     """The pinned articles of one collection: data/history/wiki_<name>.json = {title asked: [title, revid, sha256]}."""
 
@@ -92,13 +95,14 @@ class Pages:
         self.file.parent.mkdir(parents=True, exist_ok=True)
         self.file.write_text("{\n" + ",\n".join(f"{json.dumps(k, ensure_ascii=False)}: {json.dumps(v, ensure_ascii=False)}" for k, v in sorted(self.refs.items())) + "\n}\n", encoding="utf-8")
 
-    def restore(self) -> None:
-        """Fill the cache with exactly the pinned revisions (a new machine rebuilds the same warehouse)."""
+    def restore(self) -> int:
+        """Fill the cache with exactly the pinned revisions (a new machine rebuilds the same warehouse); returns how many were missing."""
         todo = [r[1] for r in self.refs.values() if not (self.dir / f"{r[1]}.txt.gz").exists()]
         for i in range(0, len(todo), BATCH):
             for p in api(self.lang, action="query", prop="revisions", rvprop="ids|content", rvslots="main", revids="|".join(map(str, todo[i:i + BATCH]))).get("query", {}).get("pages", []):
                 for rev in p.get("revisions", []):
                     self._store(rev)
+        return len(todo)
 
     def text(self, title: str) -> str:
         _t, revid, sha = self.refs[title]
