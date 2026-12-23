@@ -46,11 +46,11 @@ def run(con) -> int:
     con.execute("create or replace temp table _exp(comp varchar, y integer, n integer)")
     bulk(con, "_exp", [{"comp": c, "y": y, "n": census.schedule(c, y)} for c in census.GRIDS for y in comps.SIZE[c]])
     zero = ", ".join(f"coalesce(g.{n}, 0) {n}, coalesce(g.p_{n}, 0) p_{n}" for n in NAMES)
-    con.execute(f"""create or replace table club_season as with p as (select comp, season, y, team_id, any_value(name) as name, any_value(status) status, max(level) as level from participation group by 1, 2, 3, 4)
+    con.execute(f"""create or replace table club_season as with p as (select comp, season, y, team_id, min(name) as name, any_value(status) status, max(level) as level from participation group by 1, 2, 3, 4)
         select p.team_id, p.comp, p.season, p.y, p.name, p.level, p.status, e.n expected, coalesce(g.acquired, 0) acquired, case when e.n is not null then greatest(e.n - coalesce(g.acquired, 0), 0) end missing,
             greatest(coalesce(g.acquired, 0) - e.n, 0) excess, coalesce(g.conflicting, 0) conflicting, {zero} from p left join _exp e using (comp, y) left join _got g using (team_id, comp, y)
         union all
-        select g.team_id, g.comp, any_value(m.season), g.y, any_value(t.name), 'other', 'matches', null, any_value(g.acquired), null, null, any_value(g.conflicting), {', '.join(f'any_value(g.{n}), any_value(g.p_{n})' for n in NAMES)}
+        select g.team_id, g.comp, any_value(m.season), g.y, min(t.name), 'other', 'matches', null, any_value(g.acquired), null, null, any_value(g.conflicting), {', '.join(f'any_value(g.{n}), any_value(g.p_{n})' for n in NAMES)}
             from _got g join team t using (team_id) join (select distinct comp, y, season from match) m using (comp, y)
             where g.team_id in (select team_id from participation) and g.comp not in (select comp from participation) and g.comp not like 'ENX%' and g.comp not like 'ITX%' group by 1, 2, 4""")
     tot = ", ".join(f"sum({n}) filter (where y <= {comps.LAST}) {n}, sum(p_{n}) filter (where y <= {comps.LAST}) p_{n}" for n in NAMES)
@@ -112,7 +112,7 @@ def cup_runs(con) -> dict[str, int]:
         if not finals.get(e) and dated and len(ix := [t for t in dated if t[4] == end]) == 1 and (d := ix[0][2] or ix[0][3]):
             finals[e] = (ix[0][0] if d > 0 else ix[0][1],)
     out = []
-    for team, name, comp, y in con.execute("select team_id, any_value(name), any_value(comp), y from participation where level = 'top' and y <= ? group by team_id, comp[1:3], y order by 4, 1", [comps.LAST]).fetchall():
+    for team, name, comp, y in con.execute("select team_id, min(name), any_value(comp), y from participation where level = 'top' and y <= ? group by team_id, comp[1:3], y order by 4, 1", [comps.LAST]).fetchall():
         for cup in CUPS[comp[:3]]:
             if len(ties.get((cup, y), ())) >= 7:
                 out.append({"team_id": team, "name": name, "country": comp[:3], "comp": cup, "y": y, "state": path(list(ties[cup, y].values()), team, finals.get((cup, y)))})
@@ -128,7 +128,7 @@ def equity(con, by: str = "comp") -> list[dict]:
     out = []
     for n in NAMES:
         for pub in ("", "p_"):
-            rows = con.execute(f"""with c as (select {group} g, team_id, any_value(name) as name, sum(least({pub}{n}, expected)) k, sum(expected) e from club_season where level = 'top' and y <= {comps.LAST} and expected is not null group by 1, 2),
+            rows = con.execute(f"""with c as (select {group} g, team_id, arg_max(name, y) as name, sum(least({pub}{n}, expected)) k, sum(expected) e from club_season where level = 'top' and y <= {comps.LAST} and expected is not null group by 1, 2),
                     p as (select *, 100.0 * k / e p from c)
                 select g, count(*) clubs, sum(k) complete, sum(e) expected, round(100.0 * sum(k) / sum(e), 2) weighted, round(avg(p), 2) mean, round(median(p), 2) median, round(quantile_cont(p, 0.1), 2) p10, round(min(p), 2) lowest,
                     {', '.join(f'count(*) filter (where {sql}) {b}' for b, sql in BANDS)}, string_agg(name, '; ' order by p, name) filter (where p < 100) worst from p group by 1 order by 1""")

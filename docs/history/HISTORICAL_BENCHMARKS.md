@@ -60,7 +60,7 @@ Giocatore × stagione × squadra con almeno un gol nella tabella della voce del 
 | Football League First Division | 313 | 102 (32.6%) | 179 | 32 |
 | FA Cup | 880 | 730 (83.0%) | 55 | 95 |
 | League Cup | 551 | 519 (94.2%) | 13 | 19 |
-| Premier League | 2297 | 2196 (95.6%) | 2 | 99 |
+| Premier League | 2297 | 2197 (95.6%) | 2 | 98 |
 | Copa del Rey | 768 | 631 (82.2%) | 99 | 38 |
 | La Liga | 1868 | 1275 (68.3%) | 245 | 348 |
 | Supercopa de España | 58 | 58 (100.0%) | 0 | 0 |

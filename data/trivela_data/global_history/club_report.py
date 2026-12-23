@@ -62,7 +62,7 @@ def rows(con) -> list[dict]:
         for r in rs:
             heirs[item].append((r["relation"], r["club"], r["y0"], r["y1"]))
             heirs[r["club"]].append(("heir" if r["relation"] == "successor" else r["relation"], item, r["y0"], r["y1"]))
-    names = {q: n for q, n in con.execute("select qid, any_value(name) from team where qid is not null group by 1").fetchall()}
+    names = {q: n for q, n in con.execute("select qid, min(name) from team where qid is not null group by 1").fetchall()}
     out: dict[tuple[str, str], dict] = {}
     for t, item, comp, y, level, name, city, status, joined, tm, tname in con.execute("""select p.team_id, coalesce(p.item, t.qid), comp, y, level, p.name, p.city, p.status, p.joined, t.tm, t.name from participation p join team t using (team_id)
             order by p.team_id, y, comp""").fetchall():
@@ -166,7 +166,7 @@ def write_identities(con, rs: list[dict]) -> None:
            "Ogni attribuzione è reversibile: basta cambiare una riga di `data/history/club_spells.csv` e ricostruire.\n\n## Stato\n\n| Caso | Decisi | Aperti |\n|---|---|---|\n")]
     out += [f"| {t} | {n[k, 'DECIDED']} | {n[k, 'OPEN']} |\n" for k, t in KINDS.items()]
     out.append("\n## Decisioni prese a mano\n\n| Elemento delle fonti | Club di quelle stagioni | Dal | Al | Relazione | Motivo |\n|---|---|---|---|---|---|\n")
-    names = dict(con.execute("select qid, any_value(name) from team where qid is not null group by 1").fetchall())
+    names = dict(con.execute("select qid, min(name) from team where qid is not null group by 1").fetchall())
     out += [f"| {names.get(x['item'], x['item'])} | {names.get(x['other'], x['other'])} | {x['from']} | {x['to']} | {KINDS[x['kind']]} | {x['what'].replace('|', '/')} |\n" for x in xs if x["kind"] in ("successor", "same", "error")]
     out.append("\n## I casi aperti con più partite\n\nUna data di fondazione diversa dalla prima partita non prova un errore: spesso Wikidata porta l'anno della fusione o della rifondazione. Sono casi da guardare uno per uno.\n\n| Caso | Partite | Che cosa non torna |\n|---|---|---|\n")
     out += [f"| {KINDS[x['kind']]} | {x['matches'] or ''} | {x['what'].replace('|', '/')} |\n" for x in sorted((x for x in xs if x["state"] == "OPEN"), key=lambda x: -(x["matches"] or 0))[:40]]

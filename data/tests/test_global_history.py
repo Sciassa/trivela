@@ -1148,3 +1148,10 @@ def test_a_nameless_twin_joins_the_one_club_of_its_name_and_country(con):
     assert reconcile.by_name(con) == 0
     con.execute("update claim.match set comp = 'FRA.CUP', date = '1970-10-08' where key = '2'")                    # another country
     assert reconcile.by_name(con) == 0
+
+
+def test_a_club_with_only_a_number_takes_the_commonest_name_and_a_tie_is_always_broken_the_same_way(con):
+    store.bulk(con, "team", [{"team_id": "h", "kind": "club", "name": "tm:46337", "anchor": "transfermarkt"}, {"team_id": "a", "kind": "club", "name": "Known", "anchor": "transfermarkt"}])
+    fill(con, ("transfermarkt", "1", "h", "a", 1, 0, "1970-10-01", "none", []), ("transfermarkt", "2", "h", "a", 1, 0, "1970-10-08", "none", []))
+    con.execute("update claim.match set home_name = case key when '1' then 'Pineto Calcio' else 'ASD Pineto Calcio' end")
+    assert reconcile.named(con) == 1 and con.execute("select name from team order by team_id").fetchall() == [("Known",), ("ASD Pineto Calcio",)]

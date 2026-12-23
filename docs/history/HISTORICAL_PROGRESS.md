@@ -140,6 +140,7 @@ Ordine completo del lavoro in `GLOBAL_HISTORY_MASTER_PLAN.md`.
 | Con gli spettatori | 212.765 | 214.488 |
 
 - **Roma**: 1.186 partite del sito integrate; la formazione arriva anche a 70 avversarie su 81.
+- **Riproducibilità**: due ricostruzioni complete confrontate tabella per tabella; uguali, salvo dieci persone tolte in mezzo perché la voce collegata non era di un calciatore uomo. I pareggi fra grafie di un nome ora hanno un ordine fisso.
 - **Parità automatica** (`parity`): ogni ricostruzione è confrontata, edizione per edizione e fonte per fonte, con l'ultima accettata (`data/history/warehouse_baseline.json.gz`). I cali di questo giro sono spiegati uno per uno in `parity_exceptions.csv`: doppioni riuniti e discordanze nuove tra fonti.
 
 **Errori trovati e corretti**

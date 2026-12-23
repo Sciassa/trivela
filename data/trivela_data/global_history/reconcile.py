@@ -118,7 +118,7 @@ LANDS = {"ITA": "Italy", "ITX": "Italy", "ENG": "United Kingdom", "ENX": "United
 
 def named(con) -> int:
     """A club known only by a number («tm:7048», «Q1755918») takes the name its sources write most often."""
-    return con.execute("""update team t set name = x.n from (select id, mode(n) n from (select home_id id, home_name n from claim.match union all select away_id, away_name from claim.match)
+    return con.execute("""update team t set name = x.n from (select id, mode(n order by n) n from (select home_id id, home_name n from claim.match union all select away_id, away_name from claim.match)
             where not regexp_full_match(coalesce(n, ''), '(tm:|Q)?\\d*') group by 1) x where x.id = t.team_id and regexp_full_match(t.name, '(tm:|Q)\\d+')""").fetchall()[0][0]
 
 
