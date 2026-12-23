@@ -23,7 +23,7 @@ Obiettivo del proprietario: il database più completo possibile della storia del
 | H06 | Germania | Bundesliga quasi completa; da fare: campionato prima del 1963 |
 | H07 | Francia | risultati quasi completi; marcatori circa a metà |
 | H08 | Coppe europee | in gran parte presenti; buchi in Coppa delle Fiere, Coppa delle Coppe, Intertoto |
-| H09 | Mondiali, Europei, qualificazioni | fasi finali complete; qualificazioni con risultati e marcatori parziali |
+| H09 | Mondiali, Europei, qualificazioni | risultati e marcatori delle fasi finali completi, formazioni dei Mondiali quasi tutte, degli Europei solo dal 2008; qualificazioni con risultati e marcatori parziali |
 | H10 | Coppe nazionali | parziali: numero di partite attese ancora da stabilire per molte edizioni |
 | H11 | Stagione 2026/27 | disegno pronto (sotto), non attivato |
 | H12 | Identità e carriere | collegamento per gol e partite fatto; restano le persone note solo per nome |
@@ -33,7 +33,7 @@ Obiettivo del proprietario: il database più completo possibile della storia del
 
 ## Ordine del lavoro che segue
 
-1. **Formazioni.** È il buco più grande. Subito: le finali con le due formazioni (Wikipedia in tedesco e in inglese, circa 900 partite). Poi serve una fonte per i campionati: nessuna fonte libera raggiunta finora le dà prima del 2012.
+1. **Formazioni.** È il buco più grande. Subito: le finali con le due formazioni (Wikipedia in tedesco e in inglese, circa 900 partite) e il Mondiale per club 2000–2011 (openfootball, 67 partite). Poi serve una fonte per i campionati: prima del 2012 si è trovato solo il Manchester United. Due decisioni del proprietario ne sbloccano altre (`HISTORICAL_LICENSING.md`, punti 5 e 6).
 2. **Marcatori di Spagna e Francia** prima del 2008 e **coppe inglesi**.
 3. **Italia prima del 1929** (7.142 partite già lette dall'esame della fonte, da integrare).
 4. **Partite attese delle coppe**, edizione per edizione, dal regolamento e dal tabellone: senza, una coppa resta «non verificata».

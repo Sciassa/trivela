@@ -27,8 +27,8 @@ from .store import Register, bulk
 
 NEAR = 40                                     # days between two dates of one match (a postponement kept under the old date)
 # who is asked first when sources differ one against one on something other than the score
-PRIORITY = ("transfermarkt", "fjelstul_worldcup", "international_results", "wikipedia_it_clubs", "wikipedia_en_cups", "wikipedia_en_clubs",
-            "wikipedia_it_clubs_abroad", "wikipedia_fr_clubs", "wikipedia_en_grids", "fjelstul_england", "openfootball", "elvidge_england",      # names without an identity last
+PRIORITY = ("transfermarkt", "fjelstul_worldcup", "international_results", "wikipedia_it_clubs", "wikipedia_en_cups", "wikipedia_en_clubs", "openfootball_worldcup",
+            "wikipedia_it_clubs_abroad", "wikipedia_fr_clubs", "wikipedia_en_grids", "fjelstul_england", "openfootball", "elvidge_england", "mufc_dataset",      # names without an identity last
             "wikipedia_it_clubs_2", "wikipedia_en_clubs_2", "wikipedia_it_clubs_abroad_2", "wikipedia_fr_clubs_2")
 
 
@@ -72,22 +72,24 @@ HITS = {"name": 1, "wikidata": 3}             # matches needed to say that a clu
 def by_opponent(con, share: float = 0.9) -> int:
     """Clubs that are the same because they play the same matches: same competition, edition, day, side and score against the same known
     opponent. A club plays one match a day, so one match is enough for a mere name; two clubs that both have an identifier need three.
-    The weaker identifier becomes the stronger one, in every source; a club with two candidates is left alone. Returns the clubs joined."""
+    The weaker identifier becomes the stronger one, in every source; a club whose candidates play different
+    matches is left alone (candidates that play the same ones are one club under several names). Returns the clubs joined."""
     rows = con.execute("""with s as (
         select source_id s, comp, season, date d, 0 side, home_id id, away_id opp, hs f, a_s a from claim.match where hs is not null and date is not null
         union all select source_id, comp, season, date, 1, away_id, home_id, a_s, hs from claim.match where hs is not null and date is not null),
         c as (select s.*, t.anchor from s join team t on t.team_id = s.id where t.kind = 'club')
-        select a.id, a.anchor, b.id, b.anchor, count(distinct (a.d, a.opp)) from c a join c b on a.comp = b.comp and a.season = b.season and a.d = b.d and a.side = b.side and a.opp = b.opp and a.s <> b.s
+        select a.id, a.anchor, b.id, b.anchor, list(distinct a.d || a.opp) from c a join c b on a.comp = b.comp and a.season = b.season and a.d = b.d and a.side = b.side and a.opp = b.opp and a.s <> b.s
             and a.f = b.f and a.a = b.a and a.id <> b.id group by 1, 2, 3, 4""").fetchall()
     found: dict[str, list] = defaultdict(list)
-    for i, ia, b, ba, n in rows:
+    for i, ia, b, ba, played in rows:
         if ANCHORS[ia] < ANCHORS[ba] or (ia == ba == "name" and i > b):
-            found[i].append((n, b, ia))
+            found[i].append((set(played), b, ia, ANCHORS[ba]))
     join: dict[str, tuple[str, int]] = {}
     for i, xs in sorted(found.items()):
-        xs.sort(key=lambda x: (-x[0], x[1]))
-        if xs[0][0] >= HITS[xs[0][2]] and xs[0][0] >= share * sum(x[0] for x in xs):
-            join[i] = (xs[0][1], xs[0][0])
+        xs.sort(key=lambda x: (-len(x[0]), -x[3], x[1]))
+        n = len(xs[0][0])
+        if n >= HITS[xs[0][2]] and n >= share * len(set().union(*(x[0] for x in xs))):
+            join[i] = (xs[0][1], n)
     if not join:
         return 0
     last = {}
@@ -254,12 +256,12 @@ def run(con) -> dict[str, int]:
     con.execute("create temp table _link(source_id varchar, key varchar, match_id varchar)")
     bulk(con, "_link", link)
     con.execute("update claim.match m set match_id = l.match_id from _link l where l.source_id = m.source_id and l.key = m.key")
-    return {"claims": len(link), "in another edition": moved, "matches": len(out), "conflicts": len(conflicts), "people joined by their goals": by_goals(con), "by their national team": by_nation(con), "disputed scorers": scorers(con)}
+    return {"claims": len(link), "in another edition": moved, "matches": len(out), "conflicts": len(conflicts), "people joined by their goals": sum(by_goals(con) for _ in range(3)), "by their national team": by_nation(con), "disputed scorers": scorers(con)}
 
 
 def _same_name(xs: set[str], ys: set[str]) -> str | None:
     """`full` when a whole name agrees (two words or more; first and last word are enough), `surname` when the last word agrees and nothing
-    speaks against it (a bare surname, or the same initial)."""
+    speaks against it, `initial` when the first name is only its initial («B. Charlton»)."""
     got = None
     for x in xs:
         for y in ys:
@@ -268,15 +270,18 @@ def _same_name(xs: set[str], ys: set[str]) -> str | None:
                 continue
             if len(a) > 1 and len(b) > 1 and a[0] == b[0]:
                 return "full"
-            if len(a) == 1 or len(b) == 1 or (min(len(a[0]), len(b[0])) == 1 and a[0][0] == b[0][0]):
-                got = "surname"
+            if len(a) == 1 or len(b) == 1:
+                got = got or "surname"
+            elif min(len(a[0]), len(b[0])) == 1 and a[0][0] == b[0][0]:
+                got = "initial"
     return got
 
 
 def by_goals(con, share: float = 0.9) -> int:
     """People that a source knows only by name, joined to an identified person by what they did: a goal for the same side of the same match.
-    One goal with the whole name is enough, a bare surname needs two goals at the same minute; whoever has two candidates stays apart.
-    Returns the people joined."""
+    One goal with the whole name is enough, or with the initial and the surname at the same minute; a bare surname needs two
+    goals at the same minute; whoever has two candidates stays apart. Returns the people joined: a second pass finds those whose witness was
+    himself only a name in the first."""
     rows = con.execute("""with g as (select m.match_id, case when c.home_id = m.home_id then g.side else 1 - g.side end side, g.source_id, g.person_id, g.name, g.minute,
             p.name full_name, p.qid is null and p.tm is null weak from claim.goal g join claim.match c on c.source_id = g.source_id and c.key = g.key join match m on m.match_id = c.match_id
             join person p on p.person_id = g.person_id where g.kind is distinct from 'o')
@@ -292,8 +297,8 @@ def by_goals(con, share: float = 0.9) -> int:
     votes: dict[str, dict[str, dict[str, set]]] = defaultdict(lambda: defaultdict(lambda: {"full": set(), "surname": set()}))
     for a, an, af, b, bn, bf, mid, same_minute in rows:
         how = _same_name(names(an, af), names(bn, bf))
-        if how == "full" or (how == "surname" and same_minute):
-            votes[a][b][how].add(mid)
+        if how == "full" or (how and same_minute):
+            votes[a][b]["surname" if how == "surname" else "full"].add(mid)
     join = []
     for a, by in sorted(votes.items()):
         n = {b: len(v["full"] | v["surname"]) for b, v in by.items()}
@@ -392,7 +397,8 @@ def groups_split(claims: list[dict]) -> list[list[tuple[dict, bool]]]:
         c = m[0][0]
         for o in merged:
             p = o[0][0]
-            if (p["home_id"] != c["home_id"] and p["date"] and c["date"] and abs((p["date"] - c["date"]).days) <= 1
+            days = [next((x["date"] for x, _ in g if x["date"]), None) for g in (o, m)]
+            if (p["home_id"] != c["home_id"] and all(days) and abs((days[0] - days[1]).days) <= 1
                     and not ({x["source_id"] for x, _ in o} & {x["source_id"] for x, _ in m})):
                 o += [(x, not s) for x, s in m]
                 break

@@ -11,6 +11,8 @@ Regola: una licenza sul repository non dice da sola che i dati si possano ripubb
 | Fjelstul World Cup Database, English Football Database | CC BY-SA 4.0 | attribuzione, stessa licenza | pubblicabile |
 | openfootball, international_results | CC0 | nessuno | pubblicabile |
 | Transfermarkt datasets (dcaribou) | CC0 dichiarata dal dataset | attribuzione già presente | come oggi (SPEC §0.14): non si ripubblicano le tabelle grezze |
+| MUFC Historical Dataset (Manchester United, dal 1886) | CC BY 4.0; i fatti vengono da MUFCInfo, e l'autore riporta un permesso scritto del sito («as much as you want», con credito) | citare dataset e MUFCInfo | **da decidere**: la lettera non è pubblicata; intanto nel magazzino vale «solo verifica» |
+| openfootball, formazioni dei Mondiali 1930–1966 | CC0 dichiarata dal repository; origine delle formazioni non dichiarata | nessuno | pubblicabile, con riserva sull'origine |
 | English Football League Data (Elvidge) | CC BY 4.0 per la raccolta, con avvisi su fonti terze (ENFA, RSSSF e altre) | attribuzione | **da decidere** prima di pubblicare fatti che vengono solo da qui |
 
 ## Solo per verifica o scartate
@@ -31,3 +33,6 @@ Regola: una licenza sul repository non dice da sola che i dati si possano ripubb
 1. **Elvidge**: usare i fatti che vengono solo da lui (soprattutto marcatori inglesi)? Finché non c'è una decisione restano nel magazzino e fuori dai giochi. In `match.goal_source` si vede quali sono.
 2. **Voci italiane dei club tedeschi**: citano soprattutto weltfussball come riferimento. La licenza della voce è CC BY-SA e i singoli fatti non sono protetti; una serie completa che ricalchi una sola banca dati merita però una valutazione prima della pubblicazione.
 3. **Stessa licenza**: una release pubblica che unisce fatti da Wikipedia va distribuita come CC BY-SA 4.0, con l'elenco delle voci e delle revisioni (`document`).
+4. **MUFC Historical Dataset**: basta il permesso di MUFCInfo riportato dall'autore, o si chiede conferma al sito prima di pubblicare? È l'unica fonte aperta trovata con la formazione di un club in ogni partita prima del 2012.
+5. **Partite di Wikidata (CC0)**: circa 4.200 partite di qualificazione, 2.145 mondiali e 2.061 europee, con giocatori, marcatori e arbitro. La licenza è libera, ma il 98% delle voci porta un numero di partita Transfermarkt, e le poche fonti citate sono Transfermarkt: l'origine reale è probabilmente quella. Non sono integrate finché non c'è una decisione. Inoltre dicono chi è sceso in campo, senza distinguere titolari e subentrati.
+6. **Champions League 2003/04–2025/26** (Zenodo 20278613, CC BY 4.0 dichiarata): 2.998 partite, quasi tutte con le due formazioni, con identificativi Transfermarkt. Stessa domanda sull'origine: per ora solo verifica, non integrata.

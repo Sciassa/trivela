@@ -26,10 +26,15 @@ Il riferimento è un numero pubblicato altrove, scritto in `data/history/benchma
 | Cristiano Ronaldo | Liga | 311 | 311 | 311 | 0 | 0 | 0 | 0 | 2009/10…2017/18 |
 | Raúl | Liga | 228 | 170 | 169 | 0 | -58 | 59 | 139 | 1994/95…2009/10 |
 | Thierry Henry | Premier League | 175 | 176 | 171 | 0 | 1 | 4 | 6 | 1999/00…2011/12 |
-| Wayne Rooney | Premier League | 208 | 208 | 206 | 0 | 0 | 5 | 7 | 2002/03…2017/18 |
+| Wayne Rooney | Premier League | 208 | 208 | 208 | 0 | 0 | 0 | 0 | 2002/03…2017/18 |
 | Gerd Müller | Bundesliga | 365 | 364 | 364 | 1 | -1 | 0 | 0 | 1965/66…1978/79 |
 | Miroslav Klose | Mondiali | 16 | 16 | 16 | 0 | 0 | 0 | 0 | 2002…2014 |
 | Francesco Totti | nazionale: il riferimento comprende le amichevoli che il perimetro non ha | 9 | 8 | 8 | 0 | -1 | 0 | 0 | 2000…2006 |
+| Bobby Charlton | tutte le competizioni con il Manchester United | 249 | 248 | 248 | 0 | -1 | 3 | 12 | 1956/57…1972/73 |
+| George Best | tutte le competizioni con il Manchester United | 179 | 179 | 179 | 0 | 0 | 2 | 8 | 1963/64…1973/74 |
+| Denis Law | tutte le competizioni con il Manchester United | 237 | 237 | 237 | 0 | 0 | 2 | 8 | 1962/63…1972/73 |
+| Wayne Rooney | tutte le competizioni con il Manchester United | 253 | 252 | 252 | 1 | -1 | 0 | 0 | 2004/05…2016/17 |
+| Ryan Giggs | tutte le competizioni con il Manchester United | 168 | 169 | 166 | 1 | 1 | 1 | 1 | 1990/91…2012/13 |
 
 ## Presenze
 
@@ -40,6 +45,10 @@ Due misure diverse, mai sommate: le formazioni partita per partita e le tabelle 
 | Francesco Totti | tutte le competizioni con la Roma | 786 | 108 | 671 | 22 stagioni nelle tabelle |
 | Paolo Maldini | Serie A | 647 | 0 | 647 | 25 stagioni nelle tabelle |
 | Javier Zanetti | Serie A | 615 | 12 | 616 | 19 stagioni nelle tabelle |
+| Bobby Charlton | tutte le competizioni con il Manchester United | 758 | 758 | 0 | 0 stagioni nelle tabelle |
+| George Best | tutte le competizioni con il Manchester United | 470 | 470 | 0 | 0 stagioni nelle tabelle |
+| Ryan Giggs | tutte le competizioni con il Manchester United | 963 | 963 | 0 | 0 stagioni nelle tabelle |
+| Paul Scholes | tutte le competizioni con il Manchester United | 718 | 718 | 0 | 0 stagioni nelle tabelle |
 
 ## Controllo sulle tabelle stagionali
 
@@ -52,15 +61,15 @@ Giocatore × stagione × squadra con almeno un gol nella tabella della voce del 
 | FA Cup | 147 | 115 (78.2%) | 14 | 18 |
 | League Cup | 117 | 104 (88.9%) | 9 | 4 |
 | Premier League | 455 | 434 (95.4%) | 0 | 21 |
-| Copa del Rey | 768 | 540 (70.3%) | 30 | 198 |
+| Copa del Rey | 768 | 544 (70.8%) | 20 | 204 |
 | La Liga | 1868 | 1265 (67.7%) | 284 | 319 |
 | Supercopa de España | 58 | 58 (100.0%) | 0 | 0 |
 | Coppa delle Coppe | 432 | 393 (91.0%) | 8 | 31 |
 | Coppa dei Campioni | 388 | 355 (91.5%) | 0 | 33 |
-| Coppa delle Fiere | 274 | 226 (82.5%) | 7 | 41 |
+| Coppa delle Fiere | 274 | 228 (83.2%) | 7 | 39 |
 | Coppa Intertoto | 231 | 221 (95.7%) | 0 | 10 |
 | Supercoppa UEFA | 6 | 0 (0.0%) | 0 | 6 |
-| Coppa UEFA | 1608 | 1476 (91.8%) | 2 | 130 |
+| Coppa UEFA | 1608 | 1480 (92.0%) | 2 | 126 |
 | Champions League | 2256 | 2106 (93.4%) | 85 | 65 |
 | Conference League | 144 | 116 (80.6%) | 6 | 22 |
 | Europa League | 1205 | 1093 (90.7%) | 28 | 84 |
@@ -69,8 +78,8 @@ Giocatore × stagione × squadra con almeno un gol nella tabella della voce del 
 | Ligue 1 | 1443 | 1279 (88.6%) | 1 | 163 |
 | Coupe de la Ligue | 590 | 336 (56.9%) | 12 | 242 |
 | Trophée des champions | 26 | 26 (100.0%) | 0 | 0 |
-| Bundesliga | 13603 | 12851 (94.5%) | 3 | 749 |
-| DFB-Pokal | 8283 | 7084 (85.5%) | 30 | 1169 |
+| Bundesliga | 13603 | 12855 (94.5%) | 3 | 745 |
+| DFB-Pokal | 8283 | 7165 (86.5%) | 26 | 1092 |
 | Serie A | 15837 | 15328 (96.8%) | 158 | 351 |
 | Campionato italiano (prima del girone unico) | 410 | 269 (65.6%) | 5 | 136 |
 | Coppa Italia | 4464 | 4290 (96.1%) | 5 | 169 |

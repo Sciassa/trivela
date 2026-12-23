@@ -46,6 +46,31 @@
   },
   "version": "ca84241bb3eed854a1956a2fab442fe4daad40dd"
  },
+ "mufc_dataset": {
+  "files": {
+   "LICENSE": {
+    "sha256": "d557539df68e771cc1eedcc91d13f70fca930e508d11eedcafa4b15db49e3744",
+    "url": "https://raw.githubusercontent.com/jgib645/MUFC-Historical-Dataset/82d00276dea4f98d02115f891e15af87eeb22e5e/LICENSE"
+   },
+   "data/published/mufc_match_appearances.csv": {
+    "sha256": "35a049c9d74d1301439f2d1a19768902d9c706e6bef3fb08295fccd0e527b483",
+    "url": "https://raw.githubusercontent.com/jgib645/MUFC-Historical-Dataset/82d00276dea4f98d02115f891e15af87eeb22e5e/data/published/mufc_match_appearances.csv"
+   },
+   "data/published/mufc_matches.csv": {
+    "sha256": "b97a7db4f6d146c4959dd7457c339084a7f1cce408c6910aea04bf49f1e35c7d",
+    "url": "https://raw.githubusercontent.com/jgib645/MUFC-Historical-Dataset/82d00276dea4f98d02115f891e15af87eeb22e5e/data/published/mufc_matches.csv"
+   },
+   "data/published/mufc_players.csv": {
+    "sha256": "9aec8fac0e6720f5d70aa42b057301128f15a0d0798d81f8b183a1a53eb2da06",
+    "url": "https://raw.githubusercontent.com/jgib645/MUFC-Historical-Dataset/82d00276dea4f98d02115f891e15af87eeb22e5e/data/published/mufc_players.csv"
+   },
+   "docs/SOURCES_PERMISSIONS.md": {
+    "sha256": "3a1f3d9292494acb6a329141ce11d4f7562bb5daf9926e7b9236a7d753a91832",
+    "url": "https://raw.githubusercontent.com/jgib645/MUFC-Historical-Dataset/82d00276dea4f98d02115f891e15af87eeb22e5e/docs/SOURCES_PERMISSIONS.md"
+   }
+  },
+  "version": "82d00276dea4f98d02115f891e15af87eeb22e5e"
+ },
  "openfootball-champions-league": {
   "files": {
    "2011-12/cl.txt": {
@@ -703,5 +728,42 @@
    }
   },
   "version": "a2397b0ffd9cbbb609c77950f9e496de28f4db99"
+ },
+ "openfootball_worldcup": {
+  "files": {
+   "more/1930_full.txt": {
+    "sha256": "a07ed18d3ebed2dc0c9e6f33095e4744e3a5ce59f81125ccc6201019cf0216de",
+    "url": "https://raw.githubusercontent.com/openfootball/worldcup/25260b1d629c74ade80b5724b0b7e21cd1104458/more/1930_full.txt"
+   },
+   "more/1934_full.txt": {
+    "sha256": "04b85ff6b7d85ccad53fcd7084b1ed3895b6bd95c4a5ed97bf746aae0f315708",
+    "url": "https://raw.githubusercontent.com/openfootball/worldcup/25260b1d629c74ade80b5724b0b7e21cd1104458/more/1934_full.txt"
+   },
+   "more/1938_full.txt": {
+    "sha256": "13b5f8e5ee42acff139c2b784e3c1e5d7507d8fab830157487787d14adfcbb8a",
+    "url": "https://raw.githubusercontent.com/openfootball/worldcup/25260b1d629c74ade80b5724b0b7e21cd1104458/more/1938_full.txt"
+   },
+   "more/1950_full.txt": {
+    "sha256": "d05e245e9b626fd04f8c670d43b82c22624c7e3f9e3448b738bb9802c9c5eac8",
+    "url": "https://raw.githubusercontent.com/openfootball/worldcup/25260b1d629c74ade80b5724b0b7e21cd1104458/more/1950_full.txt"
+   },
+   "more/1954_full.txt": {
+    "sha256": "bdd389503cab3ad29050f86513accca94465f1337070cf00bf0d425fa56b3db0",
+    "url": "https://raw.githubusercontent.com/openfootball/worldcup/25260b1d629c74ade80b5724b0b7e21cd1104458/more/1954_full.txt"
+   },
+   "more/1958_full.txt": {
+    "sha256": "c613aa0f20a25961453a4b7df00cb39d08f4c25329a0cfb16984dea4496b96c2",
+    "url": "https://raw.githubusercontent.com/openfootball/worldcup/25260b1d629c74ade80b5724b0b7e21cd1104458/more/1958_full.txt"
+   },
+   "more/1962_full.txt": {
+    "sha256": "1859272c7968769263ab1776b41db95f1d094f34ce50fcc9e1a4f32b1849ab6b",
+    "url": "https://raw.githubusercontent.com/openfootball/worldcup/25260b1d629c74ade80b5724b0b7e21cd1104458/more/1962_full.txt"
+   },
+   "more/1966_full.txt": {
+    "sha256": "ed2e60669a90586c5ba8078d958e0c783c71dd8f3e5eb27287eaea5d5669bf2a",
+    "url": "https://raw.githubusercontent.com/openfootball/worldcup/25260b1d629c74ade80b5724b0b7e21cd1104458/more/1966_full.txt"
+   }
+  },
+  "version": "25260b1d629c74ade80b5724b0b7e21cd1104458"
  }
 }

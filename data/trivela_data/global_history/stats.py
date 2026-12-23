@@ -34,9 +34,11 @@ create or replace view v_gap as
     select team_id, comp, season, y, count(*) matches, count(*) filter (where f is null or f > coalesce(k.n, 0)) open_matches, sum(greatest(coalesce(f, 0) - coalesce(k.n, 0), 0)) nameless
     from t left join k using (match_id, team_id) group by all;
 create or replace view v_app as
+    with full_side as (select source_id, key, side from claim.lineup where role = 'start' group by all having count(*) = 11)
     select m.match_id, m.comp, m.season, m.y, case when l.side = 0 then c.home_id else c.away_id end team_id, l.person_id, l.role
     from match m join claim.lineup l on l.source_id || '|' || l.key = m.lineup_source join claim.match c on c.source_id = l.source_id and c.key = l.key
-    where m.status = 'played' and c.lineup_told = 'complete' and (l.role = 'start' or l.used);
+         join full_side f on f.source_id = l.source_id and f.key = l.key and f.side = l.side
+    where m.status = 'played' and (l.role = 'start' or l.used);
 create or replace view v_control as
     select s.comp, s.season, s.team_id, s.person_id, s.name, s.goals told, coalesce(g.goals, 0) counted, coalesce(p.open_matches, 0) open_matches, s.apps
     from claim.season_player s left join v_scored g using (comp, season, team_id, person_id) left join v_gap p using (comp, season, team_id) where s.goals is not null;
@@ -68,7 +70,7 @@ def total(con, person: str, comps: list[str] | None = None, team: str | None = N
 
 
 def appearances(con, person: str, comps: list[str] | None = None, team: str | None = None) -> dict:
-    """{lineups, tables}: from the line-ups (complete matches only) and from the season tables: two different measures, never added."""
+    """{lineups, tables}: from the line-ups (only sides with their eleven starters) and from the season tables: two different measures, never added."""
     where, args = "", []
     comps = comps or [*sorted(BY_CODE), *LOWER]                   # the competitions of the programme: no friendlies, war or minor tournaments
     if comps:

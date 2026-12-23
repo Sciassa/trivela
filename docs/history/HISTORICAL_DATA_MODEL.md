@@ -75,7 +75,7 @@ Nessun valore si media e nessun gol si aggiunge per far tornare un totale.
 | `SOURCE_UNAVAILABLE` | una fonte nota lo ha e da qui non si raggiunge (`coverage.UNREACHABLE`) |
 | `LICENSE_RESTRICTED` | lo abbiamo solo da fonti che servono per le verifiche e non si possono pubblicare |
 
-Domini misurati: risultato, data, marcatori, minuti, assist, formazioni, cambi, cartellini, arbitro, stadio, spettatori, allenatori, statistiche avanzate.
+Domini misurati: risultato, data, marcatori, minuti, assist, formazioni (delle due squadre, o di almeno una), cambi, cartellini, arbitro, stadio, spettatori, allenatori, statistiche avanzate.
 
 ## Viste statistiche (`stats.py`)
 
@@ -84,7 +84,7 @@ Domini misurati: risultato, data, marcatori, minuti, assist, formazioni, cambi, 
 | `v_goal` | ogni gol della dichiarazione scelta per la partita; `sure` se i marcatori danno il punteggio e nessun altro elenco completo dà quel gol a un altro | partite a tavolino, annullate o con punteggio conteso |
 | `v_scored` | gol di un giocatore per squadra ed edizione | autogol e rigori finali |
 | `v_gap` | partite di una squadra ed edizione con almeno un gol senza marcatore certo | |
-| `v_app` | giocatore sceso in campo (titolare o subentrato) | partite senza formazione completa |
+| `v_app` | giocatore sceso in campo (titolare o subentrato) | le squadre senza i loro undici titolari |
 | `v_control` | gol contati contro tabella stagionale della fonte | serve solo da controllo |
 
 Un totale è un numero solo se la sua finestra non ha partite aperte; altrimenti è «almeno N, con M partite aperte» (`stats.total`). A pari merito la posizione è la stessa.

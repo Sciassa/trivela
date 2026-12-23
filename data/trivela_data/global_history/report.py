@@ -20,7 +20,7 @@ from .coverage import DOMAINS
 from .store import DB, OUT
 
 DOCS = Path(__file__).resolve().parents[3] / "docs" / "history"
-IT = {"result": "risultati", "date": "date", "scorers": "marcatori", "goal_minutes": "minuti dei gol", "assists": "assist", "lineups": "formazioni", "substitutions": "cambi", "cards": "cartellini",
+IT = {"result": "risultati", "date": "date", "scorers": "marcatori", "goal_minutes": "minuti dei gol", "assists": "assist", "lineups": "formazioni", "lineup_one_side": "almeno una formazione", "substitutions": "cambi", "cards": "cartellini",
       "referee": "arbitro", "venue": "stadio", "attendance": "spettatori", "coaches": "allenatori", "advanced": "statistiche avanzate"}
 AUTO = "<!-- generato da `python -m trivela_data.global_history report`: non modificare a mano -->\n\n"
 

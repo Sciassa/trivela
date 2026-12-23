@@ -315,7 +315,7 @@ def test_a_name_becomes_the_person_who_scored_that_goal(con):
 
 def test_a_surname_alone_needs_two_goals_at_the_same_minute():
     same = reconcile._same_name
-    assert same({"wayne rooney"}, {"rooney", "wayne rooney"}) == "full" and same({"rooney"}, {"wayne rooney"}) == "surname" and same({"w rooney"}, {"wayne rooney"}) == "surname"
+    assert same({"wayne rooney"}, {"rooney", "wayne rooney"}) == "full" and same({"rooney"}, {"wayne rooney"}) == "surname" and same({"w rooney"}, {"wayne rooney"}) == "initial"
     assert same({"john smith"}, {"alan smith"}) is None and same({"smith"}, {"smithson"}) is None
 
 
@@ -363,3 +363,60 @@ def test_a_line_without_a_day_is_the_dated_match_told_again_but_another_day_is_a
     fill(con, ("elvidge_england", "1", "h", "a", 1, 1, "1997-01-25", "none", []), ("elvidge_england", "2", "h", "a", 1, 1, None, "none", []), ("elvidge_england", "3", "h", "a", 1, 1, "1997-02-04", "none", []))
     con.execute("update claim.match set comp = 'ENG.FAC', season = '1996/97'")
     assert reconcile.run(con)["matches"] == 2
+
+
+def test_the_scorers_of_the_united_archive_are_read_as_written():
+    from trivela_data.global_history.readers.united import goals
+
+    assert goals("Rasmus Hojlund 49', Casemiro 88', 90'+5") == [("Rasmus Hojlund", 49, None, ""), ("Casemiro", 88, None, ""), ("Casemiro", 90, 5, "")]
+    assert goals("*Christian Eriksen 1', Phil Jones 28' (o.g.)") == [("Christian Eriksen", 1, None, ""), ("Phil Jones", 28, None, "o")]
+    assert goals("Eddie Shimwell 70' (pen) William McIntosh 74', Harry Johnson ??'") == [("Eddie Shimwell", 70, None, "p"), ("William McIntosh", 74, None, ""), ("Harry Johnson", None, None, "")]
+    assert goals("Jack Rowley (4), Jack Smith (2), John O'Shea 61'") == [("Jack Rowley", None, None, "")] * 4 + [("Jack Smith", None, None, "")] * 2 + [("John O'Shea", 61, None, "")]
+    assert goals("") == [] and goals("56', Smith 60'") is None
+
+
+def test_a_line_up_of_one_side_counts_for_its_players_and_never_as_the_line_ups_of_the_match(con):
+    fill(con, ("mufc_dataset", "1", "h", "a", 0, 0, "1970-10-01", "complete", []))
+    con.execute("update claim.match set lineup_told = 'partial'")
+    con.execute("insert into claim.lineup(source_id, key, side, person_id, name, role, used) select 'mufc_dataset', '1', 0, 'p' || i, 'x', 'start', true from range(11) t(i)")
+    reconcile.run(con)
+    stats.install(con)
+    assert con.execute("select count(*) from v_app").fetchone() == (11,)
+    con.execute("delete from claim.lineup where person_id = 'p3'")
+    assert con.execute("select count(*) from v_app").fetchone() == (0,)
+
+
+def test_the_elevens_of_an_early_world_cup_are_read_and_named_only_inside_the_squad():
+    from trivela_data.global_history.readers.early_world_cups import in_squad, parse
+
+    text = """Sat Jun 4 17:00 UTC+2 @ Parc des Princes, Paris
+  Switzerland v USA  1-1 a.e.t.
+     (Andre ABEGGLEN 43'; Josef GAUCHEL 29')
+
+Switzerland: Willy HUBER - August LEHMANN, Severino MINELLI [c] - Ernst LOERTSCHER,
+      Hermann SPRINGER [R 96']
+USA: Rudolf RAFTL -
+      Paul JANES
+
+Refs: Jean LANGENUS (BEL), Paul MARENCO (FRA)
+"""
+    (m,) = parse(text, 1938)
+    assert (m["score"], m["referee"], m["venue"], str(m["date"])) == ((1, 1), "Jean Langenus", "Parc des Princes, Paris", "1938-06-04")
+    assert m["line"] == {"Switzerland": [("Willy HUBER", False), ("August LEHMANN", False), ("Severino MINELLI", True), ("Ernst LOERTSCHER", False), ("Hermann SPRINGER", False)], "United States": [("Rudolf RAFTL", False), ("Paul JANES", False)]}
+    squad = {"a": "Ernst Lörtscher", "b": "Fritz Walter", "c": "Ottmar Walter", "d": "Jan Van den Bosch"}
+    assert [in_squad(n, squad) for n in ("Ernst LOERTSCHER", "Fritz WALTER", "K. WALTER", "Poly VAN DEN BOSCH", "Hans MAI")] == ["a", "b", None, "d", None]
+
+
+def test_an_initial_and_the_same_minute_are_enough_and_a_bare_surname_is_not():
+    assert [reconcile._same_name({a}, {b}) for a, b in (("b charlton", "bobby charlton"), ("j charlton", "bobby charlton"), ("charlton", "bobby charlton"), ("bobby charlton", "bobby charlton"))] == ["initial", None, "surname", "full"]
+
+
+def test_three_spellings_of_one_club_become_one_and_a_side_written_the_other_way_round_is_found_past_a_missing_day(con):
+    fill(con, ("elvidge_england", "1", "united", "vor1", 3, 1, "1965-12-01", "none", []), ("wikipedia_en_cups", "1", "united", "vor2", 3, 1, "1965-12-01", "none", []), ("mufc_dataset", "1", "united", "vor3", 3, 1, "1965-12-01", "none", []))
+    con.execute("insert into team(team_id, name, kind, anchor) values ('united', 'United', 'club', 'transfermarkt'), ('vor1', 'A', 'club', 'name'), ('vor2', 'B', 'club', 'wikidata'), ('vor3', 'C', 'club', 'name')")
+    reconcile.by_opponent(con)
+    assert {r[0] for r in con.execute("select away_id from claim.match").fetchall()} == {"vor2"}
+    a = {"source_id": "wikipedia_en_clubs", "key": "1", "home_id": "l", "away_id": "m", "date": None, "hs": 1, "a_s": 1, "goals_told": "none"}
+    b = a | {"source_id": "elvidge_england", "date": date(1990, 8, 18)}
+    c = a | {"source_id": "mufc_dataset", "home_id": "m", "away_id": "l", "date": date(1990, 8, 18)}
+    assert len(reconcile.groups_split([a, b, c])) == 1

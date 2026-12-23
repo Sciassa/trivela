@@ -6,7 +6,7 @@ Il conteggio per edizione e dominio è in `HISTORICAL_COVERAGE_MATRIX.csv`, il r
 
 | Lacuna | Dove | Fonti esaminate | Causa | Che cosa la chiuderebbe |
 |---|---|---|---|---|
-| **Formazioni dei campionati prima del 2012** | tutti i Paesi | Wikipedia it, en, fr, de, es (zero formazioni nei 79.159 riquadri italiani; circa 1.900 partite francesi, quasi tutte del Saint-Étienne), openfootball, footballcsv, archivi su GitHub | nessuna fonte libera raggiunta le contiene | siti ufficiali o archivi con permesso scritto; giornali digitalizzati; ENFA per l'Inghilterra (a pagamento) |
+| **Formazioni dei campionati prima del 2012** | tutti i Paesi; unica eccezione trovata, il Manchester United (solo la sua squadra, solo verifica) | Wikipedia it, en, fr, de, es (zero formazioni nei 79.159 riquadri italiani; circa 1.900 partite francesi, quasi tutte del Saint-Étienne), openfootball, footballcsv, archivi su GitHub | nessuna fonte libera raggiunta le contiene; esaminate anche le raccolte di dati accademiche (Zenodo, Figshare, Hugging Face; Dryad, Mendeley e Kaggle solo in parte) | siti ufficiali o archivi con permesso scritto; giornali digitalizzati; ENFA per l'Inghilterra (a pagamento) |
 | **Marcatori di Liga e Division 1 prima del 2008** | circa metà delle partite | articoli di stagione dei club in quattro lingue | solo i club grandi hanno la stagione partita per partita | ca.wikipedia.org (Barcellona, Espanyol), RSSSF solo come verifica |
 | **Marcatori della First Division** | la maggior parte delle partite 1888–1992 | Elvidge, articoli dei club | gli articoli completi sono pochi prima del 1960 | altri articoli in inglese, archivi ufficiali |
 | **Date di Liga e Division 1** | circa metà delle partite | griglie di Wikipedia (danno il risultato, non il giorno) | la griglia non ha date | calendari di openfootball dove esistono; articoli dei club |
@@ -37,6 +37,9 @@ Nessun gol è stato aggiunto per far tornare un totale.
 | Nordahl | 224 | 225 | Milan–Como 1-1 (18/9/1949), Torino–Milan 1-4 (29/11/1953), Milan–Lazio 3-0 (26/12/1954), Genoa–Roma 4-2 (23/2/1958) | le voci delle due squadre si contraddicono: in due partite l'altra versione gli toglie un gol, in due glielo dà | partite alta; quali versioni siano giuste resta aperto |
 | Del Piero | 289 | 290 | tra le candidate, la partita aperta | un gol senza marcatore certo in una partita con tre gol senza nome. Il totale precedente (291) contava due volte i due gol della Supercoppa UEFA 1996 | da studiare |
 | Henry | 176 | 175 | probabile: Arsenal–Blackburn 7-1, 4/2/2012, settimo gol | tre fonti lo danno a Henry; il totale ufficiale più basso di uno fa pensare a un autogol assegnato dopo. Nessuna fonte letta lo conferma | bassa |
+| Rooney (Manchester United) | 252 | 253 | Aston Villa–Manchester United 0-2, 5/1/2008 | la voce della stagione dà un gol a un altro, l'archivio dello United lo dà a Rooney e il suo totale fa 253 | alta |
+| Giggs | 169 | 168 | United–Olympiakos 4-0 (1/10/2002), United–Charlton 2-0 (20/11/2004), Arsenal–United 2-4 (1/2/2005) | tre partite con un marcatore diverso tra Wikipedia e l'archivio dello United, il cui totale fa 168 | alta |
+| Charlton (Manchester United) | 248 | 249 | tre partite aperte; due dei gol contati sono nella Coppa Anglo-Italiana 1973, che il totale ufficiale non comprende | quindi mancano tre gol, non uno: nell'archivio dello United ci sono tutti e fa 249 | alta |
 | Gerd Müller | 364 | 365 | un gol del 1965/66: la tabella della voce ne dà 15, i tabellini 14 | fonti divise anche per 1972/73 e 1978/79 | partita da individuare |
 | Messi | 466 | 474 | partite con risultato ma senza marcatori | sette partite aperte con undici gol senza nome | alta |
 | Raúl | 170 | 228 | come sopra | 59 partite aperte con 139 gol senza nome | alta |
@@ -55,3 +58,4 @@ Tornano esatti: Totti 307, Pruzzo 138, Džeko 119, Manfredini 104, Balbo 87, Del
 - Collegamenti che portano a una donna o a un omonimo: `not_men.json`, controllo su `P21`.
 - Transfermarkt etichetta la League Cup 2023/24 come 2022/23 (e l'inizio del 2024/25 come 2023/24): 153 partite. Le altre fonti decidono l'edizione. Nessuna domanda pubblicata cita questa coppa.
 - La stessa partita sotto due edizioni o due coppe (Supercoppa UEFA 1996 giocata nel 1997, Supercoppa tedesca sotto «Coppa di Germania»): stessa coppia, stesso giorno e stesso risultato sono una partita sola, e la voce dell'edizione ne decide il nome (`reconcile.one_day`).
+- FA Cup 1956/57, terzo turno: Elvidge scrive «Hereford United–Manchester United 3-4», l'archivio dello United «Hartlepools United». Restano due partite finché una terza fonte non decide.

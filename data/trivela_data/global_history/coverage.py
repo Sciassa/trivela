@@ -25,6 +25,7 @@ DOMAINS = {
     "goal_minutes": "m.goal_state = 'complete' and coalesce(g.nominute, 0) = 0",
     "assists": "coalesce(g.assists, 0) > 0 or (m.hs + m.a_s = 0 and g2.has)",
     "lineups": "m.lineup_source is not null and coalesce(l.starts, 0) = 22",
+    "lineup_one_side": "m.lineup_source is not null and coalesce(l.one, false)",
     "substitutions": "coalesce(l.subs, false)",
     "cards": "m.card_source is not null",
     "referee": "m.referee is not null",
@@ -39,6 +40,9 @@ FIRST = {"cards": 1970, "substitutions": 1965}
 NOT_RECORDED: dict[tuple[str, str, int, int], str] = {}
 UNREACHABLE: dict[tuple[str, str, int, int], str] = {}
 
+# a fact may be published when the source it comes from may: the claim chosen for the goals and for the line-up, any source for the rest
+PUB = {"scorers": "pub_g", "goal_minutes": "pub_g", "lineups": "pub_l", "lineup_one_side": "pub_l", "substitutions": "pub_l"}
+
 SCHEMA = """
 create or replace table coverage(comp varchar, name varchar, family varchar, season varchar, y integer, domain varchar, expected integer, basis varchar, acquired integer,
     complete integer, incomplete integer, conflicting integer, unidentified integer, pct double, state varchar, sources varchar, publishable integer, note varchar);
@@ -50,13 +54,14 @@ def run(con) -> int:
     con.execute("""create or replace temp table _g as select source_id || '|' || key k, count(*) filter (where minute is null) nominute, count(assist_id) + count(assist_name) assists,
         count(*) filter (where p.anchor is null or p.anchor not in ('transfermarkt', 'wikidata', 'manita')) unid from claim.goal g left join person p using (person_id) group by 1""")
     con.execute("create or replace temp table _as as select distinct source_id s, true as has from claim.goal where assist_id is not null or assist_name is not null")
-    con.execute("""create or replace temp table _l as select source_id || '|' || key k, count(*) filter (where role = 'start') starts, bool_or(role = 'bench' and used) or bool_or(off_min is not null) subs,
+    con.execute("""create or replace temp table _l as select source_id || '|' || key k, count(*) filter (where role = 'start') starts, count(*) filter (where role = 'start' and side = 0) = 11 or count(*) filter (where role = 'start' and side = 1) = 11 one, bool_or(role = 'bench' and used) or bool_or(off_min is not null) subs,
         count(*) filter (where p.anchor is null or p.anchor not in ('transfermarkt', 'wikidata', 'manita')) unid from claim.lineup l left join person p using (person_id) group by 1""")
     con.execute("""create or replace temp table _x as select match_id, bool_or(coach_h is not null and coach_a is not null) coach, bool_or(s.k is not null) stats, string_agg(distinct source_id, ' ' order by source_id) srcs
         from claim.match m left join (select distinct source_id || '|' || key k from claim.stat) s on s.k = m.source_id || '|' || m.key group by 1""")
     con.execute("""create or replace temp table _c as select match_id, bool_or(field = 'score' and decision = 'open') score, bool_or(field = 'date') as date from conflict group by 1""")
     flags = ", ".join(f"coalesce({sql}, false) as {d}" for d, sql in DOMAINS.items())
-    con.execute(f"""create or replace temp table _f as select m.comp, m.season, m.match_id, m.publishable, x.srcs, coalesce(c.score, false) c_score, coalesce(c.date, false) c_date,
+    con.execute(f"""create or replace temp table _f as select m.comp, m.season, m.match_id, m.publishable, split_part(m.goal_source, '|', 1) in (select source_id from source where verdict = 'publishable') pub_g,
+        split_part(m.lineup_source, '|', 1) in (select source_id from source where verdict = 'publishable') pub_l, x.srcs, coalesce(c.score, false) c_score, coalesce(c.date, false) c_date,
         coalesce(g.unid, 0) u_g, coalesce(l.unid, 0) u_l, m.goal_state = 'incomplete' part_g, {flags}
         from match m left join _g g on g.k = m.goal_source left join _l l on l.k = m.lineup_source left join _x x using (match_id) left join _c c using (match_id)
         left join _as g2 on g2.s = split_part(m.goal_source, '|', 1) where m.status is distinct from 'void'""")
@@ -64,9 +69,9 @@ def run(con) -> int:
     rows = []
     for d in DOMAINS:
         conf = {"result": "c_score", "date": "c_date"}.get(d, "false")
-        unid = {"scorers": "u_g", "goal_minutes": "u_g", "lineups": "u_l"}.get(d, "0")
+        unid = {"scorers": "u_g", "goal_minutes": "u_g", "lineups": "u_l", "lineup_one_side": "u_l"}.get(d, "0")
         got = {(r[0], r[1]): r[2:] for r in con.execute(f"""select comp, season, count(*), count(*) filter (where {d}), count(*) filter (where {conf}), sum({unid}),
-            count(*) filter (where {d} and publishable), list_sort(list_distinct(flatten(list(string_split(srcs, ' '))))), {'count(*) filter (where part_g)' if d == 'scorers' else '0'}
+            count(*) filter (where {d} and {PUB.get(d, 'publishable')}), list_sort(list_distinct(flatten(list(string_split(srcs, ' '))))), {'count(*) filter (where part_g)' if d == 'scorers' else '0'}
             from _f group by 1, 2""").fetchall()}
         for c, s in sorted(set(ed) | set(got)):
             if c not in comps.BY_CODE:
