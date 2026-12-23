@@ -49,7 +49,9 @@ def edition(title: str) -> tuple[str, int] | None:
         return None
     y = int(m.group(1))
     if "final" in title.lower() and not m.group(2) and comp not in comps.YEARLY and comps.BY_CODE[comp].cls not in ("supercup",) and comp != "GER.CH":
-        y -= 1                                         # «1956 European Cup Final» closes 1955/56
+        y -= 0 if "tschammer" in title.lower() else 1  # «1956 European Cup Final» closes 1955/56; the Tschammerpokal ran from summer to winter
+    if comp == "GER.CH" and not m.group(2):
+        y -= 1                                         # «1903 German football championship» was played in the spring that closes 1902/03
     if comp == "EUR.EC" and y >= 1992:
         return None
     return comp, y

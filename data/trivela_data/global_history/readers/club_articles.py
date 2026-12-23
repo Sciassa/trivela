@@ -26,8 +26,8 @@ from ..store import Batch, Register
 from ..wiki import Items, Pages
 from . import cup_articles as cup
 
-LANGS = ("en", "it", "fr")
-SOURCES = {"en": "wikipedia_en_clubs", "it": "wikipedia_it_clubs_abroad", "fr": "wikipedia_fr_clubs"}
+LANGS = ("en", "it", "fr", "ca")
+SOURCES = {"en": "wikipedia_en_clubs", "it": "wikipedia_it_clubs_abroad", "fr": "wikipedia_fr_clubs", "ca": "wikipedia_ca_clubs"}
 REJECT = 3
 GRIDS = {"ENG.D1", "ENG.PL", "ENX.2", "ENX.3", "ENX.4", "ESP.L", "FRA.D1", "FRA.L1", "GER.BL", "ITA.A"}
 LEAGUE_OF = {"Monaco": "France", "Andorra": "Spain"}      # clubs that play in the league of another country
@@ -50,12 +50,21 @@ CUP: tuple[tuple[str, str], ...] = (
 LEAGUE = re.compile(r"liga|ligue 1|ligue 2|division|championnat|primera|segunda|premier league|bundesliga|championship|\bleague\b|campionato|girone d|girone di (andata|ritorno)|serie a"
                     r"|matchs? (aller|retour)|matches (aller|retour)|journée|matchday|\bround \d|\bj\d", re.IGNORECASE)
 TITLE = {"en": re.compile(r"^(\d{4})(?:[–-]\d{2,4})?(?: in)? (.+?) season$"), "fr": re.compile(r"^Saison (\d{4})(?:-\d{2,4})? (?:du |de la |de l'|de l’|des |de |d')(.+)$"),
-         "it": re.compile(r"^(.+?) (\d{4})(?:-\d{2,4})?$")}
+         "it": re.compile(r"^(.+?) (\d{4})(?:-\d{2,4})?$"), "ca": re.compile(r"^Temporada (\d{4})(?:-\d{2,4})? (?:del |de la |de l'|de )(.+)$")}
+# Catalan headings, closest first. A heading that names nothing here («Resultats», «Fase final») leaves the question open: the match counts only
+# when another source has it with the same clubs and the same score.
+CA: tuple[tuple[str, str | None], ...] = (
+    (r"supercopa d'europa", "EUR.SC"), (r"recopa", "EUR.CWC"), (r"lliga europa", "EUR.UEL"), (r"copa de la uefa", "EUR.UC"), (r"copa de (les )?fires", "EUR.FC"),
+    (r"lliga de campions|^champions|copa d'europa", "EUR.UCL"), (r"mundial de clubs", "WOR.CWC"), (r"intercontinental", "WOR.IC"), (r"supercopa (d'espanya|espanyola)|^supercopa$", "ESP.SC"),
+    (r"^copa( del rei)?$|campionat d'espanya", "ESP.CUP"), (r"catal|mediterr|amistos|gamper|trofeu|torneig|concurs|medalla|exposici|supercopa|copa|reserv|gira\b|pretemporada", None), (r"^(la )?lliga$|resultats a la liga", "league"),
+)
+CA_MONTHS = {"gener": "January", "febrer": "February", "març": "March", "abril": "April", "maig": "May", "juny": "June", "juliol": "July", "agost": "August", "setembre": "September", "octubre": "October",
+             "novembre": "November", "desembre": "December"}
 
 
 def subject(lang: str, title: str) -> tuple[str, int] | None:
     """(club as the title names it, first year); None for an article of another kind."""
-    if re.search(r"women|femen|fémin|femminile|ladies|rugby|basket|reserves|\bB season| B$|under|youth", title, re.IGNORECASE):
+    if re.search(r"women|feme|fémin|femminile|ladies|rugby|basket|reserves|\bB season| B$|under|youth", title, re.IGNORECASE):
         return None
     m = TITLE[lang].match(title)
     if not m:
@@ -74,6 +83,55 @@ def classify(heads: list[str], round_: str | None) -> str | None:
                 return code
         if LEAGUE.search(t):
             return "league"
+    return "?"
+
+
+def catalan(text: str) -> str:
+    """The boxes of a Catalan article written as the English ones: names of the fields, dates, «gol» with a = own goal and p = penalty."""
+    t = re.sub(r"\{\{\s*futbol ?box (?:plegable|collapsible)", "{{football box collapsible", text, flags=re.IGNORECASE)
+    t = re.sub(r"\[\[\s*(?:fitxer|imatge|file|image)\s*:[^\[\]]*\]\]\|?", "", t, flags=re.IGNORECASE)
+    t = re.sub(r"(\|\s*)gols([12])(\s*=)", r"\1goals\2\3", t)
+    t = re.sub(r"\{\{\s*data inici\s*\|", "{{start date|", t, flags=re.IGNORECASE)
+    t = re.sub(r"(\|\s*date\s*=\s*\d{1,2})\s+(?:de |d')?([a-zç]+)(?: de(?:l)?)?\s+(\d{4})", lambda m: f"{m[1]} {CA_MONTHS.get(m[2].lower(), m[2])} {m[3]}", t, flags=re.IGNORECASE)
+    t = re.sub(r"\(?\s*\[\[\s*autogol[^\]]*(?:\]\]|(?=\)))\s*\)?", " (og) ", t, flags=re.IGNORECASE)
+
+    def gol(m: re.Match) -> str:
+        z = [("o.g." if re.fullmatch(r"a|p\.?p\.?|\(og\)", x.strip()) else "pen." if re.fullmatch(r"p|pen\.?", x.strip(), re.IGNORECASE) else x) for x in (m[1] or "").split("|")[1:]]
+        return "{{goal" + "".join("|" + x for x in z) + "}}"
+
+    t = re.sub(r"\{\{\s*gol\s*((?:\|[^{}|]*)*)\}\}", gol, t, flags=re.IGNORECASE)
+    # «{{goal|73}} [[Martínez]]»: the only man of the line is written after his goals
+    return re.sub(r"(?<=[=>\n])(\s*)((?:\{\{goal[^{}]*\}\}\s*(?:\(og\)\s*)?)+)(\[\[[^\[\]]+\]\]|[^\[\]{}<>|\n(]+)(?=\s*(?:\(og\)\s*)?(?:<br|\n|$))", r"\1\3 \2", t)
+
+
+def settle(data: list[tuple[tuple, list[dict]]]) -> Counter:
+    """Until 1957 the Catalan articles write «pp» (own goal) beside men who score for their own side, Samitier or Zarra: a penalty written wrong.
+    Who scores for that side elsewhere in these articles scored this one too, how is not said; for the others the goal is left out and the
+    match is incomplete."""
+    did: set[tuple] = set()
+    side = lambda m, s: m[("home", "away")[s]] or m[("home_name", "away_name")[s]]
+    for _a, ms in data:
+        did |= {(g["link"] or g["name"], side(m, s)) for m in ms for s in (0, 1) for g in m["goals"][s] if g["kind"] != "o"}
+    out: Counter = Counter()
+    for a, ms in data:
+        for m in ms if a[3] <= 1957 else ():
+            for s in (0, 1):
+                for g in [g for g in m["goals"][s] if g["kind"] == "o"]:
+                    if (g["link"] or g["name"], side(m, s)) in did:
+                        g["kind"] = ""
+                        out["own goals that are not"] += 1
+                    else:
+                        m["goals"][s].remove(g)
+                        m["ok"] = False
+                        out["own goals left out"] += 1
+    return out
+
+
+def classify_ca(heads: list[str], round_: str | None) -> str | None:
+    for h in [round_ or "", *reversed(heads)]:
+        for rx, code in CA:
+            if re.search(rx, h.strip(), re.IGNORECASE):
+                return code
     return "?"
 
 
@@ -161,6 +219,7 @@ def read(job: tuple[str, str, int, str]) -> list[dict]:
     if lang == "it":
         found = incontri(text)
     else:
+        text = catalan(text) if lang == "ca" else text
         found = feuilles(text, y0) if lang == "fr" else cup.parse(text)[0]
         hs = headings(re.sub(r"<!--.*?-->", "", text, flags=re.DOTALL))
         for m in found:
@@ -168,7 +227,7 @@ def read(job: tuple[str, str, int, str]) -> list[dict]:
     known = names(text)
     out = []
     for m in found:
-        code = classify(m["heads"], m["round"])
+        code = (classify_ca if lang == "ca" else classify)(m["heads"], m["round"])
         if code is None or not m["score"]:
             continue
         for g in (g for side in m["goals"] for g in side):
@@ -202,15 +261,19 @@ def load(con, reg: Register) -> dict:
     for comp, season, h, a, hs, as_ in con.execute("select comp, season, home_id, away_id, hs, a_s from claim.match where source_id in ('wikipedia_en_grids', 'elvidge_england') and hs is not null").fetchall():
         if comp in GRIDS:
             grid[season, h, a].add((comp, hs, as_))
-    return {lang: load_lang(con, reg, lang, grid) for lang in LANGS if Pages(f"club_seasons_{lang}", lang).refs}
+    cups: dict[tuple, set[tuple[str, int, int]]] = defaultdict(set)      # the cup matches others tell, for the articles that do not name the competition
+    for comp, season, h, a, hs, as_ in con.execute("select comp, season, home_id, away_id, hs, a_s from claim.match where hs is not null and source_id not like 'wikipedia_ca%' and (comp like 'ESP.%' or comp like 'EUR.%') and comp <> 'ESP.L'").fetchall():
+        cups[season, h, a].add((comp, hs, as_))
+    return {lang: load_lang(con, reg, lang, grid, cups if lang == "ca" else {}) for lang in LANGS if Pages(f"club_seasons_{lang}", lang).refs}
 
 
-def load_lang(con, reg: Register, lang: str, grid: dict) -> dict:
+def load_lang(con, reg: Register, lang: str, grid: dict, known_cups: dict) -> dict:
     items, src = Items(lang), SOURCES[lang]
     b, second = Batch(src), Batch(src + "_2")
     for d in Pages(f"club_seasons_{lang}", lang).documents(src):
         b.docs[d["doc"]] = d
     data = read_all(lang)
+    stats: Counter = settle(data) if lang == "ca" else Counter()
     labels: dict[str, Counter] = defaultdict(Counter)
     for _a, ms in data:
         for m in ms:
@@ -234,7 +297,6 @@ def load_lang(con, reg: Register, lang: str, grid: dict) -> dict:
             ids[k] = reg.team(name=name or article, qid=q, tm=x.get("tm"), key=f"{lang}:{article or name}", country=x.get("country"))
         return ids[k]
 
-    stats: Counter = Counter()
     seen: dict[tuple, list[dict]] = defaultdict(list)
     for (asked, _final, club, y), ms in data:
         q = clubs.linked(items.get(club), club, None, None, src)
@@ -247,6 +309,12 @@ def load_lang(con, reg: Register, lang: str, grid: dict) -> dict:
             if m["comp"] in ("league", "?"):
                 h, a = team(m["home"], m["home_name"], country), team(m["away"], m["away_name"], country)
                 known = grid.get((season, h, a))
+                if m["comp"] == "?" and not any(x[1:] == tuple(m["score"]) for x in known or ()):
+                    told = {x[0] for x in known_cups.get((season, h, a), ()) if x[1:] == tuple(m["score"])}
+                    if len(told) == 1:
+                        cups.append({**m, "comp": next(iter(told)), "h": h, "a": a})
+                        stats["named by another source"] += 1
+                        continue
                 if not known:
                     stats["not in a grid"] += 1
                     continue

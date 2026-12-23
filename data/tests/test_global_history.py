@@ -9,10 +9,13 @@ import pytest
 from trivela_data.global_history import build, clubs, comps, coverage, openligadb, people, reconcile, stats, store
 from trivela_data.global_history.clubs import core, norm
 from trivela_data.global_history.readers import (
+    asroma,
     club_articles,
+    club_world_cup,
     cup_articles,
     england,
     finals,
+    german_articles,
     italy_before,
     itwiki_seasons,
     league_grids,
@@ -614,3 +617,178 @@ def test_a_match_without_an_opponent_is_dropped(con):
     fill(con, ("wikipedia_en_clubs", "1", "h", "a", 0, 5, "2026-08-24", "none", []), ("wikipedia_en_clubs", "2", "h", "b", 1, 0, "2026-09-24", "none", []), ("transfermarkt", "3", "h", "a", 0, 5, "2026-08-24", "none", []))
     con.execute("update claim.match set home_name = 'H', away_name = case when key = '2' then 'B' else ' ' end")
     assert build.nameless(con) == 1 and con.execute("select count(*) from claim.match").fetchone()[0] == 2
+
+
+def test_a_german_result_keeps_the_shoot_out_apart_from_the_score():
+    r = german_articles.result("'''1:1 n.&nbsp;V.''' (1:1, 0:1), 4:3 i. E.")
+    assert (r["score"], r["pens"], r["aet"], r["ht"], r["status"]) == ((1, 1), (4, 3), True, (0, 1), "played")
+    assert german_articles.result("8:1 (3:0)")["ht"] == (3, 0) and german_articles.result("''ausgefallen''") is None
+    assert german_articles.result("0:3 Wertung")["status"] == "awarded"
+
+
+def test_the_seasons_of_german_articles():
+    e = german_articles.edition
+    assert e("Deutsche Fußballmeisterschaft 1902/03") == ("GER.CH", 1902) and e("Tschammerpokal 1937") == ("GER.CUP", 1937) and e("DFB-Pokal 1952/53") == ("GER.CUP", 1952)
+    assert e("UEFA-Champions-League-Finale 2025") == ("EUR.UCL", 2024) and e("FIFA-Klub-Weltmeisterschaft 2005") == ("WOR.CWC", 2005)
+    assert e("DFB-Pokal 2010/11 (Frauen)") is None
+    assert cup_articles.edition("1903 German football championship") == ("GER.CH", 1902)          # the spring that closes the season
+    assert cup_articles.edition("1938 Tschammerpokal Final") == ("GER.CUP", 1938)
+    assert german_articles.day("Sa, 26.04.", 1958) == date(1958, 4, 26) and german_articles.day("26.04.") is None
+
+
+def test_a_german_eleven_with_its_changes_and_a_missing_comma():
+    s = german_articles.side("[[A Eins]] {{Kapitän}} − [[B Zwei]], [[C Drei]] (34. [[D Vier]] (80. [[E Fünf]]))- {{nowrap|[[F Sechs]] {{Kapitän}},}} [[G Sieben]] (62. [[H Acht]]) [[I Neun]]")
+    assert [p["name"] for p in s["start"]] == ["A Eins", "B Zwei", "C Drei", "F Sechs", "G Sieben", "I Neun"]
+    assert [(p["name"], p["on"], p["off"]) for p in s["bench"]] == [("D Vier", 34, 80), ("E Fünf", 80, None), ("H Acht", 62, None)]
+    assert s["start"][0]["captain"] and s["start"][2]["off"] == 34
+
+
+def test_german_goals_follow_the_running_score():
+    sides = [{"start": [{"name": "Hans Meyer", "link": "Hans Meyer"}], "bench": []}, {"start": [{"name": "Karl Kuh", "link": "Karl Kuh"}, {"name": "Emil Kuh", "link": "Emil Kuh"}], "bench": []}]
+    g, clean = german_articles.goals({"tore": "1:0 Meyer (9.), 1:1 Kuh (23., Foulelfmeter), 1:2 Meyer (76., Eigentor)"}, (1, 2), sides)
+    assert clean and [[(x["link"], x["minute"], x["kind"]) for x in s] for s in g] == [[("Hans Meyer", 9, "")], [(None, 23, "p"), ("Hans Meyer", 76, "o")]]      # two men called Kuh: nobody is chosen
+    assert not german_articles.goals({"tore": "1:0 Meyer (9.), 1:2 Kuh (23.)"}, (1, 2), sides)[1]
+
+
+def test_the_club_world_cup_file():
+    text = """▪ Final
+Sun Dec 11 19:20 UTC+9 @ Olympic Stadium, Tokyo
+  Alpha FC (KSA) v Beta (EGY)  1-1 a.e.t., 2-4 pen.
+     (Mohammed NOOR 78';
+      Hadi AGHILY 45+1'(og))
+
+Alpha FC: Mabrouk ZAID - Hadi AGHILY [Y 22'] [Y/R 80'], NOOR (64' Ali GARNI (84' Osama HOSNY [R 90+2'])) -
+      TCHECO [c]
+Beta: ESSAM
+
+Refs: Graham POLL (ENG), Glenn TURNER (ENG)
+"""
+    m, = club_world_cup.parse(text, 2005)
+    assert (m["date"], m["score"], m["aet"], m["pens"], m["referee"], m["round"]) == (date(2005, 12, 11), (1, 1), True, (2, 4), "Graham Poll", "Final")
+    assert [(p["name"], p["on"], p["off"], p["cards"]) for p in m["sides"][0]] == [("Mabrouk ZAID", None, None, []), ("Hadi AGHILY", None, None, [("Y", 22), ("Y2", 80)]), ("NOOR", None, 64, []),
+                                                                                  ("Ali GARNI", 64, 84, []), ("Osama HOSNY", 84, None, [("R", 90)]), ("TCHECO", None, None, [])]
+    assert [[(g["name"], g["minute"], g["added"], g["kind"]) for g in s] for s in m["goals"]] == [[("Mohammed NOOR", 78, None, "")], [("Hadi AGHILY", 45, 1, "o")]]
+    assert club_world_cup.goals("Christian BOLANOS 47'", (0, 1))[1][0]["name"] == "Christian BOLANOS"
+    assert club_world_cup.fits("Mohammed NOOR", "Mohammed Noor") and not club_world_cup.fits("Mohammed NOOR", "Mohammed Salah")
+    assert club_world_cup.squads("== Sydney (AUS)     # 22\n      15, Terry McFLYNN (NIR),   MF,  b. 1981/03/27\n") == {"Sydney": {"Terry McFLYNN|1981-03-27": ("Terry McFLYNN", "1981-03-27")}}
+
+
+SHEET = "{} RO MA - NAPOLI 2-1 Roma, Stadio Olimpico domenica 29 ottobre 1972 ore: 14:30 Tabellino partita: ROMA: {} (71' Undici). Allenatore: De Rossi. NAPOLI: {}. Allenatore: Chiappella. Arbitro: Lo Bello di Siracusa. RETI: 35' pt Uno, 50' e 60' Ka (aut.) Spettatori: 70.000"
+
+
+def test_a_match_sheet_of_roma():
+    ours, theirs = "Uno, Due, Tre, Quattro, Cinque, Sei, Sette, Otto, Nove, Dieci, Orazi", "Aa, Ba, Ca, Da, Ea, Fa, Ga, Ha, Ia, La, Ka"
+    m = asroma.read("7273RomaNapoli.html", SHEET.format("IV Giornata", ours, theirs))
+    assert (m["date"], m["score"], m["home"], m["coach"], m["referee"]) == (date(1972, 10, 29), (2, 1), True, ["De Rossi", "Chiappella"], "Lo Bello")
+    assert [sum(p["on"] is None for p in s) for s in m["sides"]] == [11, 11] and m["sides"][0][-1] == {"name": "Undici", "on": 71, "off": None}
+    assert asroma.told(m) is None                                          # three goals of Roma's side are not a 2-1
+    assert asroma.read("7273RomaNapoli.html", SHEET.format("Amichevole", ours, theirs)) is None
+    assert [(g["name"], g["minute"]) for g in asroma.scorers("nel pt 5' Volk; nel st 43' Chini, 51' e 89' Losi")] == [("Volk", 5), ("Chini", 88), ("Losi", 51), ("Losi", 89)]
+
+
+def test_the_sheets_of_roma_never_leave_the_warehouse():
+    row = next(r for r in build.catalogue() if r["source_id"] == "asromaultras")
+    assert row["verdict"] == "verify_only" and row["origin"] == "wikipedia_it"
+
+
+def test_a_catalan_box_reads_like_an_english_one():
+    text = """== Resultats ==
+=== Lliga de Campions ===
+==== Fase final ====
+{{Futbol box plegable
+|round= 2a jornada
+|date= {{Data inici|1980|09|13}}
+|team1= [[Futbol Club Barcelona|Barça]] [[Fitxer:FC Barcelona.svg|22px]]
+|score= 3-2
+|team2= [[Espanyol]]
+|gols1= [[Simonsen]] {{gol|2||88|p}}<br />{{gol|45+1|a}} [[Molinos]]
+|gols2= {{gol|73}} [[Roberto Martínez]]<br />{{gol|80}} [[Maranyón]]
+}}
+"""
+    m, = club_articles.read(("ca", "x", 1980, text))
+    assert (m["comp"], m["date"], m["home"], m["home_name"], m["score"], m["ok"]) == ("EUR.UCL", date(1980, 9, 13), "Futbol Club Barcelona", "Barça", (3, 2), True)
+    assert [[(g["link"], g["minute"], g["added"], g["kind"]) for g in s] for s in m["goals"]] == [[("Simonsen", 2, None, ""), ("Simonsen", 88, None, "p"), ("Molinos", 45, 1, "o")], [("Roberto Martínez", 73, None, ""), ("Maranyón", 80, None, "")]]
+    old = "== Resultats ==\n{{futbol box plegable\n|date = 9 d'octubre de 1910\n|team1 = '''[[A]]'''\n|score = 1 - 0\n|team2 = '''[[B]]'''\n| gols1 = [[Samitier]] {{gol}} ([[autogol|pp]])\n}}"
+    m, = club_articles.read(("ca", "x", 1910, old))
+    assert (m["comp"], m["date"], m["goals"][0][0]["kind"]) == ("?", date(1910, 10, 9), "o")
+
+
+def test_catalan_headings():
+    c = club_articles.classify_ca
+    assert [c(["Resultats", h], "") for h in ("Lliga", "Copa", "Copa del Rei", "Campionat d'Espanya", "Supercopa d'Europa", "Recopa", "Copa de la UEFA", "Copa d'Europa")] == ["league", "ESP.CUP", "ESP.CUP", "ESP.CUP", "EUR.SC", "EUR.CWC", "EUR.UC", "EUR.UCL"]
+    assert all(c(["Partits", h], "") is None for h in ("Amistosos", "Campionat de Catalunya", "Copa Macaya", "Copa de la Lliga", "Supercopa de Catalunya", "Campionat de Lliga (Lliga Mediterrània)", "Gamper"))
+    assert c(["Resultats"], "Final") == "?" and club_articles.subject("ca", "Temporada 2015-2016 del FC Barcelona (femení)") is None
+    assert club_articles.subject("ca", "Temporada 1910-1911 del FC Barcelona") == ("FC Barcelona", 1910)
+
+
+def test_an_old_catalan_own_goal_belongs_to_the_man_of_the_side():
+    g = lambda n, k="": {"link": n, "name": n, "kind": k}
+    m = lambda *home: {"home": "A", "away": "B", "home_name": "A", "away_name": "B", "ok": True, "goals": [list(home), []]}
+    data = [(("x", "x", "A", 1926), [m(g("Samitier")), m(g("Samitier", "o")), m(g("Egusquiza", "o"))]), (("y", "y", "A", 1980), [m(g("Hogg", "o"))])]
+    assert dict(club_articles.settle(data)) == {"own goals that are not": 1, "own goals left out": 1}
+    _a, b, c = data[0][1]
+    assert b["goals"][0][0]["kind"] == "" and b["ok"] and c["goals"][0] == [] and not c["ok"] and data[1][1][0]["goals"][0][0]["kind"] == "o"
+
+
+def test_where_a_german_result_goes():
+    p, d = german_articles.place, date(1912, 5, 19)
+    assert p(("a", "b", (1, 2)), d, [("b", "a", (2, 1), None)], True) == "turn"                      # neutral ground, the other order
+    assert p(("a", "b", (1, 2)), d, [("a", "b", (1, 2), None)], True) == "keep"
+    assert p(("a", "b", (1, 2)), d, [("b", "a", (2, 1), date(1912, 5, 1))], True) == "keep"          # another day: the return match
+    assert p(("a", "b", (7, 4)), None, [("a", "b", (4, 1), d)], True) == "drop"                      # an aggregate
+    assert p(("a", "b", (1, 2)), None, [], True) == "keep" and p(("a", "b", (1, 2)), None, [], False) == "drop"
+    assert p(("a", "b", (0, 6)), None, [("b", "a", (6, 0), d)], False) == "turn"
+
+
+def test_the_second_team_is_not_the_club_its_link_leads_to():
+    r = german_articles.reserve
+    assert r("VfB Stuttgart", "VfB Stuttgart (A)") == "VfB Stuttgart II" and r("Hamburger SV", "Hamburger SV Am.") == "Hamburger SV II" and r(None, "SC Freiburg Amateure") == "SC Freiburg II"
+    assert r("Arminia Bielefeld", "Arminia Bielefeld (II)") is None and r("VfB Stuttgart II", "VfB Stuttgart II") is None and r("Hertha BSC", "Hertha BSC") is None
+
+
+def test_one_match_told_with_two_clubs_is_one_match_and_the_clubs_stay_two(con):
+    store.bulk(con, "team", [{"team_id": i, "kind": "club", "name": i, "anchor": "transfermarkt"} for i in ("first", "second", "opp")])
+    fill(con, ("transfermarkt", "1", "second", "opp", 1, 3, "1987-10-23", "none", []), ("wikipedia_de", "1", "first", "opp", 1, 3, "1987-10-23", "none", []), ("wikipedia_de", "2", "first", "opp", 2, 0, "1987-11-23", "none", []),
+         ("openfootball", "1", "first", "opp", 1, 3, None, "none", []))
+    assert reconcile.by_opponent(con) == 0 and reconcile.by_day(con) == 2 and reconcile.by_day(con) == 0
+    assert con.execute("select key, home_id from claim.match where source_id = 'wikipedia_de' order by key").fetchall() == [("1", "second"), ("2", "first")]
+
+
+def test_a_club_that_nobody_identifies_never_takes_the_place_of_one_with_an_identifier(con):
+    store.bulk(con, "team", [{"team_id": i, "kind": "club", "name": i, "anchor": a} for i, a in (("lok", "transfermarkt"), ("vfb", "name"), ("other", "transfermarkt"))])
+    fill(con, ("wikipedia_en_cups", "1", "vfb", "other", 1, 3, "1987-10-23", "none", []), ("elvidge_england", "1", "lok", "other", 1, 3, "1987-10-23", "none", []))
+    reconcile.by_day(con)
+    assert {r[0] for r in con.execute("select home_id from claim.match").fetchall()} == {"lok"}
+
+
+def test_two_clubs_that_one_source_lists_against_the_same_opponent_played_two_matches(con):
+    store.bulk(con, "team", [{"team_id": i, "kind": "club", "name": i, "anchor": "transfermarkt"} for i in ("a", "b", "opp")])
+    fill(con, ("transfermarkt", "1", "a", "opp", 1, 0, "1987-10-23", "none", []), ("transfermarkt", "2", "b", "opp", 1, 0, "1987-10-30", "none", []), ("wikipedia_de", "1", "b", "opp", 1, 0, "1987-10-23", "none", []))
+    assert reconcile.by_day(con) == 0
+
+
+def test_a_page_of_roma_with_a_wrong_name_or_another_day_is_still_the_league_match(con, monkeypatch, tmp_path):
+    ours, theirs = ", ".join(f"Uno{c}" for c in "abcdefghilm"), ", ".join(f"Due{c}" for c in "abcdefghilm")
+    import json
+    text = SHEET.format("VI Giornata", ours, theirs)
+    assert asroma.read("2930NapoliRoma.html", text)["home"] and asroma.read("2930RomaNapoli.html", text)["home"]
+    page = "7273RomaNapoli.html"
+    m = asroma.read(page, text)
+    monkeypatch.setattr(asroma.site, "FILE", tmp_path / "pins.json"), monkeypatch.setattr(asroma.site, "path", lambda p: tmp_path / p), monkeypatch.setattr(asroma.site, "text", lambda p: text)
+    (tmp_path / "pins.json").write_text(json.dumps({page: "x"})), (tmp_path / page).write_text("")
+    monkeypatch.setattr(asroma, "flat", lambda x: x)
+    reg = store.Register(con)
+    roma, napoli = reg.team(name="AS Roma", tm="12"), reg.team(name="Napoli", tm="6195")
+    day = m["date"].replace(day=20 if m["date"].day != 20 else 21)
+    con.execute("insert into claim.match(source_id, key, comp, season, date, home_id, away_id, home_name, away_name, hs, a_s) values ('wikipedia_it_clubs', '1', 'ITA.A', '1972/73', ?, ?, ?, 'Roma', 'Napoli', ?, ?)", [day, roma, napoli, *m["score"]])
+    out = asroma.load(con, reg)
+    assert out["league match with another day"] == 1 and "no such match" not in out
+
+
+def test_two_names_without_an_identifier_are_one_man_when_they_scored_the_same_goal(con):
+    persons(con, ("x", "Gerhard Drews", None), ("y", "Gerhard Drews (calciatore)", None), ("z", "Gerhard Drews", None), ("s", "Alt", None), ("t", "Alt", None))
+    fill(con, ("wikipedia_en_cups", "1", "h", "a", 2, 0, "1984-09-02", "complete", [(0, "x", ""), (0, "s", "")]), ("wikipedia_it_clubs", "1", "h", "a", 2, 0, "1984-09-02", "complete", [(0, "y", ""), (0, "t", "")]),
+         ("openfootball", "1", "h", "b", 1, 0, "1984-10-02", "complete", [(0, "z", "")]))
+    con.execute("update claim.goal set name = null, minute = 18")
+    assert reconcile.run(con)["people joined by their goals"] == 1                              # a surname alone, or another match, joins nobody
+    assert con.execute("select count(distinct person_id) from claim.goal").fetchall() == [(4,)]
