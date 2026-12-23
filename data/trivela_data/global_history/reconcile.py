@@ -345,7 +345,8 @@ def scorers(con) -> int:
         k as (select match_id from c group by 1 having count(*) > 1)
         select m.match_id, m.goal_source, c.source_id || '|' || c.key, case when x.home_id = m.home_id then g.side else 1 - g.side end, g.person_id, coalesce(p.name, ''), coalesce(g.name, ''), coalesce(g.kind, '')
         from match m join k using (match_id) join c using (match_id) join claim.match x on x.source_id = c.source_id and x.key = c.key
-        join claim.goal g on g.source_id = c.source_id and g.key = c.key left join person p on p.person_id = g.person_id where m.score_state <> 'conflict'""").fetchall()
+        join claim.goal g on g.source_id = c.source_id and g.key = c.key left join person p on p.person_id = g.person_id where m.score_state <> 'conflict'
+        order by 1, 3, 4, g.n, 5, 6, 7, 8""").fetchall()
     told: dict[str, dict[str, list]] = defaultdict(lambda: defaultdict(list))
     lead = {}
     for mid, gs, src, side, pid, a, b, kind in rows:

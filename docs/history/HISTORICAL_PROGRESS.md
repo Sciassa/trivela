@@ -35,3 +35,4 @@ Il più recente in alto. Ogni voce dice che cosa è fatto, che cosa è stato pro
 | Cache scaricata (voci e file fissati) | non versionata; si rifà con `fetch` |
 | File versionati in `data/history` | circa 9,6 MB (revisioni, elementi, tabelle controllate) |
 | Memoria per una ricostruzione | circa 3 GB |
+| Riproducibilità | due ricostruzioni complete confrontate tabella per tabella: uguali partite, gol, formazioni, persone, club e matrice; la lettura dei marcatori discordi non aveva un ordine (2 righe di differenza), corretta e riprovata sulle due copie |
