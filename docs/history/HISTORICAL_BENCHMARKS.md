@@ -12,7 +12,7 @@ Il riferimento è un numero pubblicato altrove, scritto in `data/history/benchma
 | Roberto Pruzzo | tutte le competizioni con la Roma | 138 | 138 | 138 | 0 | 0 | 0 | 0 | 1978/79…1987/88 |
 | Edin Džeko | tutte le competizioni con la Roma | 119 | 119 | 119 | 0 | 0 | 0 | 0 | 2015/16…2020/21 |
 | Amedeo Amadei | elenco del club | 111 | 110 | 110 | 0 | -1 | 0 | 0 | 1936/37…1947/48 |
-| Rodolfo Volk | elenco del club | 105 | 104 | 98 | 1 | -1 | 0 | 0 | 1928/29…1932/33 |
+| Rodolfo Volk | elenco del club | 105 | 104 | 97 | 1 | -1 | 0 | 0 | 1928/29…1932/33 |
 | Pedro Manfredini | elenco del club | 104 | 104 | 104 | 1 | 0 | 0 | 0 | 1959/60…1964/65 |
 | Vincenzo Montella | elenco del club | 102 | 101 | 101 | 0 | -1 | 0 | 0 | 1999/00…2006/07 |
 | Abel Balbo | elenco del club | 87 | 87 | 87 | 0 | 0 | 0 | 0 | 1993/94…1997/98 |
@@ -30,11 +30,11 @@ Il riferimento è un numero pubblicato altrove, scritto in `data/history/benchma
 | Gerd Müller | Bundesliga | 365 | 364 | 364 | 1 | -1 | 0 | 0 | 1965/66…1978/79 |
 | Miroslav Klose | Mondiali | 16 | 16 | 16 | 0 | 0 | 0 | 0 | 2002…2014 |
 | Francesco Totti | nazionale: il riferimento comprende le amichevoli che il perimetro non ha | 9 | 8 | 8 | 0 | -1 | 0 | 0 | 2000…2006 |
-| Bobby Charlton | tutte le competizioni con il Manchester United | 249 | 248 | 248 | 0 | -1 | 3 | 12 | 1956/57…1972/73 |
+| Bobby Charlton | tutte le competizioni con il Manchester United | 249 | 248 | 248 | 0 | -1 | 2 | 8 | 1956/57…1972/73 |
 | George Best | tutte le competizioni con il Manchester United | 179 | 179 | 179 | 0 | 0 | 2 | 8 | 1963/64…1973/74 |
 | Denis Law | tutte le competizioni con il Manchester United | 237 | 237 | 237 | 0 | 0 | 2 | 8 | 1962/63…1972/73 |
 | Wayne Rooney | tutte le competizioni con il Manchester United | 253 | 252 | 252 | 1 | -1 | 0 | 0 | 2004/05…2016/17 |
-| Ryan Giggs | tutte le competizioni con il Manchester United | 168 | 169 | 166 | 1 | 1 | 1 | 1 | 1990/91…2012/13 |
+| Ryan Giggs | tutte le competizioni con il Manchester United | 168 | 169 | 166 | 1 | 1 | 0 | 0 | 1990/91…2012/13 |
 
 ## Presenze
 
@@ -61,25 +61,25 @@ Giocatore × stagione × squadra con almeno un gol nella tabella della voce del 
 | FA Cup | 147 | 115 (78.2%) | 14 | 18 |
 | League Cup | 117 | 104 (88.9%) | 9 | 4 |
 | Premier League | 455 | 434 (95.4%) | 0 | 21 |
-| Copa del Rey | 768 | 544 (70.8%) | 20 | 204 |
-| La Liga | 1868 | 1266 (67.8%) | 284 | 318 |
+| Copa del Rey | 768 | 626 (81.5%) | 12 | 130 |
+| La Liga | 1868 | 1266 (67.8%) | 250 | 352 |
 | Supercopa de España | 58 | 58 (100.0%) | 0 | 0 |
-| Coppa delle Coppe | 432 | 392 (90.7%) | 8 | 32 |
-| Coppa dei Campioni | 388 | 355 (91.5%) | 0 | 33 |
-| Coppa delle Fiere | 274 | 228 (83.2%) | 7 | 39 |
-| Coppa Intertoto | 231 | 221 (95.7%) | 0 | 10 |
+| Coppa delle Coppe | 432 | 417 (96.5%) | 0 | 15 |
+| Coppa dei Campioni | 388 | 358 (92.3%) | 0 | 30 |
+| Coppa delle Fiere | 274 | 246 (89.8%) | 3 | 25 |
+| Coppa Intertoto | 231 | 226 (97.8%) | 0 | 5 |
 | Supercoppa UEFA | 6 | 0 (0.0%) | 0 | 6 |
-| Coppa UEFA | 1608 | 1478 (91.9%) | 2 | 128 |
+| Coppa UEFA | 1608 | 1534 (95.4%) | 1 | 73 |
 | Champions League | 2256 | 2187 (96.9%) | 4 | 65 |
-| Conference League | 144 | 135 (93.8%) | 0 | 9 |
-| Europa League | 1205 | 1121 (93.0%) | 0 | 84 |
-| Coupe de France | 517 | 397 (76.8%) | 39 | 81 |
+| Conference League | 144 | 138 (95.8%) | 0 | 6 |
+| Europa League | 1205 | 1126 (93.4%) | 0 | 79 |
+| Coupe de France | 517 | 407 (78.7%) | 38 | 72 |
 | Division 1 | 562 | 212 (37.7%) | 145 | 205 |
 | Ligue 1 | 1443 | 1279 (88.6%) | 1 | 163 |
 | Coupe de la Ligue | 590 | 336 (56.9%) | 12 | 242 |
 | Trophée des champions | 26 | 26 (100.0%) | 0 | 0 |
-| Bundesliga | 13603 | 12854 (94.5%) | 3 | 746 |
-| DFB-Pokal | 8283 | 7163 (86.5%) | 25 | 1095 |
+| Bundesliga | 13603 | 13186 (96.9%) | 3 | 414 |
+| DFB-Pokal | 8283 | 7795 (94.1%) | 25 | 463 |
 | Serie A | 15837 | 15328 (96.8%) | 158 | 351 |
 | Campionato italiano (prima del girone unico) | 410 | 275 (67.1%) | 3 | 132 |
 | Coppa Italia | 4464 | 4294 (96.2%) | 5 | 165 |

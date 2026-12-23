@@ -53,6 +53,26 @@ Ordine completo del lavoro in `GLOBAL_HISTORY_MASTER_PLAN.md`.
 - «47» può essere 45+2 e «103» è 90+13: il tempo di gioco lo dice il punteggio all'intervallo e al 90'.
 - Il punteggio «dopo i rigori» comprende i gol della partita; i rigori calciati sono elencati tra i gol, e non tutti.
 
+## 23 dicembre 2026 (seguito): voci tedesche, Mondiale per club, Barcellona, Roma
+
+**Fatto**
+- Lettore `german_articles`: 369 voci della Wikipedia in tedesco (coppe europee, Coppa di Germania, campionato tedesco prima della Bundesliga). 383 tabellini usati, tutti con undici contro undici; oltre 30.000 risultati. Coppa di Germania da 4.348 a 5.245 partite, campionato prima del 1963 da 512 a 1.228, con il giorno in 1.099 (prima 234).
+- Lettore `club_world_cup`: le 67 partite del 2000 e del 2005–2011, tutte con formazioni, marcatori e arbitro.
+- Barcellona dalle 128 voci di stagione catalane: partite di Liga con tutti i marcatori da 12.714 a 13.464, con il giorno da 14.261 a 14.867.
+- asromaultras.org: scaricatore lento e riprendibile e lettore `asroma`, **solo verifica** (`HISTORICAL_LICENSING.md`, punto 8). Lettura in corso: 3.910 pagine, amichevoli comprese.
+- `reconcile.by_day`: la stessa partita con due club diversi (seconda squadra collegata alla prima, due elementi per un club) è una partita sola. Ha tolto anche circa 500 doppioni che c'erano già: Coppa del Re, FA Cup, Coppa UEFA, Europa League.
+- `reconcile.by_same_goal`: due nomi interi uguali, senza identificativo, con lo stesso gol allo stesso minuto sono una persona.
+- Accordo con le tabelle di stagione dei club: Coppa di Germania dall'86,5% al 94,1%, Bundesliga dal 94,5% al 96,9%, Coppa del Re dal 70,8% all'81,5%, Coppa UEFA dal 91,9% al 95,4%.
+
+**Provato e non riuscito**
+- Aggiungere come partite i risultati tedeschi senza giorno: nelle coppe europee creava circa 1.300 doppioni (somme dei due turni, club di oggi al posto di quello di allora). Ora possono solo confermare; aggiungono solo nelle competizioni tedesche e solo se nessun altro parla di quei due club in quella stagione.
+- Unire due club perché hanno la stessa partita in due fonti: se una fonte ha entrambi contro quell'avversario, le partite sono due e un giorno è sbagliato (Dinamo Kiev–Barcellona e Dinamo Kiev–Inter 2009, entrambe 1-2).
+
+**Trovato**
+- Le voci italiane della Roma hanno giorni sbagliati (Roma–Napoli 1972 di venerdì, Livorno–Roma 1930, Casale–Roma e Roma–Milan 1933): asromaultras.org dà sempre la domenica della giornata. I due giorni restano registrati, nessuno è corretto a mano.
+
+**Prossimo passo**: finire la lettura di asromaultras.org; rose da Wikidata per i marcatori inglesi; marcatori di Spagna e Francia e coppe inglesi.
+
 ## Limiti e costi misurati
 
 | Voce | Misura |

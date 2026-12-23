@@ -33,9 +33,9 @@ Obiettivo del proprietario: il database più completo possibile della storia del
 
 ## Ordine del lavoro che segue
 
-1. **Formazioni.** È il buco più grande. Fatte le finali con le due formazioni (Wikipedia in inglese e in italiano). Restano quelle tedesche e il Mondiale per club 2000–2011 (openfootball, 67 partite). Poi serve una fonte per i campionati: prima del 2012 si è trovato solo il Manchester United. Due decisioni del proprietario ne sbloccano altre (`HISTORICAL_LICENSING.md`, punti 5 e 6).
+1. **Formazioni.** È il buco più grande. Fatte le finali con le due formazioni (Wikipedia in inglese, italiano e tedesco) e il Mondiale per club 2000–2011 (openfootball, 67 partite). Poi serve una fonte per i campionati: prima del 2012 si è trovato solo il Manchester United. Due decisioni del proprietario ne sbloccano altre (`HISTORICAL_LICENSING.md`, punti 5 e 6).
 2. **Marcatori di Spagna e Francia** prima del 2008 e **coppe inglesi**.
-3. **Barcellona dalle voci catalane** (128 stagioni) e, se arriva il permesso, asromaultras.org per la Roma (`HISTORICAL_LICENSING.md`, punto 8).
+3. **Roma da asromaultras.org**: lettura in corso, solo per verifica (`HISTORICAL_LICENSING.md`, punto 8). Il Barcellona dalle voci catalane è fatto.
 4. **Partite attese delle coppe**, edizione per edizione, dal regolamento e dal tabellone: senza, una coppa resta «non verificata».
 5. **Coppa delle Fiere 1964–71, Coppa delle Coppe 1972–81, Intertoto 1961–94**, con voci in altre lingue.
 6. **Germania prima del 1963**: fasi finali, poi Oberligen.
