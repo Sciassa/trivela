@@ -231,7 +231,8 @@ def test_the_file_is_registered_with_its_licence():
         assert s.datasets == ("data/static/euro_history.json",) and not s.gold_domains
         assert sid in licensing.BRONZE_EXCLUDED
         assert [a.files for a in static_adapters() if a.source_id == sid] == [("euro_history.json",)]
-    assert [a.source_id for a in static_adapters() if a.loads_silver] == ["wikidata_static", "fjelstul_worldcup", "international_results"]
+    assert {a.source_id for a in static_adapters() if a.loads_silver} == {"wikidata_static", "fjelstul_worldcup", "wikipedia_it_clubs",
+                                                                              "international_results"}
 
 
 @pytest.fixture(scope="module")
