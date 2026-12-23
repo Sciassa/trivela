@@ -27,6 +27,7 @@ LANGS = ("it", "en", "es", "fr", "de", "pt", "nl")
 FILE = OUT / "clubs.json"
 TABLE = OUT / "club_names.csv"
 SAME = OUT / "club_same.csv"                          # two items of Wikidata for one club, checked by hand: item, the item kept, its Transfermarkt id, why
+SPELLS = OUT / "club_spells.csv"                          # one item, several clubs in time: which one was playing
 LINKED = OUT / "clubs_linked.csv"                      # what articles link as a side that played and clubs.json leaves out: reserve sides, items nobody dated
 CLASSES = ("Q476028", "Q94579592", "Q15944511", "Q103229495", "Q103231176", "Q847017", "Q13580678")
 # never a men's senior club: women's, reserve and youth sides, national teams, other sports (labels read on Wikidata, not remembered)
@@ -94,6 +95,27 @@ def more() -> dict[str, dict]:
         return {r["qid"]: {"names": [r["name"]], "country": r["country"] or None, "tm": r["tm"] or None} for r in csv.DictReader(f)}
 
 
+@lru_cache(maxsize=1)
+def spells() -> dict[str, list[dict]]:
+    """data/history/club_spells.csv: the item sources write (or their matches lead to) -> the club that was playing in those seasons."""
+    out: dict[str, list[dict]] = {}
+    with SPELLS.open(encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            out.setdefault(r["item"], []).append({**r, "y0": int(r["y0"] or 0), "y1": int(r["y1"] or 9999)})
+    return out
+
+
+def spell(qid: str, y: int, comp: str = "", name: str = "") -> str:
+    """The club behind an item in a season: «Málaga CF» in 1950 is CD Málaga."""
+    seen = {qid}
+    while r := next((r for r in spells().get(qid, ()) if r["y0"] <= y <= r["y1"] and r["comp"] in ("", comp) and re.search(r["name"], name or "")), None):
+        qid = r["club"]
+        if qid in seen:
+            break
+        seen.add(qid)
+    return qid
+
+
 def known(qid: str | None) -> dict:
     """Country and Transfermarkt id of an item, {} when it is not a club of ours."""
     return load().get(qid or "") or more().get(qid or "") or {}
@@ -147,29 +169,35 @@ def linked(article_item: str | None, name: str, country: str | None, y: int | No
     return resolve(name, country, y, source)[0]
 
 
-def fetch() -> int:
-    """Rebuild clubs.json from the Wikidata query service, one country at a time, with a pause between requests."""
+def ask(q: str) -> list[dict]:
+    """Rows of a query to the Wikidata query service, waiting when it asks to."""
     import time
     import urllib.parse
     import urllib.request
-    from concurrent.futures import ThreadPoolExecutor
 
     from .net import UA
 
-    def ask(q: str) -> list[dict]:
-        req = urllib.request.Request("https://query.wikidata.org/sparql", data=urllib.parse.urlencode({"query": q, "format": "json"}).encode(),
-                                     headers={"User-Agent": UA, "Accept": "application/sparql-results+json"})
-        for wait in (5, 20, 60, None):
-            try:
-                with urllib.request.urlopen(req, timeout=100) as r:
-                    return [{k: v["value"] for k, v in b.items()} for b in json.load(r)["results"]["bindings"]]
-            except Exception:
-                if wait is None:
-                    raise
-                time.sleep(wait)
-        return []
+    req = urllib.request.Request("https://query.wikidata.org/sparql", data=urllib.parse.urlencode({"query": q, "format": "json"}).encode(),
+                                 headers={"User-Agent": UA, "Accept": "application/sparql-results+json"})
+    for wait in (5, 20, 60, None):
+        try:
+            with urllib.request.urlopen(req, timeout=100) as r:
+                return [{k: v["value"] for k, v in b.items()} for b in json.load(r)["results"]["bindings"]]
+        except Exception:
+            if wait is None:
+                raise
+            time.sleep(wait)
+    return []
 
-    qid = lambda r: r["c"].rsplit("/", 1)[1]
+
+def qid(uri: str) -> str:
+    return uri.rsplit("/", 1)[1]
+
+
+def fetch() -> int:
+    """Rebuild clubs.json from the Wikidata query service, one country at a time, with a pause between requests."""
+    from concurrent.futures import ThreadPoolExecutor
+
     classes = " ".join("wd:" + t for t in CLASSES)
     items: dict[str, str] = {}
     done = CACHE / "clubs"                             # one file per answer: an interrupted run resumes where it stopped
@@ -182,7 +210,7 @@ def fetch() -> int:
         return json.loads(f.read_text(encoding="utf-8"))
 
     for cq, country in COUNTRIES.items():
-        found = kept(cq, lambda cq=cq: sorted({qid(r) for r in ask(f"select distinct ?c where {{ values ?t {{ {classes} }} ?c wdt:P17 wd:{cq}; wdt:P31 ?t. {{ ?c wdt:P7223 [] }} union {{ ?c wdt:P641 wd:Q2736 }} }}")}))
+        found = kept(cq, lambda cq=cq: sorted({qid(r["c"]) for r in ask(f"select distinct ?c where {{ values ?t {{ {classes} }} ?c wdt:P17 wd:{cq}; wdt:P31 ?t. {{ ?c wdt:P7223 [] }} union {{ ?c wdt:P641 wd:Q2736 }} }}")}))
         for q in found:
             items.setdefault(q, country)
         print(country, len(found), flush=True)
@@ -193,11 +221,11 @@ def fetch() -> int:
         v = "values ?c { " + " ".join("wd:" + q for q in qs) + " }"
         got = {q: {"country": items[q], "names": set(), "tm": set(), "types": set(), "from": None, "to": None, "links": 0} for q in qs}
         for r in ask(f"select ?c ?p ?x where {{ {v} {{ ?c wdt:P7223 ?x bind('tm' as ?p) }} union {{ ?c wdt:P31 ?x bind('types' as ?p) }} union {{ ?c wdt:P2094 ?x bind('types' as ?p) }} }}"):
-            got[qid(r)][r["p"]].add(r["x"].rsplit("/", 1)[-1])
+            got[qid(r["c"])][r["p"]].add(r["x"].rsplit("/", 1)[-1])
         for r in ask(f"select ?c (min(year(?f)) as ?a) (max(year(?e)) as ?b) (max(?n) as ?l) where {{ {v} ?c wikibase:sitelinks ?n. optional {{ ?c wdt:P571 ?f }} optional {{ ?c wdt:P576 ?e }} }} group by ?c"):
-            got[qid(r)].update({k: int(r[x]) for k, x in (("from", "a"), ("to", "b"), ("links", "l")) if x in r})
+            got[qid(r["c"])].update({k: int(r[x]) for k, x in (("from", "a"), ("to", "b"), ("links", "l")) if x in r})
         for r in ask(f"select distinct ?c ?l where {{ {v} ?c rdfs:label|skos:altLabel ?l. filter(lang(?l) in ({langs})) }}"):
-            got[qid(r)]["names"].add(r["l"])
+            got[qid(r["c"])]["names"].add(r["l"])
         return {q: {k: sorted(v) if isinstance(v, set) else v for k, v in c.items()} for q, c in got.items()}
 
     out: dict[str, dict] = {}

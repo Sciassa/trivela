@@ -67,7 +67,7 @@ CA_MONTHS = {"gener": "January", "febrer": "February", "març": "March", "abril"
 
 def subject(lang: str, title: str) -> tuple[str, int] | None:
     """(club as the title names it, first year); None for an article of another kind."""
-    if re.search(r"women|feme|fémin|femminile|ladies|lyonnes|marseillaises|rugby|basket|reserves|\bB season| B$|under|youth", title, re.IGNORECASE):
+    if re.search(r"women|feme|fémin|femminile|ladies|lyonnes|marseillaises|rugby|basket|reserves|\bB season| B$|\bunder\b|\byouth", title, re.IGNORECASE):
         return None
     m = TITLE[lang].match(title)
     if not m:

@@ -1,0 +1,327 @@
+country,club,team_id,first,last,seasons,until,stratum_decade,stratum_seasons,stratum_state,stratum_identity,matches,matches_told,won,won_told,drawn,drawn_told,lost,lost_told,scored,scored_told,conceded,conceded_told,verdict,goals
+ITA,Como,trv:team:29596ce077657417,1949,2025,15,2025,1940,6-20,nella massima divisione,semplice,502,502,142,142,155,155,205,205,525,525,653,653,uguale,uguali
+ITA,Pistoiese,trv:team:82e7fc36d9cd14e1,1980,1980,1,2025,1980,1,uscito,semplice,30,30,6,6,4,4,20,20,19,19,46,46,uguale,uguali
+ITA,Triestina,trv:team:17d963a57bfea4b3,1929,1958,26,2025,1920,21+,uscito,semplice,874,874,253,253,268,268,353,353,1004,1004,1280,1280,uguale,uguali
+ITA,SPAL,trv:team:d87d48494f78712f,1951,2019,19,2025,1950,6-20,uscito,semplice,658,658,175,175,196,196,287,287,666,666,913,913,uguale,uguali
+ITA,Lecce,trv:team:171741c9bda20c23,1985,2025,20,2025,1980,6-20,nella massima divisione,semplice,716,716,157,157,205,205,354,354,700,700,1154,1154,uguale,uguali
+ITA,Foggia,trv:team:1f5da13a452a4e09,1964,1994,11,2025,1960,6-20,uscito,semplice,358,358,95,95,120,120,143,143,360,360,477,477,uguale,uguali
+ITA,Juventus,trv:team:102c309cc02ba5b1,1929,2025,93,2025,1920,21+,nella massima divisione,semplice,3152,3152,1730,1730,858,858,564,564,5476,5476,2972,2972,uguale,uguali
+ITA,Sampdoria,trv:team:dfbe3bc2252a91dd,1946,2022,66,2025,1940,21+,uscito,semplice,2278,2278,753,753,702,702,823,823,2838,2838,2932,2932,uguale,uguali
+ITA,Milan,trv:team:6df2816980ece61e,1929,2025,92,2025,1920,21+,nella massima divisione,semplice,3130,3130,1526,1526,912,912,692,692,5136,5136,3216,3216,uguale,uguali
+ITA,Casale,trv:team:c6c1b246899c1b77,1930,1933,4,2025,1930,2-5,uscito,semplice,136,136,33,33,24,24,79,79,149,149,297,297,uguale,uguali
+ITA,Perugia,trv:team:8f3ed02b55f28de6,1975,2003,13,2025,1970,6-20,uscito,semplice,418,418,126,126,140,140,152,152,476,476,554,554,uguale,uguali
+ITA,Alessandria,trv:team:e312c181053e3e78,1929,1959,13,2025,1920,6-20,uscito,semplice,440,440,136,136,109,109,195,195,564,564,720,720,uguale,uguali
+ITA,Atalanta,trv:team:2a66c989eeb5c512,1937,2025,65,2025,1930,21+,nella massima divisione,semplice,2264,2264,729,729,713,713,822,822,2719,2719,2897,2897,uguale,uguali
+ITA,Bologna,trv:team:884f83697e84c1db,1929,2025,79,2025,1920,21+,nella massima divisione,semplice,2688,2688,960,960,841,841,887,887,3522,3522,3295,3295,uguale,uguali
+ITA,Cagliari,trv:team:225ae1c7f764dd0d,1964,2025,45,2025,1960,21+,nella massima divisione,semplice,1558,1558,446,446,501,501,611,611,1707,1707,2037,2037,uguale,uguali
+ITA,Catania,trv:team:063ce278ca5baf1a,1954,2013,17,2025,1950,6-20,uscito,semplice,602,602,162,162,181,181,259,259,617,617,862,862,uguale,uguali
+ITA,Chievo,trv:team:4f9dcb3ca64eae1a,2001,2018,17,2025,2000,6-20,uscito,semplice,634,634,186,186,185,185,263,263,659,659,837,837,uguale,uguali
+ITA,Fiorentina,trv:team:97ff34e07763cf11,1931,2025,88,2025,1930,21+,nella massima divisione,semplice,2990,2990,1178,1178,909,909,903,903,4156,4156,3474,3474,uguale,uguali
+ITA,Genoa,trv:team:e92bbd2c7c9a21cf,1929,2025,58,2025,1920,21+,nella massima divisione,semplice,2010,2010,618,618,611,611,781,781,2471,2471,2819,2819,uguale,uguali
+ITA,Sampierdarenese,trv:team:477e68b2d187bfe8,1934,1942,8,2025,1930,6-20,uscito,con predecessori o eredi,240,240,68,68,66,66,106,106,261,261,379,379,uguale,uguali
+ITA,Lazio,trv:team:002b5cd5a29a5ea5,1929,2025,83,2025,1920,21+,nella massima divisione,semplice,2852,2852,1108,1108,823,823,921,921,3996,3996,3533,3533,uguale,uguali
+ITA,Napoli,trv:team:08ecc02423f6fe5c,1929,2025,80,2025,1920,21+,nella massima divisione,semplice,2698,2698,1117,1117,818,818,763,763,3729,3729,3036,3036,uguale,uguali
+ITA,Palermo,trv:team:35c1e5a3da16d2ff,1932,2016,29,2025,1930,21+,uscito,semplice,1030,1030,307,307,284,284,439,439,1155,1155,1535,1535,uguale,uguali
+ITA,Parma,trv:team:f930a4250216138e,1990,2025,29,2025,1990,21+,nella massima divisione,semplice,1046,1046,372,372,308,308,366,366,1328,1328,1354,1354,uguale,uguali
+ITA,Pescara,trv:team:da86b212d2f2e9d2,1977,2016,7,2025,1970,6-20,uscito,semplice,234,234,36,36,60,60,138,138,205,205,415,415,uguale,uguali
+ITA,Roma,trv:team:375315d9202d8a54,1929,2025,93,2025,1920,21+,nella massima divisione,semplice,3152,3152,1347,1347,923,923,882,882,4656,4656,3553,3553,uguale,uguali
+ITA,Siena,trv:team:0473c63c36507ced,2003,2012,9,2025,2000,6-20,uscito,semplice,338,338,83,83,107,107,148,148,356,356,472,472,uguale,uguali
+ITA,Torino,trv:team:33cdf99bd1d24472,1929,2025,82,2025,1920,21+,nella massima divisione,semplice,2762,2762,993,993,900,900,869,869,3598,3598,3288,3288,uguale,uguali
+ITA,Udinese,trv:team:b62318f4d248fbd3,1950,2025,53,2025,1950,21+,nella massima divisione,semplice,1866,1866,597,597,546,546,723,723,2332,2332,2628,2628,uguale,uguali
+ITA,Ancona,trv:team:b3cdc6536dcd6c01,1992,2003,2,2025,1990,2-5,uscito,semplice,68,68,8,8,14,14,46,46,60,60,143,143,uguale,uguali
+ITA,Legnano,trv:team:052cd916b01d9f11,1930,1953,3,2025,1930,2-5,uscito,semplice,106,106,16,16,29,29,61,61,111,111,214,214,uguale,uguali
+ITA,Monza,trv:team:5a07760718714b83,2022,2024,3,2025,2020,2-5,uscito,semplice,114,115,28,114,31,31,55,55,115,115,172,172,tabella aggiornata a un'altra data,uguali
+ITA,Pisa,trv:team:6e8a78d2a31cc0a6,1968,2025,8,2025,1960,6-20,nella massima divisione,semplice,256,256,44,44,89,89,123,123,200,200,346,346,uguale,uguali
+ITA,Reggiana,trv:team:e6a2c94e980fbf23,1993,1996,3,2025,1990,2-5,uscito,semplice,102,102,16,16,30,30,56,56,81,81,160,160,uguale,uguali
+ITA,Messina,trv:team:d55ae697d5fd5484,1963,2006,5,2025,1960,2-5,uscito,semplice,182,182,39,39,54,54,89,89,165,165,270,270,uguale,uguali
+ITA,Avellino,trv:team:0f979c121dd2a165,1978,1987,10,2025,1970,6-20,uscito,semplice,300,300,79,79,111,111,110,110,268,268,338,338,uguale,uguali
+ITA,Lucchese,trv:team:0ee24299b002750f,1936,1951,8,2025,1930,6-20,uscito,semplice,282,282,80,80,84,84,118,118,347,347,470,470,uguale,uguali
+ITA,Mantova,trv:team:1d972fdbdad7fb76,1961,1971,7,2025,1960,6-20,uscito,semplice,230,230,48,48,88,88,94,94,182,182,266,266,uguale,uguali
+ITA,Piacenza,trv:team:ce71e46d0054afe7,1993,2002,8,2025,1990,6-20,uscito,semplice,272,272,65,65,88,88,119,119,281,281,373,373,uguale,uguali
+ITA,Venezia,trv:team:68586f099a11b918,1939,2024,14,2025,1930,6-20,uscito,semplice,476,476,105,105,130,130,241,241,479,479,756,756,uguale,uguali
+ITA,Catanzaro,trv:team:b08aa2f73228cfab,1971,1982,7,2025,1970,6-20,uscito,semplice,210,210,38,38,88,88,84,84,156,156,253,253,uguale,uguali
+ITA,Carpi,trv:team:bee4027aa41de209,2015,2015,1,2025,2010,1,uscito,semplice,38,38,9,9,11,11,18,18,37,37,57,57,uguale,uguali
+ITA,Treviso,trv:team:60c839a503277807,2005,2005,1,2025,2000,1,uscito,semplice,38,38,3,3,12,12,23,23,24,24,56,56,uguale,uguali
+ITA,Inter,trv:team:b3fd9d1ce36adbdd,1929,2025,94,2025,1920,21+,nella massima divisione,semplice,3190,3190,1624,1624,868,868,698,698,5474,5474,3266,3266,uguale,uguali
+ITA,Benevento,trv:team:ebf2be44e34f20ff,2017,2020,2,2025,2010,2-5,uscito,semplice,76,76,13,13,15,15,48,48,73,73,159,159,uguale,uguali
+ITA,Ascoli,trv:team:30ac9cfbb09ba846,1974,2006,16,2025,1970,6-20,uscito,semplice,508,508,110,110,190,190,208,208,425,425,629,629,uguale,uguali
+ITA,Bari,trv:team:289dac5575e6222b,1931,2010,30,2025,1930,21+,uscito,semplice,1010,1010,258,258,286,286,466,466,978,978,1514,1514,uguale,uguali
+ITA,Brescia,trv:team:3f3e382b230fffeb,1929,2019,23,2025,1920,21+,uscito,semplice,774,774,194,194,225,225,355,355,790,790,1123,1123,uguale,uguali
+ITA,Crotone,trv:team:b12b9f4d99f0288e,2016,2020,3,2025,2010,2-5,uscito,semplice,114,114,24,24,20,20,70,70,119,119,216,216,uguale,uguali
+ITA,Empoli,trv:team:24532042a3457f1b,1986,2024,17,2025,1980,6-20,uscito,semplice,614,614,153,153,174,174,287,287,604,604,904,904,uguale,uguali
+ITA,Livorno,trv:team:1be88e765ec9751b,1929,2013,18,2025,1920,6-20,uscito,semplice,626,626,171,171,172,172,283,283,717,717,1029,1029,uguale,uguali
+ITA,Cremonese,trv:team:923c2e053a2f130f,1929,2025,9,2025,1920,6-20,nella massima divisione,semplice,310,310,56,56,94,94,160,160,290,290,492,492,uguale,uguali
+ITA,Pro Patria,trv:team:e0e6fdc78848cc99,1929,1955,12,2025,1920,6-20,uscito,semplice,430,430,118,118,102,102,210,210,526,526,784,784,uguale,uguali
+ITA,Modena,trv:team:7bd7cb2537c8b60c,1929,2003,13,2025,1920,6-20,uscito,semplice,444,444,130,130,125,125,189,189,492,492,646,646,uguale,uguali
+ITA,Novara,trv:team:8e84101b33de20e8,1936,2011,13,2025,1930,6-20,uscito,semplice,446,446,133,133,107,107,206,206,545,545,705,705,uguale,uguali
+ITA,Padova,trv:team:9869b69166987b88,1929,1995,16,2025,1920,6-20,uscito,semplice,560,560,182,182,130,130,248,248,710,710,900,900,uguale,uguali
+ITA,Frosinone,trv:team:2c1a1f861b043866,2015,2023,3,2025,2010,2-5,uscito,semplice,114,114,21,21,28,28,65,65,108,108,214,214,uguale,uguali
+ITA,Pro Vercelli,trv:team:0264b32bedfc4590,1929,1934,6,2025,1920,6-20,uscito,semplice,200,200,65,65,41,41,94,94,251,251,323,323,uguale,uguali
+ITA,Salernitana,trv:team:00693daa3822e188,1947,2023,5,2025,1940,2-5,uscito,semplice,188,188,41,41,52,52,95,95,196,196,335,335,uguale,uguali
+ITA,Reggina,trv:team:4274d9c6d8692578,1999,2008,9,2025,1990,6-20,uscito,semplice,326,326,83,83,107,107,136,136,324,324,467,467,uguale,uguali
+ITA,Sassuolo,trv:team:361f71735f920478,2013,2025,12,2025,2010,6-20,nella massima divisione,semplice,456,456,147,147,122,122,187,187,614,614,722,722,uguale,uguali
+ITA,Spezia,trv:team:6113192fdf4d03e0,2020,2022,3,2025,2020,2-5,uscito,semplice,114,114,25,25,31,31,58,58,124,124,205,205,uguale,uguali
+ITA,Ternana,trv:team:d8518b2815390c3d,1972,1974,2,2025,1970,2-5,uscito,semplice,60,60,7,7,21,21,32,32,33,33,79,79,uguale,uguali
+ITA,Varese,trv:team:e3192b5dd310bd85,1964,1974,7,2025,1960,6-20,uscito,semplice,218,218,36,36,83,83,99,99,164,164,286,286,uguale,uguali
+ITA,Verona,trv:team:c9aa1f4b7e5f1607,1957,2025,35,2025,1950,21+,nella massima divisione,semplice,1170,1170,300,300,375,375,495,495,1211,1211,1626,1626,uguale,uguali
+ITA,Vicenza,trv:team:04e73335faeab630,1942,2000,30,2025,1940,21+,uscito,semplice,986,986,296,296,300,300,390,390,1014,1014,1261,1261,uguale,uguali
+ITA,Lecco,trv:team:a3e6bac400d331c9,1960,1966,3,2025,1960,2-5,uscito,semplice,102,102,19,19,31,31,52,52,84,84,159,159,uguale,uguali
+ENG,Leeds,trv:team:bcfb2865948deb8d,1924,2022,53,2022,1920,21+,nella massima divisione,semplice,2174,2177,880,880,549,550,745,747,3231,3231,2995,2998,tabella aggiornata a un'altra data,diversi
+ENG,Liverpool,trv:team:6ecb90d2f614820e,1894,2022,109,2022,1890,21+,nella massima divisione,semplice,4289,4327,2037,2068,1061,1068,1191,1192,7196,7286,5153,5176,tabella aggiornata a un'altra data,diversi
+ENG,Darwen,trv:team:e8022cb4e3994cf3,1891,1893,2,2022,1890,2-5,uscito,semplice,56,56,11,11,8,8,37,37,75,75,195,195,uguale,uguali
+ENG,Grimsby Town,trv:team:057077e8b9233acb,1901,1947,12,2022,1900,6-20,uscito,semplice,488,491,167,168,97,98,224,225,756,758,940,944,tabella aggiornata a un'altra data,diversi
+ENG,Luton Town,trv:team:0e797db425f2eaf5,1955,1991,16,2022,1950,6-20,uscito,semplice,658,658,213,213,168,168,277,277,863,864,1011,1011,uguale,diversi
+ENG,Manchester United,trv:team:cf085ee4cb66fa82,1892,2022,98,2022,1890,21+,nella massima divisione,semplice,3930,3933,1888,1889,967,963,1075,1076,6766,6771,4984,4987,tabella aggiornata a un'altra data,diversi
+ENG,Swansea City,trv:team:bf855172211cc0ea,1981,2017,9,2022,1980,6-20,uscito,semplice,350,360,113,113,83,83,154,154,415,415,503,503,tabella aggiornata a un'altra data,uguali
+ENG,Middlesbrough,trv:team:35022868ed19ba9d,1902,2016,62,2022,1900,21+,uscito,semplice,2439,2441,818,818,614,615,1007,1009,3427,3429,3770,3774,tabella aggiornata a un'altra data,diversi
+ENG,Cardiff City,trv:team:55db37cc8420c61a,1921,2018,17,2022,1920,6-20,uscito,semplice,706,706,241,241,167,167,298,298,931,931,1136,1136,uguale,uguali
+ENG,Fulham,trv:team:cbffc3c5640c8e60,1949,2022,28,2022,1940,21+,nella massima divisione,semplice,1112,1112,325,325,283,283,504,504,1410,1410,1812,1812,uguale,uguali
+ENG,Aston Villa,trv:team:b4c7234b4220e99e,1888,2022,110,2022,1880,21+,nella massima divisione,semplice,4224,4225,1699,1701,996,998,1529,1525,6808,6810,6293,6282,tabella aggiornata a un'altra data,diversi
+ENG,Newcastle,trv:team:9010d239122c1545,1898,2022,91,2022,1890,21+,nella massima divisione,semplice,3616,3616,1392,1392,884,884,1340,1340,5400,5400,5224,5224,uguale,uguali
+ENG,Norwich City,trv:team:4f0e0cd9966714ba,1972,2021,27,2022,1970,21+,uscito,semplice,1092,1092,313,313,317,317,462,462,1221,1213,1666,1666,uguale,diversi
+ENG,Queens Park Rangers,trv:team:d40a17132bcfbd8c,1968,2014,23,2022,1960,21+,uscito,semplice,936,936,299,299,249,243,388,388,1143,1143,1310,1310,"stesse partite, esiti diversi",uguali
+ENG,Reading,trv:team:9e4aefc3d9ba5877,2006,2012,3,2022,2000,2-5,uscito,semplice,114,114,32,32,23,23,59,59,136,136,186,186,uguale,uguali
+ENG,Southampton,trv:team:cd364e37188d8601,1966,2022,46,2022,1960,21+,nella massima divisione,semplice,1834,1834,594,594,502,502,738,738,2384,2384,2697,2697,uguale,uguali
+ENG,Stoke City,trv:team:3353aa1cd66aac57,1888,2017,62,2022,1880,21+,uscito,semplice,2372,2375,778,779,583,580,1011,1012,3055,3062,3659,3663,tabella aggiornata a un'altra data,diversi
+ENG,Sunderland,trv:team:eae9ad17370ab094,1890,2016,86,2022,1890,21+,uscito,semplice,3340,3343,1260,1261,780,780,1300,1302,5143,5151,5121,5128,tabella aggiornata a un'altra data,diversi
+ENG,Tottenham,trv:team:b88d1486e3971408,1909,2022,88,2022,1900,21+,nella massima divisione,semplice,3546,3584,1484,1538,850,851,1212,1193,5627,5765,4942,4933,tabella aggiornata a un'altra data,diversi
+ENG,West Bromwich,trv:team:bc0c52d7546c43fc,1888,2020,81,2022,1880,21+,uscito,semplice,3146,3146,1105,1105,776,775,1265,1265,4644,4646,4996,5009,"stesse partite, esiti diversi",diversi
+ENG,West Ham,trv:team:6f5e316fdcf5bc1a,1923,2022,65,2022,1920,21+,nella massima divisione,semplice,2624,2624,895,893,648,654,1081,1077,3704,3653,4098,4064,"stesse partite, esiti diversi",diversi
+ENG,Wigan,trv:team:5fa34d777ae4d80a,2005,2012,8,2022,2000,6-20,uscito,semplice,304,304,85,85,76,77,143,143,316,316,482,482,"stesse partite, esiti diversi",uguali
+ENG,Glossop,trv:team:f5e218d699f6a6a6,1899,1899,1,2022,1890,1,uscito,semplice,34,34,4,4,10,10,20,20,31,31,74,74,uguale,uguali
+ENG,Barnsley,trv:team:529f91b371901dd6,1997,1997,1,2022,1990,1,uscito,semplice,38,38,10,10,5,5,23,23,37,37,82,84,uguale,diversi
+ENG,Birmingham City,trv:team:098460cd7641d3d5,1894,2010,57,2022,1890,21+,uscito,semplice,2306,2306,724,724,583,583,999,999,3049,3049,3656,3646,uguale,diversi
+ENG,Blackburn,trv:team:f6f4278f762dbb96,1888,2011,72,2022,1880,21+,uscito,semplice,2720,2723,1017,1017,651,652,1052,1053,4306,4309,4348,4353,tabella aggiornata a un'altra data,diversi
+ENG,Blackpool,trv:team:cc93e246b7ca4d1f,1930,2010,28,2022,1930,21+,uscito,semplice,1172,1175,415,418,282,282,475,475,1788,1793,1941,1943,tabella aggiornata a un'altra data,diversi
+ENG,Bolton,trv:team:6571a902152379cb,1888,2011,73,2022,1880,21+,uscito,semplice,2802,2805,1017,1019,641,641,1144,1145,4156,4162,4467,4472,tabella aggiornata a un'altra data,diversi
+ENG,Brighton,trv:team:b7dab05c59b0fec1,1979,2022,10,2022,1970,6-20,nella massima divisione,semplice,396,396,113,113,121,121,162,162,444,444,555,555,uguale,uguali
+ENG,Bristol City,trv:team:79b7260f5e785745,1906,1979,9,2022,1900,6-20,uscito,semplice,358,358,114,114,94,94,150,150,428,428,510,510,uguale,uguali
+ENG,Burnley,trv:team:03e1f4a6eb5a6c6c,1888,2021,59,2022,1880,21+,uscito,semplice,2286,2286,867,567,523,520,896,896,3463,3463,3612,3612,"stesse partite, esiti diversi",uguali
+ENG,Charlton,trv:team:70f4abb52ec14659,1936,2006,26,2022,1930,21+,uscito,semplice,1050,1053,355,357,253,253,442,443,1424,1427,1651,1655,tabella aggiornata a un'altra data,diversi
+ENG,Crystal Palace,trv:team:628438996b64ef1b,1969,2022,23,2022,1960,21+,nella massima divisione,semplice,910,910,256,256,248,248,406,406,973,970,1324,1324,uguale,diversi
+ENG,Derby County,trv:team:0e10afbf1b9ea28c,1888,2007,66,2022,1880,21+,uscito,semplice,2469,2471,907,908,585,585,977,978,3765,3767,3910,3913,tabella aggiornata a un'altra data,diversi
+ENG,Huddersfield Town,trv:team:a73e07524d8c2327,1920,2018,32,2022,1920,21+,uscito,semplice,1336,1339,492,493,334,334,510,512,1924,1926,1988,1991,tabella aggiornata a un'altra data,diversi
+ENG,Hull City,trv:team:edec40a111222d07,2008,2016,5,2022,2000,2-5,uscito,semplice,190,190,41,41,48,48,101,101,181,181,323,323,uguale,uguali
+ENG,Leicester City,trv:team:68ba864f4bd7b1e9,1908,2022,55,2022,1900,21+,nella massima divisione,semplice,2242,2242,737,737,577,577,928,928,3313,3313,3727,3727,uguale,uguali
+ENG,Wimbledon FC,trv:team:a029d047fc7809c8,1986,1999,14,2022,1980,6-20,uscito,semplice,554,554,186,186,171,171,197,197,702,702,754,754,uguale,uguali
+ENG,Millwall,trv:team:0da73d71395f8744,1988,1989,2,2022,1980,2-5,uscito,semplice,76,76,19,19,22,22,35,35,86,86,117,117,uguale,uguali
+ENG,Nottingham Forest,trv:team:320c6d54c639c53b,1892,2022,57,2022,1890,21+,nella massima divisione,semplice,2216,2216,809,809,560,560,847,847,3107,3137,3239,3239,uguale,diversi
+ENG,Sheffield Wednesday,trv:team:cc3883dec1d5d202,1892,1999,66,2022,1890,21+,uscito,semplice,2582,2582,980,980,612,605,990,990,3976,3976,4020,4020,"stesse partite, esiti diversi",uguali
+ENG,Wolverhampton,trv:team:d730847be44d8b12,1888,2022,68,2022,1880,21+,nella massima divisione,semplice,2612,2615,1012,1012,592,595,1008,1009,4234,4236,4191,4192,tabella aggiornata a un'altra data,diversi
+ENG,Bournemouth,trv:team:3ba2d7d8262d66cb,2015,2022,6,2022,2010,6-20,nella massima divisione,semplice,228,228,67,67,49,49,112,112,278,278,401,401,uguale,uguali
+ENG,Brentford,trv:team:2b5ae3910670b308,1935,2022,7,2022,1930,6-20,nella massima divisione,semplice,286,289,104,105,67,68,115,116,436,439,461,464,tabella aggiornata a un'altra data,diversi
+ENG,Bury,trv:team:fe2574fbd8f79392,1895,1928,22,2022,1890,21+,uscito,semplice,804,804,279,279,180,180,345,345,1176,1176,1340,1340,uguale,uguali
+ENG,Carlisle United,trv:team:5c028ff80d3d5700,1974,1974,1,2022,1970,1,uscito,semplice,42,42,12,12,5,5,25,25,43,43,59,59,uguale,uguali
+ENG,Coventry City,trv:team:3f74599e079e335a,1967,2000,34,2022,1960,21+,uscito,semplice,1390,1390,430,430,396,396,564,564,1604,1609,1954,1937,uguale,diversi
+ENG,Leyton Orient,trv:team:79f7885a0a5bccc0,1962,1962,1,2022,1960,1,uscito,semplice,42,42,6,6,9,9,27,27,37,37,81,81,uguale,uguali
+ENG,Notts County,trv:team:abbcf9bb0dd66e69,1888,1991,30,2022,1880,21+,uscito,semplice,1068,1068,341,341,253,253,474,470,1403,1403,1712,1712,"stesse partite, esiti diversi",uguali
+ENG,Oldham Athletic,trv:team:dd5bd0eb4ae0fb0b,1910,1993,12,2022,1910,6-20,uscito,semplice,484,484,159,159,129,129,196,196,604,604,713,803,uguale,diversi
+ENG,Portsmouth,trv:team:defd1aaf38a9940b,1927,2009,33,2022,1920,21+,uscito,semplice,1356,1359,484,485,322,322,550,522,2021,2025,2208,2213,tabella aggiornata a un'altra data,diversi
+ENG,Sheffield United,trv:team:1b6fdc60840a8876,1893,2020,63,2022,1890,21+,uscito,semplice,2433,2436,893,894,574,575,966,966,3592,3593,3865,3865,tabella aggiornata a un'altra data,diversi
+ENG,Preston,trv:team:1cf3a3c78ada1bce,1888,1960,46,2022,1880,21+,uscito,semplice,1720,1723,671,671,390,393,659,660,2701,2701,2569,2571,tabella aggiornata a un'altra data,diversi
+ENG,Swindon Town,trv:team:15c1f7c2405fe69c,1993,1993,1,2022,1990,1,uscito,semplice,42,42,5,5,15,15,22,22,47,47,100,100,uguale,uguali
+ENG,Watford,trv:team:e6f6f8f909e375d7,1982,2021,14,2022,1980,6-20,uscito,semplice,554,554,166,165,124,124,264,264,696,696,890,882,"stesse partite, esiti diversi",diversi
+ENG,Bradford City,trv:team:7763a529f5f840c0,1908,2000,12,2022,1900,6-20,uscito,semplice,468,468,152,152,126,126,190,190,584,584,671,671,uguale,uguali
+ENG,Northampton Town,trv:team:78c69cd0e3d069f6,1965,1965,1,2022,1960,1,uscito,semplice,42,42,10,10,13,13,19,19,55,55,92,92,uguale,uguali
+ENG,Oxford United,trv:team:125b06045aa9ecba,1985,1987,3,2022,1980,2-5,uscito,semplice,124,124,27,27,38,38,59,59,150,150,229,229,uguale,uguali
+ENG,Manchester City,trv:team:8dffa86aaa3b33aa,1899,2022,94,2022,1890,21+,nella massima divisione,semplice,3772,3810,1562,1594,892,894,1318,1322,6069,6164,5343,5366,tabella aggiornata a un'altra data,diversi
+ENG,Everton,trv:team:22847b9cebe0847f,1888,2022,121,2022,1880,21+,nella massima divisione,semplice,4671,4691,1887,1895,1171,1152,1613,1626,7197,7199,6484,6486,tabella aggiornata a un'altra data,diversi
+ENG,Accrington Stanley,trv:team:2bd7f1042d6b095d,1888,1892,5,2022,1880,2-5,uscito,con predecessori o eredi,122,122,35,35,33,33,54,53,226,226,313,313,"stesse partite, esiti diversi",uguali
+ENG,Bradford,trv:team:b79a866ebb39cff2,1914,1920,3,2022,1910,2-5,uscito,semplice,122,122,40,40,27,27,55,55,172,172,204,204,uguale,uguali
+ENG,Chelsea,trv:team:ef8906e3d7754abf,1907,2022,89,2022,1900,21+,nella massima divisione,semplice,3551,3637,1457,1479,914,924,1180,1188,5450,5517,4927,4969,partite diverse,diversi
+ENG,Arsenal,trv:team:d4b43d3c6cb743aa,1904,2022,106,2022,1900,21+,nella massima divisione,semplice,4286,4289,1966,1968,1087,1088,1233,1233,7125,7133,5368,5373,tabella aggiornata a un'altra data,diversi
+ENG,Ipswich Town,trv:team:6334db99af951d57,1961,2001,26,2022,1960,21+,uscito,semplice,1084,1084,402,402,265,265,417,417,1442,1442,1500,1500,uguale,uguali
+ESP,Osasuna,trv:team:f8dc088bdfd44e9f,1935,2025,44,2025,1930,21+,nella massima divisione,semplice,1572,1582,507,511,400,403,665,668,1775,1791,2178,2186,tabella aggiornata a un'altra data,diversi
+ESP,Rayo Vallecano,trv:team:b3bf2f7ec1249ec4,1977,2025,23,2025,1970,21+,nella massima divisione,semplice,870,870,254,254,216,216,400,400,996,996,1398,1398,uguale,uguali
+ESP,Zaragoza,trv:team:e973eca0cfb53a48,1939,2012,58,2025,1930,21+,uscito,semplice,1976,1986,696,698,518,522,762,766,2668,2683,2830,2847,tabella aggiornata a un'altra data,diversi
+ESP,Real Sociedad,trv:team:c254f32dc583005e,1928,2025,79,2025,1920,21+,nella massima divisione,semplice,2634,2644,995,1002,664,665,975,977,3674,3690,3622,3639,tabella aggiornata a un'altra data,diversi
+ESP,Valladolid,trv:team:81123b60c7fa5a17,1948,2024,47,2025,1940,21+,uscito,semplice,1646,1656,499,502,435,437,712,717,1915,1922,2469,2486,tabella aggiornata a un'altra data,diversi
+ESP,Sevilla,trv:team:10d6240850a29d3a,1934,2025,82,2025,1930,21+,nella massima divisione,semplice,2740,2750,1128,1130,616,619,996,1001,4123,4134,3786,3798,tabella aggiornata a un'altra data,diversi
+ESP,Valencia,trv:team:01f2e098f7f058f6,1931,2025,91,2025,1930,21+,nella massima divisione,semplice,3006,3006,1307,1307,720,720,979,979,4827,4830,3902,3900,uguale,diversi
+ESP,UD Almería,trv:team:fac3b362b0125e47,2007,2023,8,2025,2000,6-20,uscito,semplice,304,304,76,76,76,76,152,152,336,336,506,506,uguale,uguali
+ESP,Córdoba,trv:team:6b0576b5ccef0c90,1962,2014,9,2025,1960,6-20,uscito,semplice,282,282,82,82,63,63,137,137,285,285,430,430,uguale,uguali
+ESP,Elche,trv:team:bee1fc95ad1c58a3,1959,2025,25,2025,1950,21+,nella massima divisione,semplice,830,830,237,237,224,224,369,369,903,903,1253,1253,uguale,uguali
+ESP,Girona,trv:team:f61f21a7a34882c3,2017,2025,6,2025,2010,6-20,nella massima divisione,semplice,228,228,81,81,57,57,90,90,313,313,328,328,uguale,uguali
+ESP,Hércules,trv:team:cf28be844260c678,1935,2010,20,2025,1930,6-20,uscito,semplice,628,628,184,184,149,149,295,295,716,716,1050,1050,uguale,uguali
+ESP,Huesca,trv:team:1a1886125aa91f19,2018,2020,2,2025,2010,2-5,uscito,semplice,76,76,14,14,25,25,37,37,77,77,118,118,uguale,uguali
+ESP,Las Palmas,trv:team:1e499996218453ff,1951,2024,36,2025,1950,21+,uscito,con predecessori o eredi,1200,1210,385,390,265,267,550,553,1426,1444,1909,1928,tabella aggiornata a un'altra data,diversi
+ESP,Numancia,trv:team:0865e10c24bfc998,1999,2008,4,2025,1990,2-5,uscito,semplice,152,152,37,37,37,37,78,78,155,155,253,253,uguale,uguali
+ESP,Murcia,trv:team:6a507d9c43b3d830,1940,2007,18,2025,1940,6-20,uscito,semplice,576,586,141,145,142,143,293,298,588,607,972,992,tabella aggiornata a un'altra data,diversi
+ESP,Racing Santander,trv:team:0359b6b858f5add0,1928,2011,44,2025,1920,21+,uscito,semplice,1416,1426,449,453,335,335,632,638,1827,1842,2347,2365,tabella aggiornata a un'altra data,diversi
+ESP,Recreativo,trv:team:cb0398f9555648c3,1978,2008,5,2025,1970,2-5,uscito,semplice,186,186,50,50,46,46,90,90,202,202,296,296,uguale,uguali
+ESP,Sabadell,trv:team:0543d1c2b073b04d,1943,1987,14,2025,1940,6-20,uscito,semplice,416,426,124,129,93,95,199,202,483,492,710,720,tabella aggiornata a un'altra data,diversi
+ESP,Sporting Gijón,trv:team:c87d3068f83ce149,1944,2016,42,2025,1940,21+,uscito,semplice,1448,1458,468,471,355,358,625,629,1742,1753,2140,2152,tabella aggiornata a un'altra data,diversi
+ESP,Villarreal,trv:team:69b97b8e6d3de336,1998,2025,26,2025,1990,21+,nella massima divisione,semplice,988,988,418,418,257,257,313,313,1451,1451,1223,1223,uguale,uguali
+ESP,Xerez,trv:team:cd31433cf8f05dc1,2009,2009,1,2025,2000,1,uscito,semplice,38,38,8,8,10,10,20,20,38,38,66,66,uguale,uguali
+ESP,CD Málaga,trv:team:5f61717477f533c2,1949,1989,20,2025,1940,6-20,uscito,con predecessori o eredi,647,647,186,186,171,171,290,290,666,666,928,926,uguale,diversi
+ESP,Tenerife,trv:team:23e696ab25fcd7ba,1961,2009,13,2025,1960,6-20,uscito,semplice,494,494,155,155,129,128,210,211,618,619,742,744,"stesse partite, esiti diversi",diversi
+ESP,Alavés,trv:team:5502e188134a3479,1930,2025,20,2025,1930,6-20,nella massima divisione,semplice,684,684,212,213,153,153,319,318,757,756,1061,1059,"stesse partite, esiti diversi",diversi
+ESP,Gimnàstic,trv:team:7e37016844a2d6b8,1947,2006,4,2025,1940,2-5,uscito,semplice,116,116,34,34,16,16,66,66,180,181,293,295,uguale,diversi
+ESP,Oviedo,trv:team:77d53a2aa212e28d,1933,2025,39,2025,1930,21+,nella massima divisione,semplice,1230,1230,414,414,303,303,513,513,1668,1668,2011,2011,uguale,uguali
+ESP,AD Almería,trv:team:87884bd940b5f269,1979,1980,2,2025,1970,2-5,uscito,semplice,68,68,17,17,18,18,33,33,72,71,116,116,uguale,diversi
+ESP,Cádiz,trv:team:2e1ac2be13ccd0a9,1977,2023,16,2025,1970,6-20,uscito,semplice,588,598,137,139,176,178,275,281,509,518,860,877,tabella aggiornata a un'altra data,diversi
+ESP,Burgos CF (1936),trv:team:837f7f83ad242765,1971,1979,6,2025,1970,6-20,uscito,con predecessori o eredi,204,204,59,59,50,50,95,95,216,216,310,310,uguale,uguali
+ESP,Real Burgos,trv:team:574e36aebd94e64a,1990,1992,3,2025,1990,2-5,uscito,con predecessori o eredi,114,114,26,26,44,44,44,44,101,101,139,139,uguale,uguali
+ESP,Albacete,trv:team:3a6ff3dd4c0914a6,1991,2004,7,2025,1990,6-20,uscito,semplice,270,270,76,76,76,76,118,118,320,320,410,410,uguale,uguali
+ESP,Cultural Leonesa,trv:team:f6c016e524bc8302,1955,1955,1,2025,1950,1,uscito,semplice,30,30,5,5,4,4,21,21,35,34,65,65,uguale,diversi
+ESP,Arenas,trv:team:789f685035f4d044,1928,1934,7,2025,1920,6-20,uscito,semplice,130,130,43,43,21,21,66,66,227,227,308,308,uguale,uguali
+ESP,Logroñés,trv:team:f7608d48ac4ff33b,1987,1996,9,2025,1980,6-20,uscito,semplice,346,346,96,96,92,92,158,158,291,291,489,489,uguale,uguali
+ESP,Salamanca,trv:team:eea71ea36814af63,1974,1998,12,2025,1970,6-20,uscito,semplice,423,424,123,124,102,102,198,198,422,425,581,581,tabella aggiornata a un'altra data,diversi
+ESP,Barcelona,trv:team:12789b83631f2628,1928,2025,95,2025,1920,21+,nella massima divisione,semplice,3094,3104,1813,1818,616,618,665,668,6665,6674,3425,3432,tabella aggiornata a un'altra data,diversi
+ESP,Real Unión,trv:team:59dfe38c63d3885e,1928,1931,4,2025,1920,2-5,uscito,semplice,72,72,21,21,14,14,37,37,153,153,184,184,uguale,uguali
+ESP,Extremadura,trv:team:4e46601e653af62d,1996,1998,2,2025,1990,2-5,uscito,semplice,80,80,20,20,23,23,37,37,62,62,117,117,uguale,uguali
+ESP,Castellón,trv:team:885ed7e393a3a8f5,1941,1990,11,2025,1940,6-20,uscito,semplice,334,334,103,103,78,79,153,152,419,419,590,588,"stesse partite, esiti diversi",diversi
+ESP,Atlético Tetuán,trv:team:3da99eaa66c38940,1951,1951,1,2025,1950,1,uscito,semplice,30,30,7,7,5,5,18,18,51,51,85,85,uguale,uguali
+ESP,Eibar,trv:team:ee7dd26570cdb5e0,2014,2020,7,2025,2010,6-20,uscito,semplice,266,266,77,77,71,71,118,118,297,297,375,385,uguale,diversi
+ESP,Jaén,trv:team:52110344d4f5b7ae,1953,1957,3,2025,1950,2-5,uscito,semplice,90,90,29,29,13,13,48,48,122,121,183,183,uguale,diversi
+ESP,Lleida,trv:team:6c13b47266af15aa,1950,1993,2,2025,1950,2-5,uscito,con predecessori o eredi,68,68,13,13,14,14,41,41,70,70,182,182,uguale,uguali
+ESP,Alcoyano,trv:team:99cd3ee97f4325c0,1945,1950,4,2025,1940,2-5,uscito,semplice,108,108,31,30,15,16,62,62,147,145,252,252,"stesse partite, esiti diversi",diversi
+ESP,Pontevedra,trv:team:7306b515e987f881,1963,1969,6,2025,1960,6-20,uscito,semplice,180,180,53,53,44,44,83,83,165,165,221,221,uguale,uguali
+ESP,Europa,trv:team:06ffd2f037684dff,1928,1930,3,2025,1920,2-5,uscito,semplice,54,54,18,18,6,6,30,30,98,97,131,131,uguale,diversi
+ESP,Condal,trv:team:fce93b13a5ee31be,1956,1956,1,2025,1950,1,uscito,semplice,30,30,7,7,8,8,15,15,37,37,57,57,uguale,uguali
+ESP,Leganés,trv:team:da960fde0da2e4ae,2016,2024,5,2025,2010,2-5,uscito,semplice,190,190,48,48,55,55,87,87,176,176,256,256,uguale,uguali
+ESP,Mérida,trv:team:a12091fbf22c4c35,1995,1997,2,2025,1990,2-5,uscito,con predecessori o eredi,80,80,19,19,24,24,37,37,70,70,115,115,uguale,uguali
+ESP,Real Madrid,trv:team:579f749922fcbdc3,1928,2025,95,2025,1920,21+,nella massima divisione,semplice,3094,3104,1866,1873,616,618,612,613,6615,6638,3441,3449,tabella aggiornata a un'altra data,diversi
+ESP,Athletic Bilbao,trv:team:35dd7b03b00fbead,1928,2025,95,2025,1920,21+,nella massima divisione,semplice,3094,3104,1331,1335,734,737,1029,1032,5035,5048,4067,4077,tabella aggiornata a un'altra data,diversi
+ESP,Atlético Madrid,trv:team:217910a0ef7b8200,1928,2025,89,2025,1920,21+,nella massima divisione,semplice,2946,2956,1437,1441,677,678,832,837,5085,5100,3593,3605,tabella aggiornata a un'altra data,diversi
+ESP,Real Betis,trv:team:5fb424ab748c5824,1932,2025,60,2025,1930,21+,nella massima divisione,semplice,2060,2070,740,746,534,534,786,790,2610,2636,2922,2938,tabella aggiornata a un'altra data,diversi
+ESP,Celta Vigo,trv:team:5d86c5040d680616,1939,2025,60,2025,1930,21+,nella massima divisione,semplice,2040,2040,691,693,489,487,860,860,2725,2726,3114,3111,"stesse partite, esiti diversi",diversi
+ESP,Deportivo A Coruña,trv:team:aa19f3cf3c80ae1c,1941,2017,46,2025,1940,21+,uscito,semplice,1568,1568,569,569,403,403,596,596,2090,2090,2269,2269,uguale,uguali
+ESP,Espanyol,trv:team:7dd77063a209cecc,1928,2025,89,2025,1920,21+,nella massima divisione,semplice,2882,2892,1018,1020,684,686,1180,1186,3884,3877,4246,4237,tabella aggiornata a un'altra data,diversi
+ESP,Getafe,trv:team:640c314d2750ac82,2004,2025,21,2025,2000,21+,nella massima divisione,semplice,798,798,254,254,214,214,330,330,856,856,998,998,uguale,uguali
+ESP,Granada,trv:team:0e7048cc4240d27d,1941,2023,27,2025,1940,21+,uscito,semplice,894,894,259,259,213,213,422,422,1000,1000,1408,1408,uguale,uguali
+ESP,Levante,trv:team:2f6b466a10688cf0,1963,2025,17,2025,1960,6-20,nella massima divisione,semplice,630,630,177,177,160,160,293,293,725,724,1004,1003,uguale,diversi
+ESP,Mallorca,trv:team:55bbc080c5f309f5,1960,2025,33,2025,1960,21+,nella massima divisione,semplice,1206,1216,397,398,309,313,500,505,1404,1410,1668,1687,tabella aggiornata a un'altra data,diversi
+ESP,Málaga CF,trv:team:d4ea724e5198ce67,1999,2017,17,2025,1990,6-20,uscito,con predecessori o eredi,646,646,209,209,164,164,273,273,779,779,898,898,uguale,uguali
+ESP,Compostela,trv:team:747c548dfb7ba863,1994,1997,4,2025,1990,2-5,uscito,semplice,160,160,52,52,45,45,63,63,199,199,241,241,uguale,uguali
+GER,VfL Wolfsburg,trv:team:d727bf937bc5b9d3,1997,2025,29,2025,1990,21+,nella massima divisione,semplice,986,986,366,366,252,252,368,368,1478,1478,1465,1465,uguale,uguali
+GER,Borussia Mönchengladbach,trv:team:974e1490ef6a057a,1965,2025,58,2025,1960,21+,nella massima divisione,semplice,1976,1976,786,786,521,521,669,669,3335,3335,2910,2910,uguale,uguali
+GER,Hertha BSC,trv:team:2ac3e49a2a3509af,1963,2022,40,2025,1960,21+,uscito,semplice,1352,1352,477,477,340,340,535,535,1887,1887,2102,2102,uguale,uguali
+GER,Bayer Leverkusen,trv:team:2ff0ba2285662ab7,1979,2025,47,2025,1970,21+,nella massima divisione,semplice,1602,1602,713,713,430,430,459,459,2771,2771,2121,2121,uguale,uguali
+GER,1. FC Köln,trv:team:60eb551dc004b636,1963,2025,53,2025,1960,21+,nella massima divisione,con predecessori o eredi,1798,1798,683,683,467,467,648,648,2880,2880,2719,2719,uguale,uguali
+GER,Mainz 05,trv:team:f195917bf5a35531,2004,2025,20,2025,2000,6-20,nella massima divisione,semplice,680,680,225,225,180,180,275,275,903,903,1010,1010,uguale,uguali
+GER,Arminia Bielefeld,trv:team:393c5ab65b7c7a2c,1970,2021,19,2025,1970,6-20,uscito,semplice,646,612,173,167,167,160,306,285,739,698,1063,988,partite diverse,diversi
+GER,Karlsruher SC,trv:team:f9eae750dfe19f97,1963,2008,24,2025,1960,21+,uscito,con predecessori o eredi,812,812,241,241,230,230,341,341,1093,1093,1408,1408,uguale,uguali
+GER,VfL Bochum,trv:team:90a7c0c6b9fdbc28,1971,2024,38,2025,1970,21+,uscito,semplice,1296,1296,391,391,336,336,569,569,1755,1755,2152,2152,uguale,uguali
+GER,SC Freiburg,trv:team:d14fcb435ea8d759,1993,2025,26,2025,1990,21+,nella massima divisione,semplice,884,884,293,293,227,227,364,364,1156,1156,1398,1398,uguale,uguali
+GER,Energie Cottbus,trv:team:d130060a6f181dee,2000,2008,6,2025,2000,6-20,uscito,semplice,204,204,56,56,43,43,105,105,211,211,338,338,uguale,uguali
+GER,1860 Munich,trv:team:d9cd1a29459bb03f,1963,2003,20,2025,1960,6-20,uscito,semplice,672,672,238,238,170,170,264,264,1022,1022,1059,1059,uguale,uguali
+GER,FC 08 Homburg,trv:team:209c83215fae4743,1986,1989,3,2025,1980,2-5,uscito,semplice,102,102,21,21,27,27,54,54,103,103,200,200,uguale,uguali
+GER,Dynamo Dresden,trv:team:62488ff7287ede92,1991,1994,4,2025,1990,2-5,uscito,semplice,140,140,33,33,45,45,62,62,132,132,211,211,uguale,uguali
+GER,Union Berlin,trv:team:81d04a83756c3c88,2019,2025,7,2025,2010,6-20,nella massima divisione,semplice,238,8,87,8,61,236,90,87,304,61,350,90,partite diverse,diversi
+GER,Hansa Rostock,trv:team:e4f24d08a9cb98fa,1991,2007,12,2025,1990,6-20,uscito,semplice,412,412,124,124,107,107,181,181,492,492,621,621,uguale,uguali
+GER,SSV Ulm,trv:team:e1da419d7eae753f,1999,1999,1,2025,1990,1,uscito,semplice,34,34,9,9,8,8,17,17,36,36,62,62,uguale,uguali
+GER,Fortuna Düsseldorf,trv:team:4699c4d155457b21,1966,2019,25,2025,1960,21+,uscito,semplice,854,854,264,264,232,232,358,358,1245,1245,1518,1518,uguale,uguali
+GER,Alemannia Aachen,trv:team:350ae23869ae9576,1967,2006,4,2025,1960,2-5,uscito,semplice,136,136,43,43,28,28,65,65,186,186,270,270,uguale,uguali
+GER,Greuther Fürth,trv:team:dad598603af90f0a,2012,2021,2,2025,2010,2-5,uscito,semplice,68,68,7,7,18,18,43,43,54,54,142,142,uguale,uguali
+GER,Eintracht Braunschweig,trv:team:e7b9578b1ebc86b8,1963,2013,21,2025,1960,21+,uscito,semplice,706,706,242,242,177,177,287,287,937,937,1086,1086,uguale,uguali
+GER,MSV Duisburg,trv:team:71d947aa53ce1254,1963,2007,28,2025,1960,21+,uscito,semplice,948,948,296,296,259,259,393,393,1291,1291,1520,1520,uguale,uguali
+GER,Rot-Weiss Essen,trv:team:f82fa81a2a8d9bd3,1966,1976,7,2025,1960,6-20,uscito,semplice,238,238,61,61,79,79,98,98,346,346,483,483,uguale,uguali
+GER,Rot-Weiß Oberhausen,trv:team:ef6b7fd746800872,1969,1972,4,2025,1960,2-5,uscito,semplice,136,136,36,36,31,31,69,69,182,182,281,281,uguale,uguali
+GER,1. FC Saarbrücken,trv:team:dddccae0c8dabe73,1963,1992,5,2025,1960,2-5,uscito,semplice,166,166,32,32,48,48,86,86,202,202,336,336,uguale,uguali
+GER,KFC Uerdingen,trv:team:e3668b157058edab,1975,1995,14,2025,1970,6-20,uscito,semplice,476,476,138,138,129,129,209,209,644,644,844,844,uguale,uguali
+GER,FC Augsburg,trv:team:bdad1f3c360edd9e,2011,2025,15,2025,2010,6-20,nella massima divisione,semplice,510,510,153,153,131,131,226,226,622,622,818,818,uguale,uguali
+GER,Holstein Kiel,trv:team:70974a6307f6a04d,2024,2024,1,2025,2020,1,uscito,semplice,34,34,6,6,7,7,21,21,49,49,80,80,uguale,uguali
+GER,1. FC Nürnberg,trv:team:257d94eb0eea11c0,1963,2018,33,2025,1960,21+,uscito,semplice,1118,1118,344,344,286,286,488,488,1428,1428,1794,1794,uguale,uguali
+GER,Bayern Munich,trv:team:a8d04e9ab97594c0,1965,2025,61,2025,1960,21+,nella massima divisione,semplice,2078,2078,1265,1265,443,443,370,370,4736,4746,2265,2265,uguale,diversi
+GER,SpVgg Unterhaching,trv:team:63eae850b7550fce,1999,2000,2,2025,1990,2-5,uscito,semplice,68,68,20,20,19,19,29,29,75,75,101,101,uguale,uguali
+GER,Kickers Offenbach,trv:team:b95634e464755699,1968,1983,7,2025,1960,6-20,uscito,semplice,238,238,77,77,51,51,110,110,368,368,486,486,uguale,uguali
+GER,SC Paderborn,trv:team:49db1b857c1dd40f,2014,2019,2,2025,2010,2-5,uscito,con predecessori o eredi,68,68,11,11,18,18,39,39,68,68,139,139,uguale,uguali
+GER,1. FC Heidenheim,trv:team:cc29162352246389,2023,2025,3,2025,2020,2-5,nella massima divisione,semplice,102,102,24,24,25,25,53,53,128,128,191,191,uguale,uguali
+GER,Stuttgarter Kickers,trv:team:6b5eac6bdb8bd6c7,1988,1991,2,2025,1980,2-5,uscito,semplice,72,72,20,20,17,17,35,35,94,94,132,132,uguale,uguali
+GER,FC Ingolstadt,trv:team:d7220397080920bb,2015,2016,2,2025,2010,2-5,uscito,con predecessori o eredi,68,68,18,18,18,18,32,32,69,69,99,99,uguale,uguali
+GER,Waldhof Mannheim,trv:team:29d7dafeddf8d20c,1983,1989,7,2025,1980,6-20,uscito,semplice,238,238,71,71,72,72,95,95,299,299,378,378,uguale,uguali
+GER,Wuppertaler SV,trv:team:a6acf68989a561da,1972,1974,3,2025,1970,2-5,uscito,semplice,102,102,25,25,27,27,50,50,136,136,200,200,uguale,uguali
+GER,TSG Hoffenheim,trv:team:f9d4fc455abb3e70,2008,2025,18,2025,2000,6-20,nella massima divisione,semplice,612,612,218,218,167,167,227,227,988,988,981,981,uguale,uguali
+GER,SC Fortuna Köln,trv:team:79d85e96ca7aba76,1973,1973,1,2025,1970,1,uscito,semplice,34,34,8,8,9,9,17,17,46,46,79,79,uguale,uguali
+GER,Blau-Weiß 1890 Berlin,trv:team:78fb964b45e35077,1986,1986,1,2025,1980,1,uscito,semplice,34,34,3,3,12,12,19,19,36,36,76,76,uguale,uguali
+GER,Preußen Münster,trv:team:d83e963a42baa254,1963,1963,1,2025,1960,1,uscito,semplice,30,30,7,7,9,9,14,14,34,34,52,52,uguale,uguali
+GER,Schalke 04,trv:team:0bbe528af9c31717,1963,2022,54,2025,1960,21+,uscito,semplice,1832,1832,700,700,463,463,669,669,2642,2642,2678,2678,uguale,uguali
+GER,Hannover 96,trv:team:c75a0172cadc1983,1964,2018,30,2025,1960,21+,uscito,semplice,1016,1016,308,308,250,250,458,458,1385,1385,1734,1734,uguale,uguali
+GER,Eintracht Frankfurt,trv:team:856940c93be7a0dd,1963,2025,57,2025,1960,21+,nella massima divisione,semplice,1934,1934,712,712,505,505,717,717,3058,3058,2995,2995,uguale,uguali
+GER,Borussia Dortmund,trv:team:ec74432a68294cdd,1963,2025,59,2025,1960,21+,nella massima divisione,semplice,2002,2002,926,926,494,494,582,582,3668,3668,2797,2797,uguale,uguali
+GER,VfB Stuttgart,trv:team:f15aa50b55a6c588,1963,2025,59,2025,1960,21+,nella massima divisione,semplice,2002,2002,821,821,487,487,694,694,3324,3324,2940,2940,uguale,uguali
+GER,Darmstadt 98,trv:team:f7f3da400dc9df84,1978,2023,5,2025,1970,2-5,uscito,semplice,170,170,31,31,41,41,98,98,182,182,359,359,uguale,uguali
+GER,Hamburger SV,trv:team:f0318ed21286b5a9,1963,2025,56,2025,1960,21+,nella massima divisione,semplice,1900,1900,755,755,506,506,639,639,2977,2977,2716,2716,uguale,uguali
+GER,Werder Bremen,trv:team:fa9c3dffd1f261b3,1963,2025,61,2025,1960,21+,nella massima divisione,semplice,2070,2070,843,843,518,518,709,709,3400,3400,3070,3070,uguale,uguali
+GER,Wattenscheid 09,trv:team:95583a602b43587c,1990,1993,4,2025,1990,2-5,uscito,semplice,140,140,34,34,48,48,58,58,186,186,248,248,uguale,uguali
+GER,Tennis Borussia Berlin,trv:team:43de281a8b71bd9e,1974,1976,2,2025,1970,2-5,uscito,semplice,68,68,11,11,16,16,41,41,85,85,174,174,uguale,uguali
+GER,FC St. Pauli,trv:team:b34fd7111ef0ee88,1977,2025,10,2025,1970,6-20,nella massima divisione,semplice,340,340,72,72,96,96,172,172,353,353,586,586,uguale,uguali
+GER,RB Leipzig,trv:team:dd2c1a4c9c613bdf,2016,2025,10,2025,2010,6-20,nella massima divisione,semplice,340,340,180,180,82,82,78,78,659,659,402,402,uguale,uguali
+GER,Tasmania 1900 Berlin,trv:team:df3b56347965f550,1965,1965,1,2025,1960,1,uscito,semplice,34,34,2,2,4,4,28,28,15,15,108,108,uguale,uguali
+GER,Borussia Neunkirchen,trv:team:02eebbd860b3c4b9,1964,1967,3,2025,1960,2-5,uscito,semplice,98,98,25,25,18,18,55,55,109,109,223,223,uguale,uguali
+GER,1. FC Kaiserslautern,trv:team:f7c34cb775122d68,1963,2011,44,2025,1960,21+,uscito,semplice,1492,1492,575,575,372,372,545,545,2348,2348,2344,2344,uguale,uguali
+FRA,CA Paris-Charenton,trv:team:74b7876fe24f5714,1932,1933,2,2025,1930,2-5,uscito,semplice,44,44,13,13,4,4,27,27,93,93,127,127,uguale,uguali
+FRA,CO Roubaix-Tourcoing,trv:team:a59d5c181b0317c4,1945,1954,10,2025,1940,6-20,uscito,semplice,344,344,130,130,83,83,131,131,550,550,581,581,uguale,uguali
+FRA,Paris FC,trv:team:724dada5e2af1707,1972,2025,4,2025,1970,2-5,nella massima divisione,semplice,148,162,42,49,40,43,66,70,197,218,264,277,tabella aggiornata a un'altra data,diversi
+FRA,SC Toulon,trv:team:94d87c8592691338,1959,1992,12,2025,1950,6-20,uscito,semplice,452,452,134,134,128,127,190,191,454,454,589,589,"stesse partite, esiti diversi",uguali
+FRA,FC Martigues,trv:team:3fc6668b6489d738,1993,1995,3,2025,1990,2-5,uscito,semplice,114,114,27,27,36,36,51,51,105,105,165,165,uguale,uguali
+FRA,RC Strasbourg,trv:team:6b7b14a9ef5ee2b7,1934,2025,65,2025,1930,21+,nella massima divisione,semplice,2335,2349,799,803,636,637,900,909,3242,3262,3417,3444,tabella aggiornata a un'altra data,diversi
+FRA,RC Roubaix,trv:team:9649c5fbd87b0bc6,1936,1938,3,2025,1930,2-5,uscito,semplice,90,90,27,26,20,20,43,44,122,120,187,188,"stesse partite, esiti diversi",diversi
+FRA,Olympique de Marseille,trv:team:8842c33d93d5b22d,1932,2025,76,2025,1930,21+,nella massima divisione,semplice,2717,2732,1220,1233,686,684,811,815,4401,4428,3483,3493,tabella aggiornata a un'altra data,diversi
+FRA,Excelsior AC,trv:team:bae8a3059ff7d4fc,1932,1938,7,2025,1930,6-20,uscito,semplice,194,194,76,75,46,46,72,73,401,404,383,388,"stesse partite, esiti diversi",diversi
+FRA,Angoulême Charente FC,trv:team:2445cba1755f1288,1969,1971,3,2025,1960,2-5,uscito,semplice,110,110,30,30,33,33,47,47,122,122,175,175,uguale,uguali
+FRA,Limoges Football,trv:team:ffd233b4e37dbdcb,1958,1960,3,2025,1950,2-5,uscito,semplice,114,114,37,37,28,28,49,49,149,149,172,172,uguale,uguali
+FRA,FC Nancy,trv:team:2de56bf40130915b,1946,1962,15,2025,1940,6-20,uscito,con predecessori o eredi,529,530,181,181,122,123,226,226,792,794,925,925,tabella aggiornata a un'altra data,diversi
+FRA,SC Fives,trv:team:ceb6f76e9cfd9698,1932,1938,7,2025,1930,6-20,uscito,semplice,194,194,76,77,37,37,81,80,350,348,326,323,"stesse partite, esiti diversi",diversi
+FRA,FC Girondins de Bordeaux,trv:team:50eeddab5d4f0fb3,1945,2021,69,2025,1940,21+,uscito,semplice,2544,2544,1075,1075,693,692,776,777,3757,3757,3121,3121,"stesse partite, esiti diversi",uguali
+FRA,SR Colmar,trv:team:95e9384f4d1b250d,1948,1948,1,2025,1940,1,uscito,semplice,34,34,12,12,7,7,15,15,61,61,78,78,uguale,uguali
+FRA,Olympique Alès,trv:team:95f3691a6c71245e,1932,1958,6,2025,1930,6-20,uscito,semplice,184,184,42,42,44,44,98,98,249,251,415,415,uguale,diversi
+FRA,AS Monaco,trv:team:03931ab2f55606a4,1953,2025,67,2025,1950,21+,nella massima divisione,semplice,2471,2486,1115,1121,666,673,690,692,3785,3808,2819,2838,tabella aggiornata a un'altra data,diversi
+FRA,AJ Auxerre,trv:team:45b4b09af4c58918,1980,2025,35,2025,1980,21+,nella massima divisione,semplice,1302,1316,510,513,376,380,416,423,1643,1659,1408,1438,tabella aggiornata a un'altra data,diversi
+FRA,OGC Nice,trv:team:b912c6b56aab976b,1932,2025,67,2025,1930,21+,nella massima divisione,semplice,2444,2458,910,916,630,632,904,910,3384,3406,3404,3424,tabella aggiornata a un'altra data,diversi
+FRA,RC Lens,trv:team:1076b0bd86bda97b,1937,2025,64,2025,1930,21+,nella massima divisione,semplice,2336,2352,878,884,626,628,832,840,3311,3335,3251,3273,tabella aggiornata a un'altra data,diversi
+FRA,FC Nantes,trv:team:d92b8337504c0177,1963,2025,58,2025,1960,21+,nella massima divisione,semplice,2146,2145,878,879,604,600,664,666,2920,2922,2389,2389,tabella aggiornata a un'altra data,diversi
+FRA,SM Caen,trv:team:a6d54c2b3f7d7d35,1988,2018,18,2025,1980,6-20,uscito,semplice,684,684,200,200,184,184,300,300,710,710,951,951,uguale,uguali
+FRA,Stade Rennais FC,trv:team:3a361bc5752794f4,1932,2025,69,2025,1930,21+,nella massima divisione,semplice,2476,2490,881,888,631,633,964,969,3398,3431,3594,3628,tabella aggiornata a un'altra data,diversi
+FRA,FC Sochaux-Montbéliard,trv:team:2b30db554369b956,1932,2013,66,2025,1930,21+,uscito,semplice,2368,2368,860,859,631,632,877,877,3381,3386,3292,3297,"stesse partite, esiti diversi",diversi
+FRA,Montpellier HSC,trv:team:64f65d475109f4bd,1932,2024,43,2025,1930,21+,uscito,semplice,1544,1544,511,511,408,408,625,625,1982,1981,2261,2260,uguale,diversi
+FRA,LOSC Lille,trv:team:8fd9f9a621304bc3,1945,2025,66,2025,1940,21+,nella massima divisione,con predecessori o eredi,2430,2444,950,955,663,667,817,822,3420,3437,3010,3025,tabella aggiornata a un'altra data,diversi
+FRA,Toulouse FC,trv:team:2e546acd68f7bcb7,1982,2025,36,2025,1980,21+,nella massima divisione,con predecessori o eredi,1334,1347,411,416,395,398,528,533,1433,1433,1675,1696,tabella aggiornata a un'altra data,diversi
+FRA,AS Saint-Étienne,trv:team:4915e55477677f4c,1938,2024,70,2025,1930,21+,uscito,semplice,2566,2566,1070,1070,672,672,824,824,3899,3899,3345,3346,uguale,diversi
+FRA,AS Nancy-Lorraine,trv:team:01494668c9ea08da,1970,2016,30,2025,1970,21+,uscito,con predecessori o eredi,1132,1132,376,375,302,303,454,454,1435,1433,1544,1545,"stesse partite, esiti diversi",diversi
+FRA,Stade de Reims,trv:team:64e868c786351351,1945,2024,40,2025,1940,21+,uscito,semplice,1450,1450,599,599,363,364,488,487,2350,2350,1996,1995,"stesse partite, esiti diversi",diversi
+FRA,SC Bastia,trv:team:fb47bcd0d2a2515d,1968,2016,34,2025,1960,21+,uscito,semplice,1264,1264,433,434,300,299,531,531,1542,1542,1816,1813,"stesse partite, esiti diversi",diversi
+FRA,Grenoble Foot 38,trv:team:839bb18250adf253,1960,2009,4,2025,1960,2-5,uscito,semplice,152,152,30,30,51,51,71,71,138,138,214,214,uguale,uguali
+FRA,Le Mans FC,trv:team:8dd0647655077187,2003,2009,6,2025,2000,6-20,uscito,semplice,228,242,65,68,69,75,94,99,238,255,301,325,tabella aggiornata a un'altra data,diversi
+FRA,Valenciennes FC,trv:team:ec0ec771cb2fe0a3,1935,2013,33,2025,1930,21+,uscito,semplice,1213,1214,376,375,337,337,500,502,1458,1460,1772,1773,tabella aggiornata a un'altra data,diversi
+FRA,Stade brestois 29,trv:team:a703030a8fd6ba54,1979,2025,20,2025,1970,6-20,nella massima divisione,semplice,738,752,225,231,209,212,304,309,858,881,1056,1073,tabella aggiornata a un'altra data,diversi
+FRA,FC Metz,trv:team:5de0c94c2153d724,1932,2025,65,2025,1930,21+,nella massima divisione,semplice,2328,2328,753,752,620,620,955,956,2944,2948,3489,3494,"stesse partite, esiti diversi",diversi
+FRA,AC Arles,trv:team:5ae1c22bfb844ac6,2010,2010,1,2025,2010,1,uscito,semplice,38,38,3,3,11,11,24,24,21,21,70,70,uguale,uguali
+FRA,Olympique lillois,trv:team:2c13ccddcfd4a190,1932,1938,7,2025,1930,6-20,uscito,con predecessori o eredi,194,194,99,97,33,35,62,62,363,361,254,255,"stesse partite, esiti diversi",diversi
+FRA,Toulouse FC (1937–67),trv:team:e862d51362f09927,1946,1966,19,2025,1940,6-20,uscito,con predecessori o eredi,678,678,269,269,159,158,250,251,1073,1072,1032,1031,"stesse partite, esiti diversi",diversi
+FRA,AC Ajaccio,trv:team:ec8e73cabdad7286,1967,2022,14,2025,1960,6-20,uscito,semplice,524,524,138,138,136,136,250,250,536,536,811,812,uguale,diversi
+FRA,AS Aix-en-Provence,trv:team:05b79d8384985ff4,1967,1967,1,2025,1960,1,uscito,semplice,38,38,6,6,8,8,24,24,48,48,95,95,uguale,uguali
+FRA,AS Cannes,trv:team:3bc33e393b92d6fc,1932,1997,22,2025,1930,21+,uscito,semplice,748,748,246,246,193,194,309,308,988,985,1141,1137,"stesse partite, esiti diversi",diversi
+FRA,AS Beziers,trv:team:10451fb879d4fcf2,1957,1957,1,2025,1950,1,uscito,con predecessori o eredi,34,34,9,9,6,6,19,19,38,38,77,77,uguale,uguali
+FRA,US Boulogne,trv:team:c3d7d7c97db25d91,2009,2009,1,2025,2000,1,uscito,semplice,38,38,7,7,10,10,21,21,31,31,62,62,uguale,uguali
+FRA,Le Havre AC,trv:team:84caab25c65a398e,1938,2025,27,2025,1930,21+,nella massima divisione,semplice,974,988,281,283,270,271,423,434,1108,1123,1443,1472,tabella aggiornata a un'altra data,diversi
+FRA,Thonon Evian Grand Genève FC,trv:team:da456b23d541796d,2011,2014,4,2025,2010,2-5,uscito,semplice,152,152,45,45,36,36,71,71,180,180,221,221,uguale,uguali
+FRA,EA Guingamp,trv:team:4a45c32a94a05d80,1995,2018,13,2025,1990,6-20,uscito,semplice,482,482,150,150,122,122,210,210,509,509,653,653,uguale,uguali
+FRA,Paris Saint-Germain,trv:team:23cab068427ddc3a,1971,2025,53,2025,1970,21+,nella massima divisione,semplice,1971,1985,977,989,501,502,493,494,3268,3299,2089,2102,tabella aggiornata a un'altra data,diversi
+FRA,FC Lorient,trv:team:ab40530cc4a0660e,1998,2025,18,2025,1990,6-20,nella massima divisione,semplice,668,682,198,204,198,202,272,276,791,805,964,975,tabella aggiornata a un'altra data,diversi
+FRA,ES Troyes AC,trv:team:1fbd1ed12fdf6ff5,1999,2022,11,2025,1990,6-20,uscito,con predecessori o eredi,406,420,95,98,110,112,201,209,405,418,620,644,tabella aggiornata a un'altra data,diversi
+FRA,Dijon FCO,trv:team:57ec6cd2584506ef,2011,2020,6,2025,2010,6-20,uscito,semplice,218,218,50,50,56,56,112,112,222,222,364,364,uguale,uguali
+FRA,FC Gueugnon,trv:team:b34d42760fb3d8e4,1995,1995,1,2025,1990,1,uscito,semplice,38,38,8,8,14,14,16,16,27,27,46,46,uguale,uguali
+FRA,Lyon OU,trv:team:ccbb7ae0732f4255,1945,1945,1,2025,1940,1,uscito,con predecessori o eredi,34,34,11,11,9,9,14,14,52,52,78,78,uguale,uguali
+FRA,Red Star FC,trv:team:10cfc40e2bf34da9,1932,1974,16,2025,1930,6-20,uscito,semplice,540,540,142,142,142,142,256,256,717,717,996,996,uguale,uguali
+FRA,FC Antibes,trv:team:7e6dd65c9a5fc672,1932,1938,7,2025,1930,6-20,uscito,semplice,194,194,65,65,43,43,86,86,298,296,387,387,uguale,diversi
+FRA,Hyères FC,trv:team:f4c004d256346a98,1932,1932,1,2025,1930,1,uscito,semplice,18,18,4,4,4,4,10,10,22,22,29,29,uguale,uguali
+FRA,CS Sedan Ardennes,trv:team:f678c8a5f13ff534,1955,2006,23,2025,1950,21+,uscito,semplice,834,834,291,291,229,229,314,314,1242,1243,1255,1255,uguale,diversi
+FRA,Chamois Niortais FC,trv:team:47233ce1f8f46cc6,1987,1987,1,2025,1980,1,uscito,semplice,38,38,11,11,10,10,17,17,34,34,42,42,uguale,uguali
+FRA,Gazélec FC Ajaccio,trv:team:0679907c6a065d6a,2015,2015,1,2025,2010,1,uscito,semplice,38,38,8,8,13,13,17,17,37,37,58,58,uguale,uguali
+FRA,FC Mulhouse,trv:team:258891376c18216f,1932,1989,6,2025,1930,6-20,uscito,semplice,184,184,51,51,35,35,98,98,291,291,440,440,uguale,uguali
+FRA,Olympique lyonnais,trv:team:d4c70c3065e6938d,1951,2025,67,2025,1950,21+,nella massima divisione,con predecessori o eredi,2468,2482,1072,1078,612,615,784,789,3728,3745,3174,3188,tabella aggiornata a un'altra data,diversi
+FRA,Nîmes Olympique,trv:team:cdd3fa07fa06e793,1950,2020,36,2025,1950,21+,uscito,con predecessori o eredi,1310,1310,489,489,324,324,497,497,1905,1905,1888,1888,uguale,uguali
+FRA,Stade lavallois,trv:team:72d9a71e13bf3f40,1976,1988,13,2025,1970,6-20,uscito,semplice,494,494,157,157,144,145,193,192,563,564,658,658,"stesse partite, esiti diversi",diversi
+FRA,AC Avignonnais,trv:team:d260bc7a77995ce5,1975,1975,1,2025,1970,1,uscito,semplice,38,38,7,7,6,6,25,25,30,30,80,80,uguale,uguali
+FRA,Istres FC,trv:team:7da0df8bad73d426,2004,2004,1,2025,2000,1,uscito,semplice,38,38,6,6,14,14,18,18,25,25,51,51,uguale,uguali
+FRA,Tours FC,trv:team:46f6c3a08fa6a8a3,1980,1984,4,2025,1980,2-5,uscito,semplice,152,152,44,44,38,38,70,70,217,217,264,264,uguale,uguali
+FRA,LB Châteauroux,trv:team:94b1b8dc3428863b,1997,1997,1,2025,1990,1,uscito,semplice,34,34,8,8,7,7,19,19,31,31,59,59,uguale,uguali
+FRA,Angers SCO,trv:team:bba4c66a3ff1e75c,1956,2025,33,2025,1950,21+,nella massima divisione,semplice,1216,1230,383,388,332,332,501,510,1606,1620,1853,1882,tabella aggiornata a un'altra data,diversi
+FRA,Amiens SC,trv:team:27bc535922b0e7f9,2017,2019,3,2025,2010,2-5,uscito,semplice,104,104,25,25,31,31,48,48,99,99,144,144,uguale,uguali
+FRA,FC Rouen,trv:team:b193b4228571c1d3,1936,1984,19,2025,1930,6-20,uscito,semplice,678,678,231,233,162,161,285,284,855,859,980,980,"stesse partite, esiti diversi",diversi
+FRA,Clermont Foot 63,trv:team:b31648abe332f8ba,2021,2023,3,2025,2020,2-5,uscito,semplice,110,110,31,31,27,27,52,52,109,109,178,178,uguale,uguali
+FRA,SC Sète,trv:team:7e2e2962888ae48f,1932,1953,16,2025,1930,6-20,uscito,semplice,504,504,198,198,111,111,195,195,825,826,877,877,uguale,diversi
+FRA,Club français,trv:team:2bd9af89fdb3e345,1932,1932,1,2025,1930,1,uscito,semplice,18,18,5,5,3,3,10,10,43,43,50,50,uguale,uguali
+FRA,Racing CF,trv:team:b14b330f3a408f83,1932,1989,30,2025,1930,21+,uscito,semplice,1020,1020,424,426,226,226,370,368,1917,1920,1703,1698,"stesse partite, esiti diversi",diversi

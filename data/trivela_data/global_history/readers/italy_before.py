@@ -233,6 +233,8 @@ def gather(texts: dict[str, str]) -> tuple[list[dict], Counter]:
     for title, text in texts.items():
         for b in club.incontri(text):
             if b["score"]:
+                for side in ("home_name", "away_name"):    # «Modena A tavolino per delibera della Lega Nord»: the note is not the name
+                    b[side] = re.sub(r"\s+a tavolino\b.*", "", b[side], flags=re.IGNORECASE)
                 found.append((title, b))
     for title, text in texts.items():
         if not TOP.match(title):

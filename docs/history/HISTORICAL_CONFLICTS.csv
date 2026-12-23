@@ -799,7 +799,7 @@ ESP.CUP,1927/28,1928-05-06,FC Barcelona,Deportivo Alavés,scorers,wikipedia_es_c
 ESP.CUP,1933/34,1934-03-11,CD Constancia,FC Barcelona,date,wikipedia_en_clubs,1934-03-11,wikipedia_ca_clubs,1934-03-15,wikipedia_en_clubs,one origin against one
 ESP.CUP,1935/36,1936-06-21,Real Madrid,FC Barcelona,scorers,wikipedia_en_finals,Lecue,wikipedia_ca_clubs,Leuce,open,two full lists of scorers differ
 ESP.CUP,1942/43,1943-04-25,Levante UD,FC Barcelona,scorers,wikipedia_es_cups,Costa,wikipedia_ca_clubs,Dolz,open,two full lists of scorers differ
-ESP.CUP,1942/43,1943-05-30,AD Ceuta FC,FC Barcelona,scorers,wikipedia_es_cups,Arnau,wikipedia_ca_clubs,Abad,open,two full lists of scorers differ
+ESP.CUP,1942/43,1943-05-30,Ceuta Sport,FC Barcelona,scorers,wikipedia_es_cups,Arnau,wikipedia_ca_clubs,Abad,open,two full lists of scorers differ
 ESP.CUP,1942/43,1943-06-13,Real Madrid,FC Barcelona,scorers,wikipedia_es_cups,Curta,wikipedia_ca_clubs,Alsúa,open,two full lists of scorers differ
 ESP.CUP,1942/43,1943-06-13,Real Madrid,FC Barcelona,scorers,wikipedia_es_cups,Curta,wikipedia_en_clubs,Chus Alonso,open,two full lists of scorers differ
 ESP.CUP,1944/45,1945-03-04,Racing Ferrol,Atlético de Madrid,score,wikipedia_en_cups,0–0,wikipedia_it_clubs_abroad,1–1,open,one origin against one
@@ -913,9 +913,9 @@ ESP.CUP,2004/05,2005-01-11,CD Mirandés,Real Betis Balompié,date,wikipedia_es_c
 ESP.CUP,2004/05,2005-01-11,Elche CF,CD Numancia,date,wikipedia_es_cups,2005-01-11,wikipedia_en_clubs,2005-01-12,wikipedia_es_cups,one origin against one
 ESP.CUP,2004/05,2005-01-11,Real Valladolid CF,Real Madrid,date,wikipedia_es_cups,2005-01-11,wikipedia_en_clubs,2005-01-13,wikipedia_es_cups,one origin against one
 ESP.CUP,2004/05,2005-01-11,Recreativo Huelva,Sevilla FC,date,wikipedia_en_cups,2005-01-11,wikipedia_es_cups,2005-01-13,wikipedia_en_cups,one origin against one
-ESP.CUP,2004/05,2005-01-11,UDA Gramenet,Club Lleida Esportiu,date,wikipedia_en_cups,2005-01-11,wikipedia_es_cups,2005-01-13,wikipedia_en_cups,one origin against one
+ESP.CUP,2004/05,2005-01-11,UDA Gramenet,Lérida,date,wikipedia_en_cups,2005-01-11,wikipedia_es_cups,2005-01-13,wikipedia_en_cups,one origin against one
 ESP.CUP,2004/05,2005-01-18,CD Numancia,Elche CF,date,wikipedia_es_cups,2005-01-18,wikipedia_en_clubs,2005-01-19,wikipedia_es_cups,one origin against one
-ESP.CUP,2004/05,2005-01-18,Club Lleida Esportiu,UDA Gramenet,date,wikipedia_en_cups,2005-01-18,wikipedia_es_cups,2005-01-20,wikipedia_en_cups,one origin against one
+ESP.CUP,2004/05,2005-01-18,Lérida,UDA Gramenet,date,wikipedia_en_cups,2005-01-18,wikipedia_es_cups,2005-01-20,wikipedia_en_cups,one origin against one
 ESP.CUP,2004/05,2005-01-18,Real Betis Balompié,CD Mirandés,date,wikipedia_es_cups,2005-01-18,wikipedia_it_clubs_abroad,2005-01-19,wikipedia_es_cups,one origin against one
 ESP.CUP,2004/05,2005-01-18,Real Madrid,Real Valladolid CF,date,wikipedia_es_cups,2005-01-18,wikipedia_en_clubs,2005-01-19,wikipedia_es_cups,one origin against one
 ESP.CUP,2004/05,2005-01-25,Athletic Bilbao,Real Valladolid CF,scorers,wikipedia_en_cups,Muñoz,wikipedia_es_cups,Iñaki,open,two full lists of scorers differ
@@ -2757,8 +2757,8 @@ EUR.CWC,1978/79,1978-10-18,Inter Milan,Fotballklubben Bodø/Glimt,scorers,wikipe
 EUR.CWC,1978/79,1979-03-21,K.S.K. Beveren,Inter Milan,scorers,wikipedia_it_clubs,Jean Janssens,wikipedia_en_cups,Stevens,open,two full lists of scorers differ
 EUR.CWC,1981/82,1981-09-16,Ballymena United FC,Associazione Sportiva Roma,scorers,wikipedia_it_clubs,Carlo Ancelotti,wikipedia_en_cups,Chierico,open,two full lists of scorers differ
 EUR.CWC,1981/82,1981-09-30,SC Bastia,KTP,score,wikipedia_en_cups,5–0,wikipedia_it_clubs_abroad,2–1,wikipedia_en_cups,more independent origins
-EUR.CWC,1981/82,1981-10-21,Dukla Prag,FC Barcelona,scorers,wikipedia_en_cups,Kozák,wikipedia_ca_clubs,Olmo,open,two full lists of scorers differ
-EUR.CWC,1981/82,1981-11-04,FC Barcelona,Dukla Prag,scorers,wikipedia_en_cups,Morán,wikipedia_ca_clubs,Schuster,open,two full lists of scorers differ
+EUR.CWC,1981/82,1981-10-21,Dukla Praha,FC Barcelona,scorers,wikipedia_en_cups,Kozák,wikipedia_ca_clubs,Olmo,open,two full lists of scorers differ
+EUR.CWC,1981/82,1981-11-04,FC Barcelona,Dukla Praha,scorers,wikipedia_en_cups,Morán,wikipedia_ca_clubs,Schuster,open,two full lists of scorers differ
 EUR.CWC,1983/84,1984-04-11,Manchester United,Juventus FC,scorers,wikipedia_it_clubs,Graeme Hogg,mufc_dataset,Paulo Rossi,open,two full lists of scorers differ
 EUR.CWC,1983/84,1984-04-11,Manchester United,Juventus FC,scorers,wikipedia_it_clubs,Graeme Hogg,wikipedia_en_cups,Rossi,open,two full lists of scorers differ
 EUR.CWC,1985/86,1986-04-15,Bayer Uerdingen,Atlético de Madrid,date,wikipedia_en_cups,1986-04-15,wikipedia_it_clubs_abroad,1986-04-16,wikipedia_en_cups,one origin against one
@@ -2815,7 +2815,7 @@ EUR.EC,1963/64,1963-12-18,Real Madrid,FC Dinamo 1948,date,wikipedia_en_cups,1963
 EUR.EC,1963/64,1964-04-22,FC Zürich,Real Madrid,scorers,wikipedia_en_cups,Felo,wikipedia_fr_cups,Ignacio Zoco,open,two full lists of scorers differ
 EUR.EC,1964/65,1965-03-17,Real Madrid,SL Benfica,scorers,wikipedia_en_cups,Gento,wikipedia_en_clubs,Puskás,open,two full lists of scorers differ
 EUR.EC,1965/66,1965-09-08,Feyenoord Rotterdam,Real Madrid,scorers,wikipedia_en_cups,Kraay,wikipedia_en_clubs,Kruiver,open,two full lists of scorers differ
-EUR.EC,1965/66,1965-09-30,F91 Dudelange,SL Benfica,scorers,wikipedia_en_cups,"Pedras, Pedras, Pedras",wikipedia_fr_cups,"José Pereira, José Pereira, José Pereira",open,two full lists of scorers differ
+EUR.EC,1965/66,1965-09-30,FV Stadt Düdelingen,SL Benfica,scorers,wikipedia_en_cups,"Pedras, Pedras, Pedras",wikipedia_fr_cups,"José Pereira, José Pereira, José Pereira",open,two full lists of scorers differ
 EUR.EC,1965/66,1965-11-17,Kilmarnock FC,Real Madrid,scorers,wikipedia_en_cups,McInally,wikipedia_fr_cups,Brien McIlroy,open,two full lists of scorers differ
 EUR.EC,1965/66,1965-12-01,Real Madrid,Kilmarnock FC,scorers,wikipedia_en_cups,Pirri,wikipedia_en_clubs,Grosso,open,two full lists of scorers differ
 EUR.EC,1965/66,1966-04-20,Manchester United,FK Partizan Belgrade,scorers,wikipedia_en_cups,Šoškić,mufc_dataset,Nobby Stiles,open,two full lists of scorers differ
@@ -3014,7 +3014,7 @@ EUR.UC,1979/80,1979-12-12,Aris Thessalonikis,AS Saint-Étienne,scorers,wikipedia
 EUR.UC,1980/81,1980-09-17,FC Shakhtar Donetsk,Eintracht Frankfurt,scorers,wikipedia_en_cups,Sokolovsky,wikipedia_en_clubs,Starukhin,open,two full lists of scorers differ
 EUR.UC,1980/81,1980-09-17,FC Shakhtar Donetsk,Eintracht Frankfurt,scorers,wikipedia_en_cups,Sokolovsky,wikipedia_it_clubs_abroad,Staruchin,open,two full lists of scorers differ
 EUR.UC,1980/81,1980-09-17,Kuopion Palloseura,AS Saint-Étienne,scorers,wikipedia_en_cups,Platini,wikipedia_it_clubs_abroad,Hyvärinen,open,two full lists of scorers differ
-EUR.UC,1980/81,1980-09-24,AEK Larnaca,VfB Stuttgart,scorers,wikipedia_en_cups,Ohlicher,wikipedia_it_clubs_abroad,Tüfekçi,open,two full lists of scorers differ
+EUR.UC,1980/81,1980-09-24,Pezoporikos Larnaca,VfB Stuttgart,scorers,wikipedia_en_cups,Ohlicher,wikipedia_it_clubs_abroad,Tüfekçi,open,two full lists of scorers differ
 EUR.UC,1980/81,1980-10-22,VfB Stuttgart,Vorwärts Berlin,scorers,wikipedia_en_cups,Allgöwer,wikipedia_it_clubs_abroad,Schuth,open,two full lists of scorers differ
 EUR.UC,1980/81,1980-11-26,Eintracht Frankfurt,FC Sochaux-Montbéliard,scorers,wikipedia_en_cups,Pezzey,wikipedia_en_clubs,Ruty,open,two full lists of scorers differ
 EUR.UC,1980/81,1980-11-26,Hamburger SV,AS Saint-Étienne,score,wikipedia_en_cups,0–5,wikipedia_fr_clubs,0–3,wikipedia_en_cups,more independent origins
@@ -4286,6 +4286,7 @@ EUR.UEL,2025/26,2025-08-28,SC Braga,Lincoln Red Imps FC,scorers,transfermarkt,,w
 EUR.UEL,2025/26,2026-03-19,Olympique Lyon,Celta de Vigo,date,transfermarkt,2026-03-19,wikipedia_fr_clubs,2026-03-18,transfermarkt,more independent origins
 FRA.CUP,1923/24,1924-04-14,Olympique Marseille,Sète,date,wikipedia_en_finals,1924-04-14,wikipedia_fr_cups,1924-04-13,wikipedia_en_finals,one origin against one
 FRA.CUP,1926/27,1927-05-06,Olympique Marseille,US Quevilly-Rouen,date,wikipedia_en_finals,1927-05-06,wikipedia_fr_cups,1927-05-08,wikipedia_en_finals,one origin against one
+FRA.CUP,1940/41,1941-04-06,AS Saint-Étienne,Toulouse,date,wikipedia_it_clubs_abroad,1941-04-06,wikipedia_fr_clubs,1941-04-04,wikipedia_it_clubs_abroad,one origin against one
 FRA.CUP,1958/59,1959-03-22,Stade Rennais FC,Olympique Lyon,score,wikipedia_en_cups,2–0,wikipedia_fr_clubs,3–2,open,one origin against one
 FRA.CUP,1958/59,1959-03-22,Stade Rennais FC,Olympique Lyon,score,wikipedia_en_cups,2–0,wikipedia_fr_cups,3–2,open,one origin against one
 FRA.CUP,1960/61,1961-05-07,Sedan,Nîmes Olympique,date,wikipedia_en_finals,1961-05-07,wikipedia_fr_cups,1961-05-13,wikipedia_en_finals,one origin against one
@@ -5260,13 +5261,13 @@ GER.BL,2025/26,2026-04-12,1.FC Köln,SV Werder Bremen,scorers,transfermarkt,Mio 
 GER.BL,2025/26,2026-04-12,1.FC Köln,SV Werder Bremen,scorers,transfermarkt,Mio Backhaus,wikipedia_it_clubs_abroad,Jóhannesson,open,two full lists of scorers differ
 GER.BL,2025/26,2026-04-18,1.FC Union Berlin,VfL Wolfsburg,scorers,transfermarkt,Patrick Wimmer,wikipedia_it_clubs_abroad,Wanner,open,two full lists of scorers differ
 GER.BL,2025/26,2026-05-10,1.FSV Mainz 05,1.FC Union Berlin,date,transfermarkt,2026-05-10,wikipedia_en_clubs,2026-05-11,transfermarkt,more independent origins
-GER.CH,1904/05,1905-05-28,Blau-Weiß 90 Berlin,Eintracht Braunschweig,date,wikipedia_en_cups,1905-05-28,wikipedia_de,1905-05-14,wikipedia_en_cups,one origin against one
-GER.CH,1910/11,1911-06-04,FC Viktoria 1889 Berlin,1.FC Lokomotive Leipzig,scorers,wikipedia_en_cups,Gasse,wikipedia_de,Paul Kugler,open,two full lists of scorers differ
+GER.CH,1904/05,1905-05-28,Berliner TuFC Union 92,Eintracht Braunschweig,date,wikipedia_en_cups,1905-05-28,wikipedia_de,1905-05-14,wikipedia_en_cups,one origin against one
+GER.CH,1910/11,1911-06-04,Viktoria 89 Berlin,VfB Leipzig,scorers,wikipedia_en_cups,Gasse,wikipedia_de,Paul Kugler,open,two full lists of scorers differ
 GER.CH,1940/41,1941-06-22,Rapid Vienna,FC Schalke 04,scorers,wikipedia_en_cups,"&nbsp, &nbsp, &nbsp",wikipedia_de,"Franz Binder, Franz Binder, Heinz Hinz",open,two full lists of scorers differ
 GER.CH,1943/44,1944-06-18,Dresdner SC,LSV Hamburg,scorers,wikipedia_en_cups,Schaffer,wikipedia_de,Rudi Voigtmann,open,two full lists of scorers differ
 GER.CH,1952/53,1953-06-21,1.FC Kaiserslautern,VfB Stuttgart,scorers,wikipedia_en_cups,Wanger,wikipedia_de,Willi Wenzel,open,two full lists of scorers differ
-GER.CH,1954/55,1955-06-11,Bremerhaven 93,Rot-Weiss Essen,date,wikipedia_en_cups,1955-06-11,wikipedia_de,1955-06-12,wikipedia_en_cups,one origin against one
 GER.CH,1954/55,1955-06-11,Kickers Offenbach,VfR Wormatia Worms,date,wikipedia_en_cups,1955-06-11,wikipedia_de,1955-06-12,wikipedia_en_cups,one origin against one
+GER.CH,1954/55,1955-06-11,TuS Bremerhaven 1893,Rot-Weiss Essen,date,wikipedia_en_cups,1955-06-11,wikipedia_de,1955-06-12,wikipedia_en_cups,one origin against one
 GER.CUP,1943/44,1943-08-31,LSV Hamburg,First Vienna FC,date,wikipedia_en_cups,1943-08-31,wikipedia_de,1943-10-31,wikipedia_en_cups,one origin against one
 GER.CUP,1955/56,1956-06-06,FK Pirmasens,Karlsruher SC,date,wikipedia_en_cups,1956-06-06,wikipedia_de,1956-05-06,wikipedia_en_cups,one origin against one
 GER.CUP,1955/56,1956-06-06,Fortuna Düsseldorf,Hamburger SV,date,wikipedia_en_cups,1956-06-06,wikipedia_de,1956-05-05,wikipedia_en_cups,one origin against one
@@ -5344,7 +5345,7 @@ GER.CUP,1980/81,1980-08-30,Borussia Mönchengladbach,OSV Hannover,date,wikipedia
 GER.CUP,1980/81,1980-08-30,VfL Bochum,SpVgg Wilhelmshaven,score,wikipedia_de,4–1,wikipedia_it_clubs_abroad,4–0,wikipedia_de,more independent origins
 GER.CUP,1980/81,1980-10-03,VfL Bochum,Rot-Weiss Essen,date,wikipedia_de,1980-10-03,wikipedia_en_clubs,1980-10-04,wikipedia_de,more independent origins
 GER.CUP,1980/81,1980-10-04,Eintracht Frankfurt,VfB Friedrichshafen,date,wikipedia_de,1980-10-04,wikipedia_en_clubs,1980-10-22,wikipedia_de,more independent origins
-GER.CUP,1980/81,1980-10-05,FC Ingolstadt 04,1.FC Nuremberg,date,wikipedia_de,1980-10-05,wikipedia_it_clubs_abroad,1980-10-04,wikipedia_de,one origin against one
+GER.CUP,1980/81,1980-10-05,ESV Ingolstadt-Ringsee,1.FC Nuremberg,date,wikipedia_de,1980-10-05,wikipedia_it_clubs_abroad,1980-10-04,wikipedia_de,one origin against one
 GER.CUP,1980/81,1980-10-28,Freiburger FC,1.FC Saarbrücken,date,wikipedia_de,1980-10-28,wikipedia_it_clubs_abroad,1980-11-05,wikipedia_de,one origin against one
 GER.CUP,1980/81,1980-11-05,SC Freiburg,1.FC Köln,date,wikipedia_de,1980-11-05,wikipedia_it_clubs_abroad,1980-10-28,wikipedia_de,one origin against one
 GER.CUP,1980/81,1980-11-22,Eintracht Frankfurt,SSV Ulm 1846,scorers,wikipedia_en_clubs,Borchers,wikipedia_it_clubs_abroad,Lottermann,open,two full lists of scorers differ
@@ -5357,7 +5358,7 @@ GER.CUP,1982/83,1982-10-16,Hamburger SV,SV Werder Bremen,date,wikipedia_de,1982-
 GER.CUP,1982/83,1983-04-02,1.FC Köln,VfB Stuttgart,date,wikipedia_de,1983-04-02,wikipedia_it_clubs_abroad,1983-04-04,wikipedia_de,one origin against one
 GER.CUP,1982/83,1983-04-04,SC Fortuna Köln,Borussia Dortmund,date,wikipedia_de,1983-04-04,wikipedia_it_clubs_abroad,1983-04-02,wikipedia_de,one origin against one
 GER.CUP,1983/84,1983-10-09,1. FC Köln (A),VfB Stuttgart,date,wikipedia_de,1983-10-09,wikipedia_en_clubs,1983-08-09,wikipedia_de,more independent origins
-GER.CUP,1984/85,1984-11-21,SpVgg Bayreuth,Union Solingen,date,wikipedia_de,1984-11-21,wikipedia_en_cups,1984-11-20,wikipedia_de,more independent origins
+GER.CUP,1984/85,1984-11-21,SpVgg Bayreuth,SG Union Solingen,date,wikipedia_de,1984-11-21,wikipedia_en_cups,1984-11-20,wikipedia_de,more independent origins
 GER.CUP,1984/85,1985-02-06,1.FC Saarbrücken,VfB Stuttgart,date,wikipedia_en_cups,1985-02-06,wikipedia_de,1985-02-05,wikipedia_en_cups,more independent origins
 GER.CUP,1984/85,1985-04-06,Bayern Munich,Borussia Mönchengladbach,date,wikipedia_de,1985-04-06,wikipedia_en_clubs,1985-04-08,wikipedia_de,more independent origins
 GER.CUP,1984/85,1985-04-06,Bayern Munich,Borussia Mönchengladbach,date,wikipedia_de,1985-04-06,wikipedia_en_cups,1985-04-08,wikipedia_de,more independent origins
@@ -5381,7 +5382,7 @@ GER.CUP,1987/88,1987-08-29,RSV Würges,Fortuna Düsseldorf,date,wikipedia_de,198
 GER.CUP,1987/88,1987-08-29,Rot-Weiss Essen,Bayern Munich,date,wikipedia_de,1987-08-29,wikipedia_en_cups,1987-08-28,wikipedia_de,more independent origins
 GER.CUP,1987/88,1987-08-29,SC Paderborn 07,Stuttgarter Kickers,date,wikipedia_de,1987-08-29,wikipedia_en_cups,1987-08-28,wikipedia_de,more independent origins
 GER.CUP,1987/88,1987-08-29,SV Heidingsfeld,Bayer Uerdingen,date,wikipedia_de,1987-08-29,wikipedia_en_cups,1987-08-28,wikipedia_de,more independent origins
-GER.CUP,1987/88,1987-08-29,SV St. Ingbert,Union Solingen,date,wikipedia_de,1987-08-29,wikipedia_en_cups,1987-08-28,wikipedia_de,more independent origins
+GER.CUP,1987/88,1987-08-29,SV St. Ingbert,SG Union Solingen,date,wikipedia_de,1987-08-29,wikipedia_en_cups,1987-08-28,wikipedia_de,more independent origins
 GER.CUP,1987/88,1987-08-29,TSV Vestenbergsgreuth,SV Darmstadt 98,date,wikipedia_de,1987-08-29,wikipedia_en_cups,1987-08-28,wikipedia_de,more independent origins
 GER.CUP,1987/88,1987-08-29,VfL Wolfsburg,Hannover 96,date,wikipedia_de,1987-08-29,wikipedia_en_cups,1987-08-28,wikipedia_de,more independent origins
 GER.CUP,1987/88,1987-08-29,VfR Aachen-Forst,Karlsruher SC,date,wikipedia_de,1987-08-29,wikipedia_en_cups,1987-08-28,wikipedia_de,more independent origins
@@ -5396,8 +5397,8 @@ GER.CUP,1987/88,1987-10-24,Eintracht Frankfurt,SSV Ulm 1846,date,wikipedia_de,19
 GER.CUP,1987/88,1987-10-24,FV Kassel,Stuttgarter Kickers,date,wikipedia_de,1987-10-24,wikipedia_en_cups,1987-10-23,wikipedia_de,more independent origins
 GER.CUP,1987/88,1987-10-24,Karlsruher SC,1.FC Nuremberg,date,wikipedia_de,1987-10-24,wikipedia_en_cups,1987-10-23,wikipedia_de,more independent origins
 GER.CUP,1987/88,1987-10-24,SC Fortuna Köln,SC Freiburg,date,wikipedia_de,1987-10-24,wikipedia_en_cups,1987-10-23,wikipedia_de,more independent origins
+GER.CUP,1987/88,1987-10-24,SG Union Solingen,Fortuna Düsseldorf,date,wikipedia_de,1987-10-24,wikipedia_en_cups,1987-10-23,wikipedia_de,more independent origins
 GER.CUP,1987/88,1987-10-24,TSG Giengen,VfL Bochum,date,wikipedia_de,1987-10-24,wikipedia_en_cups,1987-10-23,wikipedia_de,more independent origins
-GER.CUP,1987/88,1987-10-24,Union Solingen,Fortuna Düsseldorf,date,wikipedia_de,1987-10-24,wikipedia_en_cups,1987-10-23,wikipedia_de,more independent origins
 GER.CUP,1987/88,1987-10-24,Viktoria Aschaffenburg,1.FC Köln,date,wikipedia_de,1987-10-24,wikipedia_en_cups,1987-10-23,wikipedia_de,more independent origins
 GER.CUP,1987/88,1987-10-25,Borussia Mönchengladbach,Bayern Munich,date,wikipedia_de,1987-10-25,wikipedia_en_cups,1987-10-23,wikipedia_de,more independent origins
 GER.CUP,1987/88,1987-10-25,Schwarz-Weiß Essen,SV Darmstadt 98,date,wikipedia_de,1987-10-25,wikipedia_en_cups,1987-10-23,wikipedia_de,more independent origins
@@ -5456,7 +5457,7 @@ GER.CUP,1993/94,1993-09-12,TSG Pfeddersheim,MSV Duisburg,date,wikipedia_de,1993-
 GER.CUP,1993/94,1993-10-27,Bayern Munich II,Tennis Borussia Berlin,shoot-out,wikipedia_en_cups,3–4,wikipedia_en_clubs,4–5,open,one origin against one
 GER.CUP,1993/94,1993-10-27,Bayern Munich II,Tennis Borussia Berlin,shoot-out,wikipedia_en_cups,3–4,wikipedia_it_clubs_abroad,4–5,open,one origin against one
 GER.CUP,1993/94,1994-02-09,SV Werder Bremen,1.FC Kaiserslautern,date,wikipedia_en_cups,1994-02-09,wikipedia_de,1993-12-09,wikipedia_en_cups,more independent origins
-GER.CUP,1994/95,1994-08-12,FSV Salmrohr,1.FC Lokomotive Leipzig,date,wikipedia_de,1994-08-12,wikipedia_en_cups,1994-08-13,wikipedia_de,more independent origins
+GER.CUP,1994/95,1994-08-12,FSV Salmrohr,VfB Leipzig,date,wikipedia_de,1994-08-12,wikipedia_en_cups,1994-08-13,wikipedia_de,more independent origins
 GER.CUP,1994/95,1994-08-12,Hallescher FC,Bayer Uerdingen,date,wikipedia_de,1994-08-12,wikipedia_en_cups,1994-08-13,wikipedia_de,more independent origins
 GER.CUP,1994/95,1994-08-12,Kickers Offenbach,Hertha BSC,date,wikipedia_de,1994-08-12,wikipedia_en_cups,1994-08-13,wikipedia_de,more independent origins
 GER.CUP,1994/95,1994-08-12,SSV Ulm 1846,1.FC Nuremberg,date,wikipedia_de,1994-08-12,wikipedia_en_cups,1994-08-13,wikipedia_de,more independent origins
@@ -6216,7 +6217,7 @@ ITA.A,1988/89,1989-03-12,Pisa Sporting Club,US Lecce,scorers,wikipedia_it_clubs,
 ITA.A,1989/90,1990-02-25,Associazione Sportiva Roma,AC Milan,scorers,wikipedia_it_clubs,Daniele Massaro,wikipedia_it_clubs_2,Marco Simone,open,two full lists of scorers differ
 ITA.A,1989/90,1990-03-04,AC Milan,Ascoli Calcio,scorers,wikipedia_it_clubs,Borislav Cvetković,wikipedia_it_clubs_2,Walter Casagrande,open,two full lists of scorers differ
 ITA.A,1989/90,1990-03-25,Associazione Sportiva Roma,Hellas Verona,scorers,wikipedia_it_clubs,Manuel Gerolin,wikipedia_it_clubs_2,Marino Magrin,open,two full lists of scorers differ
-ITA.A,1989/90,1990-04-08,Inter Milan,Cesena FC,scorers,wikipedia_it_clubs,Giuseppe Bergomi,wikipedia_it_clubs_2,Massimo Agostini,open,two full lists of scorers differ
+ITA.A,1989/90,1990-04-08,Inter Milan,A.C. Cesena,scorers,wikipedia_it_clubs,Giuseppe Bergomi,wikipedia_it_clubs_2,Massimo Agostini,open,two full lists of scorers differ
 ITA.A,1990/91,1991-03-10,Associazione Sportiva Roma,Parma Calcio 1913,scorers,wikipedia_it_clubs,Tomas Brolin,wikipedia_it_clubs_2,Fabrizio Di Mauro,open,two full lists of scorers differ
 ITA.A,1991/92,1991-11-24,ACF Fiorentina,Società Sportiva Lazio S.p.A.,scorers,wikipedia_it_clubs,Rubén Sosa Ardaiz,wikipedia_it_clubs_2,Pierluigi Casiraghi,open,two full lists of scorers differ
 ITA.A,1992/93,1992-09-13,US Ancona,UC Sampdoria,scorers,wikipedia_it_clubs,Oscar Ruggeri,wikipedia_it_clubs_2,Vladimir Jugović,open,two full lists of scorers differ
@@ -6268,14 +6269,14 @@ ITA.A,2009/10,2010-01-10,US Livorno 1915,Parma Calcio 1913,scorers,wikipedia_it_
 ITA.A,2009/10,2010-02-14,Cagliari Calcio,AS Bari,scorers,wikipedia_it_clubs,Alessandro Gazzi,wikipedia_it_clubs_2,Andrea Cossu,open,two full lists of scorers differ
 ITA.A,2009/10,2010-03-21,AS Bari,Parma Calcio 1913,scorers,wikipedia_it_clubs,Nicola Belmonte,wikipedia_it_clubs_2,Damiano Zenoni,open,two full lists of scorers differ
 ITA.A,2009/10,2010-04-18,Parma Calcio 1913,Genoa CFC,scorers,wikipedia_it_clubs,Dario Dainelli,wikipedia_it_clubs_2,Salvatore Bocchetti,open,two full lists of scorers differ
-ITA.A,2010/11,2010-09-22,Catania FC,Cesena FC,scorers,wikipedia_it_clubs,"Matías Silvestre, Maxi López",wikipedia_it_clubs_2,"Ciro Capuano, Mirco Antenucci",open,two full lists of scorers differ
+ITA.A,2010/11,2010-09-22,Catania FC,A.C. Cesena,scorers,wikipedia_it_clubs,"Matías Silvestre, Maxi López",wikipedia_it_clubs_2,"Ciro Capuano, Mirco Antenucci",open,two full lists of scorers differ
 ITA.A,2010/11,2011-02-19,Inter Milan,Cagliari Calcio,scorers,wikipedia_it_clubs,Andrea Ranocchia,wikipedia_it_clubs_2,Houssine Kharja,open,two full lists of scorers differ
 ITA.A,2010/11,2011-04-10,Juventus FC,Genoa CFC,scorers,wikipedia_it_clubs,Simone Pepe,wikipedia_it_clubs_2,Marco Rossi,open,two full lists of scorers differ
 ITA.A,2011/12,2011-10-02,US Lecce,Cagliari Calcio,scorers,wikipedia_it_clubs,Davide Brivio,wikipedia_it_clubs_2,Thiago Ribeiro,open,two full lists of scorers differ
 ITA.A,2011/12,2011-11-06,AC Milan,Catania FC,scorers,wikipedia_it_clubs,Francesco Lodi,wikipedia_it_clubs_2,Clarence Seedorf,open,two full lists of scorers differ
 ITA.A,2011/12,2012-01-22,Udinese Calcio,Catania FC,scorers,wikipedia_it_clubs,Mariano Izco,wikipedia_it_clubs_2,Pablo Armero,open,two full lists of scorers differ
 ITA.A,2011/12,2012-03-04,Siena FC,Cagliari Calcio,scorers,wikipedia_it_clubs,Cristiano Del Grosso,wikipedia_it_clubs_2,Emanuele Calaiò,open,two full lists of scorers differ
-ITA.A,2011/12,2012-04-29,Inter Milan,Cesena FC,scorers,wikipedia_it_clubs,Steve von Bergen,wikipedia_it_clubs_2,Joel Obi,open,two full lists of scorers differ
+ITA.A,2011/12,2012-04-29,Inter Milan,A.C. Cesena,scorers,wikipedia_it_clubs,Steve von Bergen,wikipedia_it_clubs_2,Joel Obi,open,two full lists of scorers differ
 ITA.A,2012/13,2013-02-10,Inter Milan,Chievo Verona,scorers,transfermarkt,Christian Puggioni,wikipedia_it_clubs_2,Antonio Cassano,open,two full lists of scorers differ
 ITA.A,2012/13,2013-02-26,Bologna Football Club 1909,ACF Fiorentina,date,transfermarkt,2013-02-26,wikipedia_it_clubs,2013-02-24,transfermarkt,one origin against one
 ITA.A,2013/14,2013-09-21,Genoa CFC,US Livorno 1915,date,transfermarkt,2013-09-21,wikipedia_it_clubs,2013-09-22,transfermarkt,more independent origins
@@ -6561,7 +6562,7 @@ ITA.CUP,2015/16,2015-08-14,Bologna Football Club 1909,FC Pavia 1911,scorers,tran
 ITA.CUP,2015/16,2016-03-01,AC Milan,US Alessandria Calcio 1912,scorers,transfermarkt,,wikipedia_it_clubs,Sabato,open,two full lists of scorers differ
 ITA.CUP,2016/17,2016-12-01,Bologna Football Club 1909,Hellas Verona,date,transfermarkt,2016-12-01,wikipedia_it_clubs,2016-11-30,transfermarkt,one origin against one
 ITA.CUP,2016/17,2016-12-01,Genoa CFC,AC Perugia Calcio,scorers,transfermarkt,,wikipedia_it_clubs,Francesco Di Nolfo,open,two full lists of scorers differ
-ITA.CUP,2016/17,2017-01-18,US Sassuolo,Cesena FC,date,transfermarkt,2017-01-18,wikipedia_it_clubs,2017-01-11,transfermarkt,one origin against one
+ITA.CUP,2016/17,2017-01-18,US Sassuolo,A.C. Cesena,date,transfermarkt,2017-01-18,wikipedia_it_clubs,2017-01-11,transfermarkt,one origin against one
 ITA.CUP,2017/18,2017-08-12,FC Crotone,Piacenza Calcio 1919,scorers,transfermarkt,Federico Ceccherini,wikipedia_it_clubs,Marcello Trotta,open,two full lists of scorers differ
 ITA.CUP,2017/18,2017-11-28,Cagliari Calcio,Pordenone Calcio,scorers,transfermarkt,,wikipedia_it_clubs,Sainz-Maza,open,two full lists of scorers differ
 ITA.CUP,2017/18,2017-11-28,UC Sampdoria,Delfino Pescara 1936,date,transfermarkt,2017-11-28,wikipedia_it_clubs,2017-11-29,transfermarkt,one origin against one

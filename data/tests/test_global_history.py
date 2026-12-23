@@ -1002,3 +1002,60 @@ def test_a_match_of_the_second_team_is_not_given_to_the_club(con):
     fill(con, ("wikipedia_en_clubs", "1", "jena", "bayern", 0, 2, "1993-08-25", "none", []), ("wikipedia_de", "1", "jena ii", "bayern", 0, 2, "1993-08-25", "none", []))
     reconcile.by_day(con)
     assert {r[0] for r in con.execute("select home_id from claim.match").fetchall()} == {"jena ii"}
+
+
+# ---- honest completeness (directive of the owner, §14) ------------------------------------------------------------------
+def eleven(con, source, key, side, names):
+    con.executemany("insert into claim.lineup(source_id, key, side, person_id, name, role, used) values (?, ?, ?, ?, ?, 'start', true)", [(source, key, side, p, p) for p in names])
+
+
+def flags(con, *domains):
+    coverage.run(con)
+    return con.execute(f"select {', '.join(domains)} from fact").fetchone()
+
+
+def test_one_assist_does_not_make_the_assists_complete(con):
+    fill(con, ("transfermarkt", "1", "h", "a", 2, 0, "1970-10-01", "complete", [(0, "a", ""), (0, "b", "")]))
+    con.execute("update claim.goal set assist_id = 'c' where n = 1")
+    reconcile.run(con)
+    assert flags(con, "assists", "assists_some") == (False, True)
+    con.execute("update claim.goal set assist_id = 'd' where n = 2")
+    assert flags(con, "assists", "assists_some") == (True, True)
+
+
+def test_line_ups_are_eleven_different_men_a_side_and_nobody_on_both(con):
+    fill(con, ("transfermarkt", "1", "h", "a", 0, 0, "1970-10-01", "complete", []))
+    con.execute("update claim.match set lineup_told = 'complete'")
+    eleven(con, "transfermarkt", "1", 0, [f"h{i}" for i in range(12)])
+    eleven(con, "transfermarkt", "1", 1, [f"a{i}" for i in range(10)])
+    reconcile.run(con)
+    assert flags(con, "lineups", "lineup_one_side") == (False, False)                                  # 22 rows, but 12 and 10
+    con.execute("update claim.lineup set side = 1 where person_id = 'h11'")
+    assert flags(con, "lineups", "lineup_one_side") == (True, True)
+    con.execute("update claim.lineup set person_id = 'h1' where person_id = 'h11'")                    # the same man on both sides
+    assert flags(con, "lineups", "lineup_one_side") == (False, False)
+    assert reconcile.one_place(con) == 1 and flags(con, "lineups", "lineup_identity") == (True, False)   # two men with one name: the elevens are whole, one identity is open
+
+
+def test_a_fact_is_publishable_only_when_an_open_source_says_it(con):
+    fill(con, ("transfermarkt", "1", "h", "a", 1, 0, "1970-10-01", "complete", [(0, "x", "")]), ("mufc_dataset", "1", "h", "a", 1, 0, "1970-10-01", "complete", [(0, "x", "")]))
+    con.execute("update source set verdict = 'verify_only' where source_id = 'mufc_dataset'")
+    con.execute("update claim.match set referee = 'Bianchi', attendance = 1000 where source_id = 'mufc_dataset'")
+    reconcile.run(con)
+    assert flags(con, "p_result", "p_date", "referee", "p_referee", "attendance", "p_attendance", "scorers", "pub_g") == (True, True, True, False, True, False, True, True)
+
+
+def test_a_scorer_known_only_by_name_is_complete_but_not_identified(con):
+    store.bulk(con, "person", [{"person_id": "x", "name": "Rossi", "anchor": "name"}, {"person_id": "y", "name": "Riva", "anchor": "wikidata"}])
+    fill(con, ("transfermarkt", "1", "h", "a", 2, 0, "1970-10-01", "complete", [(0, "x", ""), (0, "y", "")]))
+    reconcile.run(con)
+    assert flags(con, "scorers", "scorer_identity") == (True, False)
+
+
+def test_a_club_plays_only_its_own_seasons(con, monkeypatch):
+    store.bulk(con, "team", [{"team_id": "heir", "kind": "club", "name": "Heir", "qid": "Q1", "anchor": "wikidata"}, {"team_id": "o", "kind": "club", "name": "Other", "anchor": "name"}])
+    fill(con, ("transfermarkt", "1", "heir", "o", 1, 0, "1970-10-01", "none", []))
+    monkeypatch.setattr(clubs, "spells", lambda: {"Q1": [{"item": "Q1", "comp": "", "y0": 1900, "y1": 1980, "name": "", "club": "Q2", "relation": "successor", "reason": "x"}]})
+    assert reconcile.spells(con, store.Register(con)) == 1
+    old = con.execute("select home_id from claim.match").fetchone()[0]
+    assert old != "heir" and con.execute("select qid from team where team_id = ?", [old]).fetchone() == ("Q2",) and con.execute("select count(*) from claim.match").fetchone() == (1,)

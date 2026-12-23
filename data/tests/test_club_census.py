@@ -1,0 +1,74 @@
+"""Every club of the five countries, whatever its fame (docs/history/HISTORICAL_CLUB_CENSUS.md)."""
+
+from __future__ import annotations
+
+import csv
+from collections import defaultdict
+
+import pytest
+
+from trivela_data.global_history import census, clubs, comps, cup_format
+from trivela_data.global_history.report import DOCS
+
+
+@pytest.fixture(scope="module")
+def rows():
+    """The committed census: the file is written from the pages (`report`), so the tests need no network and no warehouse."""
+    with (DOCS / "HISTORICAL_CLUB_PARTICIPATIONS.csv").open(encoding="utf-8") as f:
+        return [{**r, "y": int(r["y"])} for r in csv.DictReader(f)]
+
+
+def test_every_single_table_season_has_all_its_clubs_and_two_witnesses(rows):
+    got = defaultdict(set)
+    for r in rows:
+        if r["comp"] in census.GRIDS:
+            got[r["comp"], r["y"]].add(r["team_id"])
+            assert r["status"] == "confirmed" or r["y"] >= comps.LAST, r
+    for c in census.GRIDS:
+        for y, n in comps.SIZE[c].items():
+            if y <= comps.LAST:
+                assert len(got[c, y]) == n, (c, y)
+
+
+def test_the_number_of_clubs_of_each_country_is_the_one_declared(rows):
+    top = defaultdict(set)
+    for r in rows:
+        if r["status"] != "matches_only":
+            top[r["comp"][:3]].add(r["team_id"])
+    assert {k: len(v) for k, v in top.items()} == {"ITA": 179, "ENG": 65, "ESP": 63, "GER": 199, "FRA": 78}
+
+
+def test_a_club_of_one_season_a_century_ago_is_there(rows):
+    seasons = defaultdict(set)
+    for r in rows:
+        seasons[r["team_id"]].add((r["comp"], r["y"]))
+    assert sum(len(v) == 1 and min(v)[1] < 1926 for v in seasons.values()) > 30
+
+
+def test_different_companies_are_never_one_club():
+    assert clubs.spell("Q8857", 1950) == "Q124518"            # Málaga CF took the place of CD Málaga in 1992
+    assert clubs.spell("Q8857", 2010) == "Q8857"
+    assert clubs.spell("Q124518", 1964, "ESP.L") == "Q11979"  # a slip of one article: it is Las Palmas
+    assert clubs.spell("Q124518", 1965, "ESP.L") == "Q124518"
+    for item, spells in clubs.spells().items():
+        for r in spells:
+            assert r["club"] != item and r["y0"] <= r["y1"] and r["relation"] in ("successor", "same", "error") and r["reason"], r
+
+
+def test_numbers_declared_by_an_article():
+    n = cup_format.number
+    assert [n("64"), n("'''64'''"), n("{{formatnum:6375}}<ref>x 12</ref>"), n("48 équipes"), n("2 <small>(Ida y vuelta)</small>")] == [64, 64, 6375, 48, 2]
+    assert [n("48''+8'' (competition proper)"), n("108 (110 previstos)"), n("36 <small>(82 mit Qualifikationsrunden)</small>"), n("")] == [None] * 4
+
+
+def test_the_expected_matches_of_a_cup_never_come_from_our_matches_alone():
+    none = {"clubs": {}, "matches": {}}
+    full = {"clubs": 8, "ties": 7, "open": 0, "matches": 9, "early": 0}
+    assert cup_format.decide("ENG.FAC", full, none)[1] is None                                     # a bracket without holes proves nothing by itself
+    assert cup_format.decide("ENG.FAC", full, {"clubs": {"en": 8}, "matches": {}})[1] == 9         # all the clubs entered, all the ties decided
+    assert cup_format.decide("ENG.FAC", full, {"clubs": {"en": 9}, "matches": {}})[1] is None
+    assert cup_format.decide("ENG.FAC", {**full, "open": 1}, {"clubs": {"en": 8}, "matches": {}})[1] is None
+    assert cup_format.decide("ENG.FAC", full, {"clubs": {}, "matches": {"en": 12}})[1] == 12
+    assert cup_format.decide("ENG.FAC", full, {"clubs": {}, "matches": {"en": 12, "de": 13}})[1] is None
+    assert cup_format.decide("ENG.FAC", full, {"clubs": {}, "matches": {"en": 8}})[1] is None      # more matches than declared: something else is inside
+    assert cup_format.decide("ENG.CS", {"clubs": 2, "ties": 1, "open": 0, "matches": 1, "early": 0}, none)[1] == 1

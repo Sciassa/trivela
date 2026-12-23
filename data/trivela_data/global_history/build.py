@@ -6,7 +6,7 @@ import csv
 import importlib
 import time
 
-from . import clubs, coverage, people, reconcile
+from . import census, club_coverage, clubs, coverage, cup_format, people, reconcile
 from .store import DB, HERE, PLATFORM, Register, bulk, create
 
 READERS = ("existing", "early_world_cups", "england", "united", "league_grids", "openfootball", "internationals", "cup_articles", "finals", "german_articles", "club_world_cup", "italy_before", "club_articles", "romance_cups", "itwiki_seasons", "asroma")  # modules of readers/, in order: the anchors of identity first
@@ -54,7 +54,10 @@ def build(path=None, readers=READERS, log=print):
         select source_id, away_name, away_id, cast(season[1:4] as integer) from claim.match) where nm is not null group by 1, 2, 4""")
     log(f"names resolved by fixtures: {reconcile.by_fixtures(con, reg)}")
     log(f"clubs joined by their matches: {[reconcile.by_opponent(con) for _ in range(3)]}; one match, two clubs: {reconcile.by_day(con)} claims")
+    log(f"claims given back to the club of their season: {reconcile.spells(con, reg)}; participations: {census.load(con, reg)}")
     log(f"reconciled: {reconcile.run(con)} ({time.time() - t0:.0f} s)")
+    log(f"cups: {cup_format.run(con)}")
     log(f"coverage rows: {coverage.run(con)} ({time.time() - t0:.0f} s)")
+    log(f"club seasons: {club_coverage.run(con)} ({time.time() - t0:.0f} s)")
     con.execute("checkpoint")
     return con

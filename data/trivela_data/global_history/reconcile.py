@@ -113,6 +113,62 @@ def by_opponent(con, share: float = 0.9) -> int:
     return con.execute("select count(*) from _join").fetchall()[0][0]
 
 
+def spells(con, reg) -> int:
+    """data/history/club_spells.csv: matches lead a club to its heir (Halifax Town AFC to FC Halifax Town) because sources that know one number
+    for both agree on them. Here every season goes back to the club that was playing; when the row has a name, only the seasons in which some
+    source writes that name. No match is added, lost or joined: only whose it is. Returns the claims moved."""
+    from . import clubs
+
+    held = {q: t for t, q in con.execute("select team_id, qid from team where kind = 'club' and qid is not null").fetchall()}
+    moved, touched = 0, set()
+    for item, rows in sorted(clubs.spells().items()):
+        t = held.get(clubs.same().get(item, (item,))[0])
+        if not t:
+            continue
+        for r in rows:
+            seasons = con.execute("""select season, mode(n) from (select season, comp, home_id t, home_name n from claim.match union all select season, comp, away_id, away_name from claim.match)
+                where t = ? and cast(season[1:4] as integer) between ? and ? and (? = '' or comp = ?) and regexp_matches(coalesce(n, ''), ?) group by 1 order by 1""", [t, r["y0"], r["y1"], r["comp"], r["comp"], r["name"]]).fetchall()
+            if not seasons:
+                continue
+            q = r["club"]
+            to = held.get(q)
+            if not to:
+                x = clubs.known(q)
+                here, name = set(reg.teams), (x.get("names") or [seasons[0][1] or q])[0]
+                to = reg.team(name=name, qid=q, tm=x.get("tm"), country=x.get("country"))
+                if to == t:                                          # the two items share one number of Transfermarkt: the heir keeps it
+                    to = reg.team(name=name, country=x.get("country"), key=f"spell:{q}")
+                    reg.teams[to]["qid"] = q
+                if to not in here:
+                    bulk(con, "team", [reg.teams[to]])
+                held[q] = to
+            ys = [s for s, _ in seasons]
+            for table, col in (("claim.match", "home_id"), ("claim.match", "away_id"), ("claim.season_player", "team_id")):
+                moved += con.execute(f"update {table} set {col} = ? where {col} = ? and season in (select unnest(?)) and (? = '' or comp = ?)", [to, t, ys, r["comp"], r["comp"]]).fetchall()[0][0]
+            touched |= {t, to}
+    con.execute("create or replace temp table _t as select unnest(?) as id", [sorted(touched)])
+    con.execute("create or replace temp table _old as select * from team_name where team_id in (select id from _t)")
+    con.execute("delete from team_name where team_id in (select id from _t)")
+    con.execute("""insert into team_name select n.source_id, n.nm, null, n.id, min(y), max(y), any_value(o.evidence) from (
+        select source_id, home_name nm, home_id id, cast(season[1:4] as integer) y from claim.match union all
+        select source_id, away_name, away_id, cast(season[1:4] as integer) from claim.match) n left join _old o on o.source_id = n.source_id and o.name = n.nm
+        where n.nm is not null and n.id in (select id from _t) group by 1, 2, 4""")
+    return moved
+
+
+def one_place(con) -> int:
+    """A man has one place in a match. The same person twice in one line-up is two men with one surname (López of Saint-Étienne and López of Nancy, the
+    Van de Kerkhof twins) that a source writes alike: on two sides the name stays his where he usually plays, on one side it is nobody's until
+    a source tells them apart. Returns the places left with a name and no identity."""
+    con.execute("""create or replace temp table _twice as select source_id, key, person_id, count(distinct side) sides from claim.lineup where person_id is not null
+        group by all having count(*) > 1 and (count(distinct side) > 1 or count(*) filter (where role = 'start') > 1)""")
+    con.execute("""create or replace temp table _home as with x as (select l.source_id, l.key, l.side, l.person_id, case when l.side = 0 then c.home_id else c.away_id end t from claim.lineup l join claim.match c using (source_id, key)
+            where l.person_id in (select person_id from _twice)), n as (select person_id, t, count(*) n from x group by all)
+        select x.source_id, x.key, x.side, x.person_id, row_number() over (partition by x.source_id, x.key, x.person_id order by n.n desc, x.side) r from (select distinct * from x) x join n using (person_id, t) join _twice using (source_id, key, person_id)""")
+    return con.execute("""update claim.lineup l set person_id = null from _twice t join _home h using (source_id, key, person_id)
+        where l.source_id = t.source_id and l.key = t.key and l.person_id = t.person_id and l.side = h.side and (h.r > 1 or t.sides = 1)""").fetchall()[0][0]
+
+
 def by_day(con) -> int:
     """What by_opponent leaves apart: two sources give the same club, in the same competition, on the same day and side, with the same score,
     against two different clubs. It is one match all the same, so for that match the club is the one of the most trusted source that identifies it, or the
@@ -303,7 +359,7 @@ def run(con) -> dict[str, int]:
     con.execute("create temp table _link(source_id varchar, key varchar, match_id varchar)")
     bulk(con, "_link", link)
     con.execute("update claim.match m set match_id = l.match_id from _link l where l.source_id = m.source_id and l.key = m.key")
-    return {"claims": len(link), "in another edition": moved, "namesakes by age": apart, "matches": len(out), "conflicts": len(conflicts), "people joined by their goals": sum(by_goals(con) for _ in range(3)) + by_same_goal(con), "one man under two identifiers": by_bridge(con), "by their national team": by_nation(con), "disputed scorers": scorers(con)}
+    return {"claims": len(link), "in another edition": moved, "namesakes by age": apart, "matches": len(out), "conflicts": len(conflicts), "people joined by their goals": sum(by_goals(con) for _ in range(3)) + by_same_goal(con), "one man under two identifiers": by_bridge(con), "by their national team": by_nation(con), "disputed scorers": scorers(con), "names of two men": one_place(con)}
 
 
 def _same_name(xs: set[str], ys: set[str]) -> str | None:

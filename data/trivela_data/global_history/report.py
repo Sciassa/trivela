@@ -158,5 +158,8 @@ def write(path=None) -> None:
     by_competition(con)
     write_benchmarks(con)
     print("sources examined:", catalogue())
+    from . import club_report
+
+    print("from the clubs:", club_report.write(con))
     print(summary(con))
     con.close()
