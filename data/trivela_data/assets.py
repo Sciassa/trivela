@@ -56,18 +56,19 @@ FILE_GAP = float(os.environ.get("TRIVELA_FILE_GAP", "5"))  # seconds between two
 BYTES_PER_S = 9000  # Wikimedia's budget for clients without a contact is 600 kB a minute: stay under it
 
 
-def polite_get(url: str, *, binary: bool = False, gap: float = 1.5):
+def polite_get(url: str, *, binary: bool = False, gap: float = 1.5, agent: str | None = None):
     """GET with a pause between calls and Retry-After on 429/503: Wikimedia's rules for automated clients.
 
     The request goes through curl (HTTP/2) with our own User-Agent: Wikimedia's edge answered Python's HTTP/1.1 client
-    with 429 at any pace. Nothing is disguised: the agent names this pipeline, the pace stays one call per `gap` seconds.
+    with 429 at any pace. Nothing is disguised: the agent names this pipeline, the pace stays one call per `gap` seconds
+    (`agent`: another honest name for a client that must stay generic, euro_history.py).
     """
     for attempt in range(10):
         wait = _last[0] + gap - time.time()
         if wait > 0:
             time.sleep(wait)
         _last[0] = time.time()
-        r = subprocess.run(["curl", "-sS", "--http2", "-A", UA, "-D", "-", "-o", "-", "--max-time", "90", url], capture_output=True, check=False)
+        r = subprocess.run(["curl", "-sS", "--http2", "-A", agent or UA, "-D", "-", "-o", "-", "--max-time", "90", url], capture_output=True, check=False)
         head, _, body = r.stdout.partition(b"\r\n\r\n")
         while head.startswith((b"HTTP/1.1 200 Connection", b"HTTP/1.0 200 Connection")):
             head, _, body = body.partition(b"\r\n\r\n")  # the proxy's CONNECT answer comes first
