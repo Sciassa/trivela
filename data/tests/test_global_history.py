@@ -6,7 +6,7 @@ from datetime import date
 
 import pytest
 
-from trivela_data.global_history import clubs, comps, coverage, people, reconcile, stats, store
+from trivela_data.global_history import build, clubs, comps, coverage, people, reconcile, stats, store
 from trivela_data.global_history.clubs import core, norm
 from trivela_data.global_history.readers import (
     club_articles,
@@ -420,3 +420,12 @@ def test_three_spellings_of_one_club_become_one_and_a_side_written_the_other_way
     b = a | {"source_id": "elvidge_england", "date": date(1990, 8, 18)}
     c = a | {"source_id": "mufc_dataset", "home_id": "m", "away_id": "l", "date": date(1990, 8, 18)}
     assert len(reconcile.groups_split([a, b, c])) == 1
+
+
+def test_a_source_whose_terms_await_a_decision_is_never_publishable():
+    """docs/history/HISTORICAL_LICENSING.md: these stay in the warehouse and out of the games until the owner decides."""
+    import csv
+
+    with (build.HERE / "sources.csv").open(encoding="utf-8") as f:
+        verdict = {r["source_id"]: r["verdict"] for r in csv.DictReader(f)}
+    assert verdict["elvidge_england"] == verdict["mufc_dataset"] == "verify_only"

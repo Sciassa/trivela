@@ -13,7 +13,7 @@ Regola: una licenza sul repository non dice da sola che i dati si possano ripubb
 | Transfermarkt datasets (dcaribou) | CC0 dichiarata dal dataset | attribuzione già presente | come oggi (SPEC §0.14): non si ripubblicano le tabelle grezze |
 | MUFC Historical Dataset (Manchester United, dal 1886) | CC BY 4.0; i fatti vengono da MUFCInfo, e l'autore riporta un permesso scritto del sito («as much as you want», con credito) | citare dataset e MUFCInfo | **da decidere**: la lettera non è pubblicata; intanto nel magazzino vale «solo verifica» |
 | openfootball, formazioni dei Mondiali 1930–1966 | CC0 dichiarata dal repository; origine delle formazioni non dichiarata | nessuno | pubblicabile, con riserva sull'origine |
-| English Football League Data (Elvidge) | CC BY 4.0 per la raccolta, con avvisi su fonti terze (ENFA, RSSSF e altre) | attribuzione | **da decidere** prima di pubblicare fatti che vengono solo da qui |
+| English Football League Data (Elvidge) | CC BY 4.0 per la raccolta, con avvisi su fonti terze (ENFA, RSSSF e altre) | attribuzione | **da decidere**: nel magazzino vale «solo verifica», quindi i fatti che vengono solo da qui risultano `LICENSE_RESTRICTED` nella matrice |
 
 ## Solo per verifica o scartate
 
