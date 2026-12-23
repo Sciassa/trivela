@@ -44,7 +44,7 @@ create table claim.kick(source_id varchar, key varchar, n integer, side integer,
 create table claim.stat(source_id varchar, key varchar, side integer, stat varchar, value double);
 -- aggregates a source publishes for a season (appearances, goals of a player): a control, never turned into events
 create table claim.season_player(source_id varchar, doc varchar, team_id varchar, season varchar, comp varchar, person_id varchar, name varchar,
-    apps integer, goals integer, number integer, position varchar);
+    apps integer, goals integer, yellow integer, red integer);
 
 create table match(match_id varchar primary key, comp varchar, season varchar, y integer, stage varchar, round varchar, grp varchar, leg integer,
     date date, home_id varchar, away_id varchar, neutral boolean, hs integer, a_s integer, ht_h integer, ht_a integer, aet boolean, pen_h integer, pen_a integer,

@@ -69,8 +69,13 @@ class Register:
     def person(self, *, name: str | None = None, tm: str | None = None, qid: str | None = None, key: tuple[str, str] | None = None,
                dob: str | None = None, evidence: str = "") -> str:
         """The id of a person. `key` = (provider, its own id) is used when nothing stronger is known, and linked otherwise."""
-        if key and key in self.links and not tm and not qid:
-            return self.links[key][0]
+        if not tm:                                     # met before under this item, or under this key of the source
+            for k in (("wikidata", qid) if qid else None, key if not qid else None):
+                if k in self.links:
+                    pid = self.links[k][0]
+                    if key and key not in self.links:
+                        self.links[key] = (pid, "bridged", evidence or "wikidata")
+                    return pid
         basis = "tm" if tm else "wikidata" if qid else "source"
         if not tm and qid in self.q2tm:
             tm, basis = self.q2tm[qid], "wikidata>tm"

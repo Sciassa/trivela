@@ -28,5 +28,680 @@
    }
   },
   "version": "ff3c37698065476e1852243685da6b756a580b9f"
+ },
+ "international_results_q": {
+  "files": {
+   "goalscorers.csv": {
+    "sha256": "e02b25cfcad3fca9af79a5cf075c33a6875416d6d80e5ab42514535cb0d639fe",
+    "url": "https://raw.githubusercontent.com/martj42/international_results/ca84241bb3eed854a1956a2fab442fe4daad40dd/goalscorers.csv"
+   },
+   "results.csv": {
+    "sha256": "c1773d3e75629ceaa8215f09173f00a9053c04ecfb6bd1beb0b76080b1528dfb",
+    "url": "https://raw.githubusercontent.com/martj42/international_results/ca84241bb3eed854a1956a2fab442fe4daad40dd/results.csv"
+   },
+   "shootouts.csv": {
+    "sha256": "15b2015cbdf8c4cb35f1a529e7769ee8ef2314ba575cb036512a3f49e993d23e",
+    "url": "https://raw.githubusercontent.com/martj42/international_results/ca84241bb3eed854a1956a2fab442fe4daad40dd/shootouts.csv"
+   }
+  },
+  "version": "ca84241bb3eed854a1956a2fab442fe4daad40dd"
+ },
+ "openfootball-champions-league": {
+  "files": {
+   "2011-12/cl.txt": {
+    "sha256": "5820927a22fdf615d88120a50f770eeed2e2105daf9b0582963a5d67331b9060",
+    "url": "https://raw.githubusercontent.com/openfootball/champions-league/abfaeddc2ee3d14f99ecc163c9ddb46cb4d67cef/2011-12/cl.txt"
+   },
+   "2012-13/cl.txt": {
+    "sha256": "1a60314a79ce760cc718eaab7cc5ab1d4f1534eeb788e19f0d102926988ccff5",
+    "url": "https://raw.githubusercontent.com/openfootball/champions-league/abfaeddc2ee3d14f99ecc163c9ddb46cb4d67cef/2012-13/cl.txt"
+   },
+   "2013-14/cl.txt": {
+    "sha256": "94f5ad78f136f476075bfc2efa15e0993e7a3646b3cd6792bd5bbf43f990b2ad",
+    "url": "https://raw.githubusercontent.com/openfootball/champions-league/abfaeddc2ee3d14f99ecc163c9ddb46cb4d67cef/2013-14/cl.txt"
+   },
+   "2014-15/cl.txt": {
+    "sha256": "d6d77f60e415ae5e61e1fdb274d61fe54d6525e2fa6bd7284e343c2e7deee479",
+    "url": "https://raw.githubusercontent.com/openfootball/champions-league/abfaeddc2ee3d14f99ecc163c9ddb46cb4d67cef/2014-15/cl.txt"
+   },
+   "2015-16/cl.txt": {
+    "sha256": "09b7c605a6c723ffd85b9cb8a36f6bcf427485b9b0427b49014da22d455a8d8c",
+    "url": "https://raw.githubusercontent.com/openfootball/champions-league/abfaeddc2ee3d14f99ecc163c9ddb46cb4d67cef/2015-16/cl.txt"
+   },
+   "2016-17/cl.txt": {
+    "sha256": "fe604207c9e945d2a76ed9d660b5499c4680d8b474aeeb166d585f819c029a31",
+    "url": "https://raw.githubusercontent.com/openfootball/champions-league/abfaeddc2ee3d14f99ecc163c9ddb46cb4d67cef/2016-17/cl.txt"
+   },
+   "2017-18/cl.txt": {
+    "sha256": "5f022938be481f3f9fa88fa7580033aab631a9dd321170d2e7b7ee558c92e468",
+    "url": "https://raw.githubusercontent.com/openfootball/champions-league/abfaeddc2ee3d14f99ecc163c9ddb46cb4d67cef/2017-18/cl.txt"
+   },
+   "2018-19/cl.txt": {
+    "sha256": "7ae98396b779c3e97d049e77bbd0af6dabedcecdd73fa17d27a212aadd18c727",
+    "url": "https://raw.githubusercontent.com/openfootball/champions-league/abfaeddc2ee3d14f99ecc163c9ddb46cb4d67cef/2018-19/cl.txt"
+   },
+   "2019-20/cl.txt": {
+    "sha256": "e0f6d8990b3110108193eecdcd698dfa48b6f324ffa7532cdc11aea19f7ee419",
+    "url": "https://raw.githubusercontent.com/openfootball/champions-league/abfaeddc2ee3d14f99ecc163c9ddb46cb4d67cef/2019-20/cl.txt"
+   },
+   "2020-21/cl.txt": {
+    "sha256": "9d94e40aa2fe2e98cbe5eedcffb7b9223daaaf3acf682411f4965f92a65d666e",
+    "url": "https://raw.githubusercontent.com/openfootball/champions-league/abfaeddc2ee3d14f99ecc163c9ddb46cb4d67cef/2020-21/cl.txt"
+   },
+   "2020-21/el.txt": {
+    "sha256": "d494cc0c88c951d92b3839f2e425752a382f2779de251a0df115a1f19b308f21",
+    "url": "https://raw.githubusercontent.com/openfootball/champions-league/abfaeddc2ee3d14f99ecc163c9ddb46cb4d67cef/2020-21/el.txt"
+   },
+   "2021-22/cl.txt": {
+    "sha256": "36241f4479aa9efda62c62318366bbf36f84cc8719f6387c5747cb5dea7ec519",
+    "url": "https://raw.githubusercontent.com/openfootball/champions-league/abfaeddc2ee3d14f99ecc163c9ddb46cb4d67cef/2021-22/cl.txt"
+   },
+   "2021-22/conf.txt": {
+    "sha256": "5537cd70cc73898f2c44c1c512be6cd7abfc147df1aa6716a41a2a66dbc4aff1",
+    "url": "https://raw.githubusercontent.com/openfootball/champions-league/abfaeddc2ee3d14f99ecc163c9ddb46cb4d67cef/2021-22/conf.txt"
+   },
+   "2021-22/el.txt": {
+    "sha256": "0bd953fd4927f096a8e4162c414b639801d4c5d33b49cba33ac54fcf565bf788",
+    "url": "https://raw.githubusercontent.com/openfootball/champions-league/abfaeddc2ee3d14f99ecc163c9ddb46cb4d67cef/2021-22/el.txt"
+   },
+   "2022-23/cl.txt": {
+    "sha256": "bf9cd05939b055f12ee9b095bec1c20a0922277bef8940172218548de2e7b93a",
+    "url": "https://raw.githubusercontent.com/openfootball/champions-league/abfaeddc2ee3d14f99ecc163c9ddb46cb4d67cef/2022-23/cl.txt"
+   },
+   "2022-23/conf.txt": {
+    "sha256": "a40da4aab99944bdcd2976f9419ea817badb5dfc8f165d18242945109532b555",
+    "url": "https://raw.githubusercontent.com/openfootball/champions-league/abfaeddc2ee3d14f99ecc163c9ddb46cb4d67cef/2022-23/conf.txt"
+   },
+   "2022-23/el.txt": {
+    "sha256": "e71450d2a60478dbcb253ce4eef1f95c262caafaaa715735f9d838bb2920311a",
+    "url": "https://raw.githubusercontent.com/openfootball/champions-league/abfaeddc2ee3d14f99ecc163c9ddb46cb4d67cef/2022-23/el.txt"
+   },
+   "2023-24/cl.txt": {
+    "sha256": "5872bee720b32410f28c5272fb7fe7b07aa0f66bcb31ffe157893d75c14c47c5",
+    "url": "https://raw.githubusercontent.com/openfootball/champions-league/abfaeddc2ee3d14f99ecc163c9ddb46cb4d67cef/2023-24/cl.txt"
+   },
+   "2023-24/conf.txt": {
+    "sha256": "d7030d077ffe5f4d8ddc6eae3e50b846b9409bd085593fde08342ddbae80f909",
+    "url": "https://raw.githubusercontent.com/openfootball/champions-league/abfaeddc2ee3d14f99ecc163c9ddb46cb4d67cef/2023-24/conf.txt"
+   },
+   "2023-24/el.txt": {
+    "sha256": "2655fbfb3b636e3584664531463719711e79ea58a17cb27543a9521bfc1c1818",
+    "url": "https://raw.githubusercontent.com/openfootball/champions-league/abfaeddc2ee3d14f99ecc163c9ddb46cb4d67cef/2023-24/el.txt"
+   },
+   "2024-25/cl.txt": {
+    "sha256": "c2692b22af02c5df4587b69c5f430aebf7d936845b5337aee462ce8e649eb1b5",
+    "url": "https://raw.githubusercontent.com/openfootball/champions-league/abfaeddc2ee3d14f99ecc163c9ddb46cb4d67cef/2024-25/cl.txt"
+   },
+   "2024-25/clq.txt": {
+    "sha256": "a39cc3ed20233ce2fcc490d4feda4a67dacf0d8080c83f4078ab34eca4632c25",
+    "url": "https://raw.githubusercontent.com/openfootball/champions-league/abfaeddc2ee3d14f99ecc163c9ddb46cb4d67cef/2024-25/clq.txt"
+   },
+   "2024-25/conf.txt": {
+    "sha256": "b2534794b2e8f70ed8734c2fd7baf9dc0f500c0ab9dd4fc575d82815340574d7",
+    "url": "https://raw.githubusercontent.com/openfootball/champions-league/abfaeddc2ee3d14f99ecc163c9ddb46cb4d67cef/2024-25/conf.txt"
+   },
+   "2024-25/confq.txt": {
+    "sha256": "1e248f3fbd2c9c8860a795373eba7b9f1f943a9dc672a4d4a3c3ad5452723fea",
+    "url": "https://raw.githubusercontent.com/openfootball/champions-league/abfaeddc2ee3d14f99ecc163c9ddb46cb4d67cef/2024-25/confq.txt"
+   },
+   "2024-25/el.txt": {
+    "sha256": "4f004729005e45fb26e5a4adff614d5c6081564e504137705cceaa15a9213bd9",
+    "url": "https://raw.githubusercontent.com/openfootball/champions-league/abfaeddc2ee3d14f99ecc163c9ddb46cb4d67cef/2024-25/el.txt"
+   },
+   "2024-25/elq.txt": {
+    "sha256": "6bd4db7e8993c35c4e57d9474bf3e1062d46a51a27c089c901e68bb0581a78ff",
+    "url": "https://raw.githubusercontent.com/openfootball/champions-league/abfaeddc2ee3d14f99ecc163c9ddb46cb4d67cef/2024-25/elq.txt"
+   },
+   "2025-26/cl.txt": {
+    "sha256": "2b1877308587ff1004c21b8e961b9050b8754f968244e0635eb005040fd9d5cb",
+    "url": "https://raw.githubusercontent.com/openfootball/champions-league/abfaeddc2ee3d14f99ecc163c9ddb46cb4d67cef/2025-26/cl.txt"
+   },
+   "2025-26/clq.txt": {
+    "sha256": "2212922ca831a0ebb4bb8be07575392f53f1294acc47ffab15c7a1ad121f7d37",
+    "url": "https://raw.githubusercontent.com/openfootball/champions-league/abfaeddc2ee3d14f99ecc163c9ddb46cb4d67cef/2025-26/clq.txt"
+   },
+   "2025-26/confq.txt": {
+    "sha256": "417d8fd7f0b79771f4293476a3815a0db6cfd3391e457b46e0fa2ddea81965c4",
+    "url": "https://raw.githubusercontent.com/openfootball/champions-league/abfaeddc2ee3d14f99ecc163c9ddb46cb4d67cef/2025-26/confq.txt"
+   },
+   "2025-26/elq.txt": {
+    "sha256": "91f6d5440da9d100322be0de8ad95df8d873040abba4af8986147d9da55e5e32",
+    "url": "https://raw.githubusercontent.com/openfootball/champions-league/abfaeddc2ee3d14f99ecc163c9ddb46cb4d67cef/2025-26/elq.txt"
+   }
+  },
+  "version": "abfaeddc2ee3d14f99ecc163c9ddb46cb4d67cef"
+ },
+ "openfootball-deutschland": {
+  "files": {
+   "2010-11/1-bundesliga.txt": {
+    "sha256": "d340f806150a119996be713a2de1d3d98d07873604e7a5dd993442edd0d2467e",
+    "url": "https://raw.githubusercontent.com/openfootball/deutschland/c34532ab6950aa0089ef1c736ffdb8c818c3356f/2010-11/1-bundesliga.txt"
+   },
+   "2011-12/1-bundesliga.txt": {
+    "sha256": "100867b59224b38724e0c5d8dba5fce1ad9257ac835b1c8351d66e23118b5fc0",
+    "url": "https://raw.githubusercontent.com/openfootball/deutschland/c34532ab6950aa0089ef1c736ffdb8c818c3356f/2011-12/1-bundesliga.txt"
+   },
+   "2012-13/1-bundesliga.txt": {
+    "sha256": "bfdafa4705a375e8a68fe17fc86a37bdfea9398e92ef20e9e8864bd8407b8e41",
+    "url": "https://raw.githubusercontent.com/openfootball/deutschland/c34532ab6950aa0089ef1c736ffdb8c818c3356f/2012-13/1-bundesliga.txt"
+   },
+   "2013-14/1-bundesliga.txt": {
+    "sha256": "bafbc8f942684d8446bc617c893cd72386f1d418a44771ffa8880bd9d50a6b0b",
+    "url": "https://raw.githubusercontent.com/openfootball/deutschland/c34532ab6950aa0089ef1c736ffdb8c818c3356f/2013-14/1-bundesliga.txt"
+   },
+   "2014-15/1-bundesliga.txt": {
+    "sha256": "7eb69db628a9800a8698b0ac13b0db23b967e7b11aeb7e551734d04ea1be03da",
+    "url": "https://raw.githubusercontent.com/openfootball/deutschland/c34532ab6950aa0089ef1c736ffdb8c818c3356f/2014-15/1-bundesliga.txt"
+   },
+   "2015-16/1-bundesliga.txt": {
+    "sha256": "adbf2c9a7b7af71fd3af8b65d7d6081dcc3a61ec1643b9475a4f2cb419c57eaa",
+    "url": "https://raw.githubusercontent.com/openfootball/deutschland/c34532ab6950aa0089ef1c736ffdb8c818c3356f/2015-16/1-bundesliga.txt"
+   },
+   "2016-17/1-bundesliga.txt": {
+    "sha256": "a4acd95dd4b4b0215ef99faee8bdd36f3bcb05fe6ec43678ae35272760781fa9",
+    "url": "https://raw.githubusercontent.com/openfootball/deutschland/c34532ab6950aa0089ef1c736ffdb8c818c3356f/2016-17/1-bundesliga.txt"
+   },
+   "2017-18/1-bundesliga.txt": {
+    "sha256": "51ef8420dbd5c6016ce06c5a4d885a379317c20b2bbf0de78481933b6beb52cb",
+    "url": "https://raw.githubusercontent.com/openfootball/deutschland/c34532ab6950aa0089ef1c736ffdb8c818c3356f/2017-18/1-bundesliga.txt"
+   },
+   "2018-19/1-bundesliga.txt": {
+    "sha256": "f5f9cd985326672bf99042341f7bd6b18476d4877ee5fb825d3e7726ed828087",
+    "url": "https://raw.githubusercontent.com/openfootball/deutschland/c34532ab6950aa0089ef1c736ffdb8c818c3356f/2018-19/1-bundesliga.txt"
+   },
+   "2018-19/cup.txt": {
+    "sha256": "7c8963662f0f8d3d90d96f7a82a09b42cf43856d4b66a4ff9fdc64e53d311a18",
+    "url": "https://raw.githubusercontent.com/openfootball/deutschland/c34532ab6950aa0089ef1c736ffdb8c818c3356f/2018-19/cup.txt"
+   },
+   "2019-20/1-bundesliga.txt": {
+    "sha256": "48cd18364e37b2873ae398fc32b55cc81bd29524c64b925cc1d29532683d5930",
+    "url": "https://raw.githubusercontent.com/openfootball/deutschland/c34532ab6950aa0089ef1c736ffdb8c818c3356f/2019-20/1-bundesliga.txt"
+   },
+   "2019-20/cup.txt": {
+    "sha256": "0e246a9355cc3415b248f8699c63a2f025f296c5ff94eac3c7e170965d936976",
+    "url": "https://raw.githubusercontent.com/openfootball/deutschland/c34532ab6950aa0089ef1c736ffdb8c818c3356f/2019-20/cup.txt"
+   },
+   "2020-21/1-bundesliga.txt": {
+    "sha256": "365832ec60bd8978365a3217a49783b3a512b171ee0abf27e377560ece388997",
+    "url": "https://raw.githubusercontent.com/openfootball/deutschland/c34532ab6950aa0089ef1c736ffdb8c818c3356f/2020-21/1-bundesliga.txt"
+   },
+   "2020-21/cup.txt": {
+    "sha256": "a71a8b157a1945f79ecea19b1059b91d9bef4197104e5073f970332c27d7f11e",
+    "url": "https://raw.githubusercontent.com/openfootball/deutschland/c34532ab6950aa0089ef1c736ffdb8c818c3356f/2020-21/cup.txt"
+   },
+   "2021-22/1-bundesliga.txt": {
+    "sha256": "46032813d658fb2003281e1e2d05cfb68716c1d7c79aca009f2758b49243887c",
+    "url": "https://raw.githubusercontent.com/openfootball/deutschland/c34532ab6950aa0089ef1c736ffdb8c818c3356f/2021-22/1-bundesliga.txt"
+   },
+   "2021-22/cup.txt": {
+    "sha256": "099e9ddbffca3f1a1e2a4b8372df8937e6c1c86b66b38a3db2af916f2cf8c4a6",
+    "url": "https://raw.githubusercontent.com/openfootball/deutschland/c34532ab6950aa0089ef1c736ffdb8c818c3356f/2021-22/cup.txt"
+   },
+   "2022-23/1-bundesliga.txt": {
+    "sha256": "69af1fbc06a5cde9a203fe70e142f627f9ac36ef7e03768d52d11acb2145b737",
+    "url": "https://raw.githubusercontent.com/openfootball/deutschland/c34532ab6950aa0089ef1c736ffdb8c818c3356f/2022-23/1-bundesliga.txt"
+   },
+   "2022-23/cup.txt": {
+    "sha256": "ccf86abd1e3e51e0db116764da9f139cde3250ed3c21d75a43be77cf32b736b7",
+    "url": "https://raw.githubusercontent.com/openfootball/deutschland/c34532ab6950aa0089ef1c736ffdb8c818c3356f/2022-23/cup.txt"
+   },
+   "2023-24/1-bundesliga.txt": {
+    "sha256": "77093efd6edf1090b9638f266e970236a7cc3f7ea5864f4cd8785bbbe4e91e64",
+    "url": "https://raw.githubusercontent.com/openfootball/deutschland/c34532ab6950aa0089ef1c736ffdb8c818c3356f/2023-24/1-bundesliga.txt"
+   },
+   "2023-24/cup.txt": {
+    "sha256": "3f24992e1818fc31b5fd598adc881dc0fad37a77f41605d0429e93ad709e2cf4",
+    "url": "https://raw.githubusercontent.com/openfootball/deutschland/c34532ab6950aa0089ef1c736ffdb8c818c3356f/2023-24/cup.txt"
+   },
+   "2024-25/1-bundesliga.txt": {
+    "sha256": "ec0f75ef3eb01eee6f2176998a05fbfce35cf6a5a82203fce676c7024b84bd3d",
+    "url": "https://raw.githubusercontent.com/openfootball/deutschland/c34532ab6950aa0089ef1c736ffdb8c818c3356f/2024-25/1-bundesliga.txt"
+   },
+   "2024-25/cup.txt": {
+    "sha256": "b80d38d26a1e15541330fc10fc9a0bd8ad6e878fa601662d691da40c06ffdb74",
+    "url": "https://raw.githubusercontent.com/openfootball/deutschland/c34532ab6950aa0089ef1c736ffdb8c818c3356f/2024-25/cup.txt"
+   },
+   "2025-26/1-bundesliga.txt": {
+    "sha256": "c1858a191c8dddf7cc04014c29c63f401b400af0be4d20329d85af893a6b7e56",
+    "url": "https://raw.githubusercontent.com/openfootball/deutschland/c34532ab6950aa0089ef1c736ffdb8c818c3356f/2025-26/1-bundesliga.txt"
+   },
+   "2025-26/cup.txt": {
+    "sha256": "20a61b11e100af54abb3271fcf69b0cb1420ef958367f097b91ea7ae5e823c20",
+    "url": "https://raw.githubusercontent.com/openfootball/deutschland/c34532ab6950aa0089ef1c736ffdb8c818c3356f/2025-26/cup.txt"
+   },
+   "2026-27/1-bundesliga.txt": {
+    "sha256": "5e4293123c962b1255dfa09a9ed2ad26a6a09e52e224f91558991c6b4a0dfa5e",
+    "url": "https://raw.githubusercontent.com/openfootball/deutschland/c34532ab6950aa0089ef1c736ffdb8c818c3356f/2026-27/1-bundesliga.txt"
+   }
+  },
+  "version": "c34532ab6950aa0089ef1c736ffdb8c818c3356f"
+ },
+ "openfootball-england": {
+  "files": {
+   "2000-01/1-premierleague.txt": {
+    "sha256": "7e2c9a4cd150457bf64758f8e3ed2888d03ddceb6c2724f14b5cf8dfb62caa55",
+    "url": "https://raw.githubusercontent.com/openfootball/england/6e4993ec11ef5f5951ad0d6406f2c98eafa57c34/2000-01/1-premierleague.txt"
+   },
+   "2001-02/1-premierleague.txt": {
+    "sha256": "509132a30232c25d6cfe4c378584d952851496bc28808b4e67c50adef22ae7cb",
+    "url": "https://raw.githubusercontent.com/openfootball/england/6e4993ec11ef5f5951ad0d6406f2c98eafa57c34/2001-02/1-premierleague.txt"
+   },
+   "2002-03/1-premierleague.txt": {
+    "sha256": "e131c09cc49ea63d0dda4135f4ad1788060539ba4b42b53a5bb6d814c640ad63",
+    "url": "https://raw.githubusercontent.com/openfootball/england/6e4993ec11ef5f5951ad0d6406f2c98eafa57c34/2002-03/1-premierleague.txt"
+   },
+   "2003-04/1-premierleague.txt": {
+    "sha256": "3a74bd66b638bf0b914af33d25b832af65a2cce08df2440f26c71a3e66d45fbd",
+    "url": "https://raw.githubusercontent.com/openfootball/england/6e4993ec11ef5f5951ad0d6406f2c98eafa57c34/2003-04/1-premierleague.txt"
+   },
+   "2004-05/1-premierleague.txt": {
+    "sha256": "5724e7a31ba269c36f45f0c67f530c01141bac4ee43f5789db75ef52f343a15d",
+    "url": "https://raw.githubusercontent.com/openfootball/england/6e4993ec11ef5f5951ad0d6406f2c98eafa57c34/2004-05/1-premierleague.txt"
+   },
+   "2005-06/1-premierleague.txt": {
+    "sha256": "683bbd0f431ad91486de7dd3992d0ca4d0de7fd9a8d4517ede86e817eefd5529",
+    "url": "https://raw.githubusercontent.com/openfootball/england/6e4993ec11ef5f5951ad0d6406f2c98eafa57c34/2005-06/1-premierleague.txt"
+   },
+   "2006-07/1-premierleague.txt": {
+    "sha256": "126dbd915bd1921607e00f41e29cc68cc2a74a3a1eed64f2d1b49ac8e18102e1",
+    "url": "https://raw.githubusercontent.com/openfootball/england/6e4993ec11ef5f5951ad0d6406f2c98eafa57c34/2006-07/1-premierleague.txt"
+   },
+   "2007-08/1-premierleague.txt": {
+    "sha256": "0f29f3e359d0e7516a40f37511e245e4839a5a6698900cf0d7ad663d26dd4096",
+    "url": "https://raw.githubusercontent.com/openfootball/england/6e4993ec11ef5f5951ad0d6406f2c98eafa57c34/2007-08/1-premierleague.txt"
+   },
+   "2008-09/1-premierleague.txt": {
+    "sha256": "08577f5944dffe384f7b0b53e70bf145fbffa9889ffee31f75995a24f849637b",
+    "url": "https://raw.githubusercontent.com/openfootball/england/6e4993ec11ef5f5951ad0d6406f2c98eafa57c34/2008-09/1-premierleague.txt"
+   },
+   "2009-10/1-premierleague.txt": {
+    "sha256": "266457c9d957da4ceccd79c406e20018b99b1d1e702c14c5a20b92cfb8ba29ae",
+    "url": "https://raw.githubusercontent.com/openfootball/england/6e4993ec11ef5f5951ad0d6406f2c98eafa57c34/2009-10/1-premierleague.txt"
+   },
+   "2010-11/1-premierleague.txt": {
+    "sha256": "676573313526484ccfa63da2c618a3c1c4e87f4f1870f66294c06845d4192f3b",
+    "url": "https://raw.githubusercontent.com/openfootball/england/6e4993ec11ef5f5951ad0d6406f2c98eafa57c34/2010-11/1-premierleague.txt"
+   },
+   "2011-12/1-premierleague.txt": {
+    "sha256": "fcd336da7961ac675639b35df9354351e591747ee16f375fe2008b2423bc0bb5",
+    "url": "https://raw.githubusercontent.com/openfootball/england/6e4993ec11ef5f5951ad0d6406f2c98eafa57c34/2011-12/1-premierleague.txt"
+   },
+   "2012-13/1-premierleague.txt": {
+    "sha256": "6751b13d79d21f887a60b1d3ffee765c40382c4366a39229cecc4f05ce351198",
+    "url": "https://raw.githubusercontent.com/openfootball/england/6e4993ec11ef5f5951ad0d6406f2c98eafa57c34/2012-13/1-premierleague.txt"
+   },
+   "2013-14/1-premierleague.txt": {
+    "sha256": "331824e65125a38d9f7818308fdef6e665329ff3cff692b6290b0087c1a6d0de",
+    "url": "https://raw.githubusercontent.com/openfootball/england/6e4993ec11ef5f5951ad0d6406f2c98eafa57c34/2013-14/1-premierleague.txt"
+   },
+   "2014-15/1-premierleague.txt": {
+    "sha256": "94114132eb20e9affe1645906e19dc6ddb58681945abc0f80fe3e8aa32ba5824",
+    "url": "https://raw.githubusercontent.com/openfootball/england/6e4993ec11ef5f5951ad0d6406f2c98eafa57c34/2014-15/1-premierleague.txt"
+   },
+   "2015-16/1-premierleague.txt": {
+    "sha256": "5f150bc89de4bf39527716999396994d02f0ac1d8fa8978b3d513e7e3262a27a",
+    "url": "https://raw.githubusercontent.com/openfootball/england/6e4993ec11ef5f5951ad0d6406f2c98eafa57c34/2015-16/1-premierleague.txt"
+   },
+   "2016-17/1-premierleague.txt": {
+    "sha256": "6d66020cb09c03c15abdc005e8832c83ca89697ae0dfa3b44859369fdf2883af",
+    "url": "https://raw.githubusercontent.com/openfootball/england/6e4993ec11ef5f5951ad0d6406f2c98eafa57c34/2016-17/1-premierleague.txt"
+   },
+   "2017-18/1-premierleague.txt": {
+    "sha256": "c20171e80a6dd35d1177c11166a7be402daa58bfa3fd5689f76e2705ecfb74b7",
+    "url": "https://raw.githubusercontent.com/openfootball/england/6e4993ec11ef5f5951ad0d6406f2c98eafa57c34/2017-18/1-premierleague.txt"
+   },
+   "2018-19/1-premierleague.txt": {
+    "sha256": "58db3b0250ae01086f0f1df7a38e1315fc933423da53de94fdd36c7b977ca877",
+    "url": "https://raw.githubusercontent.com/openfootball/england/6e4993ec11ef5f5951ad0d6406f2c98eafa57c34/2018-19/1-premierleague.txt"
+   },
+   "2018-19/eflcup.txt": {
+    "sha256": "4a58085b51ab92cc7139ccb76821f0d4ecec78a3b135058775174e1b40a50627",
+    "url": "https://raw.githubusercontent.com/openfootball/england/6e4993ec11ef5f5951ad0d6406f2c98eafa57c34/2018-19/eflcup.txt"
+   },
+   "2018-19/facup.txt": {
+    "sha256": "100daacc11d9f20ce1dc1f659588ee6dee2cba6c5592536d0f6a4233d5b34f92",
+    "url": "https://raw.githubusercontent.com/openfootball/england/6e4993ec11ef5f5951ad0d6406f2c98eafa57c34/2018-19/facup.txt"
+   },
+   "2019-20/1-premierleague.txt": {
+    "sha256": "9e711ff4549859ca4cdccf56fd1a1b92663e0f1fc9aa00a66f6d5d983c292c63",
+    "url": "https://raw.githubusercontent.com/openfootball/england/6e4993ec11ef5f5951ad0d6406f2c98eafa57c34/2019-20/1-premierleague.txt"
+   },
+   "2019-20/eflcup.txt": {
+    "sha256": "b67534be8d537201512a69f7cb3e6a682958dac4c367dc08fd8f5c4e8ffa1ccc",
+    "url": "https://raw.githubusercontent.com/openfootball/england/6e4993ec11ef5f5951ad0d6406f2c98eafa57c34/2019-20/eflcup.txt"
+   },
+   "2019-20/facup.txt": {
+    "sha256": "8239a21c7de3f5f1e67ad08deda4628f41f916ceba6ba9f0b4734aad1584a21d",
+    "url": "https://raw.githubusercontent.com/openfootball/england/6e4993ec11ef5f5951ad0d6406f2c98eafa57c34/2019-20/facup.txt"
+   },
+   "2020-21/1-premierleague.txt": {
+    "sha256": "2123fa19c676d0194c69380dceb61f9413bfe6b89eb6c538cd269d8d856ba255",
+    "url": "https://raw.githubusercontent.com/openfootball/england/6e4993ec11ef5f5951ad0d6406f2c98eafa57c34/2020-21/1-premierleague.txt"
+   },
+   "2020-21/eflcup.txt": {
+    "sha256": "35c793c54bb605740c09f419511a6713156584f6dff988058f4e460b30e9338b",
+    "url": "https://raw.githubusercontent.com/openfootball/england/6e4993ec11ef5f5951ad0d6406f2c98eafa57c34/2020-21/eflcup.txt"
+   },
+   "2020-21/facup.txt": {
+    "sha256": "af029e1f94048194e07fff4081f36e6e1ea61d47afd5490673ce4a84dbcadb6a",
+    "url": "https://raw.githubusercontent.com/openfootball/england/6e4993ec11ef5f5951ad0d6406f2c98eafa57c34/2020-21/facup.txt"
+   },
+   "2021-22/1-premierleague.txt": {
+    "sha256": "592df232fbc7c2f36ec3e643eef608f77fcbf7d8da0706c94c99248d60b932b3",
+    "url": "https://raw.githubusercontent.com/openfootball/england/6e4993ec11ef5f5951ad0d6406f2c98eafa57c34/2021-22/1-premierleague.txt"
+   },
+   "2021-22/eflcup.txt": {
+    "sha256": "ca90bd107ce33fc7ea19bf55f4c2528caf62d9f84f1a1cc4d9d4c119d024e704",
+    "url": "https://raw.githubusercontent.com/openfootball/england/6e4993ec11ef5f5951ad0d6406f2c98eafa57c34/2021-22/eflcup.txt"
+   },
+   "2021-22/facup.txt": {
+    "sha256": "cd6b1e4c2ad1e6ff42b5b7345174e6d07f93b1152d38a8ce15840861d6752c36",
+    "url": "https://raw.githubusercontent.com/openfootball/england/6e4993ec11ef5f5951ad0d6406f2c98eafa57c34/2021-22/facup.txt"
+   },
+   "2022-23/1-premierleague.txt": {
+    "sha256": "c85a2f8ac64975435b8359eb923eaa09e48f33d47672c8b32d2c6e99a8cec5f0",
+    "url": "https://raw.githubusercontent.com/openfootball/england/6e4993ec11ef5f5951ad0d6406f2c98eafa57c34/2022-23/1-premierleague.txt"
+   },
+   "2022-23/eflcup.txt": {
+    "sha256": "90bf44b8d3e4f18d5b899f96ebb06a1565751bcdbe529b5ad8cc3179353d3781",
+    "url": "https://raw.githubusercontent.com/openfootball/england/6e4993ec11ef5f5951ad0d6406f2c98eafa57c34/2022-23/eflcup.txt"
+   },
+   "2022-23/facup.txt": {
+    "sha256": "780baaccce4bb722298c41a7d0b1462fe9810d474920ae9300324a6735a34d17",
+    "url": "https://raw.githubusercontent.com/openfootball/england/6e4993ec11ef5f5951ad0d6406f2c98eafa57c34/2022-23/facup.txt"
+   },
+   "2023-24/1-premierleague.txt": {
+    "sha256": "0bfb4a7fffe0b1bf7318955686eafeb28fc9676346ae433259e7409d69551450",
+    "url": "https://raw.githubusercontent.com/openfootball/england/6e4993ec11ef5f5951ad0d6406f2c98eafa57c34/2023-24/1-premierleague.txt"
+   },
+   "2023-24/eflcup.txt": {
+    "sha256": "129cb57a2ff512523df20dc8e3aae1afad587fc5f8f092f3a2bd07e0f873a59f",
+    "url": "https://raw.githubusercontent.com/openfootball/england/6e4993ec11ef5f5951ad0d6406f2c98eafa57c34/2023-24/eflcup.txt"
+   },
+   "2023-24/facup.txt": {
+    "sha256": "2ccca37d088961f07e396dae438f88f767566c53dba4aa290f924e07017056ee",
+    "url": "https://raw.githubusercontent.com/openfootball/england/6e4993ec11ef5f5951ad0d6406f2c98eafa57c34/2023-24/facup.txt"
+   },
+   "2024-25/1-premierleague.txt": {
+    "sha256": "e39716b01af0c8654a9fae7b5555e6b02f506ea05239e0d0eef41936ba80e1e3",
+    "url": "https://raw.githubusercontent.com/openfootball/england/6e4993ec11ef5f5951ad0d6406f2c98eafa57c34/2024-25/1-premierleague.txt"
+   },
+   "2024-25/eflcup.txt": {
+    "sha256": "e0514dc8d5d9dceee39fc37452b7d6eaab1a19bdd33a976184875863f1e1fc36",
+    "url": "https://raw.githubusercontent.com/openfootball/england/6e4993ec11ef5f5951ad0d6406f2c98eafa57c34/2024-25/eflcup.txt"
+   },
+   "2024-25/facup.txt": {
+    "sha256": "4d36f0935e01c1cd5186b70a7e8887ecb819a0fb11eb9fb195099da5f441086a",
+    "url": "https://raw.githubusercontent.com/openfootball/england/6e4993ec11ef5f5951ad0d6406f2c98eafa57c34/2024-25/facup.txt"
+   },
+   "2025-26/1-premierleague.txt": {
+    "sha256": "38c1de56c9e9b6662c7efc1420b7e1fe00dddbb502fe72d8f759e773ba3c093b",
+    "url": "https://raw.githubusercontent.com/openfootball/england/6e4993ec11ef5f5951ad0d6406f2c98eafa57c34/2025-26/1-premierleague.txt"
+   },
+   "2026-27/1-premierleague.txt": {
+    "sha256": "4ac909b3d483b71345a06e7649744b2d9a2b3ab68cbdad1866d12372fbebc03a",
+    "url": "https://raw.githubusercontent.com/openfootball/england/6e4993ec11ef5f5951ad0d6406f2c98eafa57c34/2026-27/1-premierleague.txt"
+   },
+   "archive/1990s/1992-93/1-premierleague.txt": {
+    "sha256": "04cca9228396eb4a10fed1434a633dc72b3cc2455c5492e8e1cd0051bbee45d1",
+    "url": "https://raw.githubusercontent.com/openfootball/england/6e4993ec11ef5f5951ad0d6406f2c98eafa57c34/archive/1990s/1992-93/1-premierleague.txt"
+   },
+   "archive/1990s/1993-94/1-premierleague.txt": {
+    "sha256": "d4799a25b672cf5ebaa057b15f3ddf3f1bc6ebfb96b412bb1279911e99b57da3",
+    "url": "https://raw.githubusercontent.com/openfootball/england/6e4993ec11ef5f5951ad0d6406f2c98eafa57c34/archive/1990s/1993-94/1-premierleague.txt"
+   },
+   "archive/1990s/1994-95/1-premierleague.txt": {
+    "sha256": "2a341b4a6409df60919518c53b1b71c469e3b1e41f6f5b4314717929f833469a",
+    "url": "https://raw.githubusercontent.com/openfootball/england/6e4993ec11ef5f5951ad0d6406f2c98eafa57c34/archive/1990s/1994-95/1-premierleague.txt"
+   },
+   "archive/1990s/1995-96/1-premierleague.txt": {
+    "sha256": "3880e675fed30d3ebc8d09f39d627786ea5302f5dfa959817d44c8125eb63306",
+    "url": "https://raw.githubusercontent.com/openfootball/england/6e4993ec11ef5f5951ad0d6406f2c98eafa57c34/archive/1990s/1995-96/1-premierleague.txt"
+   },
+   "archive/1990s/1996-97/1-premierleague.txt": {
+    "sha256": "f5316030157af2838fddc1ed03500016d198f50fa686609083a09be1660c1410",
+    "url": "https://raw.githubusercontent.com/openfootball/england/6e4993ec11ef5f5951ad0d6406f2c98eafa57c34/archive/1990s/1996-97/1-premierleague.txt"
+   },
+   "archive/1990s/1997-98/1-premierleague.txt": {
+    "sha256": "1301060e17c90bb954cfcfc74035d914f71a121578264b60a55c4f19c3a6dd67",
+    "url": "https://raw.githubusercontent.com/openfootball/england/6e4993ec11ef5f5951ad0d6406f2c98eafa57c34/archive/1990s/1997-98/1-premierleague.txt"
+   },
+   "archive/1990s/1998-99/1-premierleague.txt": {
+    "sha256": "05fe9061a69f9780aa677bd0b61f9b6c1550ca697a40ba62b3dec4ac69eab4cd",
+    "url": "https://raw.githubusercontent.com/openfootball/england/6e4993ec11ef5f5951ad0d6406f2c98eafa57c34/archive/1990s/1998-99/1-premierleague.txt"
+   },
+   "archive/1990s/1999-00/1-premierleague.txt": {
+    "sha256": "b34cf17c4efa0f58d094227196c33339c6037920785c199901b6310d56bfffb8",
+    "url": "https://raw.githubusercontent.com/openfootball/england/6e4993ec11ef5f5951ad0d6406f2c98eafa57c34/archive/1990s/1999-00/1-premierleague.txt"
+   }
+  },
+  "version": "6e4993ec11ef5f5951ad0d6406f2c98eafa57c34"
+ },
+ "openfootball-espana": {
+  "files": {
+   "2012-13/1-liga.txt": {
+    "sha256": "cb7d1494ada5b0f56e2251d1d9a5fb791734e20e45d9b7a6222ceca79cff1c2b",
+    "url": "https://raw.githubusercontent.com/openfootball/espana/2a585f770010c88d2bd9875f7ab9ecbcf8a9d5dd/2012-13/1-liga.txt"
+   },
+   "2013-14/1-liga.txt": {
+    "sha256": "5de825d0f8febed9ff13e09c3935cea79414c0c29df3e21ddf44641c31a728c0",
+    "url": "https://raw.githubusercontent.com/openfootball/espana/2a585f770010c88d2bd9875f7ab9ecbcf8a9d5dd/2013-14/1-liga.txt"
+   },
+   "2014-15/1-liga.txt": {
+    "sha256": "bc1402bbf49bdf4a631fa0d09c53204e63840f3028df2dd48bcd737ce5acd688",
+    "url": "https://raw.githubusercontent.com/openfootball/espana/2a585f770010c88d2bd9875f7ab9ecbcf8a9d5dd/2014-15/1-liga.txt"
+   },
+   "2015-16/1-liga.txt": {
+    "sha256": "608792677494688b0ffa15a64823c6c5e287d5cbf85f94230adfab3c19340355",
+    "url": "https://raw.githubusercontent.com/openfootball/espana/2a585f770010c88d2bd9875f7ab9ecbcf8a9d5dd/2015-16/1-liga.txt"
+   },
+   "2016-17/1-liga.txt": {
+    "sha256": "454baaf709f5a77775c1e168c62d31f6940054e4727d63669d6b4dcb65ac2d50",
+    "url": "https://raw.githubusercontent.com/openfootball/espana/2a585f770010c88d2bd9875f7ab9ecbcf8a9d5dd/2016-17/1-liga.txt"
+   },
+   "2017-18/1-liga.txt": {
+    "sha256": "a03549e0390eb28ccd649f3d14d4bdc193c798c1df0c93a7db3a251f194a9b44",
+    "url": "https://raw.githubusercontent.com/openfootball/espana/2a585f770010c88d2bd9875f7ab9ecbcf8a9d5dd/2017-18/1-liga.txt"
+   },
+   "2018-19/1-liga.txt": {
+    "sha256": "01121b41832cdd3349771de9e2bfc8c656b35961555f1198254f0648253a14fc",
+    "url": "https://raw.githubusercontent.com/openfootball/espana/2a585f770010c88d2bd9875f7ab9ecbcf8a9d5dd/2018-19/1-liga.txt"
+   },
+   "2019-20/1-liga.txt": {
+    "sha256": "0923ab019bf02832b5922780c396c08d1fd0c9cc6bf104174b7250f3927a759a",
+    "url": "https://raw.githubusercontent.com/openfootball/espana/2a585f770010c88d2bd9875f7ab9ecbcf8a9d5dd/2019-20/1-liga.txt"
+   },
+   "2020-21/1-liga.txt": {
+    "sha256": "1e1aab72bce76ade31c5b1359eac26b00d0d51bb6342585c96e1b5ad3f7b9bb9",
+    "url": "https://raw.githubusercontent.com/openfootball/espana/2a585f770010c88d2bd9875f7ab9ecbcf8a9d5dd/2020-21/1-liga.txt"
+   },
+   "2020-21/cup.txt": {
+    "sha256": "77a4435a5f543e72fa0b5589eab078ade448d57e549f6cf7497100caa2c57ce6",
+    "url": "https://raw.githubusercontent.com/openfootball/espana/2a585f770010c88d2bd9875f7ab9ecbcf8a9d5dd/2020-21/cup.txt"
+   },
+   "2021-22/1-liga.txt": {
+    "sha256": "bf303f9b6800ad3600693f46e657c61908e1d717669aecfd0906a3aa4210122b",
+    "url": "https://raw.githubusercontent.com/openfootball/espana/2a585f770010c88d2bd9875f7ab9ecbcf8a9d5dd/2021-22/1-liga.txt"
+   },
+   "2021-22/cup.txt": {
+    "sha256": "1efc7f107cba45fbe1aa9048ba5fb563b4237be2a616a0ada1ee287688ad754f",
+    "url": "https://raw.githubusercontent.com/openfootball/espana/2a585f770010c88d2bd9875f7ab9ecbcf8a9d5dd/2021-22/cup.txt"
+   },
+   "2022-23/1-liga.txt": {
+    "sha256": "96f29c344e6d257f20b673c004ff5b279332336b7ad4fac3dc68549151a67480",
+    "url": "https://raw.githubusercontent.com/openfootball/espana/2a585f770010c88d2bd9875f7ab9ecbcf8a9d5dd/2022-23/1-liga.txt"
+   },
+   "2022-23/cup.txt": {
+    "sha256": "fed77ffe6f88f2feba7d070f030c54c3bd58810ed03af401e3848c90ae76a930",
+    "url": "https://raw.githubusercontent.com/openfootball/espana/2a585f770010c88d2bd9875f7ab9ecbcf8a9d5dd/2022-23/cup.txt"
+   },
+   "2023-24/1-liga.txt": {
+    "sha256": "d76af43f3d344065510393ad175927e8054c255953ab1de86dbfe50d929e3d50",
+    "url": "https://raw.githubusercontent.com/openfootball/espana/2a585f770010c88d2bd9875f7ab9ecbcf8a9d5dd/2023-24/1-liga.txt"
+   },
+   "2023-24/cup.txt": {
+    "sha256": "90d9c86a4f11519b202514108cc4f4584026993f3daf0130728ba553de6d1b49",
+    "url": "https://raw.githubusercontent.com/openfootball/espana/2a585f770010c88d2bd9875f7ab9ecbcf8a9d5dd/2023-24/cup.txt"
+   },
+   "2024-25/1-liga.txt": {
+    "sha256": "4d882637dbcab8c99ff87dc16b7033acbaaeaa6ae91cc304cf19e0395852665f",
+    "url": "https://raw.githubusercontent.com/openfootball/espana/2a585f770010c88d2bd9875f7ab9ecbcf8a9d5dd/2024-25/1-liga.txt"
+   },
+   "2024-25/cup.txt": {
+    "sha256": "d7a8747a94666b2f460168a145213f9b70217f5693cd58ca265d98543162fa33",
+    "url": "https://raw.githubusercontent.com/openfootball/espana/2a585f770010c88d2bd9875f7ab9ecbcf8a9d5dd/2024-25/cup.txt"
+   },
+   "2025-26/1-liga.txt": {
+    "sha256": "baf2a9ae42c4c6a919eb39aa2476f1d44b9d3b18050adfc6386d36ef2a98e956",
+    "url": "https://raw.githubusercontent.com/openfootball/espana/2a585f770010c88d2bd9875f7ab9ecbcf8a9d5dd/2025-26/1-liga.txt"
+   },
+   "2026-27/1-liga.txt": {
+    "sha256": "1ab49c2553bc7919916495160a49af226ce55e44bf81f93161d60632242374ce",
+    "url": "https://raw.githubusercontent.com/openfootball/espana/2a585f770010c88d2bd9875f7ab9ecbcf8a9d5dd/2026-27/1-liga.txt"
+   }
+  },
+  "version": "2a585f770010c88d2bd9875f7ab9ecbcf8a9d5dd"
+ },
+ "openfootball-europe": {
+  "files": {
+   "france/2014-15_fr1.txt": {
+    "sha256": "dbc42a7835cd58b312d4653beadc1dc659d63be61fc1cf2897dc5dfa6b00c587",
+    "url": "https://raw.githubusercontent.com/openfootball/europe/ad0889ecbffdeee33bb2681cb9c7c4e72f1b76ab/france/2014-15_fr1.txt"
+   },
+   "france/2015-16_fr1.txt": {
+    "sha256": "1bc5d4ca32bbff4845fb848480cd9da278b2b9d730dd636f409aefb5ad083ad3",
+    "url": "https://raw.githubusercontent.com/openfootball/europe/ad0889ecbffdeee33bb2681cb9c7c4e72f1b76ab/france/2015-16_fr1.txt"
+   },
+   "france/2016-17_fr1.txt": {
+    "sha256": "24642e33c7c57b16973b87aebd306eda6ec7bda53ebe1a8e9eb4445974ea4749",
+    "url": "https://raw.githubusercontent.com/openfootball/europe/ad0889ecbffdeee33bb2681cb9c7c4e72f1b76ab/france/2016-17_fr1.txt"
+   },
+   "france/2017-18_fr1.txt": {
+    "sha256": "44697ffbe26524c4538e28def6597722479a26ab06f6c63dc1df83d322f5a343",
+    "url": "https://raw.githubusercontent.com/openfootball/europe/ad0889ecbffdeee33bb2681cb9c7c4e72f1b76ab/france/2017-18_fr1.txt"
+   },
+   "france/2018-19_fr1.txt": {
+    "sha256": "664c8be6445cee6268ac15fd95a559ad6e232d50d47a759b54a8264db8b7d6d1",
+    "url": "https://raw.githubusercontent.com/openfootball/europe/ad0889ecbffdeee33bb2681cb9c7c4e72f1b76ab/france/2018-19_fr1.txt"
+   },
+   "france/2019-20_fr1.txt": {
+    "sha256": "5cf3583441ac7510fe6fc2334e217157e19ab21a062e19569069915f3900124d",
+    "url": "https://raw.githubusercontent.com/openfootball/europe/ad0889ecbffdeee33bb2681cb9c7c4e72f1b76ab/france/2019-20_fr1.txt"
+   },
+   "france/2020-21_fr1.txt": {
+    "sha256": "40f8e3575843933c43d7e6941ae6543475900917878b437d5105b6602926dd73",
+    "url": "https://raw.githubusercontent.com/openfootball/europe/ad0889ecbffdeee33bb2681cb9c7c4e72f1b76ab/france/2020-21_fr1.txt"
+   },
+   "france/2021-22_fr1.txt": {
+    "sha256": "a534c4c765b3dfcaed072e6f2bd32513f542f2c84fb61ce44ad24c067ed7984f",
+    "url": "https://raw.githubusercontent.com/openfootball/europe/ad0889ecbffdeee33bb2681cb9c7c4e72f1b76ab/france/2021-22_fr1.txt"
+   },
+   "france/2022-23_fr1.txt": {
+    "sha256": "bfb04c9b90a8aff058e7631d740f5c9c4d968025a1c14d752c6261cbfd1828aa",
+    "url": "https://raw.githubusercontent.com/openfootball/europe/ad0889ecbffdeee33bb2681cb9c7c4e72f1b76ab/france/2022-23_fr1.txt"
+   },
+   "france/2023-24_fr1.txt": {
+    "sha256": "c4a6995827f65e7c1d36bdc528d5cea284684f27d1fa8f5e5c88fd7d373f8ca9",
+    "url": "https://raw.githubusercontent.com/openfootball/europe/ad0889ecbffdeee33bb2681cb9c7c4e72f1b76ab/france/2023-24_fr1.txt"
+   },
+   "france/2024-25_fr1.txt": {
+    "sha256": "169b86f635d04fefb786cf8e644e57d21bbd5c1dcc36ca1f1469560c699af19b",
+    "url": "https://raw.githubusercontent.com/openfootball/europe/ad0889ecbffdeee33bb2681cb9c7c4e72f1b76ab/france/2024-25_fr1.txt"
+   },
+   "france/2024-25_frcup.txt": {
+    "sha256": "2cf986e32dd44ab4c96b5ab98cfd6ade2ef59bdf297310e6aaeb3492435ad5aa",
+    "url": "https://raw.githubusercontent.com/openfootball/europe/ad0889ecbffdeee33bb2681cb9c7c4e72f1b76ab/france/2024-25_frcup.txt"
+   },
+   "france/2025-26_fr1.txt": {
+    "sha256": "d173d6d5e41ca1f42c1b6b0b4b65fd7eabdd49130867c47dfd3ad2007869d347",
+    "url": "https://raw.githubusercontent.com/openfootball/europe/ad0889ecbffdeee33bb2681cb9c7c4e72f1b76ab/france/2025-26_fr1.txt"
+   },
+   "france/2026-27_fr1.txt": {
+    "sha256": "f223f2239669717fb3331bdfa04d181e9596ca1f967dd49e13dc4587ae19df0e",
+    "url": "https://raw.githubusercontent.com/openfootball/europe/ad0889ecbffdeee33bb2681cb9c7c4e72f1b76ab/france/2026-27_fr1.txt"
+   }
+  },
+  "version": "ad0889ecbffdeee33bb2681cb9c7c4e72f1b76ab"
+ },
+ "openfootball-italy": {
+  "files": {
+   "2013-14/1-seriea.txt": {
+    "sha256": "842a9f21a547b42c7326ba434d85005b08427f5fe15935e3710594dec88f0a6c",
+    "url": "https://raw.githubusercontent.com/openfootball/italy/a2397b0ffd9cbbb609c77950f9e496de28f4db99/2013-14/1-seriea.txt"
+   },
+   "2014-15/1-seriea.txt": {
+    "sha256": "840b7cad6f0017eb718d7be5f2e92990e95d9b28d46467575a8ec07ac5cdb94a",
+    "url": "https://raw.githubusercontent.com/openfootball/italy/a2397b0ffd9cbbb609c77950f9e496de28f4db99/2014-15/1-seriea.txt"
+   },
+   "2015-16/1-seriea.txt": {
+    "sha256": "d8bac6be2f27a03242a369798cf9fb67816c664b6591960a0c1e4717c3b424c6",
+    "url": "https://raw.githubusercontent.com/openfootball/italy/a2397b0ffd9cbbb609c77950f9e496de28f4db99/2015-16/1-seriea.txt"
+   },
+   "2016-17/1-seriea.txt": {
+    "sha256": "509165bf94ccb39223d0565815147bedab330aefc979edc9fab68d06372962ba",
+    "url": "https://raw.githubusercontent.com/openfootball/italy/a2397b0ffd9cbbb609c77950f9e496de28f4db99/2016-17/1-seriea.txt"
+   },
+   "2017-18/1-seriea.txt": {
+    "sha256": "d408017a68e299966d0735f4c9329fedf9861c7b22044fb8965b37b0127f2704",
+    "url": "https://raw.githubusercontent.com/openfootball/italy/a2397b0ffd9cbbb609c77950f9e496de28f4db99/2017-18/1-seriea.txt"
+   },
+   "2018-19/1-seriea.txt": {
+    "sha256": "e46a64bdb7e0853250b2a5a4f8db049440d43ad870bca8cb08af4f90ab3add0c",
+    "url": "https://raw.githubusercontent.com/openfootball/italy/a2397b0ffd9cbbb609c77950f9e496de28f4db99/2018-19/1-seriea.txt"
+   },
+   "2019-20/1-seriea.txt": {
+    "sha256": "79e02e24b4e940440163262947035e8d5ba26b81ce11fac121d4af3e42978a31",
+    "url": "https://raw.githubusercontent.com/openfootball/italy/a2397b0ffd9cbbb609c77950f9e496de28f4db99/2019-20/1-seriea.txt"
+   },
+   "2020-21/1-seriea.txt": {
+    "sha256": "7159a81e510786917059af31d607883edcee537a3549a839259b6da265635205",
+    "url": "https://raw.githubusercontent.com/openfootball/italy/a2397b0ffd9cbbb609c77950f9e496de28f4db99/2020-21/1-seriea.txt"
+   },
+   "2020-21/cup.txt": {
+    "sha256": "b5b4f48d38b473a9bee747adaed4e76df3f92df1c24976aa55ca01ce6bde87ca",
+    "url": "https://raw.githubusercontent.com/openfootball/italy/a2397b0ffd9cbbb609c77950f9e496de28f4db99/2020-21/cup.txt"
+   },
+   "2021-22/1-seriea.txt": {
+    "sha256": "5102980f4c6b04189c57358da2243c8d8f2d0f27f53581c45363c7879d28c1ef",
+    "url": "https://raw.githubusercontent.com/openfootball/italy/a2397b0ffd9cbbb609c77950f9e496de28f4db99/2021-22/1-seriea.txt"
+   },
+   "2021-22/cup.txt": {
+    "sha256": "9ecff1c169d74e0f9e2096a4142a9baa7859fc28859189f6506e7922c0126375",
+    "url": "https://raw.githubusercontent.com/openfootball/italy/a2397b0ffd9cbbb609c77950f9e496de28f4db99/2021-22/cup.txt"
+   },
+   "2022-23/1-seriea.txt": {
+    "sha256": "a62e782eeff447946ad0f9c48ed4f32eafb240f5a0a96b6fec03df67a84529d5",
+    "url": "https://raw.githubusercontent.com/openfootball/italy/a2397b0ffd9cbbb609c77950f9e496de28f4db99/2022-23/1-seriea.txt"
+   },
+   "2022-23/cup.txt": {
+    "sha256": "6e140bf29736d9570f2d279ee7b57542dbaf683b9b98f3a36d313ad2a4bf36c7",
+    "url": "https://raw.githubusercontent.com/openfootball/italy/a2397b0ffd9cbbb609c77950f9e496de28f4db99/2022-23/cup.txt"
+   },
+   "2023-24/1-seriea.txt": {
+    "sha256": "c638a06f138285d65ce9ba8ac5cc1e89a32caa1912e68811ea9e592d61485227",
+    "url": "https://raw.githubusercontent.com/openfootball/italy/a2397b0ffd9cbbb609c77950f9e496de28f4db99/2023-24/1-seriea.txt"
+   },
+   "2023-24/cup.txt": {
+    "sha256": "57deb027fdb73cae8241fe88033f9945a394551eda469532737c99de50987f23",
+    "url": "https://raw.githubusercontent.com/openfootball/italy/a2397b0ffd9cbbb609c77950f9e496de28f4db99/2023-24/cup.txt"
+   },
+   "2024-25/1-seriea.txt": {
+    "sha256": "e8eaa0bfed869b661ee86df792c0d53b336ca4c9f2a9c27306fb6b4897b0fc0e",
+    "url": "https://raw.githubusercontent.com/openfootball/italy/a2397b0ffd9cbbb609c77950f9e496de28f4db99/2024-25/1-seriea.txt"
+   },
+   "2024-25/cup.txt": {
+    "sha256": "27405ebd6c478b35afaff62a28a028154ae2a0e1cba5cdede150418c0c36b72d",
+    "url": "https://raw.githubusercontent.com/openfootball/italy/a2397b0ffd9cbbb609c77950f9e496de28f4db99/2024-25/cup.txt"
+   },
+   "2025-26/1-seriea.txt": {
+    "sha256": "a746c3bb7c1c3a90fa54c50d52b7dd3b5ad5f5c440ebcadb044bbc8554c93a82",
+    "url": "https://raw.githubusercontent.com/openfootball/italy/a2397b0ffd9cbbb609c77950f9e496de28f4db99/2025-26/1-seriea.txt"
+   },
+   "2026-27/1-seriea.txt": {
+    "sha256": "a4e67afdee7bbda2b1b920d3f8cead73ed792f024b1bcc50141acae551202710",
+    "url": "https://raw.githubusercontent.com/openfootball/italy/a2397b0ffd9cbbb609c77950f9e496de28f4db99/2026-27/1-seriea.txt"
+   }
+  },
+  "version": "a2397b0ffd9cbbb609c77950f9e496de28f4db99"
  }
 }

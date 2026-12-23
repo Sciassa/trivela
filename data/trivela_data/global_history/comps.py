@@ -64,8 +64,8 @@ COMPS: tuple[Comp, ...] = (
     Comp("WOR.CWC", "Mondiale per club", "CWCF", "World", "world", 2000),
     Comp("NAT.WC", "Mondiali", "WC", "World", "national", 1930),
     Comp("NAT.EC", "Europei", "EURO", "Europe", "national", 1960),
-    Comp("NAT.WCQ", "Qualificazioni mondiali", "WCQ", "World", "national_q", 1933),
-    Comp("NAT.ECQ", "Qualificazioni europee", "EUROQ", "Europe", "national_q", 1958),
+    Comp("NAT.WCQ", "Qualificazioni mondiali", "WCQ", "World", "national_q", 1934),
+    Comp("NAT.ECQ", "Qualificazioni europee", "EUROQ", "Europe", "national_q", 1960),
     Comp("NAT.NL", "Nations League", "UNL", "Europe", "national_q", 2018),
 )
 BY_CODE = {c.code: c for c in COMPS}
@@ -73,7 +73,11 @@ BY_CODE = {c.code: c for c in COMPS}
 # `XXX.n` that belong to no edition of the programme, never counted in its coverage.
 SUPPORT = "X"
 # competitions named by one calendar year (a final tournament, a one-match cup): the season label is "1994"
-YEARLY = {"NAT.WC", "NAT.EC", "WOR.IC", "WOR.CWC", "EUR.SC"}
+YEARLY = {"NAT.WC", "NAT.EC", "NAT.WCQ", "NAT.ECQ", "WOR.IC", "WOR.CWC", "EUR.SC"}
+# editions of the competitions not played every year (qualifiers carry the year of their final tournament)
+_WC = [1934, 1938, *range(1950, 2027, 4)]
+YEARS: dict[str, list[int]] = {"NAT.WCQ": [*_WC, 2030], "NAT.ECQ": list(range(1960, 2025, 4)), "NAT.NL": list(range(2018, 2027, 2)),
+                               "WOR.CWC": [2000, *range(2005, 2024), 2025]}
 
 
 def _spans(*spans: tuple[int, int, int]) -> dict[int, int]:
@@ -109,6 +113,11 @@ FINALS: dict[str, dict[int, int]] = {
 }
 
 
+def edition_of(comp: str, year: int) -> int:
+    """The edition a match of a calendar year belongs to, for competitions of `YEARS` played over several years."""
+    return next(y for y in YEARS[comp] if y >= year)
+
+
 def label(comp: str, y: int) -> str:
     return str(y) if comp in YEARLY else f"{y}/{(y + 1) % 100:02d}"
 
@@ -129,7 +138,7 @@ def editions() -> list[tuple]:
     out = []
     for c in COMPS:
         known = set(SIZE.get(c.code, {})) | set(FINALS.get(c.code, {}))
-        years = sorted(known) if known else range(c.y0, (c.y1 if c.y1 is not None else CURRENT) + 1)
+        years = sorted(known) or YEARS.get(c.code) or range(c.y0, (c.y1 if c.y1 is not None else CURRENT) + 1)
         for y in years:
             n, m, why = expected(c.code, y)
             state = "current" if y == CURRENT and c.code not in YEARLY else "concluded"

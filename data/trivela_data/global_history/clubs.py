@@ -56,7 +56,7 @@ def norm(s: str) -> str:
 
 def core(s: str) -> str:
     """The name without the generic words and the year of foundation; empty when nothing else is left."""
-    return " ".join(w for w in norm(re.sub(r"\([^)]*\)", " ", s)).split() if w not in GENERIC and not re.fullmatch(r"(18|19|20)?\d\d", w))
+    return " ".join(w for w in norm(re.sub(r"\([^)]*\)", " ", s)).split() if w not in GENERIC and not re.fullmatch(r"(18|19|20)?\d\d|1", w))
 
 
 @lru_cache(maxsize=1)
