@@ -112,6 +112,13 @@ SOURCES: dict[str, Source] = {s.id: s for s in (
            licence_notes=("Formazioni, numeri, ruoli della partita, date di nascita e marcatori letti dalle voci a revisioni "
                           "fissate (about.euro.pages di intl_lineups.json, sha256 di ogni pagina). Sostituisce "
                           "bokamosho98/EURO-1960-2024 (nessuna licenza, dati copiati da UEFA.com), tolto nella PR 38.")),
+    Source("wikipedia_it_clubs", "Wikipedia in italiano: voci di stagione dei club italiani dal 1927/28 (partite e marcatori)", "repo_static",
+           "https://it.wikipedia.org", "CC BY-SA 4.0", "https://creativecommons.org/licenses/by-sa/4.0/deed.it", "attribution", True,
+           "production", "static", ("matches", "match_scores", "match_events"), datasets=("data/static/club_history.json",), essential=True,
+           attribution="Wikipedia, contributori di it.wikipedia.org (CC BY-SA 4.0)",
+           licence_notes=("Tabellini delle voci di stagione a revisioni fissate (pages di club_history.json, sha256 di ogni pagina), letti "
+                          "dall'API ufficiale; ogni partita di campionato è raccontata dalle voci delle due squadre, e i disaccordi restano "
+                          "scritti. Le tabelle riassuntive servono solo da controllo (SPEC §0.17).")),
     Source("wikimedia_assets", "Wikimedia Commons (crests and photos)", "repo_static", "https://commons.wikimedia.org",
            "per file (CC0, PD, CC BY, CC BY-SA)", "https://commons.wikimedia.org", "attribution", True, "production",
            "monthly", ("assets",), datasets=("data/static/crests.json", "data/static/photos.json"), essential=True),
