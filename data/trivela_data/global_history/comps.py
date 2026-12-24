@@ -44,6 +44,8 @@ COMPS: tuple[Comp, ...] = (
     Comp("ESP.CUP", "Copa del Rey", "CDR", "Spain", "cup", 1902),
     Comp("ESP.SC", "Supercopa de España", "SESP", "Spain", "supercup", 1982),
     Comp("GER.CH", "Campionato tedesco (prima della Bundesliga)", "GER1", "Germany", "league", 1902, 1962),
+    Comp("GER.REG", "Campionati regionali tedeschi", "GER1R", "Germany", "league", 1897, 1962,
+         "Gauligen, Oberligen e campionati delle federazioni regionali: il livello più alto prima della Bundesliga"),
     Comp("GER.BL", "Bundesliga", "GER1", "Germany", "league", 1963),
     Comp("GER.CUP", "DFB-Pokal", "DFBP", "Germany", "cup", 1934),
     Comp("GER.SC", "Supercoppa tedesca", "DFLSC", "Germany", "supercup", 1987),

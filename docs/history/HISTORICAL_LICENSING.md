@@ -29,7 +29,7 @@ Regola: una licenza sul repository non dice da sola che i dati si possano ripubb
 | ENFA | archivio a pagamento |
 | DFB (dfb.de, datencenter.dfb.de) | l'impressum riserva i contenuti all'uso privato e chiede il consenso del DFB per ogni altro uso: letto il 23/12/2026, poi non aperto altro |
 | OpenLigaDB | ODbL 1.0: attribuzione e stessa licenza per la banca dati derivata. Integrata in un archivio separato: vedi la questione 7 |
-| asromaultras.org | la premessa libera le **immagini** per scopi non commerciali e non dice nulla di testi e tabellini. Solo verifica: vedi la questione 8 |
+| asromaultras.org | la premessa libera le **immagini** per scopi non commerciali e non dice nulla di testi e tabellini. Letta tutta (24/12/2026). Solo verifica: vedi la questione 8 |
 
 ## Questioni aperte per il proprietario
 

@@ -22,17 +22,17 @@ Le righe vengono dal censimento, non dalle partite: un club senza dati resta vis
 | Spagna | minuti dei gol | 63 | 48,6% | 41,8% | 36,0% | 16,2% | 6,7% | 0 | 46 | 4 |
 | Francia | minuti dei gol | 78 | 45,0% | 36,7% | 31,4% | 7,1% | 0,0% | 2 | 57 | 4 |
 | Germania | minuti dei gol | 58 | 99,8% | 98,6% | 100,0% | 99,7% | 26,5% | 0 | 1 | 39 |
-| Italia | minuti dei gol | 68 | 99,4% | 99,4% | 99,8% | 98,1% | 95,4% | 0 | 0 | 26 |
+| Italia | minuti dei gol | 68 | 99,4% | 99,5% | 99,8% | 98,1% | 95,4% | 0 | 0 | 26 |
 | Inghilterra | due undici | 65 | 9,6% | 10,9% | 4,1% | 0,0% | 0,0% | 30 | 61 | 1 |
 | Spagna | due undici | 63 | 17,6% | 17,1% | 3,1% | 0,0% | 0,0% | 31 | 56 | 0 |
 | Francia | due undici | 78 | 20,2% | 16,8% | 5,3% | 0,0% | 0,0% | 11 | 71 | 3 |
 | Germania | due undici | 58 | 20,7% | 22,9% | 7,0% | 0,0% | 0,0% | 27 | 47 | 6 |
-| Italia | due undici | 68 | 20,2% | 21,6% | 11,4% | 0,0% | 0,0% | 13 | 60 | 7 |
+| Italia | due undici | 68 | 23,5% | 23,7% | 13,1% | 2,7% | 0,0% | 2 | 58 | 7 |
 | Inghilterra | sostituzioni | 65 | 12,0% | 12,8% | 5,3% | 0,0% | 0,0% | 10 | 61 | 1 |
 | Spagna | sostituzioni | 63 | 17,6% | 17,1% | 3,1% | 0,0% | 0,0% | 31 | 56 | 0 |
 | Francia | sostituzioni | 78 | 18,1% | 15,3% | 5,3% | 0,0% | 0,0% | 24 | 72 | 3 |
 | Germania | sostituzioni | 58 | 20,7% | 22,9% | 7,0% | 0,0% | 0,0% | 27 | 47 | 6 |
-| Italia | sostituzioni | 68 | 17,1% | 19,7% | 10,0% | 0,0% | 0,0% | 30 | 60 | 7 |
+| Italia | sostituzioni | 68 | 20,1% | 21,6% | 12,2% | 0,0% | 0,0% | 12 | 59 | 7 |
 | Inghilterra | arbitro | 65 | 22,9% | 25,4% | 17,6% | 0,6% | 0,0% | 6 | 54 | 2 |
 | Spagna | arbitro | 63 | 43,9% | 38,3% | 28,8% | 12,7% | 4,9% | 0 | 47 | 6 |
 | Francia | arbitro | 78 | 36,9% | 30,6% | 21,1% | 2,1% | 0,0% | 3 | 63 | 4 |
@@ -43,6 +43,16 @@ Le righe vengono dal censimento, non dalle partite: un club senza dati resta vis
 | Francia | spettatori | 78 | 39,5% | 31,7% | 24,2% | 1,9% | 0,0% | 6 | 61 | 2 |
 | Germania | spettatori | 58 | 99,8% | 98,6% | 100,0% | 99,8% | 23,5% | 0 | 1 | 42 |
 | Italia | spettatori | 68 | 49,7% | 46,0% | 44,6% | 12,8% | 0,0% | 2 | 40 | 3 |
+
+## Germania prima della Bundesliga: i campionati regionali
+
+Le percentuali della Germania qui sopra riguardano la Bundesliga e non dicono nulla di questo livello, il più alto che un club tedesco giocava ogni settimana fino al 1963. Le partite disputate sono la somma delle classifiche finali delle voci; quelle acquisite sono solo i risultati dei tabelloni che quelle classifiche confermano.
+
+| Periodo | Partite disputate secondo le classifiche | Acquisite | Quota |
+|---|---|---|---|
+| Campionati delle federazioni, 1897–1933 | 74.015 | 897 | 1,2% |
+| Gauligen, 1933–1945 | 19.556 | 4.523 | 23,1% |
+| Oberligen, 1945–1963 | 19.243 | 1.380 | 7,2% |
 
 ## I venti club meno coperti di ogni Paese
 
@@ -184,5 +194,5 @@ Qui il regolamento non dice quante partite tocca giocare a un club, ma dice come
 | Copa del Rey | 1.642 | 1.519 | 14 | 16 | 8 | 85 |
 | Coupe de France | 1.686 | 1.567 | 16 | 47 | 21 | 35 |
 | Coupe de la Ligue | 530 | 435 | 13 | 1 | 2 | 79 |
-| DFB-Pokal | 1.404 | 1.278 | 4 | 1 | 4 | 117 |
+| DFB-Pokal | 1.404 | 1.277 | 4 | 1 | 4 | 118 |
 | Coppa Italia | 1.372 | 1.156 | 4 | 46 | 153 | 13 |

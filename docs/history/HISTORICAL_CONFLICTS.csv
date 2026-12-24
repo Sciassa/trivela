@@ -197,7 +197,7 @@ ENG.FAC,2012/13,2013-01-26,Norwich City,Luton Town,scorers,transfermarkt,,wikipe
 ENG.FAC,2012/13,2013-01-26,Queens Park Rangers,Milton Keynes Dons,scorers,transfermarkt,,wikipedia_en_clubs,Lowe,open,two full lists of scorers differ
 ENG.FAC,2012/13,2013-01-27,Oldham Athletic,Liverpool FC,scorers,transfermarkt,,wikipedia_it_clubs_abroad,Wabara,open,two full lists of scorers differ
 ENG.FAC,2012/13,2013-02-27,Middlesbrough FC,Chelsea FC,scorers,transfermarkt,Ramires,wikipedia_it_clubs_abroad_2,Torres,open,two full lists of scorers differ
-ENG.FAC,2013/14,2013-11-09,Brentford FC,Staines Town FC,scorers,transfermarkt,,wikipedia_en_clubs,McCormack,open,two full lists of scorers differ
+ENG.FAC,2013/14,2013-11-09,Brentford FC,Staines Town,scorers,transfermarkt,,wikipedia_en_clubs,McCormack,open,two full lists of scorers differ
 ENG.FAC,2013/14,2013-11-09,Macclesfield Town FC,Swindon Town,scorers,transfermarkt,,wikipedia_en_clubs,Winn,open,two full lists of scorers differ
 ENG.FAC,2013/14,2013-11-09,Milton Keynes Dons,FC Halifax Town,date,transfermarkt,2013-11-09,elvidge_england,2013-11-02,transfermarkt,one origin against one
 ENG.FAC,2013/14,2013-11-09,Oldham Athletic,Wolverhampton Wanderers,scorers,transfermarkt,,wikipedia_en_clubs,Golbourne,open,two full lists of scorers differ
@@ -1670,7 +1670,7 @@ ESP.CUP,2013/14,2014-01-30,Racing Santander,Real Sociedad,score,transfermarkt,0�
 ESP.CUP,2013/14,2014-02-11,Atlético de Madrid,Real Madrid,scorers,transfermarkt,Cristiano Ronaldo,wikipedia_es_cups,pen.,open,two full lists of scorers differ
 ESP.CUP,2013/14,2014-04-16,FC Barcelona,Real Madrid,date,transfermarkt,2014-04-16,wikipedia_en_clubs,2014-04-15,transfermarkt,more independent origins
 ESP.CUP,2013/14,2014-04-16,FC Barcelona,Real Madrid,date,transfermarkt,2014-04-16,wikipedia_en_finals,2014-04-15,transfermarkt,more independent origins
-ESP.CUP,2014/15,2014-09-03,Barakaldo CF,Trival Valderas Alcorcón,scorers,transfermarkt,", , ",wikipedia_es_cups,"Aquiar, Etxaniz, Etxaniz",open,two full lists of scorers differ
+ESP.CUP,2014/15,2014-09-03,Barakaldo CF,Club de Fútbol Trival Valderas Alcorcón,scorers,transfermarkt,", , ",wikipedia_es_cups,"Aquiar, Etxaniz, Etxaniz",open,two full lists of scorers differ
 ESP.CUP,2014/15,2014-09-03,CD Alcoyano,Penya Deportiva Santa Eulalia,score,transfermarkt,10–9,wikipedia_es_cups,1–1,open,one origin against one
 ESP.CUP,2014/15,2014-09-03,CD Puertollano,CD Teruel,scorers,transfermarkt,", , ",wikipedia_es_cups,"Alberto, Jael Abadías, Samba",open,two full lists of scorers differ
 ESP.CUP,2014/15,2014-09-03,CD San Roque de Lepe,Cádiz CF,scorers,transfermarkt,,wikipedia_es_cups,Alberto Sánchez,open,two full lists of scorers differ
@@ -3675,6 +3675,7 @@ EUR.UC,1987/88,1987-11-03,SV Werder Bremen,FK Spartak Moskva,date,wikipedia_en_c
 EUR.UC,1988/89,1988-10-05,Tatabánya,VfB Stuttgart,date,wikipedia_en_cups,1988-10-05,wikipedia_it_clubs_abroad,1988-10-11,wikipedia_en_cups,one origin against one
 EUR.UC,1988/89,1988-10-06,Panthessalonikios Athlitikos Omilos Konstantinoupoliton,SSC Napoli,date,wikipedia_it_clubs,1988-10-06,wikipedia_en_cups,1988-10-05,wikipedia_it_clubs,one origin against one
 EUR.UC,1988/89,1988-10-12,Juventus FC,Otelul Galati,scorers,wikipedia_it_clubs,Michael Laudrup,wikipedia_en_cups,Agiu,open,two full lists of scorers differ
+EUR.UC,1988/89,1988-10-26,FK Partizan Belgrade,Associazione Sportiva Roma,scorers,wikipedia_it_clubs,"Vladislav Đukić, Vladislav Đukić",asromaultras,"Djukic, Djukic",open,two full lists of scorers differ
 EUR.UC,1989/90,1989-09-13,Atalanta BC,FK Spartak Moskva,date,wikipedia_it_clubs,1989-09-13,wikipedia_en_cups,1989-09-12,wikipedia_it_clubs,one origin against one
 EUR.UC,1989/90,1989-09-13,Atlético de Madrid,ACF Fiorentina,date,wikipedia_it_clubs,1989-09-13,wikipedia_en_cups,1989-09-12,wikipedia_it_clubs,more independent origins
 EUR.UC,1989/90,1989-09-14,Sporting CP,SSC Napoli,date,wikipedia_it_clubs,1989-09-14,wikipedia_en_cups,1989-09-12,wikipedia_it_clubs,one origin against one
@@ -3739,8 +3740,10 @@ EUR.UC,1992/93,1992-10-01,Torino FC,IFK Norrköping,scorers,wikipedia_it_clubs,S
 EUR.UC,1992/93,1992-11-03,Real Zaragoza,BK Frem,date,wikipedia_en_cups,1992-11-03,wikipedia_en_clubs,1992-11-04,wikipedia_en_cups,one origin against one
 EUR.UC,1992/93,1992-11-04,Torpedo Moscow,Real Madrid,date,wikipedia_en_cups,1992-11-04,wikipedia_en_clubs,1992-11-03,wikipedia_en_cups,one origin against one
 EUR.UC,1992/93,1992-11-26,Vitesse Arnhem,Real Madrid,date,wikipedia_en_cups,1992-11-26,wikipedia_en_clubs,1992-11-25,wikipedia_en_cups,one origin against one
+EUR.UC,1992/93,1992-12-09,Galatasaray,Associazione Sportiva Roma,scorers,wikipedia_it_clubs,"Kocabey, Kocabey",asromaultras,"Mustafa, Mustafa",open,two full lists of scorers differ
 EUR.UC,1992/93,1992-12-10,Real Madrid,Vitesse Arnhem,date,wikipedia_en_cups,1992-12-10,wikipedia_en_clubs,1992-12-09,wikipedia_en_cups,one origin against one
 EUR.UC,1992/93,1993-03-02,Real Madrid,Paris Saint-Germain,scorers,wikipedia_en_cups,Ginola,wikipedia_fr_clubs,Bravo,open,two full lists of scorers differ
+EUR.UC,1992/93,1993-03-18,Borussia Dortmund,Associazione Sportiva Roma,scorers,wikipedia_it_clubs,Stefan Reuter,asromaultras,Schulz,open,two full lists of scorers differ
 EUR.UC,1992/93,1993-03-18,Borussia Dortmund,Associazione Sportiva Roma,scorers,wikipedia_it_clubs,Stefan Reuter,wikipedia_en_cups,Schulz,open,two full lists of scorers differ
 EUR.UC,1992/93,1993-03-18,Borussia Dortmund,Associazione Sportiva Roma,scorers,wikipedia_it_clubs,Stefan Reuter,wikipedia_it_clubs_abroad,Schulz,open,two full lists of scorers differ
 EUR.UC,1993/94,1993-09-16,FC Dinamo 1948,Cagliari Calcio,scorers,wikipedia_it_clubs,Vittorio Pusceddu,wikipedia_en_cups,Prunea,open,two full lists of scorers differ
@@ -4890,7 +4893,7 @@ EUR.UEL,2020/21,2020-08-21,SP Tre Penne,SC Gjilani,scorers,transfermarkt,", ",wi
 EUR.UEL,2020/21,2020-08-27,Alashkert Yerevan FC,Renova Dzepciste,scorers,transfermarkt,,wikipedia_en_cups,Mishkovski,open,two full lists of scorers differ
 EUR.UEL,2020/21,2020-08-27,B36 Tórshavn,FCI Levadia,scorers,transfermarkt,,wikipedia_en_cups,R. Samuelsen,open,two full lists of scorers differ
 EUR.UEL,2020/21,2020-08-27,CSKA-Sofia,FC Sirens,scorers,transfermarkt,,wikipedia_en_cups,Maxuell,open,two full lists of scorers differ
-EUR.UEL,2020/21,2020-08-27,JFK Ventspils,Dinamo-Auto Tiraspol (-2024),scorers,transfermarkt,", ",wikipedia_en_cups,"D. Rogac, Villela",open,two full lists of scorers differ
+EUR.UEL,2020/21,2020-08-27,JFK Ventspils,Dinamo-Auto Tiraspol,scorers,transfermarkt,", ",wikipedia_en_cups,"D. Rogac, Villela",open,two full lists of scorers differ
 EUR.UEL,2020/21,2020-08-27,Kairat Almaty,FC Noah Yerevan,scorers,transfermarkt,,wikipedia_en_cups,Bor,open,two full lists of scorers differ
 EUR.UEL,2020/21,2020-08-27,NK Maribor,Coleraine FC,scorers,transfermarkt,,wikipedia_en_cups,McLaughlin,open,two full lists of scorers differ
 EUR.UEL,2020/21,2020-08-27,Shamrock Rovers,Ilves Tampere,shoot-out,transfermarkt,9–10,wikipedia_en_cups,12–11,open,one origin against one
@@ -6833,6 +6836,7 @@ ITA.A,1962/63,1963-03-31,Modena FC,Catania FC,scorers,wikipedia_it_clubs,Adelmo 
 ITA.A,1962/63,1963-04-07,Inter Milan,ACF Fiorentina,scorers,wikipedia_it_clubs,Giacinto Facchetti,wikipedia_it_clubs_2,Enzo Robotti,open,two full lists of scorers differ
 ITA.A,1963/64,1963-09-15,AS Bari,Associazione Sportiva Roma,scorers,wikipedia_it_clubs,Fernando Puglia,asromaultras,Sormani,open,two full lists of scorers differ
 ITA.A,1963/64,1963-09-25,Genoa CFC,Associazione Sportiva Roma,scorers,wikipedia_it_clubs,Gastone Bean,wikipedia_it_clubs_2,Mario Pantaleoni,open,two full lists of scorers differ
+ITA.A,1963/64,1963-10-20,Juventus FC,Associazione Sportiva Roma,scorers,wikipedia_it_clubs,"Claudio Olinto de Carvalho, Claudio Olinto de Carvalho",asromaultras,"Nenè, Nenè",open,two full lists of scorers differ
 ITA.A,1963/64,1963-10-27,Messina,Società Sportiva Lazio S.p.A.,score,wikipedia_it_clubs,0–2,wikipedia_it_clubs_2,1–3,wikipedia_it_clubs,more independent origins
 ITA.A,1963/64,1963-12-22,Juventus FC,Inter Milan,scorers,wikipedia_it_clubs,Giuliano Sarti,wikipedia_it_clubs_2,Tarcisio Burgnich,open,two full lists of scorers differ
 ITA.A,1963/64,1964-02-09,AC Milan,Società Sportiva Lazio S.p.A.,scorers,wikipedia_it_clubs,Gilberto Noletti,wikipedia_it_clubs_2,Juan Carlos Morrone,open,two full lists of scorers differ
@@ -6856,9 +6860,12 @@ ITA.A,1965/66,1966-02-06,Bologna Football Club 1909,Foggia Calcio,score,wikipedi
 ITA.A,1965/66,1966-04-09,Inter Milan,SPAL,score,wikipedia_it_clubs,2–1,wikipedia_en_grids,1–1,open,one origin against one
 ITA.A,1965/66,1966-04-24,Inter Milan,UC Sampdoria,score,wikipedia_it_clubs,1–1,wikipedia_en_grids,2–1,open,one origin against one
 ITA.A,1966/67,1966-12-31,Brescia Calcio,Società Sportiva Lazio S.p.A.,score,wikipedia_it_clubs,1–0,wikipedia_it_clubs_2,2–0,wikipedia_it_clubs,more independent origins
+ITA.A,1966/67,1967-02-05,Associazione Sportiva Roma,Mantova,scorers,wikipedia_it_clubs,Alberto Spelta,asromaultras,Salvemini,open,two full lists of scorers differ
 ITA.A,1966/67,1967-02-05,Associazione Sportiva Roma,Mantova,scorers,wikipedia_it_clubs,Alberto Spelta,wikipedia_it_clubs_2,Gaetano Salvemini,open,two full lists of scorers differ
 ITA.A,1966/67,1967-02-11,Inter Milan,Atalanta BC,scorers,wikipedia_it_clubs,Renato Cappellini,wikipedia_it_clubs_2,Angelo Domenghini,open,two full lists of scorers differ
 ITA.A,1967/68,1967-10-01,Torino FC,Brescia Calcio,scorers,wikipedia_it_clubs,Giorgio Ferrini,wikipedia_it_clubs_2,Giambattista Moschino,open,two full lists of scorers differ
+ITA.A,1967/68,1967-12-03,Associazione Sportiva Roma,Cagliari Calcio,scorers,wikipedia_it_clubs,Claudio Olinto de Carvalho,asromaultras,Nené,open,two full lists of scorers differ
+ITA.A,1967/68,1967-12-09,Mantova,Associazione Sportiva Roma,date,wikipedia_it_clubs,1967-12-09,asromaultras,1967-12-10,wikipedia_it_clubs,one origin against one
 ITA.A,1967/68,1968-01-21,Atalanta BC,SSC Napoli,scorers,wikipedia_it_clubs,Giuseppe Savoldi,wikipedia_it_clubs_2,Roberto Rigotto,open,two full lists of scorers differ
 ITA.A,1967/68,1968-02-04,Associazione Sportiva Roma,SPAL,scorers,wikipedia_it_clubs,Fabio Enzo,wikipedia_it_clubs_2,Oscar Righetti,open,two full lists of scorers differ
 ITA.A,1967/68,1968-03-03,Bologna Football Club 1909,Inter Milan,scorers,wikipedia_it_clubs,Angelo Domenghini,wikipedia_it_clubs_2,Sandro Mazzola,open,two full lists of scorers differ
@@ -6866,8 +6873,10 @@ ITA.A,1967/68,,UC Sampdoria,Varese 1910,scorers,wikipedia_it_clubs,"Enrico Burla
 ITA.A,1968/69,1968-11-24,Juventus FC,Pisa Sporting Club,scorers,wikipedia_it_clubs,Luigi Pasetti,wikipedia_it_clubs_2,Pietro Anastasi,open,two full lists of scorers differ
 ITA.A,1968/69,1969-02-02,Hellas Verona,SSC Napoli,score,wikipedia_it_clubs,1–0,wikipedia_it_clubs_2,2–0,wikipedia_it_clubs,more independent origins
 ITA.A,1968/69,1969-03-09,Pisa Sporting Club,Hellas Verona,scorers,wikipedia_it_clubs,"Pierpaolo Manservisi, Roberto Mazzanti",wikipedia_it_clubs_2,"Pierpaolo Manservisi, Roberto Mazzanti",open,two full lists of scorers differ
+ITA.A,1968/69,1969-04-19,AC Milan,Associazione Sportiva Roma,date,wikipedia_it_clubs,1969-04-19,asromaultras,1969-04-20,wikipedia_it_clubs,one origin against one
 ITA.A,1968/69,1969-05-04,SSC Napoli,Cagliari Calcio,scorers,wikipedia_it_clubs,Mario Brugnera,wikipedia_it_clubs_2,Gigi Riva,open,two full lists of scorers differ
 ITA.A,1969/70,1969-09-21,AC Milan,AS Bari,scorers,wikipedia_it_clubs,Nestor Combin,wikipedia_it_clubs_2,Manlio Muccini,open,two full lists of scorers differ
+ITA.A,1969/70,1970-01-03,Bologna Football Club 1909,Associazione Sportiva Roma,date,wikipedia_it_clubs,1970-01-03,asromaultras,1970-01-04,wikipedia_it_clubs,one origin against one
 ITA.A,1969/70,1970-01-18,Brescia Calcio,Associazione Sportiva Roma,scorers,wikipedia_it_clubs,Luciano Spinosi,wikipedia_it_clubs_2,Elvio Salvori,open,two full lists of scorers differ
 ITA.A,1970/71,1970-10-11,Cagliari Calcio,Varese 1910,scorers,wikipedia_it_clubs,"Comunardo Niccolai, Italo Bonatti",wikipedia_it_clubs_2,"Comunardo Niccolai, Italo Bonatti",open,two full lists of scorers differ
 ITA.A,1970/71,1970-11-15,Vicenza Calcio,SSC Napoli,scorers,wikipedia_it_clubs,Ottavio Bianchi,wikipedia_it_clubs_2,Luigi Pogliana,open,two full lists of scorers differ
@@ -6875,28 +6884,37 @@ ITA.A,1970/71,1971-02-07,Hellas Verona,ACF Fiorentina,scorers,wikipedia_it_clubs
 ITA.A,1970/71,1971-03-07,ACF Fiorentina,Torino FC,scorers,wikipedia_it_clubs,"Claudio Sala, Giuseppe Longoni",wikipedia_it_clubs_2,"Claudio Sala, Giuseppe Longoni",open,two full lists of scorers differ
 ITA.A,1970/71,1971-05-16,UC Sampdoria,Varese 1910,scorers,wikipedia_it_clubs,Mario Perego,wikipedia_it_clubs_2,Ermanno Cristin,open,two full lists of scorers differ
 ITA.A,1971/72,1971-11-14,Bologna Football Club 1909,Juventus FC,scorers,wikipedia_it_clubs,Giuseppe Savoldi,wikipedia_it_clubs_2,Francesco Rizzo,open,two full lists of scorers differ
+ITA.A,1971/72,1971-11-28,Associazione Sportiva Roma,Mantova,scorers,wikipedia_it_clubs,Franco Panizza,asromaultras,Petrelli,open,two full lists of scorers differ
 ITA.A,1971/72,1971-11-28,Associazione Sportiva Roma,Mantova,scorers,wikipedia_it_clubs,Franco Panizza,wikipedia_it_clubs_2,Sergio Petrelli,open,two full lists of scorers differ
 ITA.A,1971/72,1972-01-02,Mantova,ACF Fiorentina,scorers,wikipedia_it_clubs,Nevio Scala,wikipedia_it_clubs_2,Ivan Bertuolo,open,two full lists of scorers differ
 ITA.A,1972/73,1972-10-20,Associazione Sportiva Roma,SSC Napoli,date,wikipedia_it_clubs,1972-10-20,asromaultras,1972-10-29,wikipedia_it_clubs,one origin against one
+ITA.A,1972/73,1972-11-19,Torino FC,Associazione Sportiva Roma,date,wikipedia_it_clubs,1972-11-19,asromaultras,1972-10-19,wikipedia_it_clubs,one origin against one
 ITA.A,1972/73,1972-11-26,Inter Milan,Torino FC,scorers,wikipedia_it_clubs,Giuseppe Massa,wikipedia_it_clubs_2,Sandro Mazzola,open,two full lists of scorers differ
 ITA.A,1972/73,1972-12-03,AC Milan,UC Sampdoria,scorers,wikipedia_it_clubs,Silvano Villa,wikipedia_it_clubs_2,Giancarlo Salvi,open,two full lists of scorers differ
+ITA.A,1972/73,1972-12-23,ACF Fiorentina,Associazione Sportiva Roma,date,wikipedia_it_clubs,1972-12-23,asromaultras,1972-12-24,wikipedia_it_clubs,one origin against one
+ITA.A,1973/74,1974-01-21,Associazione Sportiva Roma,A.C. Cesena,date,wikipedia_it_clubs,1974-01-21,asromaultras,1974-01-20,wikipedia_it_clubs,one origin against one
 ITA.A,1973/74,1974-03-31,UC Sampdoria,Hellas Verona,scorers,wikipedia_it_clubs,Nello Santin,wikipedia_it_clubs_2,Ermanno Cristin,open,two full lists of scorers differ
 ITA.A,1973/74,1974-04-06,Hellas Verona,AC Milan,scorers,wikipedia_it_clubs,Riccardo Sogliano,wikipedia_it_clubs_2,Paolo Sirena,open,two full lists of scorers differ
 ITA.A,1973/74,1974-05-12,Hellas Verona,Genoa CFC,scorers,wikipedia_it_clubs,Roberto Rosato,wikipedia_it_clubs_2,Giuseppe Spalazzi,open,two full lists of scorers differ
+ITA.A,1974/75,1975-03-31,Associazione Sportiva Roma,Cagliari Calcio,date,wikipedia_it_clubs,1975-03-31,asromaultras,1975-03-30,wikipedia_it_clubs,one origin against one
 ITA.A,1975/76,1976-01-11,UC Sampdoria,Inter Milan,score,wikipedia_it_clubs,0–2,wikipedia_it_clubs_2,1–2,wikipedia_it_clubs,more independent origins
+ITA.A,1975/76,1976-02-02,Ascoli Calcio,Associazione Sportiva Roma,date,wikipedia_it_clubs,1976-02-02,asromaultras,1976-02-01,wikipedia_it_clubs,one origin against one
 ITA.A,1975/76,1976-03-28,Juventus FC,Torino FC,score,wikipedia_it_clubs,0–2,wikipedia_it_clubs_2,1–2,wikipedia_it_clubs,more independent origins
 ITA.A,1975/76,1976-05-09,Inter Milan,Associazione Sportiva Roma,scorers,wikipedia_it_clubs,Giacomo Libera,wikipedia_it_clubs_2,Franco Peccenini,open,two full lists of scorers differ
 ITA.A,1976/77,1977-02-27,SSC Napoli,Genoa CFC,scorers,wikipedia_it_clubs,"Giuseppe Savoldi, Oscar Damiani",wikipedia_it_clubs_2,"Giuseppe Savoldi, Oscar Damiani",open,two full lists of scorers differ
 ITA.A,1976/77,1977-03-20,AC Milan,Bologna Football Club 1909,scorers,wikipedia_it_clubs,"Alberto Bigon, Angelo Cereser",wikipedia_it_clubs_2,"Alberto Bigon, Angelo Cereser",open,two full lists of scorers differ
 ITA.A,1976/77,1977-04-10,ACF Fiorentina,Juventus FC,scorers,wikipedia_it_clubs,Antonio Cabrini,wikipedia_it_clubs_2,Roberto Boninsegna,open,two full lists of scorers differ
+ITA.A,1976/77,1977-04-24,Associazione Sportiva Roma,Inter Milan,scorers,wikipedia_it_clubs,"Agostino Di Bartolomei, Angiolino Gasparini",asromaultras,"Di Bartolomei, Gasparini",open,two full lists of scorers differ
 ITA.A,1977/78,1977-10-30,Hellas Verona,Bologna Football Club 1909,scorers,wikipedia_it_clubs,Angelo Cereser,wikipedia_it_clubs_2,Mauro Bellugi,open,two full lists of scorers differ
 ITA.A,1977/78,1978-01-15,Juventus FC,Associazione Sportiva Roma,scorers,wikipedia_it_clubs,Roberto Bettega,wikipedia_it_clubs_2,Leonardo Menichini,open,two full lists of scorers differ
 ITA.A,1977/78,1978-03-26,Associazione Sportiva Roma,Vicenza Calcio,scorers,wikipedia_it_clubs,Agostino Di Bartolomei,wikipedia_it_clubs_2,Mario Guidetti,open,two full lists of scorers differ
+ITA.A,1979/80,1979-10-11,AC Perugia Calcio,Associazione Sportiva Roma,date,wikipedia_it_clubs,1979-10-11,asromaultras,1979-11-11,wikipedia_it_clubs,one origin against one
 ITA.A,1979/80,1979-10-28,Associazione Sportiva Roma,Società Sportiva Lazio S.p.A.,scorers,wikipedia_it_clubs,Vincenzo Zucchini,wikipedia_it_clubs_2,Francesco Rocca,open,two full lists of scorers differ
 ITA.A,1979/80,1980-01-06,Ascoli Calcio,Inter Milan,scorers,wikipedia_it_clubs,Adelio Moro,wikipedia_it_clubs_2,Pietro Anastasi,open,two full lists of scorers differ
 ITA.A,1979/80,1980-04-13,AC Milan,Bologna Football Club 1909,scorers,wikipedia_it_clubs,Franco Colomba,wikipedia_it_clubs_2,Walter De Vecchi,open,two full lists of scorers differ
 ITA.A,1980/81,1980-10-19,Brescia Calcio,US Catanzaro,scorers,wikipedia_it_clubs,Giuseppe Sabadini,wikipedia_it_clubs_2,Franco Bergamaschi,open,two full lists of scorers differ
 ITA.A,1982/83,1983-01-30,Genoa CFC,Torino FC,scorers,wikipedia_it_clubs,Pasquale Iachini,wikipedia_it_clubs_2,Claudio Testoni,open,two full lists of scorers differ
+ITA.A,1983/84,1984-01-08,Hellas Verona,Associazione Sportiva Roma,scorers,wikipedia_it_clubs,Antonio Di Gennaro,asromaultras,Galderisi,open,two full lists of scorers differ
 ITA.A,1983/84,1984-02-26,Associazione Sportiva Roma,Società Sportiva Lazio S.p.A.,scorers,wikipedia_it_clubs,Agostino Di Bartolomei,wikipedia_it_clubs_2,Vincenzo D'Amico,open,two full lists of scorers differ
 ITA.A,1983/84,1984-04-29,Udinese Calcio,Società Sportiva Lazio S.p.A.,scorers,wikipedia_it_clubs,João Batista da Silva,wikipedia_it_clubs_2,Edinho,open,two full lists of scorers differ
 ITA.A,1987/88,1987-10-11,Juventus FC,Associazione Sportiva Roma,scorers,wikipedia_it_clubs,Zbigniew Boniek,wikipedia_it_clubs_2,Antonio Cabrini,open,two full lists of scorers differ
@@ -6904,11 +6922,17 @@ ITA.A,1988/89,1988-10-09,Delfino Pescara 1936,Associazione Sportiva Roma,score,w
 ITA.A,1988/89,1989-01-22,Ascoli Calcio,Torino FC,scorers,wikipedia_it_clubs,Borislav Cvetković,wikipedia_it_clubs_2,Bruno Giordano,open,two full lists of scorers differ
 ITA.A,1988/89,1989-02-18,Associazione Sportiva Roma,Delfino Pescara 1936,score,wikipedia_it_clubs,1–3,wikipedia_en_grids,0–0,open,one origin against one
 ITA.A,1988/89,1989-03-12,Pisa Sporting Club,US Lecce,scorers,wikipedia_it_clubs,"Giuseppe Incocciati, Roberto Miggiano",wikipedia_it_clubs_2,"Giuseppe Incocciati, Roberto Miggiano",open,two full lists of scorers differ
+ITA.A,1988/89,1989-04-09,Torino FC,Associazione Sportiva Roma,scorers,wikipedia_it_clubs,"Luiz Antônio da Costa, Luiz Antônio da Costa",asromaultras,"Muller, Muller",open,two full lists of scorers differ
 ITA.A,1989/90,1990-02-25,Associazione Sportiva Roma,AC Milan,scorers,wikipedia_it_clubs,Daniele Massaro,wikipedia_it_clubs_2,Marco Simone,open,two full lists of scorers differ
 ITA.A,1989/90,1990-03-04,AC Milan,Ascoli Calcio,scorers,wikipedia_it_clubs,Borislav Cvetković,wikipedia_it_clubs_2,Walter Casagrande,open,two full lists of scorers differ
 ITA.A,1989/90,1990-03-25,Associazione Sportiva Roma,Hellas Verona,scorers,wikipedia_it_clubs,Manuel Gerolin,wikipedia_it_clubs_2,Marino Magrin,open,two full lists of scorers differ
 ITA.A,1989/90,1990-04-08,Inter Milan,A.C. Cesena,scorers,wikipedia_it_clubs,Giuseppe Bergomi,wikipedia_it_clubs_2,Massimo Agostini,open,two full lists of scorers differ
+ITA.A,1989/90,1990-04-29,Associazione Sportiva Roma,Bologna Football Club 1909,scorers,wikipedia_it_clubs,Romano Galvani,asromaultras,Geovani,open,two full lists of scorers differ
 ITA.A,1990/91,1991-03-10,Associazione Sportiva Roma,Parma Calcio 1913,scorers,wikipedia_it_clubs,Tomas Brolin,wikipedia_it_clubs_2,Fabrizio Di Mauro,open,two full lists of scorers differ
+ITA.A,1990/91,1991-04-07,Associazione Sportiva Roma,Società Sportiva Lazio S.p.A.,date,wikipedia_it_clubs,1991-04-07,asromaultras,1991-04-06,wikipedia_it_clubs,one origin against one
+ITA.A,1990/91,1991-05-05,Associazione Sportiva Roma,Atalanta BC,date,wikipedia_it_clubs,1991-05-05,asromaultras,1991-05-04,wikipedia_it_clubs,one origin against one
+ITA.A,1990/91,1991-05-19,Associazione Sportiva Roma,SSC Napoli,date,wikipedia_it_clubs,1991-05-19,asromaultras,1991-05-18,wikipedia_it_clubs,one origin against one
+ITA.A,1990/91,1991-05-26,Pisa Sporting Club,Associazione Sportiva Roma,date,wikipedia_it_clubs,1991-05-26,asromaultras,1991-05-06,wikipedia_it_clubs,one origin against one
 ITA.A,1991/92,1991-11-24,ACF Fiorentina,Società Sportiva Lazio S.p.A.,scorers,wikipedia_it_clubs,Rubén Sosa Ardaiz,wikipedia_it_clubs_2,Pierluigi Casiraghi,open,two full lists of scorers differ
 ITA.A,1992/93,1992-09-13,US Ancona,UC Sampdoria,scorers,wikipedia_it_clubs,Oscar Ruggeri,wikipedia_it_clubs_2,Vladimir Jugović,open,two full lists of scorers differ
 ITA.A,1992/93,1992-09-27,Delfino Pescara 1936,Torino FC,scorers,wikipedia_it_clubs,Vincenzo Scifo,wikipedia_it_clubs_2,Gianluca Sordo,open,two full lists of scorers differ
@@ -6920,15 +6944,22 @@ ITA.A,1992/93,1993-05-09,US Ancona,AC Milan,scorers,wikipedia_it_clubs,Paolo Mal
 ITA.A,1992/93,1993-05-23,Genoa CFC,Parma Calcio 1913,scorers,wikipedia_it_clubs,"Faustino Asprilla, Michele Padovano",wikipedia_it_clubs_2,"Faustino Asprilla, Michele Padovano",open,two full lists of scorers differ
 ITA.A,1992/93,1993-05-30,Delfino Pescara 1936,Juventus FC,scorers,wikipedia_it_clubs,Massimo Carrera,wikipedia_it_clubs_2,Massimiliano Allegri,open,two full lists of scorers differ
 ITA.A,1993/94,1993-08-29,Genoa CFC,Associazione Sportiva Roma,scorers,wikipedia_it_clubs,Marco Nappi,wikipedia_it_clubs_2,Dan Petrescu,open,two full lists of scorers differ
+ITA.A,1993/94,1993-10-31,AC Reggiana 1919,Associazione Sportiva Roma,date,wikipedia_it_clubs,1993-10-31,asromaultras,1993-10-01,wikipedia_it_clubs,one origin against one
 ITA.A,1993/94,1994-04-17,US Cremonese,Torino FC,scorers,wikipedia_it_clubs,Giorgio Venturin,wikipedia_it_clubs_2,Riccardo Maspero,open,two full lists of scorers differ
+ITA.A,1994/95,1995-04-01,Associazione Sportiva Roma,Parma Calcio 1913,date,wikipedia_it_clubs,1995-04-01,asromaultras,1995-04-02,wikipedia_it_clubs,one origin against one
+ITA.A,1995/96,1995-09-17,Associazione Sportiva Roma,AC Milan,date,wikipedia_it_clubs,1995-09-17,asromaultras,1995-09-07,wikipedia_it_clubs,one origin against one
 ITA.A,1995/96,1995-11-19,Atalanta BC,UC Sampdoria,scorers,wikipedia_it_clubs,Christian Karembeu,wikipedia_it_clubs_2,Alberico Evani,open,two full lists of scorers differ
 ITA.A,1996/97,1996-12-22,ACF Fiorentina,Cagliari Calcio,scorers,wikipedia_it_clubs,Gabriel Batistuta,wikipedia_it_clubs_2,Matteo Villa,open,two full lists of scorers differ
+ITA.A,1996/97,1997-05-25,AC Perugia Calcio,Associazione Sportiva Roma,date,wikipedia_it_clubs,1997-05-25,asromaultras,1997-05-05,wikipedia_it_clubs,one origin against one
 ITA.A,1996/97,1997-05-25,Udinese Calcio,Piacenza Calcio 1919,scorers,wikipedia_it_clubs,Giuseppe Scienza,wikipedia_it_clubs_2,Oliver Bierhoff,open,two full lists of scorers differ
 ITA.A,1997/98,1998-01-04,Atalanta BC,Piacenza Calcio 1919,scorers,wikipedia_it_clubs,Massimo Rastelli,wikipedia_it_clubs_2,Robert Englaro,open,two full lists of scorers differ
 ITA.A,1997/98,1998-03-28,Inter Milan,Vicenza Calcio,scorers,wikipedia_it_clubs,Lamberto Zauli,wikipedia_it_clubs_2,Francesco Colonnese,open,two full lists of scorers differ
 ITA.A,1997/98,1998-05-16,Parma Calcio 1913,Brescia Calcio,scorers,wikipedia_it_clubs,Luciano De Paola,wikipedia_it_clubs_2,Dino Baggio,open,two full lists of scorers differ
+ITA.A,1998/99,1998-12-13,Parma Calcio 1913,Associazione Sportiva Roma,date,wikipedia_it_clubs,1998-12-13,asromaultras,1998-12-12,wikipedia_it_clubs,one origin against one
 ITA.A,1998/99,1999-01-10,Piacenza Calcio 1919,Parma Calcio 1913,scorers,wikipedia_it_clubs,Alain Boghossian,wikipedia_it_clubs_2,Paolo Cristallini,open,two full lists of scorers differ
+ITA.A,1998/99,1999-03-14,Associazione Sportiva Roma,Bologna Football Club 1909,date,wikipedia_it_clubs,1999-03-14,asromaultras,1999-03-13,wikipedia_it_clubs,one origin against one
 ITA.A,1998/99,1999-04-03,Vicenza Calcio,UC Sampdoria,score,wikipedia_it_clubs,1–0,wikipedia_it_clubs_2,2–0,wikipedia_it_clubs,more independent origins
+ITA.A,1998/99,1999-05-02,Associazione Sportiva Roma,Inter Milan,date,wikipedia_it_clubs,1999-05-02,asromaultras,1999-05-03,wikipedia_it_clubs,one origin against one
 ITA.A,1999/00,1999-10-03,Bologna Football Club 1909,US Lecce,scorers,wikipedia_it_clubs,Davide Fontolan,wikipedia_it_clubs_2,Alberto Savino,open,two full lists of scorers differ
 ITA.A,1999/00,1999-10-24,Cagliari Calcio,Udinese Calcio,scorers,wikipedia_it_clubs,Henry van der Vegt,wikipedia_it_clubs_2,Daniele Berretta,open,two full lists of scorers differ
 ITA.A,1999/00,1999-11-07,Piacenza Calcio 1919,Parma Calcio 1913,scorers,wikipedia_it_clubs,Marco Di Vaio,wikipedia_it_clubs_2,Hernán Crespo,open,two full lists of scorers differ
@@ -6937,6 +6968,7 @@ ITA.A,1999/00,1999-12-12,Udinese Calcio,Hellas Verona,scorers,wikipedia_it_clubs
 ITA.A,1999/00,2000-01-09,Hellas Verona,Reggina Calcio,scorers,wikipedia_it_clubs,Andrea Pirlo,wikipedia_it_clubs_2,Sébastien Frey,open,two full lists of scorers differ
 ITA.A,1999/00,2000-02-05,Udinese Calcio,Juventus FC,scorers,wikipedia_it_clubs,Martin Jørgensen,wikipedia_it_clubs_2,Ciro Ferrara,open,two full lists of scorers differ
 ITA.A,2001/02,2001-10-14,Parma Calcio 1913,Piacenza Calcio 1919,scorers,wikipedia_it_clubs,Martin Djetou,wikipedia_it_clubs_2,Stephen Appiah,open,two full lists of scorers differ
+ITA.A,2001/02,2001-10-21,Associazione Sportiva Roma,US Lecce,date,wikipedia_it_clubs,2001-10-21,asromaultras,2001-10-22,wikipedia_it_clubs,one origin against one
 ITA.A,2001/02,2002-01-26,Parma Calcio 1913,Bologna Football Club 1909,scorers,wikipedia_it_clubs,Fabio Cannavaro,wikipedia_it_clubs_2,Carlo Nervo,open,two full lists of scorers differ
 ITA.A,2003/04,2003-09-14,US Lecce,US Ancona,scorers,wikipedia_it_clubs,Alessio Scarpi,wikipedia_it_clubs_2,Sebastiano Siviglia,open,two full lists of scorers differ
 ITA.A,2003/04,2004-04-04,US Lecce,Associazione Sportiva Roma,scorers,wikipedia_it_clubs,Gaetano D'Agostino,wikipedia_it_clubs_2,Cesare Bovo,open,two full lists of scorers differ
@@ -6959,16 +6991,28 @@ ITA.A,2009/10,2010-01-10,US Livorno 1915,Parma Calcio 1913,scorers,wikipedia_it_
 ITA.A,2009/10,2010-02-14,Cagliari Calcio,AS Bari,scorers,wikipedia_it_clubs,Alessandro Gazzi,wikipedia_it_clubs_2,Andrea Cossu,open,two full lists of scorers differ
 ITA.A,2009/10,2010-03-21,AS Bari,Parma Calcio 1913,scorers,wikipedia_it_clubs,Nicola Belmonte,wikipedia_it_clubs_2,Damiano Zenoni,open,two full lists of scorers differ
 ITA.A,2009/10,2010-04-18,Parma Calcio 1913,Genoa CFC,scorers,wikipedia_it_clubs,Dario Dainelli,wikipedia_it_clubs_2,Salvatore Bocchetti,open,two full lists of scorers differ
+ITA.A,2010/11,2010-09-22,Brescia Calcio,Associazione Sportiva Roma,date,wikipedia_it_clubs,2010-09-22,asromaultras,2010-09-21,wikipedia_it_clubs,one origin against one
 ITA.A,2010/11,2010-09-22,Catania FC,A.C. Cesena,scorers,wikipedia_it_clubs,"Matías Silvestre, Maxi López",wikipedia_it_clubs_2,"Ciro Capuano, Mirco Antenucci",open,two full lists of scorers differ
+ITA.A,2010/11,2010-12-11,Associazione Sportiva Roma,AS Bari,date,wikipedia_it_clubs,2010-12-11,asromaultras,2010-12-12,wikipedia_it_clubs,one origin against one
 ITA.A,2010/11,2011-02-19,Inter Milan,Cagliari Calcio,scorers,wikipedia_it_clubs,Andrea Ranocchia,wikipedia_it_clubs_2,Houssine Kharja,open,two full lists of scorers differ
 ITA.A,2010/11,2011-04-10,Juventus FC,Genoa CFC,scorers,wikipedia_it_clubs,Simone Pepe,wikipedia_it_clubs_2,Marco Rossi,open,two full lists of scorers differ
 ITA.A,2011/12,2011-10-02,US Lecce,Cagliari Calcio,scorers,wikipedia_it_clubs,Davide Brivio,wikipedia_it_clubs_2,Thiago Ribeiro,open,two full lists of scorers differ
 ITA.A,2011/12,2011-11-06,AC Milan,Catania FC,scorers,wikipedia_it_clubs,Francesco Lodi,wikipedia_it_clubs_2,Clarence Seedorf,open,two full lists of scorers differ
+ITA.A,2011/12,2011-12-18,SSC Napoli,Associazione Sportiva Roma,scorers,wikipedia_it_clubs,Morgan De Sanctis,asromaultras,Lamela,open,two full lists of scorers differ
+ITA.A,2011/12,2012-01-14,Catania FC,Associazione Sportiva Roma,date,wikipedia_it_clubs,2012-01-14,asromaultras,2012-01-15,wikipedia_it_clubs,one origin against one
 ITA.A,2011/12,2012-01-22,Udinese Calcio,Catania FC,scorers,wikipedia_it_clubs,Mariano Izco,wikipedia_it_clubs_2,Pablo Armero,open,two full lists of scorers differ
+ITA.A,2011/12,2012-02-12,Siena FC,Associazione Sportiva Roma,date,wikipedia_it_clubs,2012-02-12,asromaultras,2012-02-13,wikipedia_it_clubs,one origin against one
+ITA.A,2011/12,2012-03-04,Associazione Sportiva Roma,Società Sportiva Lazio S.p.A.,date,wikipedia_it_clubs,2012-03-04,asromaultras,2012-03-03,wikipedia_it_clubs,one origin against one
 ITA.A,2011/12,2012-03-04,Siena FC,Cagliari Calcio,scorers,wikipedia_it_clubs,Cristiano Del Grosso,wikipedia_it_clubs_2,Emanuele Calaiò,open,two full lists of scorers differ
+ITA.A,2011/12,2012-03-18,Associazione Sportiva Roma,Genoa CFC,date,wikipedia_it_clubs,2012-03-18,asromaultras,2012-03-19,wikipedia_it_clubs,one origin against one
+ITA.A,2011/12,2012-04-15,Associazione Sportiva Roma,ACF Fiorentina,date,wikipedia_it_clubs,2012-04-15,asromaultras,2012-04-25,wikipedia_it_clubs,one origin against one
 ITA.A,2011/12,2012-04-29,Inter Milan,A.C. Cesena,scorers,wikipedia_it_clubs,Steve von Bergen,wikipedia_it_clubs_2,Joel Obi,open,two full lists of scorers differ
 ITA.A,2012/13,2013-02-10,Inter Milan,Chievo Verona,scorers,transfermarkt,Christian Puggioni,wikipedia_it_clubs_2,Antonio Cassano,open,two full lists of scorers differ
+ITA.A,2012/13,2013-02-16,Associazione Sportiva Roma,Juventus FC,date,transfermarkt,2013-02-16,asromaultras,2013-02-06,transfermarkt,more independent origins
 ITA.A,2012/13,2013-02-26,Bologna Football Club 1909,ACF Fiorentina,date,transfermarkt,2013-02-26,wikipedia_it_clubs,2013-02-24,transfermarkt,one origin against one
+ITA.A,2012/13,2013-05-07,Associazione Sportiva Roma,Chievo Verona,date,transfermarkt,2013-05-07,asromaultras,2013-05-08,transfermarkt,more independent origins
+ITA.A,2012/13,2013-05-12,AC Milan,Associazione Sportiva Roma,date,transfermarkt,2013-05-12,asromaultras,2013-05-03,transfermarkt,more independent origins
+ITA.A,2013/14,2013-09-01,Associazione Sportiva Roma,Hellas Verona,scorers,transfermarkt,Fabrizio Cacciatore,asromaultras,Maicon,open,two full lists of scorers differ
 ITA.A,2013/14,2013-09-21,Genoa CFC,US Livorno 1915,date,transfermarkt,2013-09-21,wikipedia_it_clubs,2013-09-22,transfermarkt,more independent origins
 ITA.A,2013/14,2013-09-25,Chievo Verona,Juventus FC,date,wikipedia_it_clubs,2013-09-25,transfermarkt,2013-09-24,wikipedia_it_clubs,more independent origins
 ITA.A,2013/14,2013-10-27,Chievo Verona,ACF Fiorentina,date,wikipedia_it_clubs,2013-10-27,transfermarkt,2013-10-26,wikipedia_it_clubs,more independent origins
@@ -6978,11 +7022,16 @@ ITA.A,2013/14,2014-04-06,ACF Fiorentina,Udinese Calcio,scorers,transfermarkt,Man
 ITA.A,2014/15,2014-10-20,Genoa CFC,FC Empoli,date,transfermarkt,2014-10-20,wikipedia_it_clubs,2014-10-19,transfermarkt,more independent origins
 ITA.A,2014/15,2014-11-24,Genoa CFC,Palermo FC,date,transfermarkt,2014-11-24,wikipedia_it_clubs,2014-11-23,transfermarkt,more independent origins
 ITA.A,2014/15,2014-11-29,US Sassuolo,Hellas Verona,date,transfermarkt,2014-11-29,wikipedia_it_clubs,2014-11-30,transfermarkt,more independent origins
+ITA.A,2014/15,2014-11-30,Associazione Sportiva Roma,Inter Milan,scorers,transfermarkt,Jose Cholevas,asromaultras,Holebas,open,two full lists of scorers differ
 ITA.A,2014/15,2015-02-09,Società Sportiva Lazio S.p.A.,Genoa CFC,date,transfermarkt,2015-02-09,wikipedia_it_clubs,2015-02-08,transfermarkt,more independent origins
 ITA.A,2014/15,2015-03-09,Juventus FC,US Sassuolo,date,transfermarkt,2015-03-09,wikipedia_it_clubs,2015-03-08,transfermarkt,more independent origins
+ITA.A,2014/15,2015-05-09,AC Milan,Associazione Sportiva Roma,date,transfermarkt,2015-05-09,asromaultras,2015-05-10,transfermarkt,more independent origins
+ITA.A,2014/15,2015-05-31,Associazione Sportiva Roma,Palermo FC,date,transfermarkt,2015-05-31,asromaultras,2015-05-30,transfermarkt,more independent origins
 ITA.A,2015/16,2015-09-26,Associazione Sportiva Roma,AC Carpi,date,transfermarkt,2015-09-26,wikipedia_it_clubs,2015-09-27,transfermarkt,more independent origins
 ITA.A,2015/16,2015-09-27,US Sassuolo,Chievo Verona,scorers,transfermarkt,Alberto Paloschi,wikipedia_it_clubs,Simone Pepe,open,two full lists of scorers differ
+ITA.A,2016/17,2016-09-21,Associazione Sportiva Roma,FC Crotone,date,transfermarkt,2016-09-21,asromaultras,2016-09-22,transfermarkt,more independent origins
 ITA.A,2016/17,2016-09-26,FC Crotone,Atalanta BC,date,transfermarkt,2016-09-26,wikipedia_it_clubs,2016-09-25,transfermarkt,more independent origins
+ITA.A,2016/17,2016-10-02,Associazione Sportiva Roma,Inter Milan,scorers,transfermarkt,Mauro Icardi,asromaultras,Manolas,open,two full lists of scorers differ
 ITA.A,2016/17,2016-10-30,Società Sportiva Lazio S.p.A.,US Sassuolo,date,transfermarkt,2016-10-30,wikipedia_it_clubs,2016-10-29,transfermarkt,more independent origins
 ITA.A,2016/17,2016-11-28,SSC Napoli,US Sassuolo,date,transfermarkt,2016-11-28,wikipedia_it_clubs,2016-11-27,transfermarkt,more independent origins
 ITA.A,2016/17,2016-12-12,ACF Fiorentina,US Sassuolo,date,transfermarkt,2016-12-12,wikipedia_it_clubs,2016-12-11,transfermarkt,more independent origins
@@ -6991,6 +7040,7 @@ ITA.A,2016/17,2017-02-01,Delfino Pescara 1936,ACF Fiorentina,date,transfermarkt,
 ITA.A,2016/17,2017-03-13,Società Sportiva Lazio S.p.A.,Torino FC,date,transfermarkt,2017-03-13,wikipedia_it_clubs,2017-03-12,transfermarkt,more independent origins
 ITA.A,2016/17,2017-04-09,Udinese Calcio,Genoa CFC,scorers,transfermarkt,Rodrigo De Paul,wikipedia_it_clubs,Rubinho,open,two full lists of scorers differ
 ITA.A,2016/17,2017-04-24,Delfino Pescara 1936,Associazione Sportiva Roma,date,transfermarkt,2017-04-24,wikipedia_it_clubs,2017-04-23,transfermarkt,more independent origins
+ITA.A,2017/18,2017-09-23,Associazione Sportiva Roma,Udinese Calcio,scorers,transfermarkt,Jens Stryger,asromaultras,Larsen,open,two full lists of scorers differ
 ITA.A,2017/18,2017-09-30,Genoa CFC,Bologna Football Club 1909,date,transfermarkt,2017-09-30,wikipedia_it_clubs,2017-10-01,transfermarkt,more independent origins
 ITA.A,2017/18,2017-11-20,Hellas Verona,Bologna Football Club 1909,date,transfermarkt,2017-11-20,wikipedia_it_clubs,2017-11-19,transfermarkt,more independent origins
 ITA.A,2017/18,2017-11-25,Bologna Football Club 1909,UC Sampdoria,date,transfermarkt,2017-11-25,wikipedia_it_clubs,2017-11-26,transfermarkt,more independent origins
@@ -7111,6 +7161,7 @@ ITA.A,2020/21,2020-11-04,Genoa CFC,Torino FC,date,transfermarkt,2020-11-04,wikip
 ITA.A,2020/21,2020-11-22,ACF Fiorentina,Benevento Calcio,date,transfermarkt,2020-11-22,wikipedia_it_clubs,2020-11-15,transfermarkt,more independent origins
 ITA.A,2020/21,2021-01-23,Associazione Sportiva Roma,Spezia Calcio,date,transfermarkt,2021-01-23,wikipedia_it_clubs,2021-01-24,transfermarkt,more independent origins
 ITA.A,2020/21,2021-04-22,SSC Napoli,Società Sportiva Lazio S.p.A.,date,transfermarkt,2021-04-22,wikipedia_it_clubs,2021-04-21,transfermarkt,more independent origins
+ITA.A,2021/22,2021-08-29,US Salernitana 1919,Associazione Sportiva Roma,date,transfermarkt,2021-08-29,asromaultras,2021-08-30,transfermarkt,more independent origins
 ITA.A,2022/23,2023-01-21,ACF Fiorentina,Torino FC,date,transfermarkt,2023-01-21,wikipedia_it_clubs,2023-01-22,transfermarkt,more independent origins
 ITA.A,2022/23,2023-04-02,Spezia Calcio,US Salernitana 1919,date,transfermarkt,2023-04-02,wikipedia_it_clubs,2023-04-01,transfermarkt,more independent origins
 ITA.A,2022/23,2023-04-03,US Sassuolo,Torino FC,date,transfermarkt,2023-04-03,wikipedia_it_clubs,2023-03-12,transfermarkt,more independent origins

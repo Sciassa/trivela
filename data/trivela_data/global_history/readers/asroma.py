@@ -26,6 +26,8 @@ SOURCE = "asromaultras"
 ROMA = "12"                                            # its Transfermarkt id
 MONTHS = {m: i for i, m in enumerate(("gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio", "agosto", "settembre", "ottobre", "novembre", "dicembre"), 1)}
 DAY = re.compile(r"(\d{1,2})\s*°?\s*(" + "|".join(MONTHS) + r")\s*,?\s*(\d{4})", re.IGNORECASE)
+WEEK = ("lun", "mar", "mer", "gio", "ven", "sab", "dom")
+BROKEN = re.compile(r"(luned|marted|mercoled|gioved|venerd|sabato|domenica)(?:[iì]'?)?,?(\d{1,2})(" + "|".join(MONTHS) + r")(\d{4})(?!\d)", re.IGNORECASE)
 COACH = re.compile(r"\b(?:A[lk][lk]enatore|Allenatori|All)\s*[.:]+\s*:?\s*", re.IGNORECASE)
 BENCH = re.compile(r"\b(?:A\s+disp(?:osizione|\.)?|In\s+panchina|Panchina|Non\s+entrati)\s*[.:]+|(?<=[.)])\s*\((?=[^()\d']+,)", re.IGNORECASE)
 END = re.compile(r"\b(?:FOTO|VIDEO|GIORNALI|Pagina iniziale|Normal 0|Spettatori|Angoli|Note|Ammoni|Espuls)\w*", re.IGNORECASE)
@@ -96,16 +98,38 @@ def scorers(s: str) -> list[dict]:
     return out
 
 
+def day_of(head: str) -> tuple[date, str] | None:
+    """The day of the match and what is written before it. The site's fonts break words («24 marzo 199 1»): the day is then read without
+    the blanks, and holds only if it falls on the weekday written next to it. A day that does not exist («31 aprile») is not corrected."""
+    d = DAY.search(head)
+    if d:
+        at, parts, week = d.start(), d.groups(), None
+    else:
+        where = [i for i, c in enumerate(head) if not c.isspace()]
+        d = BROKEN.search("".join(head[i] for i in where))
+        if not d:
+            return None
+        at, parts, week = where[d.start()], d.groups()[1:], WEEK.index(d[1].lower()[:3])
+    try:
+        day = date(int(parts[2]), MONTHS[parts[1].lower()], int(parts[0]))
+    except ValueError:
+        return None
+    return (day, head[:at]) if week in (None, day.weekday()) else None
+
+
 def read(page: str, text: str) -> dict | None:
     """What a page tells, None for a friendly and for a page without a day or a sheet. `sides`: the home side first."""
     i = re.search(r"Tabellino", text)
     if not i or re.search(r"Amichevole", page + text[:i.start()][:200], re.IGNORECASE):
         return None
     head, body = text[:i.start()], re.sub(r"^Tabellino(?:\s+partita)?\s*:?\s*", "", text[i.start():])
-    d = DAY.search(head)
-    sc = re.search(r"(?<![\d.:])(\d{1,2})\s*-\s*(\d{1,2})(?![\d.:])", head[:d.start()] if d else "")
+    when = day_of(head)
     names = re.match(r"\d{4}(.*?)\.html?$", page)[1]
-    if not d or not sc or "roma" not in names.lower():
+    if not when or "roma" not in names.lower():
+        return None
+    day, head = when
+    sc = re.search(r"(?<![\d.:])(\d{1,2})\s*-\s*(\d{1,2})(?![\d.:])", head)
+    if not sc:
         return None
     # the heading says who was at home («RO MA - NAPOLI 2-2»): one page has the clubs of its name the other way round
     sides = ["roma" in re.sub(r"\s", "", x).lower() for x in re.split(r"\s*[-–/]\s*", head[:sc.start()].strip())[-2:]]
@@ -114,7 +138,7 @@ def read(page: str, text: str) -> dict | None:
     line = END.split(body[:ref.start()] if ref else body)[0]
     after = body[ref.end():] if ref else ""
     goals = re.search(r"\b(?:RET[EI]|Ret[ei]|MARCATOR[EI]|Marcator[ei]|GOL)\s*:\s*", after)
-    out = {"date": date(int(d[3]), MONTHS[d[2].lower()], int(d[1])), "score": (int(sc[1]), int(sc[2])), "home": home, "sides": [[], []], "coach": [None, None], "referee": None, "goals": []}
+    out = {"date": day, "score": (int(sc[1]), int(sc[2])), "home": home, "sides": [[], []], "coach": [None, None], "referee": None, "goals": []}
     if ref:
         r = re.split(r"\s+d[ia]\s|\s*\(|\.\s|\bRET|\bRet|\bMarc|\bSpett", END.split(after)[0])[0].strip(" .:")
         out["referee"] = r if 2 < len(r) < 40 and not re.search(r"\d", r) else None

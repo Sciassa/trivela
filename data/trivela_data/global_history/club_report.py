@@ -18,6 +18,7 @@ import io
 from collections import Counter, defaultdict
 
 from . import census, club_coverage, clubs, comps
+from .readers import german_leagues
 from .report import AUTO, DOCS, _csv
 
 COUNTRIES = {"ITA": "Italia", "ENG": "Inghilterra", "ESP": "Spagna", "GER": "Germania", "FRA": "Francia"}
@@ -193,6 +194,13 @@ def write_coverage(con) -> list[dict]:
     show = ("result", "scorers_both", "goal_minutes", "xi_both", "substitutions", "referee", "attendance")
     out += [f"| {COUNTRIES[e['group']]} | {LABEL[e['field']]} | {e['clubs']} | {pc(e['weighted'])} | {pc(e['mean'])} | {pc(e['median'])} | {pc(e['p10'])} | {pc(e['lowest'])} | {e['zero']} | {e['lt50']} | {e['whole']} |\n"
             for e in eq if e["by"] == "country" and e["measure"] == "acquired" and e["field"] in show]
+    out.append("\n## Germania prima della Bundesliga: i campionati regionali\n\nLe percentuali della Germania qui sopra riguardano la Bundesliga e non dicono nulla di questo livello, il più alto che un club tedesco giocava ogni settimana fino al 1963. "
+               "Le partite disputate sono la somma delle classifiche finali delle voci; quelle acquisite sono solo i risultati dei tabelloni che quelle classifiche confermano.\n\n"
+               "| Periodo | Partite disputate secondo le classifiche | Acquisite | Quota |\n|---|---|---|---|\n")
+    there, got = german_leagues.played(), dict(con.execute("select y, count(*) from match where comp = ? group by 1", [german_leagues.COMP]).fetchall())
+    for name, a, b in (("Campionati delle federazioni, 1897–1933", 0, 1932), ("Gauligen, 1933–1945", 1933, 1944), ("Oberligen, 1945–1963", 1945, 1962)):
+        n, k = (sum(v for y, v in x.items() if a <= y <= b) for x in (there, got))
+        out.append(f"| {name} | {it(n)} | {it(k)} | {pc(100 * k / n if n else 0)} |\n")
     out.append("\n## I venti club meno coperti di ogni Paese\n\nOrdinati per media delle quote di risultati, marcatori e formazioni sulle partite attese (o acquisite, dove le attese non sono note).\n")
     for c, n in COUNTRIES.items():
         out.append(f"\n### {n}\n\n| Club | Stagioni | Partite attese | Acquisite | Con risultato | Con marcatori | Con i due undici | Perché |\n|---|---|---|---|---|---|---|---|\n")

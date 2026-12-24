@@ -92,3 +92,12 @@ def test_a_title_that_leads_to_no_season_is_not_work_to_do(monkeypatch):
     monkeypatch.setattr(acquisition, "gone", lambda: {"en": {"1950–51 FC Barcelona season": "FC Barcelona"}})
     assert acquisition.nothing_there("en", "1950–51 FC Barcelona season") and not acquisition.nothing_there("en", "1962–63 FC Barcelona season")
     assert acquisition.nothing_there("fr", "Saison 2012-2013 de l'En avant de Guingamp (féminines)")
+
+
+def test_two_lines_of_a_german_table_are_two_clubs():
+    row = "|Rang=1|Verein=%s|S=1"
+    assert census.in_table(row % "[[SSV Ulm 1846|Ulmer FV 1894]] (M)") == ("SSV Ulm 1846", "Ulmer FV 1894")
+    assert census.in_table(row % "[[Kriegsspielgemeinschaft|KSG]] [[Verein A|Aa]]/[[Verein B|Be]] (N){{FN|1") == ("", "KSG Aa/Be")
+    assert census.heirs()["1. FC Köln"] == {"Kölner BC 01", "SpVgg Sülz 07"}
+    one, other = (census.identity("de", "1. FC Köln", n, census.REGIONAL, 1930) for n in ("Kölner BC 01", "SpVgg Sülz 07"))
+    assert one != other and one.startswith("name:GER:") and census.identity("de", "1. FC Köln", "1. FC Köln", census.REGIONAL, 1950) == "Q104770"

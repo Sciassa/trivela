@@ -30,7 +30,7 @@ from .wiki import Items, Pages
 COUNTRY = {"ITA": "Italy", "ENG": "United Kingdom", "ESP": "Spain", "GER": "Germany", "FRA": "France"}
 SYSTEM = {"ITA": "Italia", "ENG": "Inghilterra", "ESP": "Spagna", "GER": "Germania", "FRA": "Francia"}
 GRIDS = ("ITA.A", "ESP.L", "GER.BL", "FRA.D1", "FRA.L1", "ENG.D1", "ENG.PL")
-REGIONAL = "GER.REG"                                                 # Gauligen 1933–45 and Oberligen 1945–63: no competition of the warehouse yet
+REGIONAL = "GER.REG"                                                 # Gauligen 1933–45 and Oberligen 1945–63, and the championships of the regions before them
 FACTS = OUT / "census_clubs.json"                                    # Wikidata (CC0): years, city, relations of the clubs of the census
 # the articles of the season without a grid: the division has an article of its own
 EXTRA = {("ENG.D1", y): t for y, t in ((1960, "1960–61 Football League First Division"), (1966, "1966–67 Football League First Division"), (1968, "1968–69 Football League First Division"),
@@ -210,6 +210,37 @@ def hs_sections(text: str, title: str) -> list[str]:
     return [m[2] for m in re.finditer(r"^(=+)[^=\n]*(?:" + title + r")[^=\n]*=+\s*$(.*?)(?=^=|\Z)", text, re.MULTILINE | re.DOTALL)]
 
 
+WAR_TEAM = "Kriegsspielgemeinschaft"                                  # «KSG A/B»: a team of two clubs for a season; the link is to the notion
+
+
+def in_table(row: str) -> tuple[str, str]:
+    """(article, name) of the club of a line of a German table; no article for a team of two clubs."""
+    cell = next((v for k, _, v in (x.partition("=") for x in re.split(r"\|(?![^\[]*\]\])", row)) if k.strip() == "Verein"), "")
+    a = LINK.search(cell)
+    if a and a[1].strip() != WAR_TEAM:
+        return a[1].strip(), a[2] or a[1]
+    s = re.sub(r"\[\[(?:[^\]|]*\|)?([^\]|]*)\]\]", r"\1", re.sub(r"<ref[^>]*/>|<ref.*?</ref>|<[^>]*>|\{\{[^{}]*(?:\}\}|$)", "", cell))
+    return "", re.sub(r"\s+", " ", re.sub(r"[\[\]']|\([MNPA, ]*\)", "", s)).strip()
+
+
+@lru_cache(maxsize=1)
+def heirs() -> dict[str, set[str]]:
+    """article -> the names of different clubs that link it: two lines of one table are two clubs, and the article is that of the club they became
+    («1. SSV Ulm» and «Ulmer FV 1894» both link SSV Ulm 1846)."""
+    p, out = _pages("de"), defaultdict(set)
+    for t in p.refs:
+        if re.match(rf"(?:Fußball-Oberliga|{'|'.join(REGIONS)}).* \d{{4}}/\d\d$", t):
+            for table in re.split(r"\{\{\s*Fußballtabelle/Kopf", p.text(t))[1:]:
+                names = defaultdict(set)
+                for z in ZEILE.finditer(table.split("\n|}")[0]):
+                    art, name = in_table(z[1])
+                    names[art].add(name)
+                for art, ns in names.items():
+                    if art and len(ns) > 1:
+                        out[art] |= ns
+    return dict(out)
+
+
 def german_regional(text: str) -> list[tuple[str, str, str]]:
     """(article, name, region) of the clubs of the tables of a Gauliga or of the Oberligen; promotion and relegation rounds are not the league."""
     hs, out = club.headings(text), {}
@@ -217,10 +248,9 @@ def german_regional(text: str) -> list[tuple[str, str, str]]:
         path = club.path_at(hs, m.start())
         if any(NOT_THE_LEAGUE.search(h) for h in path):
             continue
-        a = LINK.search(m[1])
-        name = a[2] or a[1] if a else re.sub(r"[\[\]']|\([MNPA, ]*\)", "", (re.search(r"Verein\s*=\s*([^|]*)", m[1]) or ["", ""])[1]).strip()
+        art, name = in_table(m[1])
         if name:
-            out.setdefault((a[1].strip() if a else "", name if not a else ""), (name, path[0] if path else ""))
+            out.setdefault((art, name), (name, path[0] if path else ""))
     return [(k[0], *v) for k, v in out.items()]
 
 
@@ -304,6 +334,8 @@ def _raw() -> list[dict]:
 
 def identity(lang: str, art: str | None, name: str, comp: str, y: int, group: str = "") -> str:
     """The item of the club; `name:…` when the source links no article with an item (a club of the census all the same)."""
+    if comp == REGIONAL and (art == WAR_TEAM or (name in heirs().get(art or "", ()) and clubs.core(name) != clubs.core(art))):
+        return f"name:{comp[:3]}:{clubs.norm(name)}"
     q = _items(lang).get(art) if art else None
     if comp == "ITA.CH":
         q = q or italy_before.item(name, group, y)

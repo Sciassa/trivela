@@ -17,6 +17,7 @@ from trivela_data.global_history.readers import (
     finals,
     french_lineups,
     german_articles,
+    german_leagues,
     italy_before,
     itwiki_seasons,
     league_grids,
@@ -686,6 +687,10 @@ def test_a_match_sheet_of_roma():
     assert [sum(p["on"] is None for p in s) for s in m["sides"]] == [11, 11] and m["sides"][0][-1] == {"name": "Undici", "on": 71, "off": None}
     assert asroma.told(m) is None                                          # three goals of Roma's side are not a 2-1
     assert asroma.read("7273RomaNapoli.html", SHEET.format("Amichevole", ours, theirs)) is None
+    assert asroma.read("7273RomaNapoli.html", SHEET.format("", ours, theirs).replace("29 ottobre", "31 novembre")) is None      # a day that does not exist
+    broken = SHEET.format("", ours, theirs).replace("29 ottobre 1972", "29 ott obre 197 2")
+    assert asroma.read("7273RomaNapoli.html", broken) == asroma.read("7273RomaNapoli.html", SHEET.format("", ours, theirs))
+    assert asroma.read("7273RomaNapoli.html", broken.replace("domenica", "lunedì")) is None                                                      # the 29th was a Sunday
     assert [(g["name"], g["minute"]) for g in asroma.scorers("nel pt 5' Volk; nel st 43' Chini, 51' e 89' Losi")] == [("Volk", 5), ("Chini", 88), ("Losi", 51), ("Losi", 89)]
 
 
@@ -762,6 +767,13 @@ def test_a_club_that_nobody_identifies_never_takes_the_place_of_one_with_an_iden
     fill(con, ("wikipedia_en_cups", "1", "vfb", "other", 1, 3, "1987-10-23", "none", []), ("elvidge_england", "1", "lok", "other", 1, 3, "1987-10-23", "none", []))
     reconcile.by_day(con)
     assert {r[0] for r in con.execute("select home_id from claim.match").fetchall()} == {"lok"}
+
+
+def test_an_article_that_writes_its_club_on_both_sides_does_not_choose_the_opponent(con):
+    store.bulk(con, "team", [{"team_id": i, "kind": "club", "name": i, "anchor": "transfermarkt"} for i in ("spurs", "notts")])
+    fill(con, ("wikipedia_en_clubs", "1", "spurs", "spurs", 2, 1, "1988-10-11", "none", []), ("elvidge_england", "1", "spurs", "notts", 2, 1, "1988-10-11", "none", []))
+    reconcile.by_day(con)
+    assert con.execute("select distinct home_id, away_id from claim.match").fetchall() == [("spurs", "notts")]
 
 
 def test_two_clubs_that_one_source_lists_against_the_same_opponent_played_two_matches(con):
@@ -1155,3 +1167,40 @@ def test_a_club_with_only_a_number_takes_the_commonest_name_and_a_tie_is_always_
     fill(con, ("transfermarkt", "1", "h", "a", 1, 0, "1970-10-01", "none", []), ("transfermarkt", "2", "h", "a", 1, 0, "1970-10-08", "none", []))
     con.execute("update claim.match set home_name = case key when '1' then 'Pineto Calcio' else 'ASD Pineto Calcio' end")
     assert reconcile.named(con) == 1 and con.execute("select name from team order by team_id").fetchall() == [("Known",), ("ASD Pineto Calcio",)]
+
+
+KREUZ = """== Gruppe Nord ==
+{{Fußballtabelle/Kopf}}
+{{Fußballtabelle/Zeile|Rang=1|Verein=[[Verein A|Aa]] (M)|S=3|U=0|N=0|ET=5|GT=1|Siegpunkte=2}}
+{{Fußballtabelle/Zeile|Rang=2|Verein=[[Verein B|Be]]|S=1|U=1|N=2|ET=3|GT=4|Siegpunkte=2}}
+{{Fußballtabelle/Zeile|Rang=3|Verein=[[Verein C|Ce]]|S=0|U=1|N=2|ET=%s|GT=4|Siegpunkte=2}}
+%s
+|}
+%s
+{| class="wikitable"
+! 1940 !! x !! y !! z
+|-
+| [[Datei:a.png]] [[Verein A|Aa]] || || 2:1 || +0:0
+|-
+| [[Verein B|Be]] || 0:1 || || 2:1
+|-
+| [[Verein C|Ce]] || 0:2 || 0:0 ||
+|}
+"""
+
+
+def test_a_grid_of_a_regional_championship_is_proved_by_its_table():
+    text = KREUZ % (1, "", "=== Kreuztabelle ===")
+    (g,), t = german_leagues.grids(text), german_leagues.tables(text)
+    assert g["clubs"] == [("Verein A", "Aa"), ("Verein B", "Be"), ("Verein C", "Ce")] and len(g["cells"]) == 6
+    assert g["cells"][0, 2] == ("+", 0, 0) and g["cells"][1, 0] == (None, 0, 1)                      # a win given without a score keeps its mark
+    assert german_leagues.proof(g, t) == ({0, 1, 2}, set())
+    assert german_leagues.proof(g, german_leagues.tables(KREUZ % (9, "", ""))) == ({0, 1}, set())       # two of three add up: the grid holds, the third club is not proved
+    assert german_leagues.proof(g, [[(a, n, [*v[:3], v[3] + 1, v[4]]) for a, n, v in t[0]]]) == (set(), set())
+    assert not german_leagues.grids(KREUZ % (1, "", "=== Aufstiegsrunde ==="))                        # promotion is not the league
+
+
+def test_the_results_of_a_club_that_withdrew_are_annulled():
+    (g,) = german_leagues.grids(KREUZ % (1, "", "=== Kreuztabelle ==="))
+    table = [("Verein A", "Aa", [2, 0, 0, 3, 1]), ("Verein B", "Be", [0, 0, 2, 1, 3]), ("Verein C", "Ce", [0, 0, 0, 0, 0])]
+    assert german_leagues.proof(g, [table]) == ({0, 1}, {2})

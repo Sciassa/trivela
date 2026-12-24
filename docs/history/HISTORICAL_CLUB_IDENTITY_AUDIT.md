@@ -11,7 +11,7 @@ Due società non si sommano mai da sole. Si distinguono quattro cose: la **socie
 | società distinta, con un'erede | 41 | 0 |
 | stessa società, due elementi | 10 | 0 |
 | errore di una fonte | 2 | 0 |
-| partite prima della fondazione dichiarata | 2 | 45 |
+| partite prima della fondazione dichiarata | 2 | 51 |
 | partite dopo la cessazione dichiarata | 3 | 8 |
 | senza elemento Wikidata | 0 | 13 |
 | abbinato per nome nella stagione | 0 | 102 |
@@ -81,42 +81,42 @@ Una data di fondazione diversa dalla prima partita non prova un errore: spesso W
 | Caso | Partite | Che cosa non torna |
 |---|---|---|
 | partite prima della fondazione dichiarata | 3264 | Torino FC: partite dal 1906, fondazione dichiarata 2005 |
+| partite prima della fondazione dichiarata | 121 | Sportvg Feuerbach: partite dal 1932, fondazione dichiarata 1946 |
+| partite prima della fondazione dichiarata | 112 | Sportfreunde Esslingen: partite dal 1932, fondazione dichiarata 1965 |
 | partite prima della fondazione dichiarata | 110 | Rotherham United: partite dal 1883, fondazione dichiarata 1925 |
 | partite prima della fondazione dichiarata | 77 | Dresdner SC: partite dal 1904, fondazione dichiarata 1990 |
+| partite prima della fondazione dichiarata | 59 | HSV Groß Born: partite dal 1933, fondazione dichiarata 1943 |
 | partite prima della fondazione dichiarata | 44 | FV Kassel: partite dal 1903, fondazione dichiarata 1998 |
+| partite prima della fondazione dichiarata | 38 | VfTuR Feudenheim: partite dal 1941, fondazione dichiarata 1945 |
 | partite prima della fondazione dichiarata | 30 | Valenzana: partite dal 1914, fondazione dichiarata 2012 |
+| partite prima della fondazione dichiarata | 28 | SpVgg Amicitia Viernheim: partite dal 1935, fondazione dichiarata 2008 |
 | partite prima della fondazione dichiarata | 26 | FC Metz: partite dal 1920, fondazione dichiarata 1932 |
 | partite prima della fondazione dichiarata | 26 | Manchester City: partite dal 1890, fondazione dichiarata 1894 |
+| partite prima della fondazione dichiarata | 26 | SG OrPo Chemnitz: partite dal 1931, fondazione dichiarata 1990 |
+| partite prima della fondazione dichiarata | 26 | WKG BSG Neumeyer Nürnberg: partite dal 1932, fondazione dichiarata 1946 |
 | partite prima della fondazione dichiarata | 23 | Saint-Louis Neuweg: partite dal 1923, fondazione dichiarata 1990 |
 | partite prima della fondazione dichiarata | 22 | Stade Brestois 29: partite dal 1920, fondazione dichiarata 1950 |
-| partite prima della fondazione dichiarata | 18 | PSV Chemnitz: partite dal 1931, fondazione dichiarata 1990 |
 | partite dopo la cessazione dichiarata | 17 | Calcio Padova: partite fino al 2025, cessazione dichiarata 2014 |
 | partite prima della fondazione dichiarata | 17 | SG SS Straßburg: partite dal 1920, fondazione dichiarata 1940 |
 | partite dopo la cessazione dichiarata | 15 | Fiumana: partite fino al 2005, cessazione dichiarata 1945 |
+| partite prima della fondazione dichiarata | 15 | Rot-Weiss Frankfurt: partite dal 1932, fondazione dichiarata 1946 |
 | partite dopo la cessazione dichiarata | 14 | FC Pro Vercelli 1892: partite fino al 2019, cessazione dichiarata 2010 |
 | partite prima della fondazione dichiarata | 12 | Dijon FCO: partite dal 1922, fondazione dichiarata 1998 |
 | partite prima della fondazione dichiarata | 12 | Getafe CF: partite dal 1971, fondazione dichiarata 1983 |
 | partite prima della fondazione dichiarata | 12 | Limoges: partite dal 1920, fondazione dichiarata 1947 |
+| partite prima della fondazione dichiarata | 12 | VfB Friedberg: partite dal 1932, fondazione dichiarata 1946 |
 | partite dopo la cessazione dichiarata | 10 | Piacenza Calcio 1919: partite fino al 2020, cessazione dichiarata 2012 |
+| partite prima della fondazione dichiarata | 10 | SGK Heidelberg: partite dal 1939, fondazione dichiarata 1945 |
+| partite prima della fondazione dichiarata | 10 | SV 01 Chemnitz: partite dal 1944, fondazione dichiarata 1996 |
 | partite dopo la cessazione dichiarata | 9 | Vicenza Calcio: partite fino al 2025, cessazione dichiarata 2018 |
 | partite prima della fondazione dichiarata | 9 | Stade Reims: partite dal 1920, fondazione dichiarata 1931 |
-| partite prima della fondazione dichiarata | 8 | WKG BSG Neumeyer Nürnberg: partite dal 1937, fondazione dichiarata 1946 |
 | partite prima della fondazione dichiarata | 7 | 1.FC Union Berlin: partite dal 1919, fondazione dichiarata 1966 |
+| partite prima della fondazione dichiarata | 7 | SV Waldkirch: partite dal 1939, fondazione dichiarata 1946 |
 | partite prima della fondazione dichiarata | 6 | Xerez CD: partite dal 1942, fondazione dichiarata 1947 |
-| partite prima della fondazione dichiarata | 5 | Rot-Weiss Frankfurt: partite dal 1940, fondazione dichiarata 1946 |
 | partite prima della fondazione dichiarata | 4 | 1. Fußballclub Heidenheim 1846: partite dal 1974, fondazione dichiarata 2007 |
 | partite prima della fondazione dichiarata | 4 | Real Unión Club: partite dal 1911, fondazione dichiarata 1915 |
 | partite prima della fondazione dichiarata | 4 | SV Arminia Hannover: partite dal 1919, fondazione dichiarata 1946 |
-| partite prima della fondazione dichiarata | 4 | Sportvg Feuerbach: partite dal 1935, fondazione dichiarata 1946 |
 | partite prima della fondazione dichiarata | 4 | Thonon Évian Grand Genève FC: partite dal 2003, fondazione dichiarata 2007 |
 | partite prima della fondazione dichiarata | 3 | ASG Nocerina: partite dal 2012, fondazione dichiarata 2015 |
 | partite prima della fondazione dichiarata | 3 | Clermont Foot 63: partite dal 1941, fondazione dichiarata 1984 |
 | partite prima della fondazione dichiarata | 3 | Toulon: partite dal 1941, fondazione dichiarata 1944 |
-| partite prima della fondazione dichiarata | 3 | UD Almería: partite dal 1947, fondazione dichiarata 1989 |
-| partite prima della fondazione dichiarata | 2 | Bonner SC: partite dal 1937, fondazione dichiarata 1965 |
-| partite prima della fondazione dichiarata | 2 | FC Konstanz: partite dal 1976, fondazione dichiarata 2012 |
-| partite prima della fondazione dichiarata | 2 | FSV Wismut Gera: partite dal 1991, fondazione dichiarata 2007 |
-| partite prima della fondazione dichiarata | 2 | Le Mans: partite dal 1948, fondazione dichiarata 1985 |
-| partite prima della fondazione dichiarata | 2 | SV Hamborn 07: partite dal 1941, fondazione dichiarata 1954 |
-| partite prima della fondazione dichiarata | 2 | Torgelower SV Greif: partite dal 2009, fondazione dichiarata 2014 |
-| partite prima della fondazione dichiarata | 2 | VfB Coburg: partite dal 1939, fondazione dichiarata 2000 |

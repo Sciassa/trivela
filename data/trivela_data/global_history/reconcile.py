@@ -28,7 +28,7 @@ from .store import Register, bulk
 NEAR = 40                                     # days between two dates of one match (a postponement kept under the old date)
 # who is asked first when sources differ one against one on something other than the score
 PRIORITY = ("transfermarkt", "fjelstul_worldcup", "international_results", "wikipedia_it_clubs", "wikipedia_en_cups", "wikipedia_en_finals", "wikipedia_it_finals", "wikipedia_de", "wikipedia_it_before", "wikipedia_fr_cups", "wikipedia_es_cups", "wikipedia_en_clubs", "openfootball_worldcup", "openfootball_club_worldcup",
-            "wikipedia_it_clubs_abroad", "wikipedia_fr_clubs", "wikipedia_ca_clubs", "wikipedia_es_clubs", "wikipedia_en_grids", "fjelstul_england", "openfootball", "elvidge_england", "mufc_dataset", "asromaultras",      # names without an identity last
+            "wikipedia_it_clubs_abroad", "wikipedia_fr_clubs", "wikipedia_ca_clubs", "wikipedia_es_clubs", "wikipedia_en_grids", "wikipedia_de_leagues", "fjelstul_england", "openfootball", "elvidge_england", "mufc_dataset", "asromaultras",      # names without an identity last
             "wikipedia_it_clubs_2", "wikipedia_en_clubs_2", "wikipedia_it_clubs_abroad_2", "wikipedia_fr_clubs_2", "wikipedia_ca_clubs_2", "wikipedia_es_clubs_2")
 
 
@@ -226,7 +226,7 @@ def by_day(con) -> int:
     """What by_opponent leaves apart: two sources give the same club, in the same competition, on the same day and side, with the same score,
     against two different clubs. It is one match all the same, so for that match the club is the one of the most trusted source that identifies it, or the
     second team when a source says so (the others link the club); the clubs stay
-    two everywhere else (a second team linked to the first, a refounded club). A claim of that match without a day, or with another one, follows.
+    two everywhere else (a second team linked to the first, a refounded club). An article that writes its own club on both sides never decides. A claim of that match without a day, or with another one, follows.
     Where one source has that opponent against both clubs in the season, they are two matches and one of the days is wrong. Returns the claims changed."""
     con.execute("create or replace temp table _rank(s varchar, r integer)")
     bulk(con, "_rank", [{"s": s, "r": _rank(s)[0]} for (s,) in con.execute("select distinct source_id from claim.match").fetchall()])
@@ -234,7 +234,7 @@ def by_day(con) -> int:
     for col, opp in (("home_id", "away_id"), ("away_id", "home_id"), ("home_id", "away_id")):
         con.execute(f"""create or replace temp table _day as with c as (select m.*, m.{col} x, m.{opp} y, r, t.anchor, regexp_matches(t.name, '( II|[(]A[)]|Amateure)$') is_ii from claim.match m join _rank on _rank.s = m.source_id join team t on t.team_id = m.{col}
                 where hs is not null and date is not null and t.kind = 'club'),
-            g as (select comp, season, date, y, hs, a_s, arg_min(x, (not is_ii, anchor = 'name', r, source_id, x)) best from c group by all having count(distinct x) > 1),
+            g as (select comp, season, date, y, hs, a_s, arg_min(x, (x = y, not is_ii, anchor = 'name', r, source_id, x)) best from c group by all having count(distinct x) > 1),
             twice as (select distinct comp, season, date, y, hs, a_s from c group by comp, season, date, y, hs, a_s, source_id having count(distinct x) > 1)
             , moved as (select c.comp, c.season, y, hs, a_s, c.x, arg_min(g.best, (c.date, g.best)) best from g join c using (comp, season, date, y, hs, a_s) anti join twice using (comp, season, date, y, hs, a_s)
                 where c.x <> g.best and not exists (select 1 from c p join c q using (source_id, comp, season, y) where p.comp = c.comp and p.season = c.season and p.y = c.y and p.x = c.x and q.x = g.best) group by all)
@@ -330,7 +330,7 @@ def decide(vals: list[tuple[str, str, object]]) -> tuple[object, str, str]:
 FULL = {"complete": 2, "incomplete": 1, "partial": 1, "none": 0, None: 0}
 
 
-OWN_ARTICLE = {"wikipedia_en_cups", "wikipedia_en_grids", "wikipedia_en_finals", "wikipedia_it_finals", "wikipedia_it_before", "wikipedia_de", "wikipedia_fr_cups", "wikipedia_es_cups"}      # these read the article of the edition itself
+OWN_ARTICLE = {"wikipedia_en_cups", "wikipedia_en_grids", "wikipedia_de_leagues", "wikipedia_en_finals", "wikipedia_it_finals", "wikipedia_it_before", "wikipedia_de", "wikipedia_fr_cups", "wikipedia_es_cups"}      # these read the article of the edition itself
 
 
 def one_day(con) -> int:

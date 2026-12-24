@@ -167,6 +167,20 @@ Ordine completo del lavoro in `GLOBAL_HISTORY_MASTER_PLAN.md`.
 
 **Prossimo passo**: finire la Roma; cercare fonti per molti club, a partire dalle voci di stagione dei campionati e dai giornali digitalizzati.
 
+## 24 dicembre 2026: Roma completa, campionati regionali tedeschi
+
+- **Roma**: letta tutta (3.996 pagine, due inesistenti). 3.152 tabellini abbinati a una partita già nota (prima 1.186): in 2.402 la formazione viene da qui, e arriva a 141 avversarie su 162. Partite con i due undici: 43.726 → 44.860. Solo verifica: non va nei giochi.
+  - Le date spezzate dagli spazi della grafica («24 marzo 199 1») si leggono solo se il giorno della settimana scritto torna. Una data che non esiste non si corregge.
+  - Le persone passano da 190.096 a 206.741: sono in gran parte cognomi di questa fonte non ancora ricondotti a un calciatore, non calciatori nuovi.
+- **Un buco che le percentuali non mostravano**: prima del 1963 un club tedesco giocava ogni settimana in un campionato regionale (Gauligen, Oberligen), e il magazzino non ne aveva nessuna partita. Le percentuali della Germania riguardavano la Bundesliga. Ora il rapporto lo dice, con il totale da cercare: circa 112.800 partite secondo le classifiche.
+- **Prime 6.800 partite** (`GER.REG`, lettore `german_leagues`) dai tabelloni della Wikipedia tedesca, già fissata per il censimento. Un tabellone entra solo se la classifica della stessa voce lo prova; dieci sono rimasti fuori.
+- **Identità**: 62 voci tedesche riuniscono società diverse poi fuse (Kölner BC e Sülz 07 sotto 1. FC Köln). Due righe della stessa classifica sono due club: ora ognuna tiene la sua identità, anche nel censimento.
+- **Corretto**: due partite di Coppa di Lega inglese in cui il club risultava avversario di sé stesso.
+- **Parità**: 4.146.792 → 4.199.973 fatti, nessuna perdita.
+- **Ricerca di fonti nuove** per i marcatori di Inghilterra, Francia e Spagna: tre ricerche, nessun archivio che non fosse già nel catalogo.
+
+**Resta aperto**: circa 106.000 partite regionali tedesche; Oberligen 1948–1963 senza tabelloni in nessuna delle quattro lingue controllate.
+
 ## Limiti e costi misurati
 
 | Voce | Misura |

@@ -42,7 +42,7 @@ Due misure diverse, mai sommate: le formazioni partita per partita e le tabelle 
 
 | Giocatore | Perimetro | Riferimento | Dalle formazioni | Dalle tabelle | Nota |
 |---|---|---|---|---|---|
-| Francesco Totti | tutte le competizioni con la Roma | 786 | 124 | 671 | 22 stagioni nelle tabelle |
+| Francesco Totti | tutte le competizioni con la Roma | 786 | 273 | 671 | 22 stagioni nelle tabelle |
 | Paolo Maldini | Serie A | 647 | 0 | 647 | 25 stagioni nelle tabelle |
 | Javier Zanetti | Serie A | 615 | 12 | 616 | 19 stagioni nelle tabelle |
 | Bobby Charlton | tutte le competizioni con il Manchester United | 758 | 758 | 2 | 1 stagioni nelle tabelle |
