@@ -7,7 +7,10 @@ counting the opponents too, and orders the work by facts gained per page. A page
 from __future__ import annotations
 
 import csv
+import json
+import re
 from collections import defaultdict
+from functools import lru_cache
 
 from . import census, clubs, comps
 from .report import AUTO, DOCS, _csv
@@ -36,6 +39,54 @@ def read_pages() -> dict[tuple[str, str], set[int]]:
     return out
 
 
+GONE = OUT / "season_pages_gone.json"                                 # wiki -> title -> where it leads, for the titles Wikidata lists that are no season article
+EXAMINED = {("ca", "Temporada 1962–63 del Leicester City"): "opened: totals of the players, no match"}
+WOMEN = re.compile(r"f[ée]min|women|femen|frauen|ladies", re.IGNORECASE)
+
+
+@lru_cache(maxsize=1)
+def gone() -> dict[str, dict[str, str]]:
+    return json.loads(GONE.read_text(encoding="utf-8")) if GONE.exists() else {}
+
+
+def nothing_there(wiki: str, title: str) -> bool:
+    """A title that will never give a match: checked and found to lead to the page of the club or nowhere, opened and without a match, or the season of a women's team."""
+    return (wiki, title) in EXAMINED or title in gone().get(wiki, {}) or bool(WOMEN.search(title))
+
+
+def check(log=print) -> dict[str, int]:
+    """Ask the wikis where the unread titles lead (network). A redirect to the page of the club is no season article, however many matches the club lacks."""
+    from .wiki import BATCH, api
+
+    read, todo = read_pages(), defaultdict(set)
+    italian = {p["club"] for p in census.participations() if p["comp"].startswith("ITA")}
+    for q, ws in census.season_pages().items():
+        for w, ys in ws.items():
+            if w == "it" and q in italian:
+                continue                                             # read by trivela_data.history, as in `queue`
+            todo[w] |= {t for y, t in ys.items() if y not in read.get((w, q), ()) and not WOMEN.search(t)}
+    out = {}
+    for w, titles in sorted(todo.items()):
+        found, ts = {}, sorted(titles)
+        for i in range(0, len(ts), BATCH):
+            r = api(w, action="query", prop="info", redirects=1, titles="|".join(ts[i:i + BATCH]))["query"]
+            led = {x["from"]: x["to"] for k in ("normalized", "redirects") for x in r.get(k, [])}
+            there = {p["title"] for p in r.get("pages", []) if not p.get("missing")}
+            for t in ts[i:i + BATCH]:
+                x = t
+                for _ in range(4):
+                    x = led.get(x, x)
+                if x not in there:
+                    found[t] = ""
+                elif x != t and not re.search(r"\d{4}", x):
+                    found[t] = x
+        out[w] = found
+        log(f"{w}: {len(ts)} unread, {len(found)} lead to no season article")
+    GONE.write_text(json.dumps(out, ensure_ascii=False, indent=0, sort_keys=True) + "\n", encoding="utf-8")
+    gone.cache_clear()
+    return {w: len(x) for w, x in out.items()}
+
+
 def _seen(con) -> dict[str, dict[str, dict]]:
     """team -> source -> what the claims of that source say of the matches of the club."""
     out: dict[str, dict[str, dict]] = defaultdict(dict)
@@ -62,7 +113,7 @@ def registry(con, rs: list[dict]) -> list[dict]:
         base = {"country": r["country"], "club": r["team_name"], "team_id": r["team_id"], "item": r["item"]}
         mine = seen.get(r["team_id"], {})
         for w, wiki in WIKIS.items():
-            ys = {y for y in pages.get(r["item"] or "", {}).get(w, {}) if y <= comps.LAST}
+            ys = {y for y, t in pages.get(r["item"] or "", {}).get(w, {}).items() if y <= comps.LAST and not nothing_there(w, t)}
             done = read.get((w, r["item"]), set())
             if w == "it" and "wikipedia_it_clubs" in mine and r["country"] == "ITA":
                 done = done | {y for y in ys if y <= comps.LAST}               # the archive of the Italian clubs reads them all (trivela_data.history)
@@ -116,8 +167,8 @@ def queue(con) -> list[dict]:
         for w, ys in ws.items():
             if w == "it" and country == "ITA":
                 continue                                             # read by trivela_data.history
-            for y in ys:
-                if y > comps.LAST or y in read.get((w, q), ()):
+            for y, title in ys.items():
+                if y > comps.LAST or y in read.get((w, q), ()) or nothing_there(w, title):
                     continue
                 m, g, x, opp = lack.get((t, y), (0, 0, 0, []))
                 k = "senza marcatori" if g else "senza formazioni"
@@ -146,7 +197,7 @@ def unread(least: float = 4.0) -> dict[str, list[str]]:
     for q, ws in pages.items():
         for w, ys in ws.items():
             if (w, land.get(q)) in tasks:
-                out[w] |= {t for y, t in ys.items() if y not in read.get((w, q), ())}
+                out[w] |= {t for y, t in ys.items() if y not in read.get((w, q), ()) and not nothing_there(w, t)}
     return {w: sorted(ts) for w, ts in sorted(out.items())}
 
 

@@ -8,24 +8,22 @@ L'ordine lo dà la matrice: quante partite senza marcatori può completare una p
 
 | # | Che cosa | Pagine | di cui su stagioni con marcatori mancanti | Club | Avversari toccati | Partite senza marcatori | senza i due undici | Guadagno per pagina |
 |---|---|---|---|---|---|---|---|---|
-| 1 | Voci di stagione della Wikipedia catalana sui club: ENG | 1 | 1 | 1 | 24 | 29 | 49 | 58,0 |
-| 2 | Voci di stagione della Wikipedia inglese sui club: ESP | 32 | 16 | 7 | 73 | 261 | 956 | 12,96 |
-| 3 | Voci di stagione della Wikipedia inglese sui club: ENG | 5 | 3 | 3 | 24 | 49 | 52 | 7,84 |
-| 4 | Voci di stagione della Wikipedia tedesca sui club: GER | 3 | 1 | 3 | 18 | 4 | 51 | 2,67 |
-| 5 | Voci di stagione della Wikipedia francese sui club: FRA | 1 | 1 | 1 | 4 | 2 | 4 | 2,01 |
-| 6 | Voci di stagione della Wikipedia spagnola sui club: ITA | 9 | 2 | 4 | 68 | 4 | 168 | 0,89 |
-| 7 | Voci di stagione della Wikipedia francese sui club: ESP | 55 | 3 | 3 | 181 | 41 | 1179 | 0,69 |
-| 8 | Voci di stagione della Wikipedia francese sui club: ITA | 118 | 17 | 8 | 210 | 41 | 2661 | 0,69 |
-| 9 | Voci di stagione della Wikipedia inglese sui club: FRA | 3 | 1 | 3 | 7 | 1 | 7 | 0,6 |
-| 10 | Voci di stagione della Wikipedia inglese sui club: GER | 129 | 7 | 6 | 170 | 31 | 330 | 0,34 |
-| 11 | Voci di stagione della Wikipedia francese sui club: ENG | 145 | 15 | 26 | 252 | 24 | 2871 | 0,33 |
-| 12 | Voci di stagione della Wikipedia italiana sui club: GER | 64 | 4 | 32 | 58 | 7 | 69 | 0,17 |
-| 13 | Voci di stagione della Wikipedia inglese sui club: ITA | 976 | 60 | 60 | 481 | 78 | 20881 | 0,16 |
-| 14 | Voci di stagione della Wikipedia catalana sui club: ESP | 2 | 0 | 1 | 1 | 0 | 1 | 0,0 |
-| 15 | Voci di stagione della Wikipedia catalana sui club: FRA | 1 | 0 | 1 | 25 | 0 | 3 | 0,0 |
-| 16 | Voci di stagione della Wikipedia catalana sui club: GER | 2 | 0 | 1 | 33 | 0 | 0 | 0,0 |
-| 17 | Voci di stagione della Wikipedia spagnola sui club: FRA | 3 | 0 | 2 | 26 | 0 | 10 | 0,0 |
-| 18 | Voci di stagione della Wikipedia spagnola sui club: GER | 29 | 0 | 3 | 131 | 0 | 568 | 0,0 |
+| 1 | Voci di stagione della Wikipedia tedesca sui club: GER | 3 | 1 | 3 | 18 | 4 | 51 | 2,67 |
+| 2 | Voci di stagione della Wikipedia spagnola sui club: ITA | 9 | 2 | 4 | 68 | 4 | 168 | 0,89 |
+| 3 | Voci di stagione della Wikipedia francese sui club: ESP | 55 | 3 | 3 | 181 | 41 | 1179 | 0,69 |
+| 4 | Voci di stagione della Wikipedia francese sui club: ITA | 118 | 17 | 8 | 210 | 41 | 2661 | 0,69 |
+| 5 | Voci di stagione della Wikipedia inglese sui club: FRA | 3 | 1 | 3 | 7 | 1 | 7 | 0,6 |
+| 6 | Voci di stagione della Wikipedia inglese sui club: GER | 124 | 6 | 3 | 154 | 30 | 275 | 0,34 |
+| 7 | Voci di stagione della Wikipedia francese sui club: ENG | 145 | 15 | 26 | 252 | 24 | 2871 | 0,33 |
+| 8 | Voci di stagione della Wikipedia italiana sui club: GER | 64 | 4 | 32 | 58 | 7 | 69 | 0,17 |
+| 9 | Voci di stagione della Wikipedia inglese sui club: ITA | 976 | 60 | 60 | 481 | 78 | 20881 | 0,16 |
+| 10 | Voci di stagione della Wikipedia catalana sui club: ESP | 1 | 0 | 1 | 0 | 0 | 0 | 0,0 |
+| 11 | Voci di stagione della Wikipedia catalana sui club: FRA | 1 | 0 | 1 | 25 | 0 | 3 | 0,0 |
+| 12 | Voci di stagione della Wikipedia catalana sui club: GER | 2 | 0 | 1 | 33 | 0 | 0 | 0,0 |
+| 13 | Voci di stagione della Wikipedia inglese sui club: ENG | 1 | 0 | 1 | 0 | 0 | 0 | 0,0 |
+| 14 | Voci di stagione della Wikipedia inglese sui club: ESP | 1 | 0 | 1 | 11 | 0 | 25 | 0,0 |
+| 15 | Voci di stagione della Wikipedia spagnola sui club: FRA | 3 | 0 | 2 | 26 | 0 | 10 | 0,0 |
+| 16 | Voci di stagione della Wikipedia spagnola sui club: GER | 29 | 0 | 3 | 131 | 0 | 568 | 0,0 |
 
 ## Quanto rendono le voci già lette
 
@@ -134,7 +132,6 @@ Dal catalogo delle fonti. «Non raggiungibile» vale per questa sessione: non vu
 | england | [jokecamp/FootballData](https://github.com/jokecamp/FootballData) | yes | unverified |  | cloned (313 MB), contents NOT measured |
 | england | [Kaggle Premier League line-up datasets](https://www.kaggle.com) | refused | unverified |  | the public API answered 429 to all 6 queries, then stopped. Search excerpts only: josephvm (ESPN scraping, from 2001/02), samoilovmikhail 1992-2024 (official so |
 | england | [English National Football Archive](https://www.enfa.co.uk) | blocked_network | not_usable | ENG1 | seen only in search excerpts: line-ups and scorers match by match |
-| england | [11v11.com](https://www.11v11.com) | blocked_network | unverified |  | never opened |
 | england | [worldfootball.net](https://www.worldfootball.net) | blocked_network | unverified |  | never opened |
 | england | [englandfootballonline.com](https://www.englandfootballonline.com) | refused | unverified |  | TLS connection reset; national team, not clubs |
 | spain-france | [footballcsv/france = cache of Soccerverse](https://github.com/footballcsv/france) | yes | unverified | ESP1;FRA1;others | results only |
@@ -152,7 +149,7 @@ Dal catalogo delle fonti. «Non raggiungibile» vale per questa sessione: non vu
 | germany-europe | [weltfussball.de / worldfootball.net](https://www.weltfussball.de) | blocked_network | not_usable | GER1 DFBP | origin of the it.wiki links; not usable as a direct source |
 | germany-europe | [Kaggle: mexwell/allbundesligagamesever, joovasco/bundesliga-attendance](https://www.kaggle.com) | login | unverified | GER1 | Seen only in search excerpts: results 1963-2019, no scorers or line-ups. |
 | england | [English National Football Archive](https://www.enfa.co.uk) | pagine pubbliche soltanto | not_usable | calcio inglese | A pagamento: solo come ultima alternativa commerciale per le formazioni inglesi |
-| england | [11v11 (AFS)](https://www.11v11.com) | no (rete dell'ambiente) | unverified | Football League e nazionali | Non consultato: non se ne può dire nulla |
+| england | [11v11 (AFS)](https://www.11v11.com) | refused | unverified | Football League e nazionali | Dominio autorizzato e provato il 24/12/2026: robots.txt risponde, la pagina iniziale dà 403 con una verifica anti-bot (Cloudflare). Non si aggira; condizioni d' |
 
 ## Stati usati nel registro
 

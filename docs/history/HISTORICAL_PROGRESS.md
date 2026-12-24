@@ -156,7 +156,16 @@ Ordine completo del lavoro in `GLOBAL_HISTORY_MASTER_PLAN.md`.
 - 45 casi di partite prima della fondazione dichiarata e 8 dopo la cessazione, 13 club senza elemento, 102 abbinati per nome: `HISTORICAL_CLUB_IDENTITY_AUDIT.md`.
 - Coppa Italia, FA Cup, League Cup e Coupe de France: numero di partite attese non stabilito.
 
-**Prossimo passo**: la coda, dalle voci inglesi dei club spagnoli; Roma in lettura.
+**Prossimo passo**: la coda; Roma in lettura.
+
+## 24 dicembre 2026: 11v11 e controllo della coda
+
+- **11v11.com**: dominio autorizzato e provato. `robots.txt` risponde; la pagina iniziale dà 403 con una verifica anti-bot (Cloudflare). Non si aggira: condizioni d'uso e contenuto restano non letti.
+- **La cima della coda era in gran parte finta**: 41 titoli elencati da Wikidata sono rimandi alla pagina del club, non voci di stagione (26 del Barcellona). Il comando `queue-check` li trova e la coda non li conta più; esclusa anche una stagione di una squadra femminile, mai letta.
+- La voce catalana sul Leicester 1962/63 è stata aperta: solo totali dei giocatori, nessuna partita.
+- **Conseguenza**: le voci di stagione ancora non lette aggiungono pochissimi marcatori (meno di 3 partite per pagina). Per i marcatori storici di Inghilterra, Francia e Spagna serve una fonte nuova.
+
+**Prossimo passo**: finire la Roma; cercare fonti per molti club, a partire dalle voci di stagione dei campionati e dai giornali digitalizzati.
 
 ## Limiti e costi misurati
 

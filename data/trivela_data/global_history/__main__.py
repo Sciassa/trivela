@@ -12,6 +12,7 @@ fetch-openligadb  a new reading of OpenLigaDB, 2026/27                (network)
 openligadb        rebuild its separate archive and its report (ODbL: openligadb.py)
 census-pin        lists and all-time tables of the census, facts of its clubs, their season articles (network)
 census            how many clubs each country has, from the pinned lists
+queue-check       find the titles of the queue that are no season article  (network)
 queue-pin         read the first articles of the acquisition queue             (network)
 pin-grids  record the revisions of the league season articles  (network)
 """
@@ -23,7 +24,7 @@ import argparse
 
 def main() -> None:
     ap = argparse.ArgumentParser(prog="trivela_data.global_history", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("command", choices=["fetch", "build", "report", "query", "club", "parity", "clubs", "men", "fetch-openligadb", "openligadb", "census-pin", "census", "queue-pin", "pin-grids"])
+    ap.add_argument("command", choices=["fetch", "build", "report", "query", "club", "parity", "clubs", "men", "fetch-openligadb", "openligadb", "census-pin", "census", "queue-check", "queue-pin", "pin-grids"])
     ap.add_argument("sql", nargs="?")
     ap.add_argument("more", nargs="*")
     ap.add_argument("--family", action="store_true")
@@ -85,6 +86,10 @@ def main() -> None:
         items = sorted({p["club"] for p in census.participations() if p["club"][0] == "Q"})
         census.fetch_facts(items)
         census.fetch_season_pages(items)
+    elif a.command == "queue-check":
+        from . import acquisition
+
+        print(acquisition.check())
     elif a.command == "queue-pin":
         from . import acquisition
 

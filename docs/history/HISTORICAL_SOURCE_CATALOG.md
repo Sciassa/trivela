@@ -58,8 +58,7 @@ Ogni riga è una fonte esaminata, anche se scartata. «Non verificata» vuol dir
 | [historical-lineups.com](https://www.historical-lineups.com) | copyright, paid PDFs | non utilizzabile |  |  |  |  |  | paid PDFs |
 | [Samfire2k2/football-world-history](https://github.com/Samfire2k2/football-world-history) | CC BY-NC-SA 4.0 | non utilizzabile | ENG1 | 1888/89–2020/21 |  |  |  | player totals per club and season: 1,939 First Division + 586 Premier League files; no matches with players |
 | [vaastav/Fantasy-Premier-League](https://github.com/vaastav/Fantasy-Premier-League) | MIT (software) | non utilizzabile | ENG1 |  |  |  |  | only the licence file was read |
-| [11v11 (AFS)](https://www.11v11.com) | non letta | non verificata | Football League e nazionali | 1888 |  |  |  | Non consultato: non se ne può dire nulla |
-| [11v11.com](https://www.11v11.com) | unverified | non verificata |  |  |  |  |  | never opened |
+| [11v11 (AFS)](https://www.11v11.com) | not read | non verificata | Football League e nazionali |  |  |  |  | Dominio autorizzato e provato il 24/12/2026: robots.txt risponde, la pagina iniziale dà 403 con una verifica anti-bot (Cloudflare). Non si aggira; condizioni d'uso e contenuto non letti |
 | [englandfootballonline.com](https://www.englandfootballonline.com) | unverified | non verificata |  |  |  |  |  | TLS connection reset; national team, not clubs |
 | [jokecamp/FootballData](https://github.com/jokecamp/FootballData) | unverified | non verificata |  |  |  |  |  | cloned (313 MB), contents NOT measured |
 | [Kaggle Premier League line-up datasets](https://www.kaggle.com) | unverified | non verificata |  |  |  |  |  | the public API answered 429 to all 6 queries, then stopped. Search excerpts only: josephvm (ESPN scraping, from 2001/02), samoilovmikhail 1992-2024 (official sources and Transfermarkt) |

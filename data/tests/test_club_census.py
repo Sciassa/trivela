@@ -7,7 +7,7 @@ from collections import defaultdict
 
 import pytest
 
-from trivela_data.global_history import census, club_coverage, clubs, comps, cup_format
+from trivela_data.global_history import acquisition, census, club_coverage, clubs, comps, cup_format
 from trivela_data.global_history.report import DOCS
 
 
@@ -86,3 +86,9 @@ def test_the_regulation_gives_the_main_tournament_of_the_european_cups():
     r = cup_format.regulation
     assert [r("EUR.UCL", y) for y in (1993, 1995, 1998, 2001, 2010, 2019, 2024)] == [None, 61, 85, 157, 125, 119, 189]
     assert [r("EUR.UEL", y) for y in (2015, 2019, 2022, 2025)] == [205, 197, 141, 189] and [r("EUR.UECL", y) for y in (2022, 2024)] == [141, 153]
+
+
+def test_a_title_that_leads_to_no_season_is_not_work_to_do(monkeypatch):
+    monkeypatch.setattr(acquisition, "gone", lambda: {"en": {"1950–51 FC Barcelona season": "FC Barcelona"}})
+    assert acquisition.nothing_there("en", "1950–51 FC Barcelona season") and not acquisition.nothing_there("en", "1962–63 FC Barcelona season")
+    assert acquisition.nothing_there("fr", "Saison 2012-2013 de l'En avant de Guingamp (féminines)")
